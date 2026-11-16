@@ -44,15 +44,8 @@ namespace XiuXian.Core
                         case "StageTitle": r = new Rect(575, 24, 521, 66); break;
                         case "Timeline": r = new Rect(635, 80, 401, 44); break;
                         case "Environment": r = new Rect(635, 137, 401, 32); break;
-                        case "CommandPaper": r = new Rect(0, 847, 1672, 94); break;
+                        case "BattleLogPaper": r = new Rect(0, 847, 1672, 94); break;
                         case "BattleLog": r = new Rect(420, 857, 830, 72); break;
-                    }
-                    if (rect.name.StartsWith("SkillSlot"))
-                    {
-                        int slot = int.Parse(rect.name.Substring("SkillSlot".Length));
-                        r.x = 498 + slot * 188;
-                        r.y = 722;
-                        rect.localScale = Vector3.one * .78f;
                     }
                 }
                 rect.anchoredPosition = new Vector2(r.x, -r.y);

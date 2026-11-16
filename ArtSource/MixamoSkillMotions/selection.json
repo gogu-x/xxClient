@@ -1,0 +1,38 @@
+{
+  "source": "https://www.mixamo.com/#/?page=1&query=cast",
+  "additionalSource": "https://www.mixamo.com/#/?page=2&query=cast",
+  "catalogPagesReviewed": [18, 19, 20, 21, 22],
+  "character": "Vampire A Lusth",
+  "exportSettings": { "format": "FBX for Unity", "fps": 60, "keyframeReduction": "none", "includeMesh": false },
+  "integrationStatus": "14_motions_bound_to_live_battle",
+  "note": "13 个施法动作及循环待机已绑定当前 Vampire：伤害前推/双手推掌、范围落掌/爆发、治疗、持续治疗、眩晕合掌、沉默横扫、持续伤害上挑及自身/单体/群体增益。按真实技能效果和目标选型，独立出手帧对齐服务端释放窗口，固定水平根位移，完整收招并混合回待机。Standing 2H Magic Attack 03/04 和 Spell Casting 3 个长动作仅保留素材，当前短技能不启用；未新增预览页面。",
+  "runtimeCatalog": "Assets/Scripts/Core/VampireSpellMotions.cs",
+  "runtimeResources": "Assets/Resources/BattleAnimations/Vampire",
+  "validation": "BattlePresentationValidation.Run: PASS; live AnimateAction selection, full clips at normal/fast speed, gesture/release alignment, bone bindings, in-place roots, looping idle, cancellation, death/fade/revival",
+  "motions": [
+    { "file": "standing idle.fbx", "name": "Standing Idle", "description": "Standing Idle Ready To Cast Spell", "suggestedRole": "循环战斗待机", "priority": 1 },
+    { "file": "Standing 1H Magic Attack 01.fbx", "name": "Standing 1H Magic Attack 01", "description": "One Handed Casting Spell Fowards", "suggestedRole": "单体远程法术：单手前推", "priority": 1 },
+    { "file": "Standing 1H Magic Attack 02.fbx", "name": "Standing 1H Magic Attack 02", "description": "One Handed Casting Spell Sweep Right To Left", "suggestedRole": "沉默或横扫型法术", "priority": 1 },
+    { "file": "Standing 1H Magic Attack 03.fbx", "name": "Standing 1H Magic Attack 03", "description": "One Handed Casting Spell Upward Sweep", "suggestedRole": "持续伤害或上挑型法术", "priority": 2 },
+    { "file": "Standing 2H Magic Attack 01.fbx", "name": "Standing 2H Magic Attack 01", "description": "Two Handed Casting Spell Fowards", "suggestedRole": "双手重型法术", "priority": 1 },
+    { "file": "Standing 2H Magic Attack 02.fbx", "name": "Standing 2H Magic Attack 02", "description": "Two Handed Casting Spell Fowards", "suggestedRole": "双手法术的另一技能变体", "priority": 2 },
+    { "file": "Standing 2H Magic Attack 03.fbx", "name": "Standing 2H Magic Attack 03", "description": "Two Handed Casting Spell Forwards Sustained", "suggestedRole": "长时间引导或持续输出", "priority": 2 },
+    { "file": "Standing 2H Magic Attack 04.fbx", "name": "Standing 2H Magic Attack 04", "description": "Two Handed Casting Spell Forwards Sustained", "suggestedRole": "另一种持续引导", "priority": 2 },
+    { "file": "Standing 2H Magic Attack 05.fbx", "name": "Standing 2H Magic Attack 05", "description": "Two Handed Casting Spell Pull Up And Clap Hands", "suggestedRole": "眩晕或封印：抬手合掌", "priority": 1 },
+    { "file": "Standing 2H Magic Area Attack 01.fbx", "name": "Standing 2H Magic Area Attack 01", "description": "Two Handed Casting Spell Towards Ground", "suggestedRole": "地面范围法术", "priority": 1 },
+    { "file": "Standing 2H Magic Area Attack 02.fbx", "name": "Standing 2H Magic Area Attack 02", "description": "Two Handed Casting Spell Pull In Blast Out", "suggestedRole": "蓄力后向外爆发的大范围技能", "priority": 1 },
+    { "file": "standing 1H cast spell 01.fbx", "name": "Standing 1H Cast Spell 01", "description": "One Handed Casting Spell Upwards", "suggestedRole": "单体增益或施加状态", "priority": 1 },
+    { "file": "Standing 2H Cast Spell 01.fbx", "name": "Standing 2H Cast Spell 01", "description": "Two Handed Casting Spell Upward Pull", "suggestedRole": "持续治疗或群体增益", "priority": 1 },
+    { "file": "Vampire A Lusth@Magic Heal.fbx", "name": "Magic Heal", "description": "Casting A Healing Spell With One Hand", "suggestedRole": "独立治疗动作", "priority": 1 },
+    { "file": "Vampire A Lusth@Wide Arm Spell Casting.fbx", "name": "Wide Arm Spell Casting", "description": "Casting A Magic Spell Wide With Two Arms", "suggestedRole": "张臂展开的群体效果或结界", "priority": 2 },
+    { "file": "Vampire A Lusth@Spell Casting.fbx", "name": "Spell Casting", "description": "Casting A Ressurection Or Summon Spell", "suggestedRole": "仪式型大招；召唤或复苏动作储备", "priority": 2 },
+    { "file": "Vampire A Lusth@Sword And Shield Power Up.fbx", "name": "Sword And Shield Power Up", "description": "Sword And Shield Powering Up", "suggestedRole": "自身强化或爆发前蓄力", "priority": 1 }
+  ],
+  "otherCatalogCandidates": [
+    { "name": "Stable Sword Outward Slash", "description": "Outward Slashing With A Sword Standing Stable", "page": 19 },
+    { "name": "Sword And Shield Slash", "description": "Sword And Shield Downward Slash", "page": 20 },
+    { "name": "Ready Idle", "description": "Ready To Combat To Defensive Idle", "page": 20 },
+    { "name": "Standing Block Idle", "description": "Blocking With Both Arms Out", "searchPage": 2 },
+    { "name": "Standing React Small From Front", "description": "Small Hit Reaction From The Front", "searchPage": 2 }
+  ]
+}

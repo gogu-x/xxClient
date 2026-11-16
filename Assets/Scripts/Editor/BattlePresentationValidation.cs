@@ -4,13 +4,14 @@ using System.Collections.Generic;
 using System.Reflection;
 using TMPro;
 using UnityEngine;
+using UnityEngine.Playables;
 using XiuXian.Core;
 using XiuXian.Network;
 
 namespace XiuXian.EditorTools
 {
     /// <summary>在隔离视图中验证战斗表现；不创建战斗请求，不读写玩家数据。</summary>
-    public static class BattlePresentationValidation
+    public static partial class BattlePresentationValidation
     {
         private const BindingFlags Fields = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
         private static readonly FieldInfo InstanceField = typeof(BattleView).GetField("_instance",
@@ -61,12 +62,26 @@ namespace XiuXian.EditorTools
                 Seed(view, dead, true, 0, 50);
 
                 VerifyInkLayers(view, actor);
+                VerifyAttackAnimationSelection(view, actor);
+                VerifyAttackAnimationSelection(view, first);
+                VerifyPoseContinuity(view, actor);
+                VerifyPoseContinuity(view, first);
+                VerifyCharacterCastTurning(view, actor, first, second);
+                VerifyAttackLabels(view, actor, first);
                 VerifyControlState(view, actor);
+                VerifyServerEventAlignment(view, actor);
                 VerifyLowHealth(view, first);
                 VerifyTargets(view, actor, first, second, dead);
+                VerifySkillReadability(view, actor, second);
+                VerifyDetailedFeedback(view, actor, second);
+                VerifyRestrainedHitMotion(view, actor);
+                VerifySpellMotions(view, actor, first, second);
+                VerifyMotionPacing(view, actor, first);
+                VerifyEffectsOnlySkills(view);
                 VerifyTargetCancellation(view, actor, first, second);
                 VerifyLethalDamage(view, actor, second);
-                return "PASS: camera-facing ink sprites use independent control/hit/cast layers with no 3D model or Animator; flight stays within its own formation slot; prebuilt stun stars start hidden, reuse instances and hide on recovery; stun transitions preserve the scheduled release/end times of an in-flight cast; 3/1208 HP retains at least 2 screen pixels with exact HP text; target_dead preserves actor HP 671 and remaining AOE targets; lethal damage stops casting immediately; single/AOE targets deduplicate and exclude dead units. Isolated objects and original view/network handlers restored.";
+                VerifyImportedVampireMotions(view, actor);
+                return "PASS: fixed combat pace is independent of animation length; healing and status-only skills preserve idle/attack poses and use effect feedback only; offensive motion selection, full clips, pose continuity, hit restraint, cancellation, projectiles, death/revival and removed decorative buttons pass. Original view/network handlers restored.";
             }
             finally
             {
@@ -126,20 +141,25 @@ namespace XiuXian.EditorTools
             foreach (var unit in Read<IDictionary>(view, "_unitVisuals").Values)
             {
                 var body = Read<Transform>(unit, "Body");
-                var sprite = Read<SpriteRenderer>(unit, "Illustration");
+                var renderer = Read<Renderer>(unit, "Renderer");
                 var motion = Read<Transform>(unit, "Sphere");
                 var cast = Read<Transform>(unit, "CastRoot");
                 var hit = Read<Transform>(unit, "ReactionRoot");
                 var control = Read<Transform>(unit, "ControlRoot");
-                Check(sprite != null && sprite.sprite != null && sprite.transform == body,
-                    "Every actual battle unit must have a visible imported ink foreground.");
+                Check(renderer is SkinnedMeshRenderer || renderer is MeshRenderer,
+                    "Each battle unit must use an available 3D model renderer.");
                 Check(body.parent == cast && cast.parent == hit && hit.parent == control && control.parent == motion,
-                    "Flight, control, hit reaction and casting must have independent transform ownership.");
-                Check(motion.GetComponentsInChildren<Animator>(true).Length == 0 &&
-                    motion.GetComponentsInChildren<SkinnedMeshRenderer>(true).Length == 0,
-                    "The ink battle must not instantiate the old 3D model or Animator.");
-                Check(Vector3.Dot(body.forward, camera.transform.forward) > .999f,
-                    "Ink sprites must face the battle camera; no Y-axis attack facing is allowed.");
+                    "Control, hit reaction and casting must have independent transform ownership.");
+                Check(renderer.bounds.size.y > 0f, "A 3D battle model must have nonempty bounds.");
+                foreach (var material in renderer.sharedMaterials)
+                    Check(material != null && material.mainTexture != null && !material.IsKeywordEnabled("_EMISSION"),
+                        "Battle model materials must have visible textures without white emission.");
+                var facing = body.Find("ModelFacing");
+                Check(facing != null && Quaternion.Angle(facing.localRotation, Quaternion.Euler(0f,
+                    Read<bool>(unit, "IsDefender") ? 180f : 0f, 0f)) < .1f,
+                    "Allies must face away from the camera and enemies must face the ally formation.");
+                Check(Read<UnityEngine.Playables.PlayableGraph>(unit, "AttackGraph").IsValid(),
+                    "The 3D model must have an attack animation playable.");
             }
             var actorUnit = Unit(view, actor);
             float time = Read<float>(view, "_presentationTime");
@@ -155,6 +175,178 @@ namespace XiuXian.EditorTools
                 }
             }
             finally { Write(view, "_presentationTime", time); }
+        }
+
+        private static void VerifyAttackAnimationSelection(BattleView view, string actor)
+        {
+            var unit = Unit(view, actor);
+            var clip = Read<UnityEngine.Animations.AnimationClipPlayable>(unit, "AttackClip");
+            var mixer = Read<UnityEngine.Animations.AnimationMixerPlayable>(unit, "AttackMixer");
+            var output = Read<UnityEngine.Animations.AnimationPlayableOutput>(unit, "AttackOutput");
+            float time = Read<float>(view, "_presentationTime");
+            float clipDuration = Read<float>(unit, "AttackClipDuration");
+            Check(clip.IsValid(), "The main character needs a valid battle animation.");
+            try
+            {
+                foreach (bool basic in new[] { true, false })
+                foreach (float duration in new[] { 1f, .12f })
+                {
+                    Invoke(view, "StopCharacterAttack", unit);
+                    Write(view, "_presentationTime", time);
+                    Write(unit, "IsBasicAttack", basic);
+                    Invoke(view, "PlayCharacterAttack", unit, duration * .25f, time + duration);
+                    clip = Read<UnityEngine.Animations.AnimationClipPlayable>(unit, "AttackClip");
+                    clipDuration = Read<float>(unit, "AttackClipDuration");
+                    Check(output.GetSourcePlayable().GetHandle().Equals(mixer.GetHandle()) &&
+                        mixer.GetInput(1).GetHandle().Equals(clip.GetHandle()),
+                        "Attack and skill must blend the character's own skeleton animation with idle.");
+                    Check(Read<bool>(unit, "IsBasicAttack") == basic, "Attack type must survive motion setup.");
+                    double previous = -1;
+                    foreach (float progress in new[] { 0f, .25f, .5f, .75f, .99f, 1f })
+                    {
+                        Write(view, "_presentationTime", time + duration * progress);
+                        Invoke(view, "UpdateCharacterAnimations");
+                        double current = clip.GetTime();
+                        Check(current >= previous && current <= clipDuration + .002,
+                            "Every attack must advance through the full clip, including the strike and follow-through.");
+                        if (progress == .25f)
+                            Check(Math.Abs(current - clipDuration * Read<float>(unit, "AttackClipReleaseNormalized")) < .002,
+                                "The authored strike frame must coincide with projectile release, regardless of attack speed.");
+                        if (progress == 0f || progress == 1f)
+                            Check(Math.Abs(current - clipDuration * progress) < .002, "Both clip endpoints must play.");
+                        previous = current;
+                    }
+                    Invoke(view, "FinishCharacterAttack", unit);
+                    Write(view, "_presentationTime", time + duration + .07f);
+                    Invoke(view, "UpdateCharacterAnimations");
+                    Check(Math.Abs(clip.GetTime() - clipDuration) < .002 &&
+                        mixer.GetInputWeight(1) > .1f && mixer.GetInputWeight(1) < .9f,
+                        "Recovery must blend the final pose to idle, without playing the clip backwards.");
+                    Write(view, "_presentationTime", time + duration + .2f);
+                    Invoke(view, "UpdateCharacterAnimations");
+                    Check(!Read<bool>(unit, "AttackPlaying") && mixer.GetInputWeight(1) == 0f,
+                        "A finished attack must return to idle.");
+                }
+
+                Write(view, "_presentationTime", time);
+                Invoke(view, "PlayCharacterAttack", unit, .2f, time + 1f);
+                clip = Read<UnityEngine.Animations.AnimationClipPlayable>(unit, "AttackClip");
+                Write(view, "_presentationTime", time + .4f);
+                Invoke(view, "UpdateCharacterAnimations");
+                var bones = Read<Array>(unit, "CastBones");
+                var rotations = new List<Quaternion>();
+                foreach (var pose in bones) rotations.Add(Read<Transform>(pose, "Bone").localRotation);
+                Invoke(view, "UpdateCharacterAnimations");
+                for (int i = 0; i < bones.Length; i++)
+                    Check(Quaternion.Angle(rotations[i], Read<Transform>(bones.GetValue(i), "Bone").localRotation) < .1f,
+                        "Skill offsets must not accumulate over the sampled animation.");
+                double cancelledAt = clip.GetTime();
+                Invoke(view, "FinishCharacterAttack", unit);
+                Write(view, "_presentationTime", time + .47f);
+                Invoke(view, "UpdateCharacterAnimations");
+                Check(Math.Abs(clip.GetTime() - cancelledAt) < .002 && mixer.GetInputWeight(1) < .9f,
+                    "An interrupted attack must fade from its current frame, not jump to the clip end.");
+            }
+            finally
+            {
+                Invoke(view, "StopCharacterAttack", unit);
+                Write(view, "_presentationTime", time);
+            }
+        }
+
+        private static void VerifyCharacterCastTurning(BattleView view, string actor, string left, string center)
+        {
+            var unit = Unit(view, actor);
+            var facing = Read<Transform>(unit, "ModelFacing");
+            var pivot = facing.localPosition;
+            var home = Read<Vector3>(unit, "Home");
+            var bones = Read<Array>(unit, "CastBones");
+            Check(bones.Length == 5, "The current model needs chest and arm bones for its cast pose.");
+            float time = Read<float>(view, "_presentationTime");
+            var aim = typeof(BattleView).GetMethod("AimCharacterAttack", BindingFlags.Static | BindingFlags.NonPublic);
+            try
+            {
+                foreach (string id in new[] { left, center, actor })
+                {
+                    var targets = Invoke(view, "CollectActionTargets", new BattleEvent { ActorId = actor, TargetId = id });
+                    aim.Invoke(null, new[] { unit, targets });
+                    float yaw = Read<float>(unit, "AttackTargetYaw");
+                    Check(id == left ? yaw < -1f : Mathf.Abs(yaw) < .1f,
+                        "Cast facing must aim at the selected formation slot; self healing retains the resting facing.");
+                }
+                foreach (bool basic in new[] { true, false })
+                {
+                    Invoke(view, "StopCharacterAttack", unit);
+                    Write(view, "_presentationTime", time);
+                    Write(unit, "IsBasicAttack", basic);
+                    Invoke(view, "PlayCharacterAttack", unit, .2f, time + .6f);
+                    Write(view, "_presentationTime", time + .13f);
+                    Invoke(view, "UpdateCharacterAnimations");
+                    float turn = Quaternion.Angle(Quaternion.identity, facing.localRotation);
+                    Check(turn <= 4.1f, "Authored attacks must keep the extra facing accent small.");
+                    if (!basic)
+                    {
+                        foreach (var pose in bones)
+                        {
+                            var bone = Read<Transform>(pose, "Bone");
+                            float angle = Quaternion.Angle(bone.localRotation, Read<Quaternion>(pose, "Rest"));
+                            if (bone.name == "mixamorig:Spine2") Check(angle > 3f, "Skills must animate the chest.");
+                            if (bone.name == "mixamorig:RightArm" || bone.name == "mixamorig:LeftArm")
+                                Check(angle > 15f, "Skills must animate both upper arms.");
+                        }
+                    }
+                    Check(facing.localPosition == pivot && Read<Vector3>(unit, "Home") == home,
+                        "Turning must pivot in place, without moving the formation slot.");
+                    Write(view, "_presentationTime", time + .2f);
+                    Invoke(view, "UpdateCharacterAnimations");
+                    Check(Mathf.Abs(Mathf.DeltaAngle(Read<float>(unit, "FacingYaw"),
+                        Read<float>(unit, "AttackTargetYaw"))) < .1f,
+                        "The character must face the target at the projectile release time.");
+                }
+
+                // 在半转身状态接续极短动作，首帧不能瞬间跳回默认角度。
+                Write(view, "_presentationTime", time + .13f);
+                Invoke(view, "UpdateCharacterAnimations");
+                var previous = facing.localRotation;
+                Invoke(view, "PlayCharacterAttack", unit, .02f, time + .29f);
+                Invoke(view, "UpdateCharacterAnimations");
+                Check(Quaternion.Angle(previous, facing.localRotation) < .1f,
+                    "Rapid chained casts must inherit the previous visible facing.");
+                Write(view, "_presentationTime", time + .24f);
+                Invoke(view, "UpdateCharacterAnimations");
+                previous = facing.localRotation;
+                Invoke(view, "FinishCharacterAttack", unit);
+                Invoke(view, "UpdateCharacterAnimations");
+                Check(Quaternion.Angle(previous, facing.localRotation) < .1f,
+                    "Cancellation must begin recovery from the current pose without a snap.");
+                Write(view, "_presentationTime", time + .5f);
+                Invoke(view, "UpdateCharacterAnimations");
+                Check(Quaternion.Angle(Quaternion.identity, facing.localRotation) < .1f &&
+                    !Read<bool>(unit, "AttackPlaying"), "A cancelled cast must recover its resting facing.");
+                Invoke(view, "StopCharacterAttack", unit);
+                foreach (var pose in bones)
+                    Check(Quaternion.Angle(Read<Transform>(pose, "Bone").localRotation,
+                        Read<Quaternion>(pose, "Rest")) < .1f, "Stopping must clear all procedural bone offsets.");
+            }
+            finally
+            {
+                Invoke(view, "StopCharacterAttack", unit);
+                Write(view, "_presentationTime", time);
+            }
+        }
+
+        private static void VerifyAttackLabels(BattleView view, string actor, string target)
+        {
+            Invoke(view, "RecordReferenceEvent", new BattleEvent { Type = BattleEventType.SkillUsed,
+                ActorId = actor, TargetId = target, SkillId = "basic-test", BasicAttack = true });
+            var log = Read<Queue<string>>(view, "_referenceLog");
+            Check(string.Join("|", log).Contains("普攻"), "Basic attacks must be labelled as basic attacks.");
+            Invoke(view, "RecordReferenceEvent", new BattleEvent { Type = BattleEventType.SkillUsed,
+                ActorId = actor, TargetId = target, SkillId = "skill-test", BasicAttack = false });
+            Check(string.Join("|", log).Contains("技能"), "Skills must be labelled separately.");
+            Check(Array.TrueForAll(view.GetComponentsInChildren<UnityEngine.UI.Button>(true),
+                button => !button.name.StartsWith("SkillSlot", StringComparison.Ordinal)),
+                "Automatic battle must not show decorative skill buttons with no casting or cooldown action.");
         }
 
         private static void VerifyControlState(BattleView view, string actor)
@@ -217,6 +409,51 @@ namespace XiuXian.EditorTools
             Check(!Read<bool>(unit, "AttackPlaying"), "The isolated control test must finish its attack before other regressions.");
         }
 
+        private static void VerifyServerEventAlignment(BattleView view, string actor)
+        {
+            // 回合 DOT 在行动开始时结算，携带当前 action 与原技能 ID，但不是这次攻击的命中。
+            Invoke(view, "RecordTimelineMarker", new BattleEvent { Type = BattleEventType.ActionStarted,
+                Action = 990, Tick = 10, ActorId = actor });
+            Invoke(view, "RecordTimelineMarker", new BattleEvent { Type = BattleEventType.Damage,
+                Action = 990, Tick = 10, ActorId = "source", TargetId = actor,
+                SkillId = "dot-skill", StatusInstanceId = 101 });
+            Invoke(view, "RecordTimelineMarker", new BattleEvent { Type = BattleEventType.SkillUsed,
+                Action = 990, Tick = 10, ActorId = actor, StartTick = 10, ImpactTick = 12, EndTick = 14 });
+            Invoke(view, "RecordTimelineMarker", new BattleEvent { Type = BattleEventType.Damage,
+                Action = 990, Tick = 12, ActorId = actor, SkillId = "attack" });
+            var planner = Read<BattleTimelinePlanner>(view, "_timelinePlanner");
+            Check(planner.TryGetActionWindow(990, out var window) && window.ImpactTick == 12,
+                "Periodic damage must not replace the attack impact tick.");
+
+            var unit = Unit(view, actor);
+            Invoke(view, "DispatchEvent", new BattleEvent { Type = BattleEventType.StatusApplied,
+                TargetId = actor, StatusType = StatusType.Stun, StatusInstanceId = 201, StatusVersion = 1 });
+            Invoke(view, "DispatchEvent", new BattleEvent { Type = BattleEventType.StatusApplied,
+                TargetId = actor, StatusType = StatusType.Stun, StatusInstanceId = 201, StatusVersion = 2 });
+            Invoke(view, "DispatchEvent", new BattleEvent { Type = BattleEventType.StatusApplied,
+                TargetId = actor, StatusType = StatusType.Stun, StatusInstanceId = 202, StatusVersion = 1 });
+            Invoke(view, "DispatchEvent", new BattleEvent { Type = BattleEventType.StatusRemoved,
+                StatusInstanceId = 201, StatusVersion = 1 });
+            Check(Read<bool>(unit, "IsStunned"), "A stale removal must not remove a refreshed stun.");
+            Invoke(view, "DispatchEvent", new BattleEvent { Type = BattleEventType.StatusRemoved,
+                StatusInstanceId = 201, StatusVersion = 2 });
+            Check(Read<bool>(unit, "IsStunned"), "A second stun instance must remain active.");
+            Invoke(view, "DispatchEvent", new BattleEvent { Type = BattleEventType.StatusRemoved,
+                StatusInstanceId = 202, StatusVersion = 1 });
+            Check(!Read<bool>(unit, "IsStunned"), "The final stun removal must clear the visual.");
+            foreach (var kind in new[] { StatusType.Silence, StatusType.Dot, StatusType.Hot, StatusType.AttributeModifier })
+            {
+                ulong id = 300 + (ulong)kind;
+                Invoke(view, "DispatchEvent", new BattleEvent { Type = BattleEventType.StatusApplied,
+                    TargetId = actor, StatusType = kind, StatusInstanceId = id, StatusVersion = 1 });
+                var markers = Read<IDictionary>(view, "_statusMarkers");
+                Check(markers.Contains(id), "Status instance must create a persistent visual: " + kind);
+                Invoke(view, "DispatchEvent", new BattleEvent { Type = BattleEventType.StatusRemoved,
+                    StatusInstanceId = id, StatusVersion = 1 });
+                Check(!markers.Contains(id), "Removing a status must remove its visual: " + kind);
+            }
+        }
+
         private static void RequireControlStars(object unit, SpriteRenderer[] prepared, bool visible)
         {
             var current = Read<SpriteRenderer[]>(unit, "StunStars");
@@ -257,8 +494,8 @@ namespace XiuXian.EditorTools
                 Check(fill.gameObject.activeInHierarchy && pixels >= 1.99f,
                     "Living unit with 3/1208 HP must retain at least 2 screen pixels of fill; got " + pixels + ".");
                 var camera = Read<Camera>(view, "_battleCamera");
-                var sprite = Read<SpriteRenderer>(unit, "Illustration");
-                float headPixels = camera.WorldToScreenPoint(new Vector3(sprite.bounds.center.x, sprite.bounds.max.y, 0)).y;
+                var renderer = Read<Renderer>(unit, "Renderer");
+                float headPixels = camera.WorldToScreenPoint(new Vector3(renderer.bounds.center.x, renderer.bounds.max.y, 0)).y;
                 float fillBottomPixels = RectTransformUtility.WorldToScreenPoint(null, corners[0]).y;
                 Check(fillBottomPixels > headPixels,
                     "The health bar must project above the visible sprite, not down onto the character's body.");
@@ -304,6 +541,8 @@ namespace XiuXian.EditorTools
         {
             var unit = Unit(view, victim);
             Invoke(view, "PlayCharacterAttack", unit, .1f, Read<float>(view, "_presentationTime") + 1f);
+            var facingBeforeDeath = Read<Transform>(unit, "ModelFacing").localRotation;
+            var clipBeforeDeath = Read<UnityEngine.Animations.AnimationClipPlayable>(unit, "AttackClip").GetTime();
             Check(Read<bool>(unit, "AttackPlaying"), "Validation requires an active ink casting layer.");
             Invoke(view, "DispatchEvent", new BattleEvent
             {
@@ -313,10 +552,16 @@ namespace XiuXian.EditorTools
             // 不等待帧或受击协程：血量归零的同一次调用必须停止出手并开始死亡。
             Check(Read<bool>(unit, "DeathStarted") && !Read<bool>(unit, "AttackPlaying"),
                 "Lethal Damage must start death and stop attack before DispatchEvent returns.");
-            var sprite = Read<SpriteRenderer>(unit, "Illustration");
-            float deathAlpha = sprite.color.a;
+            var renderer = Read<Renderer>(unit, "Renderer");
+            Check(Quaternion.Angle(facingBeforeDeath, Read<Transform>(unit, "ModelFacing").localRotation) < .1f &&
+                Math.Abs(Read<UnityEngine.Animations.AnimationClipPlayable>(unit, "AttackClip").GetTime() - clipBeforeDeath) < .002,
+                "Death must preserve the current animation and facing instead of snapping to idle.");
+            foreach (var modelRenderer in Read<Renderer[]>(unit, "ModelRenderers"))
+                foreach (var material in modelRenderer.sharedMaterials)
+                    Check(material.shader.name == "XiuXian/Battle/CharacterFade", "Every model submesh must support actual death fading.");
+            bool rendererEnabled = renderer.enabled;
             var lateHit = (IEnumerator)Invoke(view, "FlashHit", unit);
-            Check(!lateHit.MoveNext() && Mathf.Approximately(sprite.color.a, deathAlpha),
+            Check(!lateHit.MoveNext() && renderer.enabled == rendererEnabled,
                 "A queued late hit reaction must not restore opacity or replay after death starts.");
             (lateHit as IDisposable)?.Dispose();
             Invoke(view, "RefreshReferenceHealth");

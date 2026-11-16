@@ -102,6 +102,9 @@ try {
     Assert-True (-not [XiuXian.Core.BattleStatusPresentationCatalog]::IsStunStatus('7')) 'Silence was incorrectly classified as stun.'
     Assert-True ([XiuXian.Core.BattleStatusPresentationCatalog]::SkillAppliesStun('907')) 'Referenced stun skill was not classified.'
     Assert-True (-not [XiuXian.Core.BattleStatusPresentationCatalog]::SkillAppliesStun('101')) 'Skill IDs must not be treated as status IDs.'
+    Assert-True ([int][XiuXian.Core.BattleStatusPresentationCatalog]::GetSkillEffects('907') -eq 5) 'Damage and stun must both survive export.'
+    Assert-True ([int][XiuXian.Core.BattleStatusPresentationCatalog]::GetSkillEffects('101') -eq 8) 'Silence must remain distinct from stun.'
+    Assert-True ([int][XiuXian.Core.BattleStatusPresentationCatalog]::GetSkillEffects('unknown') -eq 0) 'Unknown skills must not invent effects.'
     Assert-True (-not [XiuXian.Core.BattleStatusPresentationCatalog]::IsStunStatus('unknown')) 'Unknown IDs must remain unclassified.'
     Assert-True ([UnityEngine.Resources]::LoadCount -eq 1) 'Repeated events must not reload Resources.'
 
@@ -112,7 +115,7 @@ try {
     $changed = [XiuXian.EditorTools.BattleStatusPresentationCatalogBuilder]::BuildCatalogJson($statuses.Replace("101`t1", "101`t2"), $skills) | ConvertFrom-Json
     Assert-True ($changed.sourceFingerprint -ne $data.sourceFingerprint -and $changed.stunStatusIds.Count -eq 0 -and $changed.stunSkillIds.Count -eq 0) 'Changing the source must refresh both mappings and fingerprint.'
 
-    [UnityEngine.Resources]::Json = $json.Replace('"schemaVersion": 1', '"schemaVersion": 999')
+    [UnityEngine.Resources]::Json = $json.Replace(('"schemaVersion": ' + [XiuXian.Core.BattleStatusPresentationCatalog]::SchemaVersion), '"schemaVersion": 999')
     Reset-Catalog
     Assert-True (-not [XiuXian.Core.BattleStatusPresentationCatalog]::IsStunStatus('101')) 'Invalid exports must not classify control states.'
     Assert-True ([UnityEngine.Debug]::Errors.Count -gt 0) 'Invalid exports must emit an explicit error.'

@@ -112,6 +112,7 @@ namespace XiuXian.EditorTools
             var skills = ReadTable(skillSource, SkillTable, "CfgID", "Effects");
             var skillIds = new HashSet<int>();
             var stunSkillIds = new List<int>();
+            var skillEntries = new List<string>();
             foreach (var row in skills)
             {
                 int id = PositiveInt(row[0], SkillTable + " CfgID");
@@ -125,24 +126,31 @@ namespace XiuXian.EditorTools
                 if (parsed?.effects == null || parsed.effects.Length == 0)
                     throw new InvalidDataException("Missing effects for skill " + id);
                 bool appliesStun = false;
+                int effectFlags = 0;
                 foreach (var effect in parsed.effects)
                 {
                     if (effect == null) throw new InvalidDataException("Null effect for skill " + id);
                     switch (effect.typ)
                     {
                         case "battle_damage":
+                            effectFlags |= (int)BattleStatusPresentationCatalog.SkillEffects.Damage;
+                            break;
                         case "battle_heal":
+                            effectFlags |= (int)BattleStatusPresentationCatalog.SkillEffects.Heal;
                             break;
                         case "battle_status":
                             if (!statusKinds.TryGetValue(effect.id, out int kind))
                                 throw new InvalidDataException("Skill " + id + " references missing status " + effect.id);
                             appliesStun |= kind == StunKind;
+                            effectFlags |= 1 << (kind + 1);
                             break;
                         default:
                             throw new InvalidDataException("Unknown effect type for skill " + id + ": " + effect.typ);
                     }
                 }
                 if (appliesStun) stunSkillIds.Add(id);
+                skillEntries.Add("    {\"id\": " + id.ToString(CultureInfo.InvariantCulture) +
+                    ", \"effects\": " + effectFlags.ToString(CultureInfo.InvariantCulture) + "}");
             }
             stunStatusIds.Sort();
             stunSkillIds.Sort();
@@ -159,7 +167,8 @@ namespace XiuXian.EditorTools
                 "  \"statusCount\": " + statusKinds.Count + ",\n" +
                 "  \"skillCount\": " + skillIds.Count + ",\n" +
                 "  \"stunStatusIds\": [" + JoinIds(stunStatusIds) + "],\n" +
-                "  \"stunSkillIds\": [" + JoinIds(stunSkillIds) + "]\n}\n";
+                "  \"stunSkillIds\": [" + JoinIds(stunSkillIds) + "],\n" +
+                "  \"skills\": [\n" + string.Join(",\n", skillEntries) + "\n  ]\n}\n";
         }
 
         private static string JoinIds(List<int> values)

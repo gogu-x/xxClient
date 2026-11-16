@@ -2,6 +2,7 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.Events;
 using UnityEngine.UI;
+using XiuXian.Network;
 using Q = XiuXian.Core.QuietInkUI;
 
 namespace XiuXian.Core
@@ -25,26 +26,30 @@ namespace XiuXian.Core
         public void OpenWithClose(Feature feature, UnityAction closed)
         {
             current = feature; category = 0; onClose = closed; Rebuild();
+            if (feature == Feature.Activity || feature == Feature.Welfare) OpenActivities();
         }
         public void Close()
         {
+            StopActivities();
             SaveCultivation();
             if (page != null) page.SetActive(false);
             var callback = onClose; onClose = null; callback?.Invoke();
         }
         private void OnDisable()
         {
+            StopActivities();
             SaveCultivation();
             // A top-level screen change must not reopen the previous service overlay.
             if (page != null) page.SetActive(false);
             onClose = null;
         }
-        private void ChangeFeature(Feature feature) { current = feature; category = 0; Rebuild(); }
+        private void ChangeFeature(Feature feature) { StopActivities(); current = feature; category = 0; Rebuild(); if (feature == Feature.Activity || feature == Feature.Welfare) OpenActivities(); }
         private void Rebuild()
         {
             if (page != null) { page.SetActive(false); Destroy(page); }
             string[] titles = { "修炼", "背包", "仙途指引", "宗门", "活动", "福利", "更多", "道侣", "排行", "洞府", "设置" };
-            var d = Q.Page(transform, "FeatureV4_" + current, titles[(int)current], Close, out page);
+            bool activityPage = current == Feature.Activity || current == Feature.Welfare;
+            var d = Q.Page(transform, "FeatureV4_" + current, titles[(int)current], Close, out page, "bg-paper", !activityPage);
             switch (current)
             {
                 case Feature.Cultivation: Cultivation(d); break;
@@ -143,17 +148,11 @@ namespace XiuXian.Core
         }
         private void Activity(Transform d)
         {
-            Tabs(d, new[] { "限时", "日常", "全部" });
-            Illustration(d, "activity", 340, 480, 261, 261);
-            Caption(d, "暂无开放活动", 825);
-            Q.Text(d, "ActivityEmpty", "活动日程、参与条件与奖励尚未接入。", 130, 925, 681, 100, 28, Q.Muted);
+            BuildActivities(d);
         }
         private void Welfare(Transform d)
         {
-            Illustration(d, "welfare", 310, 355, 321, 321);
-            Caption(d, "福利尚未开放", 755);
-            Q.Text(d, "WelfareEmpty", "领取条件与奖励内容尚未接入\n暂无可领取的福利", 145, 850, 651, 110, 28, Q.Muted);
-            Q.Button(d, "Claim", "暂无可领取内容", 230, 1080, 481, 96, null, "button_disabled");
+            BuildActivities(d);
         }
         private void More(Transform d)
         {

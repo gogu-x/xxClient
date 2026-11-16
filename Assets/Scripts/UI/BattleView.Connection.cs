@@ -48,6 +48,7 @@ namespace XiuXian.Core
             _reactionQueues.Clear();
             _reactionActive.Clear();
             ClearTransientEffects();
+            ClearSkillCues();
 
             foreach (var visual in _unitVisuals.Values)
             {
@@ -61,7 +62,7 @@ namespace XiuXian.Core
                 }
                 // 保留待机图和飞行更新，避免网络中断时冻结在出手/受击姿势。
                 FinishCharacterAttack(visual);
-                SetRendererColor(visual.Renderer, visual.BaseColor);
+                SetUnitColor(visual, visual.BaseColor);
                 if (visual.ReactionRoot != null)
                 {
                     visual.ReactionRoot.localPosition = Vector3.zero;

@@ -46,14 +46,15 @@ namespace XiuXian.EditorTools
             {
                 importer.alphaIsTransparency = true;
                 importer.textureCompression = TextureImporterCompression.Uncompressed;
-                importer.mipmapEnabled = true;
+                // NPOT sprites with mipmaps fall back to RGBA32, even with an ASTC override.
+                importer.mipmapEnabled = EditorUserBuildSettings.activeBuildTarget != BuildTarget.WebGL;
                 importer.filterMode = UnityEngine.FilterMode.Trilinear;
             }
             if (normalizedPath.Contains("Assets/Art/Resources/UI/SoulJade/DesignElements/"))
             {
                 importer.textureCompression = TextureImporterCompression.Uncompressed;
-                // Detailed transparent artwork is displayed much smaller than its source.
-                importer.mipmapEnabled = true;
+                // Keep desktop mipmaps; WebGL needs NPOT sprites to stay GPU-compressed.
+                importer.mipmapEnabled = EditorUserBuildSettings.activeBuildTarget != BuildTarget.WebGL;
                 importer.filterMode = UnityEngine.FilterMode.Trilinear;
             }
         }

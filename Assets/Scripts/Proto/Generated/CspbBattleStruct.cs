@@ -31,7 +31,7 @@ public static partial class CspbBattleStructReflection {
           "chgEIAEoBRIUCgxicmVha3Rocm91Z2gYBSABKAUSGgoGc2tpbGxzGAYgAygL",
           "MgouUm9sZVNraWxsEhoKBmVxdWlwcxgHIAMoCzIKLlJvbGVFcXVpcBIiChpz",
           "b3VsX2phZGVfZWZmZWN0X2FmZml4X2lkcxgJIAMoBRIkCgxncm93dGhfYm9u",
-          "dXMYCCABKAsyDi5Hcm93dGhCb251c2VzItwDCgtCYXR0bGVFdmVudBIQCghz",
+          "dXMYCCABKAsyDi5Hcm93dGhCb251c2VzIqwECgtCYXR0bGVFdmVudBIQCghz",
           "ZXF1ZW5jZRgBIAEoBBIOCgZhY3Rpb24YAiABKAQSDAoEdGljaxgDIAEoAxIe",
           "CgR0eXBlGAQgASgOMhAuQmF0dGxlRXZlbnRUeXBlEhAKCGFjdG9yX2lkGAUg",
           "ASgJEhEKCXRhcmdldF9pZBgGIAEoCRIQCghza2lsbF9pZBgHIAEoCRIRCglz",
@@ -42,59 +42,62 @@ public static partial class CspbBattleStructReflection {
           "EiAKC3N0YXR1c190eXBlGBIgASgOMgsuU3RhdHVzVHlwZRIQCghjcml0aWNh",
           "bBgTIAEoCBIUCgxiYXNpY19hdHRhY2sYFCABKAgSIgoGcmVhc29uGBUgASgO",
           "MhIuQmF0dGxlRXZlbnRSZWFzb24SHwoHb3V0Y29tZRgWIAEoDjIOLkJhdHRs",
-          "ZU91dGNvbWUibQoQQmF0dGxlVW5pdFJlc3VsdBITCgtpbnN0YW5jZV9pZBgB",
-          "IAEoCRIZCgR0ZWFtGAIgASgOMgsuQmF0dGxlVGVhbRIKCgJocBgDIAEoAxIO",
-          "CgZtYXhfaHAYBCABKAMSDQoFYWxpdmUYBSABKAgibgoQQmF0dGxlQ3JlYXRl",
-          "ZE50ZhIRCgliYXR0bGVfaWQYASABKAkSCwoDdWlkGAIgASgEEhgKEHRpY2tf",
-          "ZHVyYXRpb25fbXMYAyABKAUSIAoFdW5pdHMYBCADKAsyES5CYXR0bGVVbml0",
-          "UmVzdWx0Ik4KD0JhdHRsZUFjdGlvbk50ZhIRCgliYXR0bGVfaWQYASABKAkS",
-          "CwoDdWlkGAIgASgEEhsKBWV2ZW50GAMgASgLMgwuQmF0dGxlRXZlbnQiqgEK",
-          "EUJhdHRsZUZpbmlzaGVkTnRmEhEKCWJhdHRsZV9pZBgBIAEoCRILCgN1aWQY",
-          "AiABKAQSHwoHb3V0Y29tZRgDIAEoDjIOLkJhdHRsZU91dGNvbWUSIAoFdW5p",
-          "dHMYBCADKAsyES5CYXR0bGVVbml0UmVzdWx0EhAKCGNoZWNrc3VtGAUgASgJ",
-          "EiAKC2JhdHRsZV90eXBlGAYgASgOMgsuQmF0dGxlVHlwZSI6ChhCYXR0bGVS",
-          "ZXN1bHRDb25maXJtZWROdGYSEQoJYmF0dGxlX2lkGAEgASgJEgsKA3VpZBgC",
-          "IAEoBCqYAQoKQmF0dGxlVHlwZRIbChdCQVRUTEVfVFlQRV9VTlNQRUNJRklF",
-          "RBAAEhUKEUJBVFRMRV9UWVBFX1RPV0VSEAESEwoPQkFUVExFX1RZUEVfUFZQ",
-          "EAISFAoQQkFUVExFX1RZUEVfQk9TUxADEhUKEUJBVFRMRV9UWVBFX1NUT1JZ",
-          "EAQSFAoQQkFUVExFX1RZUEVfVEVTVBAFKl0KCkJhdHRsZVRlYW0SGwoXQkFU",
-          "VExFX1RFQU1fVU5TUEVDSUZJRUQQABIYChRCQVRUTEVfVEVBTV9BVFRBQ0tF",
-          "UhABEhgKFEJBVFRMRV9URUFNX0RFRkVOREVSEAIqigEKDUJhdHRsZU91dGNv",
-          "bWUSHgoaQkFUVExFX09VVENPTUVfVU5TUEVDSUZJRUQQABIfChtCQVRUTEVf",
-          "T1VUQ09NRV9BVFRBQ0tFUl9XSU4QARIfChtCQVRUTEVfT1VUQ09NRV9ERUZF",
-          "TkRFUl9XSU4QAhIXChNCQVRUTEVfT1VUQ09NRV9EUkFXEAMqmAEKClRhcmdl",
-          "dFJ1bGUSGwoXVEFSR0VUX1JVTEVfVU5TUEVDSUZJRUQQABIcChhUQVJHRVRf",
-          "UlVMRV9FTkVNWV9TSU5HTEUQARIZChVUQVJHRVRfUlVMRV9FTkVNWV9BTEwQ",
-          "AhIeChpUQVJHRVRfUlVMRV9BTExZX0xPV0VTVF9IUBADEhQKEFRBUkdFVF9S",
-          "VUxFX1NFTEYQBCqpAQoKRWZmZWN0VHlwZRIbChdFRkZFQ1RfVFlQRV9VTlNQ",
-          "RUNJRklFRBAAEhYKEkVGRkVDVF9UWVBFX0RBTUFHRRABEhQKEEVGRkVDVF9U",
-          "WVBFX0hFQUwQAhIcChhFRkZFQ1RfVFlQRV9BUFBMWV9TVEFUVVMQAxIZChVF",
-          "RkZFQ1RfVFlQRV9JQ0VfQlVSU1QQBBIXChNFRkZFQ1RfVFlQRV9USFVOREVS",
-          "EAUqpgEKClN0YXR1c1R5cGUSGwoXU1RBVFVTX1RZUEVfVU5TUEVDSUZJRUQQ",
-          "ABIUChBTVEFUVVNfVFlQRV9TVFVOEAESFwoTU1RBVFVTX1RZUEVfU0lMRU5D",
-          "RRACEhMKD1NUQVRVU19UWVBFX0RPVBADEhMKD1NUQVRVU19UWVBFX0hPVBAE",
-          "EiIKHlNUQVRVU19UWVBFX0FUVFJJQlVURV9NT0RJRklFUhAFKvICCg9CYXR0",
-          "bGVFdmVudFR5cGUSIQodQkFUVExFX0VWRU5UX1RZUEVfVU5TUEVDSUZJRUQQ",
-          "ABIkCiBCQVRUTEVfRVZFTlRfVFlQRV9BQ1RJT05fU1RBUlRFRBABEiAKHEJB",
-          "VFRMRV9FVkVOVF9UWVBFX1NLSUxMX1VTRUQQAhIcChhCQVRUTEVfRVZFTlRf",
-          "VFlQRV9EQU1BR0UQAxIaChZCQVRUTEVfRVZFTlRfVFlQRV9IRUFMEAQSJAog",
-          "QkFUVExFX0VWRU5UX1RZUEVfU1RBVFVTX0FQUExJRUQQBRIkCiBCQVRUTEVf",
-          "RVZFTlRfVFlQRV9BQ1RJT05fU0tJUFBFRBAGEiIKHkJBVFRMRV9FVkVOVF9U",
-          "WVBFX0FDVElPTl9FTkRFRBAHEiIKHkJBVFRMRV9FVkVOVF9UWVBFX0JBVFRM",
-          "RV9FTkRFRBAIEiYKIkJBVFRMRV9FVkVOVF9UWVBFX0FDVElPTl9DQU5DRUxM",
-          "RUQQCSrIAQoRQmF0dGxlRXZlbnRSZWFzb24SIwofQkFUVExFX0VWRU5UX1JF",
-          "QVNPTl9VTlNQRUNJRklFRBAAEiIKHkJBVFRMRV9FVkVOVF9SRUFTT05fQUNU",
-          "T1JfREVBRBABEh8KG0JBVFRMRV9FVkVOVF9SRUFTT05fU1RVTk5FRBACEiMK",
-          "H0JBVFRMRV9FVkVOVF9SRUFTT05fVEFSR0VUX0RFQUQQAxIkCiBCQVRUTEVf",
-          "RVZFTlRfUkVBU09OX0VGRkVDVF9FUlJPUhAEQipaKGdpdGh1Yi5jb20vZ29n",
-          "dS14L2dvZ3MvcGIvY3NwYi9wYl9iYXR0bGViBnByb3RvMw=="));
+          "ZU91dGNvbWUSGgoSc3RhdHVzX2luc3RhbmNlX2lkGBcgASgEEhoKEnN0YXR1",
+          "c19leHBpcmVfdGljaxgYIAEoAxIWCg5zdGF0dXNfdmVyc2lvbhgZIAEoBCJt",
+          "ChBCYXR0bGVVbml0UmVzdWx0EhMKC2luc3RhbmNlX2lkGAEgASgJEhkKBHRl",
+          "YW0YAiABKA4yCy5CYXR0bGVUZWFtEgoKAmhwGAMgASgDEg4KBm1heF9ocBgE",
+          "IAEoAxINCgVhbGl2ZRgFIAEoCCJuChBCYXR0bGVDcmVhdGVkTnRmEhEKCWJh",
+          "dHRsZV9pZBgBIAEoCRILCgN1aWQYAiABKAQSGAoQdGlja19kdXJhdGlvbl9t",
+          "cxgDIAEoBRIgCgV1bml0cxgEIAMoCzIRLkJhdHRsZVVuaXRSZXN1bHQiTgoP",
+          "QmF0dGxlQWN0aW9uTnRmEhEKCWJhdHRsZV9pZBgBIAEoCRILCgN1aWQYAiAB",
+          "KAQSGwoFZXZlbnQYAyABKAsyDC5CYXR0bGVFdmVudCKqAQoRQmF0dGxlRmlu",
+          "aXNoZWROdGYSEQoJYmF0dGxlX2lkGAEgASgJEgsKA3VpZBgCIAEoBBIfCgdv",
+          "dXRjb21lGAMgASgOMg4uQmF0dGxlT3V0Y29tZRIgCgV1bml0cxgEIAMoCzIR",
+          "LkJhdHRsZVVuaXRSZXN1bHQSEAoIY2hlY2tzdW0YBSABKAkSIAoLYmF0dGxl",
+          "X3R5cGUYBiABKA4yCy5CYXR0bGVUeXBlIjoKGEJhdHRsZVJlc3VsdENvbmZp",
+          "cm1lZE50ZhIRCgliYXR0bGVfaWQYASABKAkSCwoDdWlkGAIgASgEKpgBCgpC",
+          "YXR0bGVUeXBlEhsKF0JBVFRMRV9UWVBFX1VOU1BFQ0lGSUVEEAASFQoRQkFU",
+          "VExFX1RZUEVfVE9XRVIQARITCg9CQVRUTEVfVFlQRV9QVlAQAhIUChBCQVRU",
+          "TEVfVFlQRV9CT1NTEAMSFQoRQkFUVExFX1RZUEVfU1RPUlkQBBIUChBCQVRU",
+          "TEVfVFlQRV9URVNUEAUqXQoKQmF0dGxlVGVhbRIbChdCQVRUTEVfVEVBTV9V",
+          "TlNQRUNJRklFRBAAEhgKFEJBVFRMRV9URUFNX0FUVEFDS0VSEAESGAoUQkFU",
+          "VExFX1RFQU1fREVGRU5ERVIQAiqKAQoNQmF0dGxlT3V0Y29tZRIeChpCQVRU",
+          "TEVfT1VUQ09NRV9VTlNQRUNJRklFRBAAEh8KG0JBVFRMRV9PVVRDT01FX0FU",
+          "VEFDS0VSX1dJThABEh8KG0JBVFRMRV9PVVRDT01FX0RFRkVOREVSX1dJThAC",
+          "EhcKE0JBVFRMRV9PVVRDT01FX0RSQVcQAyqYAQoKVGFyZ2V0UnVsZRIbChdU",
+          "QVJHRVRfUlVMRV9VTlNQRUNJRklFRBAAEhwKGFRBUkdFVF9SVUxFX0VORU1Z",
+          "X1NJTkdMRRABEhkKFVRBUkdFVF9SVUxFX0VORU1ZX0FMTBACEh4KGlRBUkdF",
+          "VF9SVUxFX0FMTFlfTE9XRVNUX0hQEAMSFAoQVEFSR0VUX1JVTEVfU0VMRhAE",
+          "KqkBCgpFZmZlY3RUeXBlEhsKF0VGRkVDVF9UWVBFX1VOU1BFQ0lGSUVEEAAS",
+          "FgoSRUZGRUNUX1RZUEVfREFNQUdFEAESFAoQRUZGRUNUX1RZUEVfSEVBTBAC",
+          "EhwKGEVGRkVDVF9UWVBFX0FQUExZX1NUQVRVUxADEhkKFUVGRkVDVF9UWVBF",
+          "X0lDRV9CVVJTVBAEEhcKE0VGRkVDVF9UWVBFX1RIVU5ERVIQBSqmAQoKU3Rh",
+          "dHVzVHlwZRIbChdTVEFUVVNfVFlQRV9VTlNQRUNJRklFRBAAEhQKEFNUQVRV",
+          "U19UWVBFX1NUVU4QARIXChNTVEFUVVNfVFlQRV9TSUxFTkNFEAISEwoPU1RB",
+          "VFVTX1RZUEVfRE9UEAMSEwoPU1RBVFVTX1RZUEVfSE9UEAQSIgoeU1RBVFVT",
+          "X1RZUEVfQVRUUklCVVRFX01PRElGSUVSEAUqmAMKD0JhdHRsZUV2ZW50VHlw",
+          "ZRIhCh1CQVRUTEVfRVZFTlRfVFlQRV9VTlNQRUNJRklFRBAAEiQKIEJBVFRM",
+          "RV9FVkVOVF9UWVBFX0FDVElPTl9TVEFSVEVEEAESIAocQkFUVExFX0VWRU5U",
+          "X1RZUEVfU0tJTExfVVNFRBACEhwKGEJBVFRMRV9FVkVOVF9UWVBFX0RBTUFH",
+          "RRADEhoKFkJBVFRMRV9FVkVOVF9UWVBFX0hFQUwQBBIkCiBCQVRUTEVfRVZF",
+          "TlRfVFlQRV9TVEFUVVNfQVBQTElFRBAFEiQKIEJBVFRMRV9FVkVOVF9UWVBF",
+          "X0FDVElPTl9TS0lQUEVEEAYSIgoeQkFUVExFX0VWRU5UX1RZUEVfQUNUSU9O",
+          "X0VOREVEEAcSIgoeQkFUVExFX0VWRU5UX1RZUEVfQkFUVExFX0VOREVEEAgS",
+          "JgoiQkFUVExFX0VWRU5UX1RZUEVfQUNUSU9OX0NBTkNFTExFRBAJEiQKIEJB",
+          "VFRMRV9FVkVOVF9UWVBFX1NUQVRVU19SRU1PVkVEEAoqyAEKEUJhdHRsZUV2",
+          "ZW50UmVhc29uEiMKH0JBVFRMRV9FVkVOVF9SRUFTT05fVU5TUEVDSUZJRUQQ",
+          "ABIiCh5CQVRUTEVfRVZFTlRfUkVBU09OX0FDVE9SX0RFQUQQARIfChtCQVRU",
+          "TEVfRVZFTlRfUkVBU09OX1NUVU5ORUQQAhIjCh9CQVRUTEVfRVZFTlRfUkVB",
+          "U09OX1RBUkdFVF9ERUFEEAMSJAogQkFUVExFX0VWRU5UX1JFQVNPTl9FRkZF",
+          "Q1RfRVJST1IQBEIqWihnaXRodWIuY29tL2dvZ3UteC9nb2dzL3BiL2NzcGIv",
+          "cGJfYmF0dGxlYgZwcm90bzM="));
     descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
         new pbr::FileDescriptor[] { global::CspbCommonGrowthReflection.Descriptor, },
         new pbr::GeneratedClrTypeInfo(new[] {typeof(global::BattleType), typeof(global::BattleTeam), typeof(global::BattleOutcome), typeof(global::TargetRule), typeof(global::EffectType), typeof(global::StatusType), typeof(global::BattleEventType), typeof(global::BattleEventReason), }, null, new pbr::GeneratedClrTypeInfo[] {
           new pbr::GeneratedClrTypeInfo(typeof(global::RoleSkill), global::RoleSkill.Parser, new[]{ "SkillConfigId", "Level" }, null, null, null, null),
           new pbr::GeneratedClrTypeInfo(typeof(global::RoleEquip), global::RoleEquip.Parser, new[]{ "EquipId", "EquipConfigId", "Level", "RefineLevel" }, null, null, null, null),
           new pbr::GeneratedClrTypeInfo(typeof(global::Role), global::Role.Parser, new[]{ "RoleId", "RoleConfigId", "Level", "Star", "Breakthrough", "Skills", "Equips", "SoulJadeEffectAffixIds", "GrowthBonus" }, null, null, null, null),
-          new pbr::GeneratedClrTypeInfo(typeof(global::BattleEvent), global::BattleEvent.Parser, new[]{ "Sequence", "Action", "Tick", "Type", "ActorId", "TargetId", "SkillId", "StatusId", "Amount", "HpBefore", "HpAfter", "TargetIds", "StartTick", "ImpactTick", "EndTick", "EffectType", "StatusType", "Critical", "BasicAttack", "Reason", "Outcome" }, null, null, null, null),
+          new pbr::GeneratedClrTypeInfo(typeof(global::BattleEvent), global::BattleEvent.Parser, new[]{ "Sequence", "Action", "Tick", "Type", "ActorId", "TargetId", "SkillId", "StatusId", "Amount", "HpBefore", "HpAfter", "TargetIds", "StartTick", "ImpactTick", "EndTick", "EffectType", "StatusType", "Critical", "BasicAttack", "Reason", "Outcome", "StatusInstanceId", "StatusExpireTick", "StatusVersion" }, null, null, null, null),
           new pbr::GeneratedClrTypeInfo(typeof(global::BattleUnitResult), global::BattleUnitResult.Parser, new[]{ "InstanceId", "Team", "Hp", "MaxHp", "Alive" }, null, null, null, null),
           new pbr::GeneratedClrTypeInfo(typeof(global::BattleCreatedNtf), global::BattleCreatedNtf.Parser, new[]{ "BattleId", "Uid", "TickDurationMs", "Units" }, null, null, null, null),
           new pbr::GeneratedClrTypeInfo(typeof(global::BattleActionNtf), global::BattleActionNtf.Parser, new[]{ "BattleId", "Uid", "Event" }, null, null, null, null),
@@ -107,95 +110,234 @@ public static partial class CspbBattleStructReflection {
 }
 #region Enums
 /// <summary>
-/// BattleType 表示创建战斗的业务类型。
+/// 创建战斗的业务类型
 /// </summary>
 public enum BattleType {
+  /// <summary>
+  /// 未指定
+  /// </summary>
   [pbr::OriginalName("BATTLE_TYPE_UNSPECIFIED")] Unspecified = 0,
+  /// <summary>
+  /// 爬塔战斗
+  /// </summary>
   [pbr::OriginalName("BATTLE_TYPE_TOWER")] Tower = 1,
+  /// <summary>
+  /// 玩家对战
+  /// </summary>
   [pbr::OriginalName("BATTLE_TYPE_PVP")] Pvp = 2,
+  /// <summary>
+  /// 首领战斗
+  /// </summary>
   [pbr::OriginalName("BATTLE_TYPE_BOSS")] Boss = 3,
+  /// <summary>
+  /// 剧情战斗
+  /// </summary>
   [pbr::OriginalName("BATTLE_TYPE_STORY")] Story = 4,
+  /// <summary>
+  /// 测试战斗
+  /// </summary>
   [pbr::OriginalName("BATTLE_TYPE_TEST")] Test = 5,
 }
 
 /// <summary>
-/// BattleTeam 表示单位所属阵营。
+/// 单位所属阵营
 /// </summary>
 public enum BattleTeam {
+  /// <summary>
+  /// 未指定
+  /// </summary>
   [pbr::OriginalName("BATTLE_TEAM_UNSPECIFIED")] Unspecified = 0,
+  /// <summary>
+  /// 进攻方
+  /// </summary>
   [pbr::OriginalName("BATTLE_TEAM_ATTACKER")] Attacker = 1,
+  /// <summary>
+  /// 防守方
+  /// </summary>
   [pbr::OriginalName("BATTLE_TEAM_DEFENDER")] Defender = 2,
 }
 
 /// <summary>
-/// BattleOutcome 表示战斗结算结果。
+/// 战斗结算结果
 /// </summary>
 public enum BattleOutcome {
+  /// <summary>
+  /// 未指定
+  /// </summary>
   [pbr::OriginalName("BATTLE_OUTCOME_UNSPECIFIED")] Unspecified = 0,
+  /// <summary>
+  /// 进攻方胜利
+  /// </summary>
   [pbr::OriginalName("BATTLE_OUTCOME_ATTACKER_WIN")] AttackerWin = 1,
+  /// <summary>
+  /// 防守方胜利
+  /// </summary>
   [pbr::OriginalName("BATTLE_OUTCOME_DEFENDER_WIN")] DefenderWin = 2,
+  /// <summary>
+  /// 平局
+  /// </summary>
   [pbr::OriginalName("BATTLE_OUTCOME_DRAW")] Draw = 3,
 }
 
 /// <summary>
-/// TargetRule 表示技能目标选择规则。
+/// 技能目标选择规则
 /// </summary>
 public enum TargetRule {
+  /// <summary>
+  /// 未指定
+  /// </summary>
   [pbr::OriginalName("TARGET_RULE_UNSPECIFIED")] Unspecified = 0,
+  /// <summary>
+  /// 敌方单体
+  /// </summary>
   [pbr::OriginalName("TARGET_RULE_ENEMY_SINGLE")] EnemySingle = 1,
+  /// <summary>
+  /// 敌方全体
+  /// </summary>
   [pbr::OriginalName("TARGET_RULE_ENEMY_ALL")] EnemyAll = 2,
+  /// <summary>
+  /// 生命值最低的友方单位
+  /// </summary>
   [pbr::OriginalName("TARGET_RULE_ALLY_LOWEST_HP")] AllyLowestHp = 3,
+  /// <summary>
+  /// 自身
+  /// </summary>
   [pbr::OriginalName("TARGET_RULE_SELF")] Self = 4,
 }
 
 /// <summary>
-/// EffectType 表示技能效果类型。
+/// 技能效果类型
 /// </summary>
 public enum EffectType {
+  /// <summary>
+  /// 未指定
+  /// </summary>
   [pbr::OriginalName("EFFECT_TYPE_UNSPECIFIED")] Unspecified = 0,
+  /// <summary>
+  /// 伤害
+  /// </summary>
   [pbr::OriginalName("EFFECT_TYPE_DAMAGE")] Damage = 1,
+  /// <summary>
+  /// 治疗
+  /// </summary>
   [pbr::OriginalName("EFFECT_TYPE_HEAL")] Heal = 2,
+  /// <summary>
+  /// 施加状态
+  /// </summary>
   [pbr::OriginalName("EFFECT_TYPE_APPLY_STATUS")] ApplyStatus = 3,
+  /// <summary>
+  /// 冰爆效果
+  /// </summary>
   [pbr::OriginalName("EFFECT_TYPE_ICE_BURST")] IceBurst = 4,
+  /// <summary>
+  /// 雷击效果
+  /// </summary>
   [pbr::OriginalName("EFFECT_TYPE_THUNDER")] Thunder = 5,
 }
 
 /// <summary>
-/// StatusType 表示状态类型。
+/// 状态类型
 /// </summary>
 public enum StatusType {
+  /// <summary>
+  /// 未指定
+  /// </summary>
   [pbr::OriginalName("STATUS_TYPE_UNSPECIFIED")] Unspecified = 0,
+  /// <summary>
+  /// 眩晕
+  /// </summary>
   [pbr::OriginalName("STATUS_TYPE_STUN")] Stun = 1,
+  /// <summary>
+  /// 沉默
+  /// </summary>
   [pbr::OriginalName("STATUS_TYPE_SILENCE")] Silence = 2,
+  /// <summary>
+  /// 持续伤害
+  /// </summary>
   [pbr::OriginalName("STATUS_TYPE_DOT")] Dot = 3,
+  /// <summary>
+  /// 持续治疗
+  /// </summary>
   [pbr::OriginalName("STATUS_TYPE_HOT")] Hot = 4,
+  /// <summary>
+  /// 属性修正
+  /// </summary>
   [pbr::OriginalName("STATUS_TYPE_ATTRIBUTE_MODIFIER")] AttributeModifier = 5,
 }
 
 /// <summary>
-/// BattleEventType 表示战斗事件类型。
+/// 战斗事件类型
 /// </summary>
 public enum BattleEventType {
+  /// <summary>
+  /// 未指定
+  /// </summary>
   [pbr::OriginalName("BATTLE_EVENT_TYPE_UNSPECIFIED")] Unspecified = 0,
+  /// <summary>
+  /// 行动开始
+  /// </summary>
   [pbr::OriginalName("BATTLE_EVENT_TYPE_ACTION_STARTED")] ActionStarted = 1,
+  /// <summary>
+  /// 使用技能
+  /// </summary>
   [pbr::OriginalName("BATTLE_EVENT_TYPE_SKILL_USED")] SkillUsed = 2,
+  /// <summary>
+  /// 伤害
+  /// </summary>
   [pbr::OriginalName("BATTLE_EVENT_TYPE_DAMAGE")] Damage = 3,
+  /// <summary>
+  /// 治疗
+  /// </summary>
   [pbr::OriginalName("BATTLE_EVENT_TYPE_HEAL")] Heal = 4,
+  /// <summary>
+  /// 状态已施加
+  /// </summary>
   [pbr::OriginalName("BATTLE_EVENT_TYPE_STATUS_APPLIED")] StatusApplied = 5,
+  /// <summary>
+  /// 行动跳过
+  /// </summary>
   [pbr::OriginalName("BATTLE_EVENT_TYPE_ACTION_SKIPPED")] ActionSkipped = 6,
+  /// <summary>
+  /// 行动结束
+  /// </summary>
   [pbr::OriginalName("BATTLE_EVENT_TYPE_ACTION_ENDED")] ActionEnded = 7,
+  /// <summary>
+  /// 战斗结束
+  /// </summary>
   [pbr::OriginalName("BATTLE_EVENT_TYPE_BATTLE_ENDED")] BattleEnded = 8,
+  /// <summary>
+  /// 行动取消
+  /// </summary>
   [pbr::OriginalName("BATTLE_EVENT_TYPE_ACTION_CANCELLED")] ActionCancelled = 9,
+  /// <summary>
+  /// 状态已移除
+  /// </summary>
+  [pbr::OriginalName("BATTLE_EVENT_TYPE_STATUS_REMOVED")] StatusRemoved = 10,
 }
 
 /// <summary>
-/// BattleEventReason 表示行动跳过或取消的原因。
+/// 行动跳过或取消的原因
 /// </summary>
 public enum BattleEventReason {
+  /// <summary>
+  /// 未指定
+  /// </summary>
   [pbr::OriginalName("BATTLE_EVENT_REASON_UNSPECIFIED")] Unspecified = 0,
+  /// <summary>
+  /// 行动单位已死亡
+  /// </summary>
   [pbr::OriginalName("BATTLE_EVENT_REASON_ACTOR_DEAD")] ActorDead = 1,
+  /// <summary>
+  /// 行动单位被眩晕
+  /// </summary>
   [pbr::OriginalName("BATTLE_EVENT_REASON_STUNNED")] Stunned = 2,
+  /// <summary>
+  /// 目标单位已死亡
+  /// </summary>
   [pbr::OriginalName("BATTLE_EVENT_REASON_TARGET_DEAD")] TargetDead = 3,
+  /// <summary>
+  /// 效果执行错误
+  /// </summary>
   [pbr::OriginalName("BATTLE_EVENT_REASON_EFFECT_ERROR")] EffectError = 4,
 }
 
@@ -203,7 +345,7 @@ public enum BattleEventReason {
 
 #region Messages
 /// <summary>
-/// RoleSkill 是角色携带的技能成长快照。
+/// 角色携带的技能成长快照
 /// </summary>
 [global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
 public sealed partial class RoleSkill : pb::IMessage<RoleSkill>
@@ -254,6 +396,9 @@ public sealed partial class RoleSkill : pb::IMessage<RoleSkill>
   /// <summary>Field number for the "skill_config_id" field.</summary>
   public const int SkillConfigIdFieldNumber = 1;
   private int skillConfigId_;
+  /// <summary>
+  /// 技能配置编号
+  /// </summary>
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
   public int SkillConfigId {
@@ -266,6 +411,9 @@ public sealed partial class RoleSkill : pb::IMessage<RoleSkill>
   /// <summary>Field number for the "level" field.</summary>
   public const int LevelFieldNumber = 2;
   private int level_;
+  /// <summary>
+  /// 等级
+  /// </summary>
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
   public int Level {
@@ -441,7 +589,7 @@ public sealed partial class RoleSkill : pb::IMessage<RoleSkill>
 }
 
 /// <summary>
-/// RoleEquip 是角色携带的装备成长快照。
+/// 角色携带的装备成长快照
 /// </summary>
 [global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
 public sealed partial class RoleEquip : pb::IMessage<RoleEquip>
@@ -494,6 +642,9 @@ public sealed partial class RoleEquip : pb::IMessage<RoleEquip>
   /// <summary>Field number for the "equip_id" field.</summary>
   public const int EquipIdFieldNumber = 1;
   private string equipId_ = "";
+  /// <summary>
+  /// 装备实例编号
+  /// </summary>
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
   public string EquipId {
@@ -506,6 +657,9 @@ public sealed partial class RoleEquip : pb::IMessage<RoleEquip>
   /// <summary>Field number for the "equip_config_id" field.</summary>
   public const int EquipConfigIdFieldNumber = 2;
   private int equipConfigId_;
+  /// <summary>
+  /// 装备配置编号
+  /// </summary>
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
   public int EquipConfigId {
@@ -518,6 +672,9 @@ public sealed partial class RoleEquip : pb::IMessage<RoleEquip>
   /// <summary>Field number for the "level" field.</summary>
   public const int LevelFieldNumber = 3;
   private int level_;
+  /// <summary>
+  /// 等级
+  /// </summary>
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
   public int Level {
@@ -530,6 +687,9 @@ public sealed partial class RoleEquip : pb::IMessage<RoleEquip>
   /// <summary>Field number for the "refine_level" field.</summary>
   public const int RefineLevelFieldNumber = 4;
   private int refineLevel_;
+  /// <summary>
+  /// 精炼等级
+  /// </summary>
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
   public int RefineLevel {
@@ -753,7 +913,7 @@ public sealed partial class RoleEquip : pb::IMessage<RoleEquip>
 }
 
 /// <summary>
-/// Role 是由 Game 权威组装的完整角色战斗快照。
+/// 由游戏服组装的完整角色战斗快照
 /// </summary>
 [global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
 public sealed partial class Role : pb::IMessage<Role>
@@ -811,6 +971,9 @@ public sealed partial class Role : pb::IMessage<Role>
   /// <summary>Field number for the "role_id" field.</summary>
   public const int RoleIdFieldNumber = 1;
   private string roleId_ = "";
+  /// <summary>
+  /// 角色实例编号
+  /// </summary>
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
   public string RoleId {
@@ -823,6 +986,9 @@ public sealed partial class Role : pb::IMessage<Role>
   /// <summary>Field number for the "role_config_id" field.</summary>
   public const int RoleConfigIdFieldNumber = 2;
   private int roleConfigId_;
+  /// <summary>
+  /// 角色配置编号
+  /// </summary>
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
   public int RoleConfigId {
@@ -835,6 +1001,9 @@ public sealed partial class Role : pb::IMessage<Role>
   /// <summary>Field number for the "level" field.</summary>
   public const int LevelFieldNumber = 3;
   private int level_;
+  /// <summary>
+  /// 等级
+  /// </summary>
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
   public int Level {
@@ -847,6 +1016,9 @@ public sealed partial class Role : pb::IMessage<Role>
   /// <summary>Field number for the "star" field.</summary>
   public const int StarFieldNumber = 4;
   private int star_;
+  /// <summary>
+  /// 星级
+  /// </summary>
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
   public int Star {
@@ -859,6 +1031,9 @@ public sealed partial class Role : pb::IMessage<Role>
   /// <summary>Field number for the "breakthrough" field.</summary>
   public const int BreakthroughFieldNumber = 5;
   private int breakthrough_;
+  /// <summary>
+  /// 突破等级
+  /// </summary>
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
   public int Breakthrough {
@@ -873,6 +1048,9 @@ public sealed partial class Role : pb::IMessage<Role>
   private static readonly pb::FieldCodec<global::RoleSkill> _repeated_skills_codec
       = pb::FieldCodec.ForMessage(50, global::RoleSkill.Parser);
   private readonly pbc::RepeatedField<global::RoleSkill> skills_ = new pbc::RepeatedField<global::RoleSkill>();
+  /// <summary>
+  /// 技能成长快照列表
+  /// </summary>
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
   public pbc::RepeatedField<global::RoleSkill> Skills {
@@ -884,6 +1062,9 @@ public sealed partial class Role : pb::IMessage<Role>
   private static readonly pb::FieldCodec<global::RoleEquip> _repeated_equips_codec
       = pb::FieldCodec.ForMessage(58, global::RoleEquip.Parser);
   private readonly pbc::RepeatedField<global::RoleEquip> equips_ = new pbc::RepeatedField<global::RoleEquip>();
+  /// <summary>
+  /// 装备成长快照列表
+  /// </summary>
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
   public pbc::RepeatedField<global::RoleEquip> Equips {
@@ -896,7 +1077,7 @@ public sealed partial class Role : pb::IMessage<Role>
       = pb::FieldCodec.ForInt32(74);
   private readonly pbc::RepeatedField<int> soulJadeEffectAffixIds_ = new pbc::RepeatedField<int>();
   /// <summary>
-  /// Game 从已装备魂玉提取的效果词条配置 ID；Battle 按配置还原角色被动效果。
+  /// 已装备魂玉的效果词条配置编号，游戏服提取后由战斗服还原被动效果
   /// </summary>
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
@@ -908,7 +1089,7 @@ public sealed partial class Role : pb::IMessage<Role>
   public const int GrowthBonusFieldNumber = 8;
   private global::GrowthBonuses growthBonus_;
   /// <summary>
-  /// 仅由 Game 从玩家存档组装，忽略客户端输入。
+  /// 成长属性加成，仅由游戏服从玩家存档组装，忽略客户端输入
   /// </summary>
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
@@ -1234,7 +1415,7 @@ public sealed partial class Role : pb::IMessage<Role>
 }
 
 /// <summary>
-/// BattleEvent 是一条确定性战斗事件。
+/// 一条确定性战斗事件
 /// </summary>
 [global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
 public sealed partial class BattleEvent : pb::IMessage<BattleEvent>
@@ -1292,6 +1473,9 @@ public sealed partial class BattleEvent : pb::IMessage<BattleEvent>
     basicAttack_ = other.basicAttack_;
     reason_ = other.reason_;
     outcome_ = other.outcome_;
+    statusInstanceId_ = other.statusInstanceId_;
+    statusExpireTick_ = other.statusExpireTick_;
+    statusVersion_ = other.statusVersion_;
     _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
   }
 
@@ -1304,6 +1488,9 @@ public sealed partial class BattleEvent : pb::IMessage<BattleEvent>
   /// <summary>Field number for the "sequence" field.</summary>
   public const int SequenceFieldNumber = 1;
   private ulong sequence_;
+  /// <summary>
+  /// 事件序号
+  /// </summary>
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
   public ulong Sequence {
@@ -1316,6 +1503,9 @@ public sealed partial class BattleEvent : pb::IMessage<BattleEvent>
   /// <summary>Field number for the "action" field.</summary>
   public const int ActionFieldNumber = 2;
   private ulong action_;
+  /// <summary>
+  /// 行动序号
+  /// </summary>
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
   public ulong Action {
@@ -1328,6 +1518,9 @@ public sealed partial class BattleEvent : pb::IMessage<BattleEvent>
   /// <summary>Field number for the "tick" field.</summary>
   public const int TickFieldNumber = 3;
   private long tick_;
+  /// <summary>
+  /// 事件发生的逻辑帧
+  /// </summary>
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
   public long Tick {
@@ -1340,6 +1533,9 @@ public sealed partial class BattleEvent : pb::IMessage<BattleEvent>
   /// <summary>Field number for the "type" field.</summary>
   public const int TypeFieldNumber = 4;
   private global::BattleEventType type_ = global::BattleEventType.Unspecified;
+  /// <summary>
+  /// 战斗事件类型
+  /// </summary>
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
   public global::BattleEventType Type {
@@ -1352,6 +1548,9 @@ public sealed partial class BattleEvent : pb::IMessage<BattleEvent>
   /// <summary>Field number for the "actor_id" field.</summary>
   public const int ActorIdFieldNumber = 5;
   private string actorId_ = "";
+  /// <summary>
+  /// 行动单位编号
+  /// </summary>
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
   public string ActorId {
@@ -1364,6 +1563,9 @@ public sealed partial class BattleEvent : pb::IMessage<BattleEvent>
   /// <summary>Field number for the "target_id" field.</summary>
   public const int TargetIdFieldNumber = 6;
   private string targetId_ = "";
+  /// <summary>
+  /// 目标单位编号
+  /// </summary>
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
   public string TargetId {
@@ -1376,6 +1578,9 @@ public sealed partial class BattleEvent : pb::IMessage<BattleEvent>
   /// <summary>Field number for the "skill_id" field.</summary>
   public const int SkillIdFieldNumber = 7;
   private string skillId_ = "";
+  /// <summary>
+  /// 技能编号
+  /// </summary>
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
   public string SkillId {
@@ -1388,6 +1593,9 @@ public sealed partial class BattleEvent : pb::IMessage<BattleEvent>
   /// <summary>Field number for the "status_id" field.</summary>
   public const int StatusIdFieldNumber = 8;
   private string statusId_ = "";
+  /// <summary>
+  /// 状态编号
+  /// </summary>
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
   public string StatusId {
@@ -1400,6 +1608,9 @@ public sealed partial class BattleEvent : pb::IMessage<BattleEvent>
   /// <summary>Field number for the "amount" field.</summary>
   public const int AmountFieldNumber = 9;
   private long amount_;
+  /// <summary>
+  /// 本次效果数值
+  /// </summary>
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
   public long Amount {
@@ -1412,6 +1623,9 @@ public sealed partial class BattleEvent : pb::IMessage<BattleEvent>
   /// <summary>Field number for the "hp_before" field.</summary>
   public const int HpBeforeFieldNumber = 10;
   private long hpBefore_;
+  /// <summary>
+  /// 效果生效前生命值
+  /// </summary>
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
   public long HpBefore {
@@ -1424,6 +1638,9 @@ public sealed partial class BattleEvent : pb::IMessage<BattleEvent>
   /// <summary>Field number for the "hp_after" field.</summary>
   public const int HpAfterFieldNumber = 11;
   private long hpAfter_;
+  /// <summary>
+  /// 效果生效后生命值
+  /// </summary>
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
   public long HpAfter {
@@ -1438,6 +1655,9 @@ public sealed partial class BattleEvent : pb::IMessage<BattleEvent>
   private static readonly pb::FieldCodec<string> _repeated_targetIds_codec
       = pb::FieldCodec.ForString(106);
   private readonly pbc::RepeatedField<string> targetIds_ = new pbc::RepeatedField<string>();
+  /// <summary>
+  /// 目标单位编号列表
+  /// </summary>
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
   public pbc::RepeatedField<string> TargetIds {
@@ -1448,9 +1668,9 @@ public sealed partial class BattleEvent : pb::IMessage<BattleEvent>
   public const int StartTickFieldNumber = 14;
   private long startTick_;
   /// <summary>
-  /// 动作窗口的三个 tick，仅 SKILL_USED 事件填充。
-  /// 服务端在发出 SKILL_USED 时就已经算出了 impact/end，把它们随事件一起下发，
-  /// 客户端收到单条事件即可开始播放攻击动作，无需等待动作结束时的 ACTION_ENDED。
+  /// 动作开始逻辑帧，仅技能使用事件填写
+  /// 服务端发出技能使用事件时已计算命中和结束逻辑帧，随事件一起下发，
+  /// 客户端收到事件即可播放攻击动作，无需等待行动结束事件
   /// </summary>
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
@@ -1464,6 +1684,9 @@ public sealed partial class BattleEvent : pb::IMessage<BattleEvent>
   /// <summary>Field number for the "impact_tick" field.</summary>
   public const int ImpactTickFieldNumber = 15;
   private long impactTick_;
+  /// <summary>
+  /// 动作命中逻辑帧，仅技能使用事件填写
+  /// </summary>
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
   public long ImpactTick {
@@ -1476,6 +1699,9 @@ public sealed partial class BattleEvent : pb::IMessage<BattleEvent>
   /// <summary>Field number for the "end_tick" field.</summary>
   public const int EndTickFieldNumber = 16;
   private long endTick_;
+  /// <summary>
+  /// 动作结束逻辑帧，仅技能使用事件填写
+  /// </summary>
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
   public long EndTick {
@@ -1489,7 +1715,7 @@ public sealed partial class BattleEvent : pb::IMessage<BattleEvent>
   public const int EffectTypeFieldNumber = 17;
   private global::EffectType effectType_ = global::EffectType.Unspecified;
   /// <summary>
-  /// 以下字段按事件类型填写，未涉及的字段保持枚举零值或 false。
+  /// 技能效果类型；以下字段按事件类型填写，未涉及的字段保持枚举零值或布尔假值
   /// </summary>
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
@@ -1503,6 +1729,9 @@ public sealed partial class BattleEvent : pb::IMessage<BattleEvent>
   /// <summary>Field number for the "status_type" field.</summary>
   public const int StatusTypeFieldNumber = 18;
   private global::StatusType statusType_ = global::StatusType.Unspecified;
+  /// <summary>
+  /// 状态类型
+  /// </summary>
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
   public global::StatusType StatusType {
@@ -1515,6 +1744,9 @@ public sealed partial class BattleEvent : pb::IMessage<BattleEvent>
   /// <summary>Field number for the "critical" field.</summary>
   public const int CriticalFieldNumber = 19;
   private bool critical_;
+  /// <summary>
+  /// 是否暴击
+  /// </summary>
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
   public bool Critical {
@@ -1527,6 +1759,9 @@ public sealed partial class BattleEvent : pb::IMessage<BattleEvent>
   /// <summary>Field number for the "basic_attack" field.</summary>
   public const int BasicAttackFieldNumber = 20;
   private bool basicAttack_;
+  /// <summary>
+  /// 是否普通攻击
+  /// </summary>
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
   public bool BasicAttack {
@@ -1539,6 +1774,9 @@ public sealed partial class BattleEvent : pb::IMessage<BattleEvent>
   /// <summary>Field number for the "reason" field.</summary>
   public const int ReasonFieldNumber = 21;
   private global::BattleEventReason reason_ = global::BattleEventReason.Unspecified;
+  /// <summary>
+  /// 行动跳过或取消原因
+  /// </summary>
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
   public global::BattleEventReason Reason {
@@ -1551,12 +1789,60 @@ public sealed partial class BattleEvent : pb::IMessage<BattleEvent>
   /// <summary>Field number for the "outcome" field.</summary>
   public const int OutcomeFieldNumber = 22;
   private global::BattleOutcome outcome_ = global::BattleOutcome.Unspecified;
+  /// <summary>
+  /// 战斗结算结果
+  /// </summary>
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
   public global::BattleOutcome Outcome {
     get { return outcome_; }
     set {
       outcome_ = value;
+    }
+  }
+
+  /// <summary>Field number for the "status_instance_id" field.</summary>
+  public const int StatusInstanceIdFieldNumber = 23;
+  private ulong statusInstanceId_;
+  /// <summary>
+  /// 状态实例编号，施加、刷新、周期生效及移除事件携带
+  /// </summary>
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public ulong StatusInstanceId {
+    get { return statusInstanceId_; }
+    set {
+      statusInstanceId_ = value;
+    }
+  }
+
+  /// <summary>Field number for the "status_expire_tick" field.</summary>
+  public const int StatusExpireTickFieldNumber = 24;
+  private long statusExpireTick_;
+  /// <summary>
+  /// 状态到期逻辑帧，按回合持续时为零
+  /// </summary>
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public long StatusExpireTick {
+    get { return statusExpireTick_; }
+    set {
+      statusExpireTick_ = value;
+    }
+  }
+
+  /// <summary>Field number for the "status_version" field.</summary>
+  public const int StatusVersionFieldNumber = 25;
+  private ulong statusVersion_;
+  /// <summary>
+  /// 状态刷新版本，较旧版本的到期任务不再生效
+  /// </summary>
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public ulong StatusVersion {
+    get { return statusVersion_; }
+    set {
+      statusVersion_ = value;
     }
   }
 
@@ -1596,6 +1882,9 @@ public sealed partial class BattleEvent : pb::IMessage<BattleEvent>
     if (BasicAttack != other.BasicAttack) return false;
     if (Reason != other.Reason) return false;
     if (Outcome != other.Outcome) return false;
+    if (StatusInstanceId != other.StatusInstanceId) return false;
+    if (StatusExpireTick != other.StatusExpireTick) return false;
+    if (StatusVersion != other.StatusVersion) return false;
     return Equals(_unknownFields, other._unknownFields);
   }
 
@@ -1624,6 +1913,9 @@ public sealed partial class BattleEvent : pb::IMessage<BattleEvent>
     if (BasicAttack != false) hash ^= BasicAttack.GetHashCode();
     if (Reason != global::BattleEventReason.Unspecified) hash ^= Reason.GetHashCode();
     if (Outcome != global::BattleOutcome.Unspecified) hash ^= Outcome.GetHashCode();
+    if (StatusInstanceId != 0UL) hash ^= StatusInstanceId.GetHashCode();
+    if (StatusExpireTick != 0L) hash ^= StatusExpireTick.GetHashCode();
+    if (StatusVersion != 0UL) hash ^= StatusVersion.GetHashCode();
     if (_unknownFields != null) {
       hash ^= _unknownFields.GetHashCode();
     }
@@ -1723,6 +2015,18 @@ public sealed partial class BattleEvent : pb::IMessage<BattleEvent>
       output.WriteRawTag(176, 1);
       output.WriteEnum((int) Outcome);
     }
+    if (StatusInstanceId != 0UL) {
+      output.WriteRawTag(184, 1);
+      output.WriteUInt64(StatusInstanceId);
+    }
+    if (StatusExpireTick != 0L) {
+      output.WriteRawTag(192, 1);
+      output.WriteInt64(StatusExpireTick);
+    }
+    if (StatusVersion != 0UL) {
+      output.WriteRawTag(200, 1);
+      output.WriteUInt64(StatusVersion);
+    }
     if (_unknownFields != null) {
       _unknownFields.WriteTo(output);
     }
@@ -1814,6 +2118,18 @@ public sealed partial class BattleEvent : pb::IMessage<BattleEvent>
       output.WriteRawTag(176, 1);
       output.WriteEnum((int) Outcome);
     }
+    if (StatusInstanceId != 0UL) {
+      output.WriteRawTag(184, 1);
+      output.WriteUInt64(StatusInstanceId);
+    }
+    if (StatusExpireTick != 0L) {
+      output.WriteRawTag(192, 1);
+      output.WriteInt64(StatusExpireTick);
+    }
+    if (StatusVersion != 0UL) {
+      output.WriteRawTag(200, 1);
+      output.WriteUInt64(StatusVersion);
+    }
     if (_unknownFields != null) {
       _unknownFields.WriteTo(ref output);
     }
@@ -1884,6 +2200,15 @@ public sealed partial class BattleEvent : pb::IMessage<BattleEvent>
     }
     if (Outcome != global::BattleOutcome.Unspecified) {
       size += 2 + pb::CodedOutputStream.ComputeEnumSize((int) Outcome);
+    }
+    if (StatusInstanceId != 0UL) {
+      size += 2 + pb::CodedOutputStream.ComputeUInt64Size(StatusInstanceId);
+    }
+    if (StatusExpireTick != 0L) {
+      size += 2 + pb::CodedOutputStream.ComputeInt64Size(StatusExpireTick);
+    }
+    if (StatusVersion != 0UL) {
+      size += 2 + pb::CodedOutputStream.ComputeUInt64Size(StatusVersion);
     }
     if (_unknownFields != null) {
       size += _unknownFields.CalculateSize();
@@ -1957,6 +2282,15 @@ public sealed partial class BattleEvent : pb::IMessage<BattleEvent>
     }
     if (other.Outcome != global::BattleOutcome.Unspecified) {
       Outcome = other.Outcome;
+    }
+    if (other.StatusInstanceId != 0UL) {
+      StatusInstanceId = other.StatusInstanceId;
+    }
+    if (other.StatusExpireTick != 0L) {
+      StatusExpireTick = other.StatusExpireTick;
+    }
+    if (other.StatusVersion != 0UL) {
+      StatusVersion = other.StatusVersion;
     }
     _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
   }
@@ -2059,6 +2393,18 @@ public sealed partial class BattleEvent : pb::IMessage<BattleEvent>
         }
         case 176: {
           Outcome = (global::BattleOutcome) input.ReadEnum();
+          break;
+        }
+        case 184: {
+          StatusInstanceId = input.ReadUInt64();
+          break;
+        }
+        case 192: {
+          StatusExpireTick = input.ReadInt64();
+          break;
+        }
+        case 200: {
+          StatusVersion = input.ReadUInt64();
           break;
         }
       }
@@ -2164,6 +2510,18 @@ public sealed partial class BattleEvent : pb::IMessage<BattleEvent>
           Outcome = (global::BattleOutcome) input.ReadEnum();
           break;
         }
+        case 184: {
+          StatusInstanceId = input.ReadUInt64();
+          break;
+        }
+        case 192: {
+          StatusExpireTick = input.ReadInt64();
+          break;
+        }
+        case 200: {
+          StatusVersion = input.ReadUInt64();
+          break;
+        }
       }
     }
   }
@@ -2172,7 +2530,7 @@ public sealed partial class BattleEvent : pb::IMessage<BattleEvent>
 }
 
 /// <summary>
-/// BattleUnitResult 是一个单位的最终生命结果。
+/// 一个单位的最终生命结果
 /// </summary>
 [global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
 public sealed partial class BattleUnitResult : pb::IMessage<BattleUnitResult>
@@ -2226,6 +2584,9 @@ public sealed partial class BattleUnitResult : pb::IMessage<BattleUnitResult>
   /// <summary>Field number for the "instance_id" field.</summary>
   public const int InstanceIdFieldNumber = 1;
   private string instanceId_ = "";
+  /// <summary>
+  /// 实例编号
+  /// </summary>
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
   public string InstanceId {
@@ -2238,6 +2599,9 @@ public sealed partial class BattleUnitResult : pb::IMessage<BattleUnitResult>
   /// <summary>Field number for the "team" field.</summary>
   public const int TeamFieldNumber = 2;
   private global::BattleTeam team_ = global::BattleTeam.Unspecified;
+  /// <summary>
+  /// 所属阵营
+  /// </summary>
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
   public global::BattleTeam Team {
@@ -2250,6 +2614,9 @@ public sealed partial class BattleUnitResult : pb::IMessage<BattleUnitResult>
   /// <summary>Field number for the "hp" field.</summary>
   public const int HpFieldNumber = 3;
   private long hp_;
+  /// <summary>
+  /// 当前生命值
+  /// </summary>
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
   public long Hp {
@@ -2262,6 +2629,9 @@ public sealed partial class BattleUnitResult : pb::IMessage<BattleUnitResult>
   /// <summary>Field number for the "max_hp" field.</summary>
   public const int MaxHpFieldNumber = 4;
   private long maxHp_;
+  /// <summary>
+  /// 最大生命值
+  /// </summary>
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
   public long MaxHp {
@@ -2274,6 +2644,9 @@ public sealed partial class BattleUnitResult : pb::IMessage<BattleUnitResult>
   /// <summary>Field number for the "alive" field.</summary>
   public const int AliveFieldNumber = 5;
   private bool alive_;
+  /// <summary>
+  /// 是否存活
+  /// </summary>
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
   public bool Alive {
@@ -2521,7 +2894,7 @@ public sealed partial class BattleUnitResult : pb::IMessage<BattleUnitResult>
 }
 
 /// <summary>
-/// BattleCreatedNtf 表示 BattleActor 已成功创建。
+/// 战斗创建成功通知
 /// </summary>
 [global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
 public sealed partial class BattleCreatedNtf : pb::IMessage<BattleCreatedNtf>
@@ -2574,6 +2947,9 @@ public sealed partial class BattleCreatedNtf : pb::IMessage<BattleCreatedNtf>
   /// <summary>Field number for the "battle_id" field.</summary>
   public const int BattleIdFieldNumber = 1;
   private string battleId_ = "";
+  /// <summary>
+  /// 战斗编号
+  /// </summary>
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
   public string BattleId {
@@ -2586,6 +2962,9 @@ public sealed partial class BattleCreatedNtf : pb::IMessage<BattleCreatedNtf>
   /// <summary>Field number for the "uid" field.</summary>
   public const int UidFieldNumber = 2;
   private ulong uid_;
+  /// <summary>
+  /// 玩家编号
+  /// </summary>
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
   public ulong Uid {
@@ -2598,6 +2977,9 @@ public sealed partial class BattleCreatedNtf : pb::IMessage<BattleCreatedNtf>
   /// <summary>Field number for the "tick_duration_ms" field.</summary>
   public const int TickDurationMsFieldNumber = 3;
   private int tickDurationMs_;
+  /// <summary>
+  /// 逻辑帧时长，单位为毫秒
+  /// </summary>
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
   public int TickDurationMs {
@@ -2614,7 +2996,7 @@ public sealed partial class BattleCreatedNtf : pb::IMessage<BattleCreatedNtf>
   private readonly pbc::RepeatedField<global::BattleUnitResult> units_ = new pbc::RepeatedField<global::BattleUnitResult>();
   /// <summary>
   /// 参战单位名单。战斗创建时即已确定，随创建通知一并下发，
-  /// 客户端可在进入战斗页的第一时间就把双方单位摆好，而不是等某个单位先行动。
+  /// 客户端可在进入战斗页的第一时间就把双方单位摆好，而不是等某个单位先行动
   /// </summary>
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
@@ -2826,7 +3208,7 @@ public sealed partial class BattleCreatedNtf : pb::IMessage<BattleCreatedNtf>
 }
 
 /// <summary>
-/// BattleActionNtf 表示一条战斗事件推送。
+/// 一条战斗事件推送
 /// </summary>
 [global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
 public sealed partial class BattleActionNtf : pb::IMessage<BattleActionNtf>
@@ -2878,6 +3260,9 @@ public sealed partial class BattleActionNtf : pb::IMessage<BattleActionNtf>
   /// <summary>Field number for the "battle_id" field.</summary>
   public const int BattleIdFieldNumber = 1;
   private string battleId_ = "";
+  /// <summary>
+  /// 战斗编号
+  /// </summary>
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
   public string BattleId {
@@ -2890,6 +3275,9 @@ public sealed partial class BattleActionNtf : pb::IMessage<BattleActionNtf>
   /// <summary>Field number for the "uid" field.</summary>
   public const int UidFieldNumber = 2;
   private ulong uid_;
+  /// <summary>
+  /// 玩家编号
+  /// </summary>
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
   public ulong Uid {
@@ -2902,6 +3290,9 @@ public sealed partial class BattleActionNtf : pb::IMessage<BattleActionNtf>
   /// <summary>Field number for the "event" field.</summary>
   public const int EventFieldNumber = 3;
   private global::BattleEvent event_;
+  /// <summary>
+  /// 战斗事件
+  /// </summary>
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
   public global::BattleEvent Event {
@@ -3110,7 +3501,7 @@ public sealed partial class BattleActionNtf : pb::IMessage<BattleActionNtf>
 }
 
 /// <summary>
-/// BattleFinishedNtf 表示已完成的战斗结果。
+/// 已完成的战斗结果
 /// </summary>
 [global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
 public sealed partial class BattleFinishedNtf : pb::IMessage<BattleFinishedNtf>
@@ -3165,6 +3556,9 @@ public sealed partial class BattleFinishedNtf : pb::IMessage<BattleFinishedNtf>
   /// <summary>Field number for the "battle_id" field.</summary>
   public const int BattleIdFieldNumber = 1;
   private string battleId_ = "";
+  /// <summary>
+  /// 战斗编号
+  /// </summary>
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
   public string BattleId {
@@ -3177,6 +3571,9 @@ public sealed partial class BattleFinishedNtf : pb::IMessage<BattleFinishedNtf>
   /// <summary>Field number for the "uid" field.</summary>
   public const int UidFieldNumber = 2;
   private ulong uid_;
+  /// <summary>
+  /// 玩家编号
+  /// </summary>
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
   public ulong Uid {
@@ -3189,6 +3586,9 @@ public sealed partial class BattleFinishedNtf : pb::IMessage<BattleFinishedNtf>
   /// <summary>Field number for the "outcome" field.</summary>
   public const int OutcomeFieldNumber = 3;
   private global::BattleOutcome outcome_ = global::BattleOutcome.Unspecified;
+  /// <summary>
+  /// 战斗结算结果
+  /// </summary>
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
   public global::BattleOutcome Outcome {
@@ -3203,6 +3603,9 @@ public sealed partial class BattleFinishedNtf : pb::IMessage<BattleFinishedNtf>
   private static readonly pb::FieldCodec<global::BattleUnitResult> _repeated_units_codec
       = pb::FieldCodec.ForMessage(34, global::BattleUnitResult.Parser);
   private readonly pbc::RepeatedField<global::BattleUnitResult> units_ = new pbc::RepeatedField<global::BattleUnitResult>();
+  /// <summary>
+  /// 参战单位结果列表
+  /// </summary>
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
   public pbc::RepeatedField<global::BattleUnitResult> Units {
@@ -3212,6 +3615,9 @@ public sealed partial class BattleFinishedNtf : pb::IMessage<BattleFinishedNtf>
   /// <summary>Field number for the "checksum" field.</summary>
   public const int ChecksumFieldNumber = 5;
   private string checksum_ = "";
+  /// <summary>
+  /// 战斗结果校验值
+  /// </summary>
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
   public string Checksum {
@@ -3225,8 +3631,8 @@ public sealed partial class BattleFinishedNtf : pb::IMessage<BattleFinishedNtf>
   public const int BattleTypeFieldNumber = 6;
   private global::BattleType battleType_ = global::BattleType.Unspecified;
   /// <summary>
-  /// 战斗类型。Game 结算要按类型分发（爬塔/副本/BOSS 给的东西不一样），
-  /// 光靠 outcome 和单位状态判断不出这是哪一种。
+  /// 战斗类型，游戏服按爬塔、副本、首领等类型分发结算奖励，
+  /// 仅凭结算结果和单位状态无法确定业务类型
   /// </summary>
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
@@ -3489,7 +3895,7 @@ public sealed partial class BattleFinishedNtf : pb::IMessage<BattleFinishedNtf>
 }
 
 /// <summary>
-/// BattleResultConfirmedNtf 确认 Game 已消费结算结果。
+/// 游戏服已处理战斗结算结果的确认通知
 /// </summary>
 [global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
 public sealed partial class BattleResultConfirmedNtf : pb::IMessage<BattleResultConfirmedNtf>
@@ -3540,6 +3946,9 @@ public sealed partial class BattleResultConfirmedNtf : pb::IMessage<BattleResult
   /// <summary>Field number for the "battle_id" field.</summary>
   public const int BattleIdFieldNumber = 1;
   private string battleId_ = "";
+  /// <summary>
+  /// 战斗编号
+  /// </summary>
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
   public string BattleId {
@@ -3552,6 +3961,9 @@ public sealed partial class BattleResultConfirmedNtf : pb::IMessage<BattleResult
   /// <summary>Field number for the "uid" field.</summary>
   public const int UidFieldNumber = 2;
   private ulong uid_;
+  /// <summary>
+  /// 玩家编号
+  /// </summary>
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
   public ulong Uid {

@@ -1,0 +1,346 @@
+[
+  {
+    "name": "item_summon_ticket",
+    "source": "reward-icons.png",
+    "x": 0,
+    "y": 0,
+    "width": 362,
+    "height": 362
+  },
+  {
+    "name": "item_spirit_crystal",
+    "source": "reward-icons.png",
+    "x": 362,
+    "y": 0,
+    "width": 362,
+    "height": 362
+  },
+  {
+    "name": "item_elixir",
+    "source": "reward-icons.png",
+    "x": 724,
+    "y": 0,
+    "width": 362,
+    "height": 362
+  },
+  {
+    "name": "item_manuals",
+    "source": "reward-icons.png",
+    "x": 1086,
+    "y": 0,
+    "width": 362,
+    "height": 362
+  },
+  {
+    "name": "item_blade_shard",
+    "source": "reward-icons.png",
+    "x": 0,
+    "y": 362,
+    "width": 362,
+    "height": 362
+  },
+  {
+    "name": "item_treasure_chest",
+    "source": "reward-icons.png",
+    "x": 362,
+    "y": 362,
+    "width": 362,
+    "height": 362
+  },
+  {
+    "name": "item_companion_portrait",
+    "source": "reward-icons.png",
+    "x": 724,
+    "y": 362,
+    "width": 362,
+    "height": 362
+  },
+  {
+    "name": "item_sword",
+    "source": "reward-icons.png",
+    "x": 1086,
+    "y": 362,
+    "width": 362,
+    "height": 362
+  },
+  {
+    "name": "item_crown",
+    "source": "reward-icons.png",
+    "x": 0,
+    "y": 724,
+    "width": 362,
+    "height": 362
+  },
+  {
+    "name": "item_qilin",
+    "source": "reward-icons.png",
+    "x": 362,
+    "y": 724,
+    "width": 362,
+    "height": 362
+  },
+  {
+    "name": "item_spirit_orb",
+    "source": "reward-icons.png",
+    "x": 724,
+    "y": 724,
+    "width": 362,
+    "height": 362
+  },
+  {
+    "name": "item_gold_crystal",
+    "source": "reward-icons.png",
+    "x": 1086,
+    "y": 724,
+    "width": 362,
+    "height": 362
+  },
+  {
+    "name": "nav_back",
+    "source": "status-icons.png",
+    "x": 0,
+    "y": 0,
+    "width": 362,
+    "height": 362
+  },
+  {
+    "name": "nav_help",
+    "source": "status-icons.png",
+    "x": 362,
+    "y": 0,
+    "width": 362,
+    "height": 362
+  },
+  {
+    "name": "nav_plus",
+    "source": "status-icons.png",
+    "x": 724,
+    "y": 0,
+    "width": 362,
+    "height": 362
+  },
+  {
+    "name": "currency_jade",
+    "source": "status-icons.png",
+    "x": 1086,
+    "y": 0,
+    "width": 362,
+    "height": 362
+  },
+  {
+    "name": "status_lock",
+    "source": "status-icons.png",
+    "x": 0,
+    "y": 362,
+    "width": 362,
+    "height": 362
+  },
+  {
+    "name": "status_claimed",
+    "source": "status-icons.png",
+    "x": 362,
+    "y": 362,
+    "width": 362,
+    "height": 362
+  },
+  {
+    "name": "status_notice",
+    "source": "status-icons.png",
+    "x": 724,
+    "y": 362,
+    "width": 362,
+    "height": 362
+  },
+  {
+    "name": "progress_empty",
+    "source": "status-icons.png",
+    "x": 1086,
+    "y": 362,
+    "width": 362,
+    "height": 362
+  },
+  {
+    "name": "progress_filled",
+    "source": "status-icons.png",
+    "x": 0,
+    "y": 724,
+    "width": 362,
+    "height": 362
+  },
+  {
+    "name": "progress_connector",
+    "source": "status-icons.png",
+    "x": 362,
+    "y": 724,
+    "width": 362,
+    "height": 362
+  },
+  {
+    "name": "ribbon_red",
+    "source": "status-icons.png",
+    "x": 724,
+    "y": 724,
+    "width": 362,
+    "height": 362
+  },
+  {
+    "name": "ribbon_purple",
+    "source": "status-icons.png",
+    "x": 1086,
+    "y": 724,
+    "width": 362,
+    "height": 362
+  },
+  {
+    "name": "panel_login_row",
+    "source": "ui-components.png",
+    "x": 18,
+    "y": 125,
+    "width": 355,
+    "height": 125
+  },
+  {
+    "name": "panel_shop_row",
+    "source": "ui-components.png",
+    "x": 390,
+    "y": 125,
+    "width": 370,
+    "height": 125
+  },
+  {
+    "name": "panel_reward_preview",
+    "source": "ui-components.png",
+    "x": 775,
+    "y": 50,
+    "width": 395,
+    "height": 255
+  },
+  {
+    "name": "slot_reward_gold",
+    "source": "ui-components.png",
+    "x": 1250,
+    "y": 80,
+    "width": 220,
+    "height": 210
+  },
+  {
+    "name": "button_claim",
+    "source": "ui-components.png",
+    "x": 70,
+    "y": 392,
+    "width": 245,
+    "height": 110
+  },
+  {
+    "name": "button_claimed",
+    "source": "ui-components.png",
+    "x": 420,
+    "y": 392,
+    "width": 265,
+    "height": 110
+  },
+  {
+    "name": "button_locked",
+    "source": "ui-components.png",
+    "x": 765,
+    "y": 392,
+    "width": 285,
+    "height": 110
+  },
+  {
+    "name": "button_draw_jade",
+    "source": "ui-components.png",
+    "x": 1100,
+    "y": 380,
+    "width": 410,
+    "height": 130
+  },
+  {
+    "name": "button_draw_red",
+    "source": "ui-components.png",
+    "x": 15,
+    "y": 600,
+    "width": 370,
+    "height": 130
+  },
+  {
+    "name": "tab_selected",
+    "source": "ui-components.png",
+    "x": 435,
+    "y": 610,
+    "width": 290,
+    "height": 105
+  },
+  {
+    "name": "tab_idle",
+    "source": "ui-components.png",
+    "x": 775,
+    "y": 610,
+    "width": 290,
+    "height": 105
+  },
+  {
+    "name": "title_plaque",
+    "source": "ui-components.png",
+    "x": 1105,
+    "y": 610,
+    "width": 410,
+    "height": 105
+  },
+  {
+    "name": "badge_day_jade",
+    "source": "ui-components.png",
+    "x": 55,
+    "y": 795,
+    "width": 180,
+    "height": 180
+  },
+  {
+    "name": "badge_day_red",
+    "source": "ui-components.png",
+    "x": 340,
+    "y": 795,
+    "width": 180,
+    "height": 180
+  },
+  {
+    "name": "balance_bar",
+    "source": "ui-components.png",
+    "x": 585,
+    "y": 835,
+    "width": 365,
+    "height": 95
+  },
+  {
+    "name": "task_entry",
+    "source": "ui-components.png",
+    "x": 985,
+    "y": 830,
+    "width": 535,
+    "height": 105
+  },
+  {
+    "name": "background_login",
+    "source": "backgrounds.png",
+    "x": 0,
+    "y": 0,
+    "width": 503,
+    "height": 1024
+  },
+  {
+    "name": "background_lottery",
+    "source": "backgrounds.png",
+    "x": 515,
+    "y": 0,
+    "width": 508,
+    "height": 1024
+  },
+  {
+    "name": "background_shop",
+    "source": "backgrounds.png",
+    "x": 1034,
+    "y": 0,
+    "width": 502,
+    "height": 1024
+  }
+]

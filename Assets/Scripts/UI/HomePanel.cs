@@ -607,6 +607,7 @@ namespace XiuXian.Core
             SoulJadeService.ClearSession();
             TalentService.ClearSession();
             CombatStatsService.ClearSession();
+            ActivityService.ClearSession();
         }
 
         private void ApplyLoginTheme()

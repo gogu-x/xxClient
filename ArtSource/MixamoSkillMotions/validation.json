@@ -1,0 +1,179 @@
+{
+  "checkedAt": "2026-11-07T22:00:01",
+  "reference": "D:\\gosrc\\gotree\\g1Client\\Assets\\Resources\\Characters\\Vampire A Lusth@Double Dagger Stab.fbx",
+  "scope": "FBX structure, file hashes, bone names and parent relationships; Unity playback and game binding not yet performed",
+  "count": 17,
+  "totalBytes": 16564557,
+  "files": [
+    {
+      "file": "standing idle.fbx",
+      "bytes": 888257,
+      "sha256": "b77102f17986072505385a1d38b0435e9170cc5bd91754dc96561fa08c26eef3",
+      "fbxVersion": 7700,
+      "boneCount": 99,
+      "hierarchyMatchesVampire": true,
+      "geometryCount": 0,
+      "durationSeconds": 1.866667
+    },
+    {
+      "file": "Standing 1H Magic Attack 01.fbx",
+      "bytes": 862513,
+      "sha256": "853806e3f302d9f3350fded9d35a58e90ff253ec4ae4bcefb9fbed5e7829de8f",
+      "fbxVersion": 7700,
+      "boneCount": 99,
+      "hierarchyMatchesVampire": true,
+      "geometryCount": 0,
+      "durationSeconds": 2.283333
+    },
+    {
+      "file": "Standing 1H Magic Attack 02.fbx",
+      "bytes": 850561,
+      "sha256": "4100f432f88ae3eb6b9d2a46c3839e5b2bcf16972494278bee39cc333e56f8f2",
+      "fbxVersion": 7700,
+      "boneCount": 99,
+      "hierarchyMatchesVampire": true,
+      "geometryCount": 0,
+      "durationSeconds": 2.2
+    },
+    {
+      "file": "Standing 1H Magic Attack 03.fbx",
+      "bytes": 858657,
+      "sha256": "41816e02a439e77efc3d2273dabd2e1d11ed572289cc7ee1fc4d76956586f3b9",
+      "fbxVersion": 7700,
+      "boneCount": 99,
+      "hierarchyMatchesVampire": true,
+      "geometryCount": 0,
+      "durationSeconds": 2.283333
+    },
+    {
+      "file": "Standing 2H Magic Attack 01.fbx",
+      "bytes": 956225,
+      "sha256": "b70bead628e05297cdc3bb1e80c4a7e5cde165d590f8b998cca2ab883d55d4be",
+      "fbxVersion": 7700,
+      "boneCount": 99,
+      "hierarchyMatchesVampire": true,
+      "geometryCount": 0,
+      "durationSeconds": 2.7
+    },
+    {
+      "file": "Standing 2H Magic Attack 02.fbx",
+      "bytes": 940097,
+      "sha256": "96e7b015e53c2ee21b002219347f5dac210873095ab3299e5b8c94a102cb49ab",
+      "fbxVersion": 7700,
+      "boneCount": 99,
+      "hierarchyMatchesVampire": true,
+      "geometryCount": 0,
+      "durationSeconds": 2.633333
+    },
+    {
+      "file": "Standing 2H Magic Attack 03.fbx",
+      "bytes": 1195617,
+      "sha256": "6efa73f1e025b34f8473a3b5f3e7cef220c25d646a0c8e83c4b88eccb2e7651a",
+      "fbxVersion": 7700,
+      "boneCount": 99,
+      "hierarchyMatchesVampire": true,
+      "geometryCount": 0,
+      "durationSeconds": 4.3
+    },
+    {
+      "file": "Standing 2H Magic Attack 04.fbx",
+      "bytes": 1070705,
+      "sha256": "c431709268d9a64b104e52a72e079cf41a6cefbfaf893aba9cb8b52e8727b97f",
+      "fbxVersion": 7700,
+      "boneCount": 99,
+      "hierarchyMatchesVampire": true,
+      "geometryCount": 0,
+      "durationSeconds": 3.316667
+    },
+    {
+      "file": "Standing 2H Magic Attack 05.fbx",
+      "bytes": 1126721,
+      "sha256": "f0ccc6451f8eb3ec9b4c52b636b4cf1fedf69fced82b28e1c7b6db3c2b6facc7",
+      "fbxVersion": 7700,
+      "boneCount": 99,
+      "hierarchyMatchesVampire": true,
+      "geometryCount": 0,
+      "durationSeconds": 3.533333
+    },
+    {
+      "file": "Standing 2H Magic Area Attack 01.fbx",
+      "bytes": 1009713,
+      "sha256": "8515e59b14be8bcec41891c17c8ca529c7d117b572a0128f7897986fd07a56fe",
+      "fbxVersion": 7700,
+      "boneCount": 99,
+      "hierarchyMatchesVampire": true,
+      "geometryCount": 0,
+      "durationSeconds": 2.95
+    },
+    {
+      "file": "Standing 2H Magic Area Attack 02.fbx",
+      "bytes": 1067969,
+      "sha256": "03447436883f80f7e7ee49a89bac3b1bd60650d4786c306d175cf3a904324fd5",
+      "fbxVersion": 7700,
+      "boneCount": 99,
+      "hierarchyMatchesVampire": true,
+      "geometryCount": 0,
+      "durationSeconds": 3.25
+    },
+    {
+      "file": "standing 1H cast spell 01.fbx",
+      "bytes": 862913,
+      "sha256": "2c3310eb0d9c103a5ba8d3080ca725f65112fd8555a9e805ef3f7e667004c008",
+      "fbxVersion": 7700,
+      "boneCount": 99,
+      "hierarchyMatchesVampire": true,
+      "geometryCount": 0,
+      "durationSeconds": 2.266667
+    },
+    {
+      "file": "Standing 2H Cast Spell 01.fbx",
+      "bytes": 845073,
+      "sha256": "fc5e9fc3ee6afe7f43e46d6eff59637c4b1f24fe093a1c81657d98bb7940b5f0",
+      "fbxVersion": 7700,
+      "boneCount": 99,
+      "hierarchyMatchesVampire": true,
+      "geometryCount": 0,
+      "durationSeconds": 2.166667
+    },
+    {
+      "file": "Vampire A Lusth@Magic Heal.fbx",
+      "bytes": 881328,
+      "sha256": "3511c6ffafae4677fd1c0395e6a3ac3175ebad3d134feba03246318d8f13ad86",
+      "fbxVersion": 7700,
+      "boneCount": 99,
+      "hierarchyMatchesVampire": true,
+      "geometryCount": 0,
+      "durationSeconds": 2.666667
+    },
+    {
+      "file": "Vampire A Lusth@Wide Arm Spell Casting.fbx",
+      "bytes": 1126864,
+      "sha256": "9a87209748a4ada12240c2870e28f4df023b2b541b54ebc3ba36ceb366e632aa",
+      "fbxVersion": 7700,
+      "boneCount": 99,
+      "hierarchyMatchesVampire": true,
+      "geometryCount": 0,
+      "durationSeconds": 3.533333
+    },
+    {
+      "file": "Vampire A Lusth@Spell Casting.fbx",
+      "bytes": 1257280,
+      "sha256": "7191c675333c1ffd7fe4990c967a9f4a99cbb74f964198d167c96650308f1565",
+      "fbxVersion": 7700,
+      "boneCount": 99,
+      "hierarchyMatchesVampire": true,
+      "geometryCount": 0,
+      "durationSeconds": 4.183333
+    },
+    {
+      "file": "Vampire A Lusth@Sword And Shield Power Up.fbx",
+      "bytes": 764064,
+      "sha256": "9fe9936883286d8573b51597facdb3461cf0eac4b095983c3531835d8c581174",
+      "fbxVersion": 7700,
+      "boneCount": 99,
+      "hierarchyMatchesVampire": true,
+      "geometryCount": 0,
+      "durationSeconds": 2.366667
+    }
+  ]
+}

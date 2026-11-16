@@ -10,7 +10,7 @@ using UnityEngine;
 
 namespace XiuXian.EditorTools
 {
-    /// <summary>Editor-only automatic WebGL build and local browser preview.</summary>
+    /// <summary>Editor-only manual WebGL build and local browser preview.</summary>
     [InitializeOnLoad]
     public static class BrowserPreview
     {
@@ -22,38 +22,18 @@ namespace XiuXian.EditorTools
         private static readonly string StateDirectory = Path.Combine(Project, "Library", "BrowserPreview");
         private static readonly string Stamp = Path.Combine(StateDirectory, "inputs.txt");
         private static readonly string StatePath = Path.Combine(StateDirectory, "state.json");
-        private static readonly string Preference = "XiuXian.BrowserPreview.Auto." + Project;
-        private static bool queued, resumePlay, forceBuild, skipNextPlay;
+        private static bool queued;
 
         [Serializable] private sealed class Health { public string service; public string root; }
 
         static BrowserPreview()
         {
             if (AssetDatabase.IsAssetImportWorkerProcess()) return;
-            EditorApplication.playModeStateChanged += OnPlayMode;
             EditorApplication.update += Tick;
-            if (EditorPrefs.GetBool(Preference, false)) EditorApplication.delayCall += StartExisting;
-        }
-
-        [MenuItem(Menu + "每次 Play 自动更新并打开")]
-        public static void ToggleAutomatic() => SetAutomatic(!EditorPrefs.GetBool(Preference, false));
-
-        [MenuItem(Menu + "每次 Play 自动更新并打开", true)]
-        private static bool ValidateAutomatic()
-        {
-            UnityEditor.Menu.SetChecked(Menu + "每次 Play 自动更新并打开", EditorPrefs.GetBool(Preference, false));
-            return true;
-        }
-
-        public static void SetAutomatic(bool enabled)
-        {
-            EditorPrefs.SetBool(Preference, enabled);
-            if (enabled) StartExisting();
-            Debug.Log("[BrowserPreview] 每次 Play 自动预览：" + enabled + "；" + Url);
         }
 
         [MenuItem(Menu + "更新并打开浏览器版")]
-        public static void BuildAndOpen() => QueueBuild(false, true);
+        public static void BuildAndOpen() => QueueBuild();
 
         [MenuItem(Menu + "打开已构建版本")]
         public static void OpenExisting() { StartExisting(); Application.OpenURL(Url); }
@@ -64,17 +44,10 @@ namespace XiuXian.EditorTools
             catch (Exception e) { Debug.LogError("[BrowserPreview] " + e.Message); }
         }
 
-        private static void OnPlayMode(PlayModeStateChange change)
-        {
-            if (change != PlayModeStateChange.ExitingEditMode) return;
-            if (skipNextPlay) { skipNextPlay = false; return; }
-            if (EditorPrefs.GetBool(Preference, false)) QueueBuild(true, false);
-        }
-
-        private static void QueueBuild(bool playAfterwards, bool force)
+        private static void QueueBuild()
         {
             if (queued || BuildPipeline.isBuildingPlayer) return;
-            resumePlay = playAfterwards; forceBuild = force; queued = true;
+            queued = true;
             if (EditorApplication.isPlayingOrWillChangePlaymode) EditorApplication.isPlaying = false;
         }
 
@@ -83,15 +56,12 @@ namespace XiuXian.EditorTools
             if (!queued || EditorApplication.isCompiling || EditorApplication.isUpdating ||
                 EditorApplication.isPlayingOrWillChangePlaymode || BuildPipeline.isBuildingPlayer) return;
             queued = false;
-            bool play = resumePlay;
             try
             {
                 StartServer();
-                if (forceBuild || !File.Exists(Path.Combine(Output, "index.html")) ||
-                    !File.Exists(Stamp) || File.ReadAllText(Stamp) != InputFingerprint()) BuildNow();
+                BuildNow();
                 SetReady();
                 Application.OpenURL(Url);
-                if (play) { skipNextPlay = true; EditorApplication.isPlaying = true; }
             }
             catch (Exception e)
             {

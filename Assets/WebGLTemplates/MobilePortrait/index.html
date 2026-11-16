@@ -154,6 +154,24 @@
     const buildUrl = "Build";
     const loaderUrl = buildUrl + "/{{{ LOADER_FILENAME }}}";
 
+    // Bound GPU memory on high-DPI phones/tablets, including after rotation.
+    const mobileScreen = window.matchMedia("(pointer: coarse)").matches;
+    function resizeCanvas() {
+      const rect = canvas.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      const maxWidth = mobileScreen ? 720 : 1080;
+      const maxHeight = mobileScreen ? 1280 : 1920;
+      const scale = Math.min(window.devicePixelRatio || 1,
+        maxWidth / rect.width, maxHeight / rect.height);
+      const width = Math.max(1, Math.floor(rect.width * scale));
+      const height = Math.max(1, Math.floor(rect.height * scale));
+      if (canvas.width !== width) canvas.width = width;
+      if (canvas.height !== height) canvas.height = height;
+    }
+    resizeCanvas();
+    window.addEventListener("resize", resizeCanvas);
+    if (window.visualViewport) window.visualViewport.addEventListener("resize", resizeCanvas);
+
     const config = {
       dataUrl: buildUrl + "/{{{ DATA_FILENAME }}}",
       frameworkUrl: buildUrl + "/{{{ FRAMEWORK_FILENAME }}}",
@@ -168,7 +186,11 @@
       companyName: "{{{ COMPANY_NAME }}}",
       productName: "{{{ PRODUCT_NAME }}}",
       productVersion: "{{{ PRODUCT_VERSION }}}",
-      devicePixelRatio: Math.min(window.devicePixelRatio || 1, 2)
+      matchWebGLToCanvasSize: false,
+      showBanner: (message, type) => {
+        if (type === "error") showError(message);
+        else console.warn(message);
+      }
     };
 
     function showError(message) {
@@ -182,7 +204,9 @@
     script.onload = () => {
       createUnityInstance(canvas, config, (progress) => {
         progressBar.style.width = `${Math.round(progress * 100)}%`;
-        loadingStatus.textContent = `正在加载… ${Math.round(progress * 100)}%`;
+        loadingStatus.textContent = progress >= 0.9
+          ? "资源已下载，正在初始化游戏…"
+          : `正在下载资源… ${Math.round(progress * 100)}%`;
       }).then(() => {
         loadingScreen.style.opacity = "0";
         window.setTimeout(() => loadingScreen.remove(), 180);

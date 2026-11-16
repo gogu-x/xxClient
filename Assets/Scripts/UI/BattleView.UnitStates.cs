@@ -1,10 +1,105 @@
 using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
+using TMPro;
 
 namespace XiuXian.Core
 {
     public sealed partial class BattleView
     {
+        // The server assigns a battle-wide instance ID and increments its version on refresh.
+        private readonly Dictionary<ulong, (string Target, ulong Version)> _activeStuns = new();
+
+        private bool HasActiveStun(string target)
+        {
+            foreach (var status in _activeStuns.Values)
+                if (status.Target == target) return true;
+            return false;
+        }
+
+        private void ApplyStunStatus(global::BattleEvent battleEvent, UnitVisual target)
+        {
+            if (battleEvent.StatusInstanceId != 0)
+            {
+                if (_activeStuns.TryGetValue(battleEvent.StatusInstanceId, out var previous) &&
+                    previous.Version > battleEvent.StatusVersion) return;
+                _activeStuns[battleEvent.StatusInstanceId] = (battleEvent.TargetId, battleEvent.StatusVersion);
+            }
+            SetUnitStunned(target, true);
+        }
+
+        private void RemoveStunStatus(global::BattleEvent battleEvent)
+        {
+            if (!_activeStuns.TryGetValue(battleEvent.StatusInstanceId, out var status) ||
+                status.Version != battleEvent.StatusVersion) return;
+            _activeStuns.Remove(battleEvent.StatusInstanceId);
+            SetUnitStunned(EnsureUnitVisual(status.Target), HasActiveStun(status.Target));
+        }
+
+        private readonly Dictionary<ulong, (string Target, ulong Version, GameObject Marker, global::StatusType Kind)> _statusMarkers = new();
+
+        private void ApplyStatusMarker(global::BattleEvent e, UnitVisual visual)
+        {
+            if (e.StatusInstanceId == 0 || visual?.Sphere == null) return;
+            if (_statusMarkers.TryGetValue(e.StatusInstanceId, out var previous))
+            {
+                if (previous.Version > e.StatusVersion) return;
+                if (previous.Marker != null) Destroy(previous.Marker);
+                _statusMarkers.Remove(e.StatusInstanceId);
+            }
+            string label;
+            Color color;
+            switch (e.StatusType)
+            {
+                case global::StatusType.Stun: label = "眩晕"; color = new Color(1f, .75f, .2f); break;
+                case global::StatusType.Silence: label = "沉默"; color = new Color(.7f, .55f, 1f); break;
+                case global::StatusType.Dot: label = "持续伤害"; color = SkillKindColor(SkillKind.Dot); break;
+                case global::StatusType.Hot: label = "持续治疗"; color = new Color(.35f, 1f, .65f); break;
+                case global::StatusType.AttributeModifier: label = "属性变化"; color = new Color(.45f, .8f, 1f); break;
+                default: label = "状态"; color = Color.white; break;
+            }
+            var marker = new GameObject("Status-" + e.StatusInstanceId);
+            marker.transform.SetParent(visual.Sphere, false);
+            marker.transform.localPosition = new Vector3(0f, 1.35f + .19f * StatusCount(e.TargetId), -.7f);
+            var text = marker.AddComponent<TextMeshPro>();
+            if (_uiFont != null) text.font = _uiFont;
+            text.text = label; text.fontSize = 1.1f; text.alignment = TextAlignmentOptions.Center;
+            text.color = color; text.outlineColor = Color.black; text.outlineWidth = .18f;
+            text.sortingOrder = 130;
+            // 几何光环和环绕粒子随状态实例存在，文字只是辅助说明。
+            var ring = CreateControlFx(marker.transform, "StatusAura", true, .55f, 110);
+            ring.transform.localPosition = new Vector3(0f, -.65f, 0f);
+            ring.transform.localScale = new Vector3(.62f, .23f, 1f);
+            ring.color = new Color(color.r, color.g, color.b, .7f);
+            for (int i = 0; i < 5; i++)
+            {
+                var mote = CreateControlFx(marker.transform, "StatusMote" + i, false, .09f, 112);
+                mote.color = color;
+            }
+            _statusMarkers[e.StatusInstanceId] = (e.TargetId, e.StatusVersion, marker, e.StatusType);
+        }
+
+        private int StatusCount(string target)
+        {
+            int count = 0;
+            foreach (var status in _statusMarkers.Values) if (status.Target == target) count++;
+            return count;
+        }
+
+        private void RemoveStatusMarker(global::BattleEvent e)
+        {
+            if (!_statusMarkers.TryGetValue(e.StatusInstanceId, out var status) || status.Version != e.StatusVersion) return;
+            if (status.Marker != null) Destroy(status.Marker);
+            _statusMarkers.Remove(e.StatusInstanceId);
+        }
+
+        private void ClearStatusMarkers()
+        {
+            foreach (var status in _statusMarkers.Values)
+                if (status.Marker != null) Destroy(status.Marker);
+            _statusMarkers.Clear();
+        }
+
         private static readonly Color StunTint = QuietInkUI.Gold;
         private readonly Sprite[] _controlFxSprites = new Sprite[2];
 
@@ -86,7 +181,7 @@ namespace XiuXian.Core
         {
             if (unit == null || unit.DeathStarted || unit.IsStunned == stunned) return;
             unit.IsStunned = stunned;
-            // 命中类型来自真实配置；协议没有到期通知，后续施法才确认恢复，不猜倒计时。
+            // 状态施加和移除均按服务端事件的逻辑时间播放。
             AppendReferenceLog(ReferenceUnitName(unit.UnitId) + (stunned
                 ? "<color=#A17B35>眩晕</color>"
                 : "<color=#347F78>恢复行动</color>"));
@@ -118,6 +213,35 @@ namespace XiuXian.Core
 
         private void UpdateUnitControlVisuals()
         {
+            foreach (var status in _statusMarkers.Values)
+            {
+                if (status.Marker == null) continue;
+                var root = status.Marker.transform;
+                var ring = root.Find("StatusAura");
+                if (ring != null)
+                {
+                    float pulse = 1f + .1f * Mathf.Sin(PresentationTime * 4f);
+                    ring.localScale = new Vector3(.62f * pulse, .23f * pulse, 1f);
+                    ring.localRotation = Quaternion.Euler(0f, 0f, PresentationTime * 35f);
+                }
+                for (int i = 0; i < 5; i++)
+                {
+                    var mote = root.Find("StatusMote" + i);
+                    if (mote == null) continue;
+                    float phase = PresentationTime * 2.8f + i * Mathf.PI * .4f;
+                    float x = Mathf.Cos(phase) * .38f;
+                    float y = -.65f + Mathf.Sin(phase) * .27f;
+                    if (status.Kind == global::StatusType.Dot)
+                        y = -.92f + Mathf.Repeat(PresentationTime * .45f + i * .19f, .75f);
+                    else if (status.Kind == global::StatusType.Hot)
+                        y = -.95f + Mathf.Repeat(PresentationTime * .65f + i * .19f, .85f);
+                    else if (status.Kind == global::StatusType.Silence)
+                    { x *= .6f; y = -.52f + Mathf.Sin(phase * 2f) * .08f; }
+                    mote.localPosition = new Vector3(x, y, -.02f);
+                    mote.localRotation = Quaternion.Euler(0f, 0f,
+                        (status.Kind == global::StatusType.Stun ? -90f : 45f) * PresentationTime);
+                }
+            }
             foreach (var unit in _unitVisuals.Values)
             {
                 bool visible = unit.IsStunned && !unit.DeathStarted && _resultPage == null;
@@ -133,10 +257,10 @@ namespace XiuXian.Core
                     float sway = Mathf.Sin(phase);
                     float floatOffset = Mathf.Sin(phase * .73f + .6f);
                     // 在原有受控倾斜上轻摆；逐帧绝对赋值，不累积偏移，也不改骨骼动画速度。
-                    unit.ControlRoot.localPosition = new Vector3(sway * .012f,
-                        -.10f + floatOffset * .008f, 0f) * weight;
+                    unit.ControlRoot.localPosition = new Vector3(sway * .004f,
+                        -.025f + floatOffset * .003f, 0f) * weight;
                     unit.ControlRoot.localRotation = Quaternion.Euler(0f, 0f,
-                        ((unit.IsDefender ? -9f : 9f) + sway * 1.5f) * weight);
+                        ((unit.IsDefender ? -2.5f : 2.5f) + sway * .4f) * weight);
                 }
             }
         }

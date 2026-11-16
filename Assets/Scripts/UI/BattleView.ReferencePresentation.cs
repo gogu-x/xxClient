@@ -12,12 +12,12 @@ namespace XiuXian.Core
         private RectTransform _referenceDesign;
         private readonly Dictionary<string, ReferenceUnitHud> _referenceUnitHuds = new();
         private readonly Queue<string> _referenceLog = new();
-        private readonly List<string> _observedSkills = new();
-        private readonly List<TMP_Text> _skillLabels = new();
-        private readonly List<RawImage> _skillImages = new();
         private TMP_Text _environmentLabel;
         private float _presentationTime;
-        private float PresentationDelta => Time.unscaledDeltaTime;
+        private static float CombatFrameDelta(float realDelta) => Mathf.Clamp(realDelta, 0f, .05f) * .8f;
+        // 恢复固定战斗节奏；动作适配服务端窗口，不由片段长度拖慢全场。
+        // 仅防止暂停恢复/加载卡顿在一帧内跳过整段出手。
+        private float PresentationDelta => CombatFrameDelta(Time.unscaledDeltaTime);
         private float PresentationTime => _presentationTime;
         private Vector2 _referenceViewport;
         private Vector3 _referenceScale;
@@ -35,12 +35,15 @@ namespace XiuXian.Core
             public bool StunVisible;
         }
 
-        private void Update() { _presentationTime += PresentationDelta; }
+        private void Update()
+        {
+            _presentationTime += PresentationDelta;
+        }
 
         private IEnumerator PresentationWait(float duration)
         {
-            float elapsed = 0;
-            while (elapsed < duration) { elapsed += PresentationDelta; yield return null; }
+            float until = PresentationTime + Mathf.Max(0f, duration);
+            while (PresentationTime < until) yield return null;
         }
 
         private void BuildReferenceUi()
@@ -54,25 +57,9 @@ namespace XiuXian.Core
             _environmentLabel = Q.Text(_referenceDesign, "Environment", "", 270, 178, 401, 36, 24, Q.Muted);
             _environmentLabel.gameObject.SetActive(false);
 
-            var dock = Q.Rect(_referenceDesign, "CommandPaper", 0, 1578, 941, 94).gameObject.AddComponent<Image>();
+            var dock = Q.Rect(_referenceDesign, "BattleLogPaper", 0, 1578, 941, 94).gameObject.AddComponent<Image>();
             dock.color = new Color(Q.Paper.r, Q.Paper.g, Q.Paper.b, .93f);
             dock.raycastTarget = false;
-            string[] skills = { "skill_jade", "skill_blue", "skill_wind", "skill_fire" };
-            string[] fallback = { "attack_aoe", "healing", "souljade", "flame" };
-            for (int i = 0; i < skills.Length; i++)
-            {
-                int slot = i;
-                var button = Q.Button(_referenceDesign, "SkillSlot" + i, "", 67 + i * 211, 1416, 174, 150,
-                    () => DescribeSkill(slot), null);
-                string artId = Q.Sprite(skills[i]) != null ? skills[i] : fallback[i];
-                var art = Q.RawArt(button.transform, artId, 12, 0, 150, 150, true);
-                art.name = "SkillArt";
-                _skillImages.Add(art);
-                // Retain a live textual binding for accessibility/debug inspection; reference art has no captions.
-                var label = Q.Text(button.transform, "SkillName", "", 0, 150, 174, 30, 22);
-                label.gameObject.SetActive(false);
-                _skillLabels.Add(label);
-            }
 
             _battleStatusText = Q.Text(_referenceDesign, "BattleLog", "等待服务器战斗数据", 58, 1588, 825, 72,
                 25, Q.Ink, TextAlignmentOptions.TopLeft);
@@ -88,11 +75,6 @@ namespace XiuXian.Core
             float x, float y, float w, float h, UnityEngine.Events.UnityAction action, int size)
             => Q.Button(parent, name, label, x, y, w, h, action,
                 name == "ExitBattle" ? null : "button_secondary", size);
-
-        private void DescribeSkill(int slot)
-        {
-            AppendReferenceLog(slot < _observedSkills.Count ? "技能由服务端自动释放" : "等待本场技能释放");
-        }
 
         private static string EscapeUi(string value) => (value ?? "").Replace("<", "‹").Replace(">", "›");
 
@@ -120,19 +102,10 @@ namespace XiuXian.Core
             string actor = ReferenceUnitName(e.ActorId), target = ReferenceUnitName(e.TargetId);
             if (e.Type == global::BattleEventType.SkillUsed)
             {
-                if (!string.IsNullOrEmpty(e.SkillId) && _unitVisuals.TryGetValue(e.ActorId, out var caster) && !caster.IsDefender)
-                {
-                    int slot = _observedSkills.IndexOf(e.SkillId);
-                    if (slot < 0 && _observedSkills.Count < 4) { slot = _observedSkills.Count; _observedSkills.Add(e.SkillId); }
-                    if (slot >= 0 && slot < _skillLabels.Count)
-                    {
-                        _skillLabels[slot].text = EscapeUi(e.SkillId);
-                        for (int i = 0; i < _skillImages.Count; i++)
-                            _skillImages[i].color = i == slot ? Color.white : new Color(.88f, .88f, .88f);
-                    }
-                }
                 string scope = e.TargetIds.Count > 1 ? " · " + e.TargetIds.Count + "个目标" : "";
-                AppendReferenceLog(timestamp + actor + "施放<color=#347F78>灵诀</color>" + scope);
+                AppendReferenceLog(timestamp + actor + (e.BasicAttack
+                    ? "施展<color=#A17B35>普攻</color>" : "施放<color=#347F78>" +
+                        EscapeUi(SkillSummary(e.SkillId, System.Math.Max(1, e.TargetIds.Count))) + "</color>") + scope);
             }
             else if (e.Type == global::BattleEventType.Damage)
                 AppendReferenceLog(timestamp + target + "受到 <color=#BA634D>" + System.Math.Max(0L, e.HpBefore - e.HpAfter) + "</color> 伤害");
@@ -145,9 +118,6 @@ namespace XiuXian.Core
             foreach (var hud in _referenceUnitHuds.Values) if (hud.Root != null) Destroy(hud.Root.gameObject);
             _referenceUnitHuds.Clear();
             _referenceLog.Clear();
-            _observedSkills.Clear();
-            foreach (var text in _skillLabels) text.text = "";
-            foreach (var image in _skillImages) image.color = Color.white;
         }
 
         private void CreateReferenceUnitHud(UnitVisual unit)
@@ -241,20 +211,27 @@ namespace XiuXian.Core
 
         private void LayoutReferenceTeam(List<UnitVisual> units, bool enemy)
         {
+            int rows = Mathf.CeilToInt(units.Count / 3f);
             for (int i = 0; i < units.Count; i++)
             {
                 var unit = units[i];
-                int column = units.Count == 1 ? 1 : units.Count == 2 ? i * 2 : (i == 0 ? 1 : i == 1 ? 0 : i % 3);
+                // 敌方在上、我方在下；每排横向展开，中央留出上下弹道空间。
+                int lane = i % 3;
                 int row = i / 3;
-                float x = 175 + column * 295;
-                float y = (enemy ? 685 : 1238) + (column == 1 ? -25 : 18) - row * 125;
-                float modelHeight = (enemy ? 275 : units.Count == 1 ? 430 : 330) / Mathf.Max(1, 1 + row * .25f);
-                if (_wideBattleLayout)
-                {
-                    x = 430 + column * 406;
-                    y = (enemy ? 370 : 699) + (column == 1 ? -20 : 15) - row * 80;
-                    modelHeight = (enemy ? 190 : 270) / Mathf.Max(1, 1 + row * .25f);
-                }
+                int columns = Mathf.Min(3, units.Count - row * 3);
+                float lateral = lane - (columns - 1) * .5f;
+                float spacing = _wideBattleLayout ? 340f : 235f;
+                float x = _referenceDesign.rect.width * .5f + lateral * spacing;
+                float y = _wideBattleLayout ? (enemy ? 410f : 680f) : (enemy ? 890f : 1300f);
+                float rowSpacing = (_wideBattleLayout ? 50f : 100f) / Mathf.Max(1, rows - 1);
+                // 后排朝各自外侧错开，人数增加时仍留在战斗日志与标题之间。
+                y += (enemy ? -1f : 1f) * (row * rowSpacing + Mathf.Abs(lateral) * 22f);
+                if (rows > 1 && !enemy) y -= _wideBattleLayout ? 45f : 70f;
+                float modelHeight = _wideBattleLayout
+                    ? (units.Count == 1 ? 220f : 190f)
+                    : (units.Count == 1 ? 330f : 255f);
+                modelHeight /= Mathf.Sqrt(Mathf.Max(1, rows)) * (1f + row * .12f);
+                if (enemy) modelHeight *= .9f;
                 Vector3 home = ReferenceWorld(x, y);
                 float height = Vector3.Distance(home, ReferenceWorld(x, y - modelHeight));
                 unit.Home = home;

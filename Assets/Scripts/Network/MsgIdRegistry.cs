@@ -18,6 +18,7 @@ namespace XiuXian.Network
         private const string PkgGateway = "github.com/gogu-x/gogs/pb/cspb/pb_gateway";
         private const string PkgChat = "github.com/gogu-x/gogs/pb/cspb/pb_chat";
         private const string PkgActivity = "github.com/gogu-x/gogs/pb/cspb/pb_activity";
+        private const string PkgActv = "github.com/gogu-x/gogs/pb/cspb/pb_actv";
         private const string PkgGuild = "github.com/gogu-x/gogs/pb/cspb/pb_guild";
         private const string PkgBattle = "github.com/gogu-x/gogs/pb/cspb/pb_battle";
         private const string PkgCommon = "github.com/gogu-x/gogs/pb/cspb/pb_common";
@@ -51,6 +52,25 @@ namespace XiuXian.Network
             { "GetProgressAck", PkgActivity },
             { "ClaimRewardReq", PkgActivity },
             { "ClaimRewardAck", PkgActivity },
+            { "GetActvListReq", PkgActv },
+            { "GetActvListAck", PkgActv },
+            { "GetSevenDayLoginReq", PkgActv },
+            { "GetSevenDayLoginAck", PkgActv },
+            { "SevenDayLoginNtf", PkgActv },
+            { "GetTaskLotteryReq", PkgActv },
+            { "GetTaskLotteryAck", PkgActv },
+            { "ClaimActvTaskReq", PkgActv },
+            { "DrawActvReq", PkgActv },
+            { "ActvOperationAck", PkgActv },
+            { "TaskLotteryNtf", PkgActv },
+            { "ActvTasksNtf", PkgActv },
+            { "GetActvShopReq", PkgActv },
+            { "GetActvShopAck", PkgActv },
+            { "BuyActvShopReq", PkgActv },
+            { "BuyActvShopAck", PkgActv },
+            { "ActvShopNtf", PkgActv },
+            { "RefreshActvShopReq", PkgActv },
+            { "RefreshActvShopAck", PkgActv },
 
             // guild
             { "CreateGuildReq", PkgGuild },
