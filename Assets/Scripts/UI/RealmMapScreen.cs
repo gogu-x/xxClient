@@ -58,7 +58,6 @@ namespace XiuXian.Core
             var back = design == null ? null : design.Find("Back");
             if (back != null)
             {
-                ((RectTransform)back).anchoredPosition = new Vector2(24, -24);
                 QuietInkUI.StyleBackButton(back.GetComponent<UnityEngine.UI.Button>());
             }
             var existing = design == null ? null : design.Find("CurrentTrial");

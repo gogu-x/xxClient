@@ -24,9 +24,16 @@ def render(name, duration):
         if name == "Swing":
             value = soft_noise * math.sin(math.pi * x) ** 2 * 0.55
         elif name in ("Hit", "Critical"):
-            frequency = 125 if name == "Hit" else 90
-            value = (math.sin(2 * math.pi * (frequency * t - 40 * t * t)) * math.exp(-18 * t)
-                     + noise * 0.35 * math.exp(-65 * t)) * 0.6
+            heavy = name == "Critical"
+            attack = min(1, t / .0015)
+            # The contact transient and short metal ring sit above the thump on phone speakers.
+            base, drop = (108, 150) if heavy else (180, 145)
+            phase = 2 * math.pi * (base * t + .018 * drop * (1 - math.exp(-t / .018)))
+            body = (.42 * math.sin(phase) + .13 * math.sin(2 * phase)) * math.exp(-(15 if heavy else 29) * t)
+            ring_hz = 1320 if heavy else 1810
+            ring = (.22 * math.sin(2 * math.pi * ring_hz * t)
+                    + .095 * math.sin(2 * math.pi * 1.47 * ring_hz * t)) * math.exp(-65 * t)
+            value = body + ring + noise * .34 * math.exp(-126 * t)
         elif name == "Heal":
             value = sum(math.sin(2 * math.pi * hz * t) for hz in (523.25, 659.25, 783.99)) / 5
         elif name == "Control":

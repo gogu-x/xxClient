@@ -98,6 +98,7 @@ namespace XiuXian.EditorTools
         {
             var statuses = ReadTable(statusSource, StatusTable, "CfgID", "Kind");
             var statusKinds = new Dictionary<int, int>();
+            var statusEntries = new List<string>();
             var stunStatusIds = new List<int>();
             foreach (var row in statuses)
             {
@@ -106,16 +107,20 @@ namespace XiuXian.EditorTools
                 if (kind > 5) throw new InvalidDataException("Unknown battle status kind: " + kind);
                 if (statusKinds.ContainsKey(id)) throw new InvalidDataException("Duplicate status ID: " + id);
                 statusKinds.Add(id, kind);
+                statusEntries.Add(FormattableString.Invariant($"    {{\"id\": {id}, \"kind\": {kind}}}"));
                 if (kind == StunKind) stunStatusIds.Add(id);
             }
 
-            var skills = ReadTable(skillSource, SkillTable, "CfgID", "Effects");
+            var skills = ReadTable(skillSource, SkillTable, "CfgID", "Effects", "TargetRule", "Cooldown");
             var skillIds = new HashSet<int>();
             var stunSkillIds = new List<int>();
             var skillEntries = new List<string>();
             foreach (var row in skills)
             {
                 int id = PositiveInt(row[0], SkillTable + " CfgID");
+                int targetRule = PositiveInt(row[2], SkillTable + " TargetRule");
+                if (!int.TryParse(row[3], NumberStyles.None, CultureInfo.InvariantCulture, out int cooldown))
+                    throw new InvalidDataException("Invalid skill cooldown: " + row[3]);
                 if (!skillIds.Add(id)) throw new InvalidDataException("Duplicate skill ID: " + id);
                 EffectList parsed;
                 try { parsed = JsonUtility.FromJson<EffectList>("{\"effects\":" + row[1] + "}"); }
@@ -150,7 +155,9 @@ namespace XiuXian.EditorTools
                 }
                 if (appliesStun) stunSkillIds.Add(id);
                 skillEntries.Add("    {\"id\": " + id.ToString(CultureInfo.InvariantCulture) +
-                    ", \"effects\": " + effectFlags.ToString(CultureInfo.InvariantCulture) + "}");
+                    ", \"effects\": " + effectFlags.ToString(CultureInfo.InvariantCulture) +
+                    ", \"targetRule\": " + targetRule.ToString(CultureInfo.InvariantCulture) +
+                    ", \"cooldown\": " + cooldown.ToString(CultureInfo.InvariantCulture) + "}");
             }
             stunStatusIds.Sort();
             stunSkillIds.Sort();
@@ -168,6 +175,7 @@ namespace XiuXian.EditorTools
                 "  \"skillCount\": " + skillIds.Count + ",\n" +
                 "  \"stunStatusIds\": [" + JoinIds(stunStatusIds) + "],\n" +
                 "  \"stunSkillIds\": [" + JoinIds(stunSkillIds) + "],\n" +
+                "  \"statuses\": [\n" + string.Join(",\n", statusEntries) + "\n  ],\n" +
                 "  \"skills\": [\n" + string.Join(",\n", skillEntries) + "\n  ]\n}\n";
         }
 
@@ -183,15 +191,14 @@ namespace XiuXian.EditorTools
             return number;
         }
 
-        private static List<string[]> ReadTable(string source, string tableName, string idColumn, string valueColumn)
+        private static List<string[]> ReadTable(string source, string tableName, params string[] columns)
         {
             var records = ParseTsv(source, tableName);
             if (records.Count < 8) throw new InvalidDataException(tableName + " has no configuration rows");
             // The source format reserves seven declaration/header rows before data.
             string[] headers = records[3];
-            int idIndex = Array.IndexOf(headers, idColumn);
-            int valueIndex = Array.IndexOf(headers, valueColumn);
-            if (idIndex < 0 || valueIndex < 0)
+            int[] indices = Array.ConvertAll(columns, column => Array.IndexOf(headers, column));
+            if (Array.Exists(indices, index => index < 0))
                 throw new InvalidDataException(tableName + " has incompatible field headers");
             var rows = new List<string[]>();
             for (int index = 7; index < records.Count; index++)
@@ -200,7 +207,7 @@ namespace XiuXian.EditorTools
                 if (Array.TrueForAll(record, string.IsNullOrWhiteSpace)) continue;
                 if (record.Length != headers.Length)
                     throw new InvalidDataException(tableName + " row " + (index + 1) + " has an invalid column count");
-                rows.Add(new[] { record[idIndex], record[valueIndex] });
+                rows.Add(Array.ConvertAll(indices, col => record[col]));
             }
             if (rows.Count == 0) throw new InvalidDataException(tableName + " has no configuration rows");
             return rows;

@@ -18,6 +18,7 @@ namespace XiuXian.Core
         private Action<ServerInfo> onSelected;
         private ServerInfo selected;
         private GameObject design;
+        private Image pageBackground;
         private Button confirmButton;
         private bool ownedOnly;
         private bool showRequested;
@@ -77,9 +78,11 @@ namespace XiuXian.Core
             mask.sprite = null;
             mask.color = Q.Paper;
             mask.raycastTarget = true;
-            var d = Q.Design(transform, "ServerPickerQuietInkV2");
+            if (pageBackground == null) pageBackground = Q.Art(transform, "bg-paper", 0, 0, 941, 1672);
+            pageBackground.gameObject.SetActive(true);
+            Q.CoverBackground(pageBackground);
+            var d = Q.Design(transform, "ServerPickerQuietInkV2", fullHeight: true);
             design = d.gameObject;
-            Q.Art(d, "bg-paper", 0, 0, 941, 1672);
             closeButton = Q.BackButton(d, "Close", 24, 24, Hide);
             Q.Text(d, "Title", "选择服务器", 200, 35, 541, 88, 48);
             Q.Art(d, "divider", 334, 181, 273, 15, true);
@@ -89,6 +92,9 @@ namespace XiuXian.Core
 
             int count = servers.FindAll(server => !ownedOnly || server.Uid != 0).Count;
             var content = Q.Scroll(d, "Servers", 42, 355, 857, 834, count * 274);
+            const float confirmHeight = 118f, confirmGap = 24f;
+            float confirmBottom = Q.BackFooterHeight + 20f;
+            Q.StretchHeight((RectTransform)content.parent, 355, confirmBottom + confirmHeight + confirmGap);
             listContainer = content;
             foreach (var server in servers)
             {
@@ -105,6 +111,7 @@ namespace XiuXian.Core
 
             confirmButton = Q.Button(d, "Confirm", "确认选择", 170, 1250, 601, 118,
                 ConfirmSelection, "button_primary", 44);
+            Q.PinBottom((RectTransform)confirmButton.transform, confirmBottom);
             confirmButton.interactable = selected != null && selected.IsOnline;
         }
 

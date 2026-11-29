@@ -22,53 +22,13 @@ namespace XiuXian.Core
         private int lastWideItemCount = -1;
         private readonly Dictionary<string, Sprite> layoutSprites = new Dictionary<string, Sprite>();
 
-        // All artwork and hit targets share the reference image's 941 x 1672 space.
+        // Keep the shared safe-area layout; only the scroll content needs a local update.
         private void LateUpdate()
         {
             if (design == null || page == null || !page.activeSelf) return;
-            RectTransform pageRect = (RectTransform)page.transform;
-            Canvas canvas = page.GetComponentInParent<Canvas>();
-            Camera camera = canvas != null && canvas.renderMode != RenderMode.ScreenSpaceOverlay ? canvas.worldCamera : null;
-            Vector2 min = Vector2.zero, max = new Vector2(Screen.width, Screen.height);
-            Rect safe = Screen.safeArea;
-            if (RectTransformUtility.ScreenPointToLocalPointInRectangle(pageRect, safe.min, camera, out Vector2 localMin) &&
-                RectTransformUtility.ScreenPointToLocalPointInRectangle(pageRect, safe.max, camera, out Vector2 localMax))
-            { min = localMin; max = localMax; }
-            Vector2 size = max - min;
-            design.anchoredPosition = (min + max) * .5f;
-            bool wide = false; // Preserve the portrait composition on PC.
-            if (wide)
-            {
-                design.sizeDelta = size;
-                design.localScale = Vector3.one;
-                bool changed = !layoutWasWide || (size - lastWideSize).sqrMagnitude > 1f || lastWideItemCount != ownedJades.Count;
-                if (changed)
-                {
-                    RestoreLayoutDefaults();
-                    ApplyWideLayout(size);
-                    layoutWasWide = true;
-                    lastWideSize = size;
-                    lastWideItemCount = ownedJades.Count;
-                }
-            }
-            else
-            {
-                design.sizeDelta = new Vector2(941f, 1672f);
-                design.localScale = Vector3.one * Mathf.Min(size.x / 941f, size.y / 1672f);
-                if (layoutWasWide)
-                {
-                    RestoreLayoutDefaults();
-                    layoutWasWide = false;
-                }
-            }
-
-            if (operationDesign != null)
-            {
-                operationDesign.anchoredPosition = (min + max) * .5f;
-                operationDesign.sizeDelta = wide ? size : new Vector2(941f, 1672f);
-                operationDesign.localScale = wide ? Vector3.one : design.localScale;
-            }
-
+            design.GetComponent<LobbyPortraitLayout>()?.ApplyLayout();
+            if (operationDesign != null && operationDesign.gameObject.activeInHierarchy)
+                operationDesign.GetComponent<LobbyPortraitLayout>()?.ApplyLayout();
             ConfigureInventoryGrid();
         }
 

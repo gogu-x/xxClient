@@ -366,14 +366,6 @@ namespace XiuXian.Core
 
         private void OnServerListAck(global::ServerListAck response)
         {
-            var accountLogs = new List<string>(response.Accounts.Count);
-            foreach (var account in response.Accounts)
-            {
-                accountLogs.Add($"{{ \"server_id\": {account.ServerId}, \"uid\": {account.Uid} }}");
-            }
-            Debug.Log(NetworkManagerExtensions.ColorizeNetworkLog(
-                $"[Proto] <= ServerListAck {{ \"code\": \"{response.Code}\", \"accounts\": [{string.Join(", ", accountLogs)}] }}"));
-
             bool hasNoRole = response.Code == global::ErrCode.Ok && response.Accounts.Count == 0;
             if (response.Code != global::ErrCode.Ok)
             {
@@ -615,32 +607,37 @@ namespace XiuXian.Core
             foreach (Transform child in transform)
                 if (serverPickerPopup == null || child != serverPickerPopup.transform)
                     child.gameObject.SetActive(false);
-            var root = Q.Design(transform, "LoginQuietInkV2");
+            var root = Q.Design(transform, "LoginQuietInkV2", fullHeight: true);
             var background = GetComponent<Image>();
             if (background != null)
             {
                 background.sprite = null;
                 background.color = Q.Paper;
             }
-            Q.Art(root, "bg-login", 0, 0, 941, 1672);
+            Q.CoverBackground(Q.Art(transform, "bg-login", 0, 0, 941, 1672));
             Q.Art(root, "logo", 145, 108, 651, 326, true);
             Q.Text(root, "Tagline", "三千大道 · 自在修仙", 170, 440, 601, 48, 30);
-            Q.Art(root, "hero-login", 170, 735, 350, 350, true);
-            var ready = Q.Rect(root, "ReadyQuietInk", 0, 0, 941, 1672);
+            var hero = Q.Art(root, "hero-login", 170, 735, 350, 350, true);
+            hero.rectTransform.anchorMin = hero.rectTransform.anchorMax = new Vector2(0, .5f);
+            hero.rectTransform.anchoredPosition = new Vector2(170, Q.Height * .5f - 735);
+            var ready = Q.Rect(root, "ReadyQuietInk", 0, 1280, 941, 228);
+            Q.PinBottom(ready, 164);
             readyGroup = ready.gameObject;
-            serverPickerButton = Q.Button(ready, "SelectServer", "", 220, 1280, 501, 82,
+            serverPickerButton = Q.Button(ready, "SelectServer", "", 220, 0, 501, 82,
                 OnServerPickerClicked, "selector_row");
             serverNameText = Q.Text(serverPickerButton.transform, "ServerName",
                 "选择服务器", 25, 10, 411, 62, 30);
             Q.Text(serverPickerButton.transform, "Chevron", "⌄", 432, 8, 46, 62, 34, Q.Jade);
-            enterButton = Q.Button(ready, "Enter", "进入仙途", 170, 1390, 601, 118,
+            enterButton = Q.Button(ready, "Enter", "进入仙途", 170, 110, 601, 118,
                 OnEnterClicked, "button_primary", 44);
             enterGameLabel = "进入仙途";
             createRoleLabel = "创建角色";
-            Q.Text(root, "AccountHint", "本机游客账号 · 自动登录", 170, 1525, 601, 40, 26, Q.Muted);
-            Q.Button(root, "More", "更多  ›", 695, 1582, 170, 64, ShowMoreDialog, null, 30);
+            Q.PinBottom(Q.Text(root, "AccountHint", "本机游客账号 · 自动登录", 170, 1525, 601, 40, 26, Q.Muted).rectTransform, 107);
+            Q.PinBottom((RectTransform)Q.Button(root, "More", "更多  ›", 695, 1582, 170, 64, ShowMoreDialog, null, 30).transform, 26);
             statusText = Q.Text(root, "StartupStatus", "正在连接…", 155, 1268, 631, 116, 30, Q.Ink);
+            Q.PinBottom(statusText.rectTransform, 288);
             var progress = Q.Rect(root, "StartupProgress", 220, 1424, 501, 8);
+            Q.PinBottom(progress, 240);
             progress.gameObject.AddComponent<Image>().color = Q.LineColor;
             progressBar = progress.gameObject.AddComponent<Slider>();
             progressBar.interactable = false;

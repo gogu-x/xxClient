@@ -16,6 +16,8 @@ namespace XiuXian.Core
         private RectTransform _pickerSurface;
         private RectTransform _pickerViewport;
         private Button _closePickerButton;
+        private int _pickerItemCount;
+        private float _pickerAvailableHeight;
         private readonly TMP_Text[] _detailStats = new TMP_Text[4];
         private TMP_Text _detailName;
         private TMP_Text _detailLevel;
@@ -82,6 +84,14 @@ namespace XiuXian.Core
             _requestPending = false;
             _pendingRequestId = 0;
             ShowSyncFailure("同步超时，请重新同步确认装备状态");
+        }
+
+        private void LateUpdate()
+        {
+            if (_picker == null || !_picker.activeInHierarchy || _pickerSurface == null) return;
+            var parent = _pickerSurface.parent as RectTransform;
+            if (parent != null && Mathf.Abs(parent.rect.height - _pickerAvailableHeight) > .5f)
+                ResizePicker(_pickerItemCount);
         }
 
         private void Awake()
@@ -475,12 +485,20 @@ private void RebuildItemList()
 private void BuildPage()
         {
             var d = Q.Page(transform, PageName, "灵器", Close, out _page);
+            const float detailsHeight = 634f;
+            const float detailsBottom = Q.BackFooterHeight + 16f;
+            var slots = Q.Rect(d, "EquipmentSlots", 0, 212, 941, 572);
+            Q.StretchHeight(slots, 212, detailsBottom + detailsHeight + 102);
             for (int i = 0; i < _slotButtons.Length; i++)
             {
                 int slot = i + 1;
                 int visualIndex = i;
-                float x = 74 + (i % 3) * 288, y = 212 + (i / 3) * 258;
-                var button = Q.Button(d, "Slot_" + slot, "", x, y, 216, 226, () => SelectSlot(_displayedSlotIds[visualIndex]), "equipment_slot");
+                float x = 74 + (i % 3) * 288;
+                var button = Q.Button(slots, "Slot_" + slot, "", x, 0, 216, 226, () => SelectSlot(_displayedSlotIds[visualIndex]), "equipment_slot");
+                var slotRect = (RectTransform)button.transform;
+                float rowAnchor = 1 - i / 3;
+                slotRect.anchorMin = slotRect.anchorMax = slotRect.pivot = new Vector2(0, rowAnchor);
+                slotRect.anchoredPosition = new Vector2(x, 0);
                 _slotButtons[i] = button;
                 _slotFrames[i] = button.GetComponent<Image>();
                 _slotIcons[i] = Q.Icon(button.transform, "equipment", 37, 18, 142, 142);
@@ -493,45 +511,54 @@ private void BuildPage()
             }
             Q.Text(d, "LoadoutHeading", "当前穿戴", 65, 153, 600, 40, 28, Q.Ink, TextAlignmentOptions.Left);
             _attributeText = Q.Text(d, "Attributes", "装备加成 · 等待服务器同步", 65, 744, 811, 46, 24, Q.Muted);
+            Q.PinBottom(_attributeText.rectTransform, detailsBottom + detailsHeight + 32);
             _attributeText.enableWordWrapping = false;
             _attributeText.enableAutoSizing = true;
             _attributeText.fontSizeMin = 20;
             _attributeText.fontSizeMax = 24;
 
-            CompactInfoCard.Create(d, "EquipmentDetails", 50, 840, 841, 352);
-            _detailIcon = Q.Icon(d, "equipment", 82, 866, 96, 96);
+            var details = Q.Rect(d, "EquipmentSummary", 0, 0, 941, detailsHeight);
+            Q.PinBottom(details, detailsBottom);
+            CompactInfoCard.Create(details, "EquipmentDetails", 50, 0, 841, 352);
+            _detailIcon = Q.Icon(details, "equipment", 82, 26, 96, 96);
             _detailIcon.enabled = false;
-            _detailName = Q.Text(d, "SelectedName", "", 204, 871, 630, 46, 32, Q.Ink, TextAlignmentOptions.Left);
+            _detailName = Q.Text(details, "SelectedName", "", 204, 31, 630, 46, 32, Q.Ink, TextAlignmentOptions.Left);
             _detailName.enableWordWrapping = false;
             _detailName.enableAutoSizing = true;
             _detailName.fontSizeMin = 27;
-            _detailLevel = Q.Text(d, "SelectedLevel", "", 204, 924, 630, 34, 24, Q.Muted, TextAlignmentOptions.Left);
-            Q.Divider(d, 82, 985, 777);
+            _detailLevel = Q.Text(details, "SelectedLevel", "", 204, 84, 630, 34, 24, Q.Muted, TextAlignmentOptions.Left);
+            Q.Divider(details, 82, 145, 777);
             string[] stats = { "health", "attack", "defense", "speed" };
             string[] statNames = { "生命", "攻击", "防御", "速度" };
             for (int i = 0; i < stats.Length; i++)
             {
-                float x = 84 + (i % 2) * 396, y = 1020 + (i / 2) * 74;
-                Q.Icon(d, stats[i], x, y + 5, 28, 28);
-                Q.Text(d, "StatName" + i, statNames[i], x + 42, y, 84, 40, 25, Q.Muted, TextAlignmentOptions.Left);
-                _detailStats[i] = Q.Text(d, "StatValue" + i, "—", x + 140, y, 210, 40, 28, Q.Ink, TextAlignmentOptions.Right);
+                float x = 84 + (i % 2) * 396, y = 180 + (i / 2) * 74;
+                Q.Icon(details, stats[i], x, y + 5, 28, 28);
+                Q.Text(details, "StatName" + i, statNames[i], x + 42, y, 84, 40, 25, Q.Muted, TextAlignmentOptions.Left);
+                _detailStats[i] = Q.Text(details, "StatValue" + i, "—", x + 140, y, 210, 40, 28, Q.Ink, TextAlignmentOptions.Right);
                 _detailStats[i].enableWordWrapping = false;
                 _detailStats[i].enableAutoSizing = true;
                 _detailStats[i].fontSizeMin = 21;
                 _detailStats[i].fontSizeMax = 28;
             }
-            _changeButton = Q.Button(d, "Change", "穿戴 / 更换", 80, 1230, 376, 80,
-                () => { _picker.SetActive(true); _picker.transform.SetAsLastSibling(); });
-            _unequipButton = Q.Button(d, "Unequip", "卸下", 485, 1230, 376, 80, () => ChangeEquipment(string.Empty), "button_secondary");
-            _statusText = Q.Text(d, "Status", "", 75, 1332, 791, 36, 23, Q.Muted);
-            _resyncButton = Q.Button(d, "Resync", "重新同步", 300, 1396, 341, 78,
+            _changeButton = Q.Button(details, "Change", "穿戴 / 更换", 80, 390, 376, 80,
+                () => { ResizePicker(_pickerItemCount); _picker.SetActive(true); _picker.transform.SetAsLastSibling(); });
+            _unequipButton = Q.Button(details, "Unequip", "卸下", 485, 390, 376, 80, () => ChangeEquipment(string.Empty), "button_secondary");
+            _statusText = Q.Text(details, "Status", "", 75, 492, 791, 36, 23, Q.Muted);
+            _resyncButton = Q.Button(details, "Resync", "重新同步", 300, 556, 341, 78,
                 RequestLoadout, "button_secondary");
             _resyncButton.gameObject.SetActive(false);
 
-            var overlay = Q.Rect(d, "EquipmentPickerOverlay", 0, 0, 941, 1672);
+            var overlay = Q.Rect(_page.transform, "EquipmentPickerOverlay", 0, 0, 0, 0);
+            overlay.anchorMin = Vector2.zero;
+            overlay.anchorMax = Vector2.one;
+            overlay.offsetMin = overlay.offsetMax = Vector2.zero;
             overlay.gameObject.AddComponent<Image>().color = new Color(.12f, .18f, .16f, .58f);
             _picker = overlay.gameObject;
-            var picker = CompactInfoCard.Create(overlay, "EquipmentPicker", 45, 210, 851, 1232).rectTransform;
+            var pickerDesign = Q.Design(overlay, fullHeight: true);
+            var picker = CompactInfoCard.Create(pickerDesign, "EquipmentPicker", 45, 210, 851, 1232).rectTransform;
+            picker.anchorMin = picker.anchorMax = picker.pivot = new Vector2(0, .5f);
+            picker.anchoredPosition = new Vector2(45, 0);
             _pickerSurface = picker;
             _inventoryTitle = Q.Text(picker, "InventoryTitle", "灵器仓库", 45, 48, 761, 64, 36);
             Q.Text(picker, "ServerInventoryHint", "穿戴与属性以服务器数据为准", 45, 112, 761, 42, 25, Q.Muted);
@@ -553,10 +580,13 @@ private void BuildPage()
         private void ResizePicker(int itemCount)
         {
             if (_pickerSurface == null || _pickerViewport == null || _closePickerButton == null) return;
-            float listHeight = Mathf.Clamp(itemCount * 170f + 4, 220, 780);
+            _pickerItemCount = itemCount;
+            var parent = _pickerSurface.parent as RectTransform;
+            _pickerAvailableHeight = parent != null ? parent.rect.height : Q.Height;
+            float maxListHeight = Mathf.Max(220, _pickerAvailableHeight - 625);
+            float listHeight = Mathf.Clamp(itemCount * 170f + 4, 220, maxListHeight);
             float height = 175 + listHeight + 130;
             _pickerSurface.sizeDelta = new Vector2(851, height);
-            _pickerSurface.anchoredPosition = new Vector2(45, -(1672 - height) * .5f);
             _pickerViewport.sizeDelta = new Vector2(787, listHeight);
             ((RectTransform)_closePickerButton.transform).anchoredPosition = new Vector2(225, -(198 + listHeight));
         }

@@ -49,6 +49,8 @@ namespace XiuXian.Core
             _reactionActive.Clear();
             ClearTransientEffects();
             ClearSkillCues();
+            ClearStatusMarkers();
+            _activeStuns.Clear();
 
             foreach (var visual in _unitVisuals.Values)
             {
@@ -72,7 +74,7 @@ namespace XiuXian.Core
             _canBeginBattle = false;
             ShowBattleRecoveryControl(returnToLogin: true);
             _referenceLog.Clear();
-            SetBattleStatus("连接已中断\n请返回登录后重试", "连接中断");
+            AppendReferenceLog("连接已中断\n请返回登录后重试");
         }
 
         private void ReturnToBattleLogin()

@@ -23,16 +23,28 @@ public static partial class CspbBattleReqReflection {
     byte[] descriptorData = global::System.Convert.FromBase64String(
         string.Concat(
           "ChVjc3BiX2JhdHRsZV9yZXEucHJvdG8aGGNzcGJfYmF0dGxlX3N0cnVjdC5w",
-          "cm90byK+AQoOU3RhcnRCYXR0bGVSZXESIAoLYmF0dGxlX3R5cGUYASABKA4y",
+          "cm90byKyAgoOU3RhcnRCYXR0bGVSZXESIAoLYmF0dGxlX3R5cGUYASABKA4y",
           "Cy5CYXR0bGVUeXBlEhMKC2J1c2luZXNzX2lkGAIgASgJEh0KDmF0dGFja2Vy",
           "X3JvbGVzGAMgAygLMgUuUm9sZRIdCg5kZWZlbmRlcl9yb2xlcxgEIAMoCzIF",
           "LlJvbGUSHwoXbW9uc3Rlcl9ncm91cF9jb25maWdfaWQYBSABKAUSFgoOc291",
-          "cmNlX25vZGVfaWQYBiABKA1CKlooZ2l0aHViLmNvbS9nb2d1LXgvZ29ncy9w",
-          "Yi9jc3BiL3BiX2JhdHRsZWIGcHJvdG8z"));
+          "cmNlX25vZGVfaWQYBiABKA0SEgoKYWxsb3dfam9pbhgKIAEoCBItCg9pbml0",
+          "aWFsX21lbWJlcnMYCyADKAsyFC5Jbml0aWFsQmF0dGxlTWVtYmVyEhYKDmpv",
+          "aW5fYmF0dGxlX2lkGAkgASgJSgQICBAJSgQIBxAIUgtpbnRlcmFjdGl2ZSJr",
+          "Cg5CYXR0bGVJbnB1dFJlcRIRCgliYXR0bGVfaWQYASABKAkSDwoHdW5pdF9p",
+          "ZBgCIAEoCRIQCghzZXF1ZW5jZRgDIAEoBBIQCghza2lsbF9pZBgEIAEoCRIR",
+          "Cgl0YXJnZXRfaWQYBSABKAkiWwoTSW5pdGlhbEJhdHRsZU1lbWJlchILCgN1",
+          "aWQYASABKAQSEwoEcm9sZRgCIAEoCzIFLlJvbGUSEQoJc2VydmVyX2lkGAMg",
+          "ASgNEg8KB25vZGVfaWQYBCABKA0iSwoTQ2xhaW1CYXR0bGVHcmFudFJlcRIR",
+          "CgliYXR0bGVfaWQYASABKAkSDwoHdW5pdF9pZBgCIAEoCRIQCghncmFudF9p",
+          "ZBgDIAEoCUIqWihnaXRodWIuY29tL2dvZ3UteC9nb2dzL3BiL2NzcGIvcGJf",
+          "YmF0dGxlYgZwcm90bzM="));
     descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
         new pbr::FileDescriptor[] { global::CspbBattleStructReflection.Descriptor, },
         new pbr::GeneratedClrTypeInfo(null, null, new pbr::GeneratedClrTypeInfo[] {
-          new pbr::GeneratedClrTypeInfo(typeof(global::StartBattleReq), global::StartBattleReq.Parser, new[]{ "BattleType", "BusinessId", "AttackerRoles", "DefenderRoles", "MonsterGroupConfigId", "SourceNodeId" }, null, null, null, null)
+          new pbr::GeneratedClrTypeInfo(typeof(global::StartBattleReq), global::StartBattleReq.Parser, new[]{ "BattleType", "BusinessId", "AttackerRoles", "DefenderRoles", "MonsterGroupConfigId", "SourceNodeId", "AllowJoin", "InitialMembers", "JoinBattleId" }, null, null, null, null),
+          new pbr::GeneratedClrTypeInfo(typeof(global::BattleInputReq), global::BattleInputReq.Parser, new[]{ "BattleId", "UnitId", "Sequence", "SkillId", "TargetId" }, null, null, null, null),
+          new pbr::GeneratedClrTypeInfo(typeof(global::InitialBattleMember), global::InitialBattleMember.Parser, new[]{ "Uid", "Role", "ServerId", "NodeId" }, null, null, null, null),
+          new pbr::GeneratedClrTypeInfo(typeof(global::ClaimBattleGrantReq), global::ClaimBattleGrantReq.Parser, new[]{ "BattleId", "UnitId", "GrantId" }, null, null, null, null)
         }));
   }
   #endregion
@@ -40,8 +52,8 @@ public static partial class CspbBattleReqReflection {
 }
 #region Messages
 /// <summary>
-/// StartBattleReq 请求开始一场战斗。UID/serverID/sessionID 公共头由生成工具注入；
-/// attacker_roles/defender_roles/source_node_id 由 Game 权威覆盖，客户端值不可信。
+/// 开始战斗请求，玩家、服务器和会话编号公共头由生成工具注入
+/// 双方角色与来源节点由游戏服覆盖，客户端值不可信
 /// </summary>
 [global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
 public sealed partial class StartBattleReq : pb::IMessage<StartBattleReq>
@@ -84,6 +96,9 @@ public sealed partial class StartBattleReq : pb::IMessage<StartBattleReq>
     defenderRoles_ = other.defenderRoles_.Clone();
     monsterGroupConfigId_ = other.monsterGroupConfigId_;
     sourceNodeId_ = other.sourceNodeId_;
+    allowJoin_ = other.allowJoin_;
+    initialMembers_ = other.initialMembers_.Clone();
+    joinBattleId_ = other.joinBattleId_;
     _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
   }
 
@@ -96,6 +111,9 @@ public sealed partial class StartBattleReq : pb::IMessage<StartBattleReq>
   /// <summary>Field number for the "battle_type" field.</summary>
   public const int BattleTypeFieldNumber = 1;
   private global::BattleType battleType_ = global::BattleType.Unspecified;
+  /// <summary>
+  /// 战斗业务类型
+  /// </summary>
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
   public global::BattleType BattleType {
@@ -108,6 +126,9 @@ public sealed partial class StartBattleReq : pb::IMessage<StartBattleReq>
   /// <summary>Field number for the "business_id" field.</summary>
   public const int BusinessIdFieldNumber = 2;
   private string businessId_ = "";
+  /// <summary>
+  /// 业务编号
+  /// </summary>
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
   public string BusinessId {
@@ -122,6 +143,9 @@ public sealed partial class StartBattleReq : pb::IMessage<StartBattleReq>
   private static readonly pb::FieldCodec<global::Role> _repeated_attackerRoles_codec
       = pb::FieldCodec.ForMessage(26, global::Role.Parser);
   private readonly pbc::RepeatedField<global::Role> attackerRoles_ = new pbc::RepeatedField<global::Role>();
+  /// <summary>
+  /// 进攻方角色列表，由游戏服组装
+  /// </summary>
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
   public pbc::RepeatedField<global::Role> AttackerRoles {
@@ -133,6 +157,9 @@ public sealed partial class StartBattleReq : pb::IMessage<StartBattleReq>
   private static readonly pb::FieldCodec<global::Role> _repeated_defenderRoles_codec
       = pb::FieldCodec.ForMessage(34, global::Role.Parser);
   private readonly pbc::RepeatedField<global::Role> defenderRoles_ = new pbc::RepeatedField<global::Role>();
+  /// <summary>
+  /// 防守方角色列表，由游戏服组装
+  /// </summary>
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
   public pbc::RepeatedField<global::Role> DefenderRoles {
@@ -142,6 +169,9 @@ public sealed partial class StartBattleReq : pb::IMessage<StartBattleReq>
   /// <summary>Field number for the "monster_group_config_id" field.</summary>
   public const int MonsterGroupConfigIdFieldNumber = 5;
   private int monsterGroupConfigId_;
+  /// <summary>
+  /// 怪物组配置编号
+  /// </summary>
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
   public int MonsterGroupConfigId {
@@ -154,12 +184,59 @@ public sealed partial class StartBattleReq : pb::IMessage<StartBattleReq>
   /// <summary>Field number for the "source_node_id" field.</summary>
   public const int SourceNodeIdFieldNumber = 6;
   private uint sourceNodeId_;
+  /// <summary>
+  /// 来源节点编号，由游戏服填写
+  /// </summary>
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
   public uint SourceNodeId {
     get { return sourceNodeId_; }
     set {
       sourceNodeId_ = value;
+    }
+  }
+
+  /// <summary>Field number for the "allow_join" field.</summary>
+  public const int AllowJoinFieldNumber = 10;
+  private bool allowJoin_;
+  /// <summary>
+  /// 是否允许开战后增援。
+  /// </summary>
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public bool AllowJoin {
+    get { return allowJoin_; }
+    set {
+      allowJoin_ = value;
+    }
+  }
+
+  /// <summary>Field number for the "initial_members" field.</summary>
+  public const int InitialMembersFieldNumber = 11;
+  private static readonly pb::FieldCodec<global::InitialBattleMember> _repeated_initialMembers_codec
+      = pb::FieldCodec.ForMessage(90, global::InitialBattleMember.Parser);
+  private readonly pbc::RepeatedField<global::InitialBattleMember> initialMembers_ = new pbc::RepeatedField<global::InitialBattleMember>();
+  /// <summary>
+  /// 玩法服提供的额外初始成员；客户端填写的名单会被 Game 丢弃。
+  /// </summary>
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public pbc::RepeatedField<global::InitialBattleMember> InitialMembers {
+    get { return initialMembers_; }
+  }
+
+  /// <summary>Field number for the "join_battle_id" field.</summary>
+  public const int JoinBattleIdFieldNumber = 9;
+  private string joinBattleId_ = "";
+  /// <summary>
+  /// 加入指定开放战斗，由游戏服提供本人的权威角色。
+  /// </summary>
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public string JoinBattleId {
+    get { return joinBattleId_; }
+    set {
+      joinBattleId_ = pb::ProtoPreconditions.CheckNotNull(value, "value");
     }
   }
 
@@ -184,6 +261,9 @@ public sealed partial class StartBattleReq : pb::IMessage<StartBattleReq>
     if(!defenderRoles_.Equals(other.defenderRoles_)) return false;
     if (MonsterGroupConfigId != other.MonsterGroupConfigId) return false;
     if (SourceNodeId != other.SourceNodeId) return false;
+    if (AllowJoin != other.AllowJoin) return false;
+    if(!initialMembers_.Equals(other.initialMembers_)) return false;
+    if (JoinBattleId != other.JoinBattleId) return false;
     return Equals(_unknownFields, other._unknownFields);
   }
 
@@ -197,6 +277,9 @@ public sealed partial class StartBattleReq : pb::IMessage<StartBattleReq>
     hash ^= defenderRoles_.GetHashCode();
     if (MonsterGroupConfigId != 0) hash ^= MonsterGroupConfigId.GetHashCode();
     if (SourceNodeId != 0) hash ^= SourceNodeId.GetHashCode();
+    if (AllowJoin != false) hash ^= AllowJoin.GetHashCode();
+    hash ^= initialMembers_.GetHashCode();
+    if (JoinBattleId.Length != 0) hash ^= JoinBattleId.GetHashCode();
     if (_unknownFields != null) {
       hash ^= _unknownFields.GetHashCode();
     }
@@ -233,6 +316,15 @@ public sealed partial class StartBattleReq : pb::IMessage<StartBattleReq>
       output.WriteRawTag(48);
       output.WriteUInt32(SourceNodeId);
     }
+    if (JoinBattleId.Length != 0) {
+      output.WriteRawTag(74);
+      output.WriteString(JoinBattleId);
+    }
+    if (AllowJoin != false) {
+      output.WriteRawTag(80);
+      output.WriteBool(AllowJoin);
+    }
+    initialMembers_.WriteTo(output, _repeated_initialMembers_codec);
     if (_unknownFields != null) {
       _unknownFields.WriteTo(output);
     }
@@ -261,6 +353,15 @@ public sealed partial class StartBattleReq : pb::IMessage<StartBattleReq>
       output.WriteRawTag(48);
       output.WriteUInt32(SourceNodeId);
     }
+    if (JoinBattleId.Length != 0) {
+      output.WriteRawTag(74);
+      output.WriteString(JoinBattleId);
+    }
+    if (AllowJoin != false) {
+      output.WriteRawTag(80);
+      output.WriteBool(AllowJoin);
+    }
+    initialMembers_.WriteTo(ref output, _repeated_initialMembers_codec);
     if (_unknownFields != null) {
       _unknownFields.WriteTo(ref output);
     }
@@ -284,6 +385,13 @@ public sealed partial class StartBattleReq : pb::IMessage<StartBattleReq>
     }
     if (SourceNodeId != 0) {
       size += 1 + pb::CodedOutputStream.ComputeUInt32Size(SourceNodeId);
+    }
+    if (AllowJoin != false) {
+      size += 1 + 1;
+    }
+    size += initialMembers_.CalculateSize(_repeated_initialMembers_codec);
+    if (JoinBattleId.Length != 0) {
+      size += 1 + pb::CodedOutputStream.ComputeStringSize(JoinBattleId);
     }
     if (_unknownFields != null) {
       size += _unknownFields.CalculateSize();
@@ -310,6 +418,13 @@ public sealed partial class StartBattleReq : pb::IMessage<StartBattleReq>
     }
     if (other.SourceNodeId != 0) {
       SourceNodeId = other.SourceNodeId;
+    }
+    if (other.AllowJoin != false) {
+      AllowJoin = other.AllowJoin;
+    }
+    initialMembers_.Add(other.initialMembers_);
+    if (other.JoinBattleId.Length != 0) {
+      JoinBattleId = other.JoinBattleId;
     }
     _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
   }
@@ -354,6 +469,18 @@ public sealed partial class StartBattleReq : pb::IMessage<StartBattleReq>
           SourceNodeId = input.ReadUInt32();
           break;
         }
+        case 74: {
+          JoinBattleId = input.ReadString();
+          break;
+        }
+        case 80: {
+          AllowJoin = input.ReadBool();
+          break;
+        }
+        case 90: {
+          initialMembers_.AddEntriesFrom(input, _repeated_initialMembers_codec);
+          break;
+        }
       }
     }
   #endif
@@ -395,6 +522,963 @@ public sealed partial class StartBattleReq : pb::IMessage<StartBattleReq>
         }
         case 48: {
           SourceNodeId = input.ReadUInt32();
+          break;
+        }
+        case 74: {
+          JoinBattleId = input.ReadString();
+          break;
+        }
+        case 80: {
+          AllowJoin = input.ReadBool();
+          break;
+        }
+        case 90: {
+          initialMembers_.AddEntriesFrom(ref input, _repeated_initialMembers_codec);
+          break;
+        }
+      }
+    }
+  }
+  #endif
+
+}
+
+/// <summary>
+/// 动作序号在本场、同一单位内单调递增。
+/// </summary>
+[global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
+public sealed partial class BattleInputReq : pb::IMessage<BattleInputReq>
+#if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+    , pb::IBufferMessage
+#endif
+{
+  private static readonly pb::MessageParser<BattleInputReq> _parser = new pb::MessageParser<BattleInputReq>(() => new BattleInputReq());
+  private pb::UnknownFieldSet _unknownFields;
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public static pb::MessageParser<BattleInputReq> Parser { get { return _parser; } }
+
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public static pbr::MessageDescriptor Descriptor {
+    get { return global::CspbBattleReqReflection.Descriptor.MessageTypes[1]; }
+  }
+
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  pbr::MessageDescriptor pb::IMessage.Descriptor {
+    get { return Descriptor; }
+  }
+
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public BattleInputReq() {
+    OnConstruction();
+  }
+
+  partial void OnConstruction();
+
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public BattleInputReq(BattleInputReq other) : this() {
+    battleId_ = other.battleId_;
+    unitId_ = other.unitId_;
+    sequence_ = other.sequence_;
+    skillId_ = other.skillId_;
+    targetId_ = other.targetId_;
+    _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
+  }
+
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public BattleInputReq Clone() {
+    return new BattleInputReq(this);
+  }
+
+  /// <summary>Field number for the "battle_id" field.</summary>
+  public const int BattleIdFieldNumber = 1;
+  private string battleId_ = "";
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public string BattleId {
+    get { return battleId_; }
+    set {
+      battleId_ = pb::ProtoPreconditions.CheckNotNull(value, "value");
+    }
+  }
+
+  /// <summary>Field number for the "unit_id" field.</summary>
+  public const int UnitIdFieldNumber = 2;
+  private string unitId_ = "";
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public string UnitId {
+    get { return unitId_; }
+    set {
+      unitId_ = pb::ProtoPreconditions.CheckNotNull(value, "value");
+    }
+  }
+
+  /// <summary>Field number for the "sequence" field.</summary>
+  public const int SequenceFieldNumber = 3;
+  private ulong sequence_;
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public ulong Sequence {
+    get { return sequence_; }
+    set {
+      sequence_ = value;
+    }
+  }
+
+  /// <summary>Field number for the "skill_id" field.</summary>
+  public const int SkillIdFieldNumber = 4;
+  private string skillId_ = "";
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public string SkillId {
+    get { return skillId_; }
+    set {
+      skillId_ = pb::ProtoPreconditions.CheckNotNull(value, "value");
+    }
+  }
+
+  /// <summary>Field number for the "target_id" field.</summary>
+  public const int TargetIdFieldNumber = 5;
+  private string targetId_ = "";
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public string TargetId {
+    get { return targetId_; }
+    set {
+      targetId_ = pb::ProtoPreconditions.CheckNotNull(value, "value");
+    }
+  }
+
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public override bool Equals(object other) {
+    return Equals(other as BattleInputReq);
+  }
+
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public bool Equals(BattleInputReq other) {
+    if (ReferenceEquals(other, null)) {
+      return false;
+    }
+    if (ReferenceEquals(other, this)) {
+      return true;
+    }
+    if (BattleId != other.BattleId) return false;
+    if (UnitId != other.UnitId) return false;
+    if (Sequence != other.Sequence) return false;
+    if (SkillId != other.SkillId) return false;
+    if (TargetId != other.TargetId) return false;
+    return Equals(_unknownFields, other._unknownFields);
+  }
+
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public override int GetHashCode() {
+    int hash = 1;
+    if (BattleId.Length != 0) hash ^= BattleId.GetHashCode();
+    if (UnitId.Length != 0) hash ^= UnitId.GetHashCode();
+    if (Sequence != 0UL) hash ^= Sequence.GetHashCode();
+    if (SkillId.Length != 0) hash ^= SkillId.GetHashCode();
+    if (TargetId.Length != 0) hash ^= TargetId.GetHashCode();
+    if (_unknownFields != null) {
+      hash ^= _unknownFields.GetHashCode();
+    }
+    return hash;
+  }
+
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public override string ToString() {
+    return pb::JsonFormatter.ToDiagnosticString(this);
+  }
+
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public void WriteTo(pb::CodedOutputStream output) {
+  #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+    output.WriteRawMessage(this);
+  #else
+    if (BattleId.Length != 0) {
+      output.WriteRawTag(10);
+      output.WriteString(BattleId);
+    }
+    if (UnitId.Length != 0) {
+      output.WriteRawTag(18);
+      output.WriteString(UnitId);
+    }
+    if (Sequence != 0UL) {
+      output.WriteRawTag(24);
+      output.WriteUInt64(Sequence);
+    }
+    if (SkillId.Length != 0) {
+      output.WriteRawTag(34);
+      output.WriteString(SkillId);
+    }
+    if (TargetId.Length != 0) {
+      output.WriteRawTag(42);
+      output.WriteString(TargetId);
+    }
+    if (_unknownFields != null) {
+      _unknownFields.WriteTo(output);
+    }
+  #endif
+  }
+
+  #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  void pb::IBufferMessage.InternalWriteTo(ref pb::WriteContext output) {
+    if (BattleId.Length != 0) {
+      output.WriteRawTag(10);
+      output.WriteString(BattleId);
+    }
+    if (UnitId.Length != 0) {
+      output.WriteRawTag(18);
+      output.WriteString(UnitId);
+    }
+    if (Sequence != 0UL) {
+      output.WriteRawTag(24);
+      output.WriteUInt64(Sequence);
+    }
+    if (SkillId.Length != 0) {
+      output.WriteRawTag(34);
+      output.WriteString(SkillId);
+    }
+    if (TargetId.Length != 0) {
+      output.WriteRawTag(42);
+      output.WriteString(TargetId);
+    }
+    if (_unknownFields != null) {
+      _unknownFields.WriteTo(ref output);
+    }
+  }
+  #endif
+
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public int CalculateSize() {
+    int size = 0;
+    if (BattleId.Length != 0) {
+      size += 1 + pb::CodedOutputStream.ComputeStringSize(BattleId);
+    }
+    if (UnitId.Length != 0) {
+      size += 1 + pb::CodedOutputStream.ComputeStringSize(UnitId);
+    }
+    if (Sequence != 0UL) {
+      size += 1 + pb::CodedOutputStream.ComputeUInt64Size(Sequence);
+    }
+    if (SkillId.Length != 0) {
+      size += 1 + pb::CodedOutputStream.ComputeStringSize(SkillId);
+    }
+    if (TargetId.Length != 0) {
+      size += 1 + pb::CodedOutputStream.ComputeStringSize(TargetId);
+    }
+    if (_unknownFields != null) {
+      size += _unknownFields.CalculateSize();
+    }
+    return size;
+  }
+
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public void MergeFrom(BattleInputReq other) {
+    if (other == null) {
+      return;
+    }
+    if (other.BattleId.Length != 0) {
+      BattleId = other.BattleId;
+    }
+    if (other.UnitId.Length != 0) {
+      UnitId = other.UnitId;
+    }
+    if (other.Sequence != 0UL) {
+      Sequence = other.Sequence;
+    }
+    if (other.SkillId.Length != 0) {
+      SkillId = other.SkillId;
+    }
+    if (other.TargetId.Length != 0) {
+      TargetId = other.TargetId;
+    }
+    _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
+  }
+
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public void MergeFrom(pb::CodedInputStream input) {
+  #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+    input.ReadRawMessage(this);
+  #else
+    uint tag;
+    while ((tag = input.ReadTag()) != 0) {
+    if ((tag & 7) == 4) {
+      // Abort on any end group tag.
+      return;
+    }
+    switch(tag) {
+        default:
+          _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, input);
+          break;
+        case 10: {
+          BattleId = input.ReadString();
+          break;
+        }
+        case 18: {
+          UnitId = input.ReadString();
+          break;
+        }
+        case 24: {
+          Sequence = input.ReadUInt64();
+          break;
+        }
+        case 34: {
+          SkillId = input.ReadString();
+          break;
+        }
+        case 42: {
+          TargetId = input.ReadString();
+          break;
+        }
+      }
+    }
+  #endif
+  }
+
+  #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  void pb::IBufferMessage.InternalMergeFrom(ref pb::ParseContext input) {
+    uint tag;
+    while ((tag = input.ReadTag()) != 0) {
+    if ((tag & 7) == 4) {
+      // Abort on any end group tag.
+      return;
+    }
+    switch(tag) {
+        default:
+          _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, ref input);
+          break;
+        case 10: {
+          BattleId = input.ReadString();
+          break;
+        }
+        case 18: {
+          UnitId = input.ReadString();
+          break;
+        }
+        case 24: {
+          Sequence = input.ReadUInt64();
+          break;
+        }
+        case 34: {
+          SkillId = input.ReadString();
+          break;
+        }
+        case 42: {
+          TargetId = input.ReadString();
+          break;
+        }
+      }
+    }
+  }
+  #endif
+
+}
+
+/// <summary>
+/// 已由玩法确定的参战者，与发起方同时入场。
+/// </summary>
+[global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
+public sealed partial class InitialBattleMember : pb::IMessage<InitialBattleMember>
+#if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+    , pb::IBufferMessage
+#endif
+{
+  private static readonly pb::MessageParser<InitialBattleMember> _parser = new pb::MessageParser<InitialBattleMember>(() => new InitialBattleMember());
+  private pb::UnknownFieldSet _unknownFields;
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public static pb::MessageParser<InitialBattleMember> Parser { get { return _parser; } }
+
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public static pbr::MessageDescriptor Descriptor {
+    get { return global::CspbBattleReqReflection.Descriptor.MessageTypes[2]; }
+  }
+
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  pbr::MessageDescriptor pb::IMessage.Descriptor {
+    get { return Descriptor; }
+  }
+
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public InitialBattleMember() {
+    OnConstruction();
+  }
+
+  partial void OnConstruction();
+
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public InitialBattleMember(InitialBattleMember other) : this() {
+    uid_ = other.uid_;
+    role_ = other.role_ != null ? other.role_.Clone() : null;
+    serverId_ = other.serverId_;
+    nodeId_ = other.nodeId_;
+    _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
+  }
+
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public InitialBattleMember Clone() {
+    return new InitialBattleMember(this);
+  }
+
+  /// <summary>Field number for the "uid" field.</summary>
+  public const int UidFieldNumber = 1;
+  private ulong uid_;
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public ulong Uid {
+    get { return uid_; }
+    set {
+      uid_ = value;
+    }
+  }
+
+  /// <summary>Field number for the "role" field.</summary>
+  public const int RoleFieldNumber = 2;
+  private global::Role role_;
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public global::Role Role {
+    get { return role_; }
+    set {
+      role_ = value;
+    }
+  }
+
+  /// <summary>Field number for the "server_id" field.</summary>
+  public const int ServerIdFieldNumber = 3;
+  private uint serverId_;
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public uint ServerId {
+    get { return serverId_; }
+    set {
+      serverId_ = value;
+    }
+  }
+
+  /// <summary>Field number for the "node_id" field.</summary>
+  public const int NodeIdFieldNumber = 4;
+  private uint nodeId_;
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public uint NodeId {
+    get { return nodeId_; }
+    set {
+      nodeId_ = value;
+    }
+  }
+
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public override bool Equals(object other) {
+    return Equals(other as InitialBattleMember);
+  }
+
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public bool Equals(InitialBattleMember other) {
+    if (ReferenceEquals(other, null)) {
+      return false;
+    }
+    if (ReferenceEquals(other, this)) {
+      return true;
+    }
+    if (Uid != other.Uid) return false;
+    if (!object.Equals(Role, other.Role)) return false;
+    if (ServerId != other.ServerId) return false;
+    if (NodeId != other.NodeId) return false;
+    return Equals(_unknownFields, other._unknownFields);
+  }
+
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public override int GetHashCode() {
+    int hash = 1;
+    if (Uid != 0UL) hash ^= Uid.GetHashCode();
+    if (role_ != null) hash ^= Role.GetHashCode();
+    if (ServerId != 0) hash ^= ServerId.GetHashCode();
+    if (NodeId != 0) hash ^= NodeId.GetHashCode();
+    if (_unknownFields != null) {
+      hash ^= _unknownFields.GetHashCode();
+    }
+    return hash;
+  }
+
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public override string ToString() {
+    return pb::JsonFormatter.ToDiagnosticString(this);
+  }
+
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public void WriteTo(pb::CodedOutputStream output) {
+  #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+    output.WriteRawMessage(this);
+  #else
+    if (Uid != 0UL) {
+      output.WriteRawTag(8);
+      output.WriteUInt64(Uid);
+    }
+    if (role_ != null) {
+      output.WriteRawTag(18);
+      output.WriteMessage(Role);
+    }
+    if (ServerId != 0) {
+      output.WriteRawTag(24);
+      output.WriteUInt32(ServerId);
+    }
+    if (NodeId != 0) {
+      output.WriteRawTag(32);
+      output.WriteUInt32(NodeId);
+    }
+    if (_unknownFields != null) {
+      _unknownFields.WriteTo(output);
+    }
+  #endif
+  }
+
+  #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  void pb::IBufferMessage.InternalWriteTo(ref pb::WriteContext output) {
+    if (Uid != 0UL) {
+      output.WriteRawTag(8);
+      output.WriteUInt64(Uid);
+    }
+    if (role_ != null) {
+      output.WriteRawTag(18);
+      output.WriteMessage(Role);
+    }
+    if (ServerId != 0) {
+      output.WriteRawTag(24);
+      output.WriteUInt32(ServerId);
+    }
+    if (NodeId != 0) {
+      output.WriteRawTag(32);
+      output.WriteUInt32(NodeId);
+    }
+    if (_unknownFields != null) {
+      _unknownFields.WriteTo(ref output);
+    }
+  }
+  #endif
+
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public int CalculateSize() {
+    int size = 0;
+    if (Uid != 0UL) {
+      size += 1 + pb::CodedOutputStream.ComputeUInt64Size(Uid);
+    }
+    if (role_ != null) {
+      size += 1 + pb::CodedOutputStream.ComputeMessageSize(Role);
+    }
+    if (ServerId != 0) {
+      size += 1 + pb::CodedOutputStream.ComputeUInt32Size(ServerId);
+    }
+    if (NodeId != 0) {
+      size += 1 + pb::CodedOutputStream.ComputeUInt32Size(NodeId);
+    }
+    if (_unknownFields != null) {
+      size += _unknownFields.CalculateSize();
+    }
+    return size;
+  }
+
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public void MergeFrom(InitialBattleMember other) {
+    if (other == null) {
+      return;
+    }
+    if (other.Uid != 0UL) {
+      Uid = other.Uid;
+    }
+    if (other.role_ != null) {
+      if (role_ == null) {
+        Role = new global::Role();
+      }
+      Role.MergeFrom(other.Role);
+    }
+    if (other.ServerId != 0) {
+      ServerId = other.ServerId;
+    }
+    if (other.NodeId != 0) {
+      NodeId = other.NodeId;
+    }
+    _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
+  }
+
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public void MergeFrom(pb::CodedInputStream input) {
+  #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+    input.ReadRawMessage(this);
+  #else
+    uint tag;
+    while ((tag = input.ReadTag()) != 0) {
+    if ((tag & 7) == 4) {
+      // Abort on any end group tag.
+      return;
+    }
+    switch(tag) {
+        default:
+          _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, input);
+          break;
+        case 8: {
+          Uid = input.ReadUInt64();
+          break;
+        }
+        case 18: {
+          if (role_ == null) {
+            Role = new global::Role();
+          }
+          input.ReadMessage(Role);
+          break;
+        }
+        case 24: {
+          ServerId = input.ReadUInt32();
+          break;
+        }
+        case 32: {
+          NodeId = input.ReadUInt32();
+          break;
+        }
+      }
+    }
+  #endif
+  }
+
+  #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  void pb::IBufferMessage.InternalMergeFrom(ref pb::ParseContext input) {
+    uint tag;
+    while ((tag = input.ReadTag()) != 0) {
+    if ((tag & 7) == 4) {
+      // Abort on any end group tag.
+      return;
+    }
+    switch(tag) {
+        default:
+          _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, ref input);
+          break;
+        case 8: {
+          Uid = input.ReadUInt64();
+          break;
+        }
+        case 18: {
+          if (role_ == null) {
+            Role = new global::Role();
+          }
+          input.ReadMessage(Role);
+          break;
+        }
+        case 24: {
+          ServerId = input.ReadUInt32();
+          break;
+        }
+        case 32: {
+          NodeId = input.ReadUInt32();
+          break;
+        }
+      }
+    }
+  }
+  #endif
+
+}
+
+/// <summary>
+/// 选择服务端已经为当前单位登记的掉落。
+/// </summary>
+[global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
+public sealed partial class ClaimBattleGrantReq : pb::IMessage<ClaimBattleGrantReq>
+#if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+    , pb::IBufferMessage
+#endif
+{
+  private static readonly pb::MessageParser<ClaimBattleGrantReq> _parser = new pb::MessageParser<ClaimBattleGrantReq>(() => new ClaimBattleGrantReq());
+  private pb::UnknownFieldSet _unknownFields;
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public static pb::MessageParser<ClaimBattleGrantReq> Parser { get { return _parser; } }
+
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public static pbr::MessageDescriptor Descriptor {
+    get { return global::CspbBattleReqReflection.Descriptor.MessageTypes[3]; }
+  }
+
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  pbr::MessageDescriptor pb::IMessage.Descriptor {
+    get { return Descriptor; }
+  }
+
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public ClaimBattleGrantReq() {
+    OnConstruction();
+  }
+
+  partial void OnConstruction();
+
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public ClaimBattleGrantReq(ClaimBattleGrantReq other) : this() {
+    battleId_ = other.battleId_;
+    unitId_ = other.unitId_;
+    grantId_ = other.grantId_;
+    _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
+  }
+
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public ClaimBattleGrantReq Clone() {
+    return new ClaimBattleGrantReq(this);
+  }
+
+  /// <summary>Field number for the "battle_id" field.</summary>
+  public const int BattleIdFieldNumber = 1;
+  private string battleId_ = "";
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public string BattleId {
+    get { return battleId_; }
+    set {
+      battleId_ = pb::ProtoPreconditions.CheckNotNull(value, "value");
+    }
+  }
+
+  /// <summary>Field number for the "unit_id" field.</summary>
+  public const int UnitIdFieldNumber = 2;
+  private string unitId_ = "";
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public string UnitId {
+    get { return unitId_; }
+    set {
+      unitId_ = pb::ProtoPreconditions.CheckNotNull(value, "value");
+    }
+  }
+
+  /// <summary>Field number for the "grant_id" field.</summary>
+  public const int GrantIdFieldNumber = 3;
+  private string grantId_ = "";
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public string GrantId {
+    get { return grantId_; }
+    set {
+      grantId_ = pb::ProtoPreconditions.CheckNotNull(value, "value");
+    }
+  }
+
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public override bool Equals(object other) {
+    return Equals(other as ClaimBattleGrantReq);
+  }
+
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public bool Equals(ClaimBattleGrantReq other) {
+    if (ReferenceEquals(other, null)) {
+      return false;
+    }
+    if (ReferenceEquals(other, this)) {
+      return true;
+    }
+    if (BattleId != other.BattleId) return false;
+    if (UnitId != other.UnitId) return false;
+    if (GrantId != other.GrantId) return false;
+    return Equals(_unknownFields, other._unknownFields);
+  }
+
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public override int GetHashCode() {
+    int hash = 1;
+    if (BattleId.Length != 0) hash ^= BattleId.GetHashCode();
+    if (UnitId.Length != 0) hash ^= UnitId.GetHashCode();
+    if (GrantId.Length != 0) hash ^= GrantId.GetHashCode();
+    if (_unknownFields != null) {
+      hash ^= _unknownFields.GetHashCode();
+    }
+    return hash;
+  }
+
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public override string ToString() {
+    return pb::JsonFormatter.ToDiagnosticString(this);
+  }
+
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public void WriteTo(pb::CodedOutputStream output) {
+  #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+    output.WriteRawMessage(this);
+  #else
+    if (BattleId.Length != 0) {
+      output.WriteRawTag(10);
+      output.WriteString(BattleId);
+    }
+    if (UnitId.Length != 0) {
+      output.WriteRawTag(18);
+      output.WriteString(UnitId);
+    }
+    if (GrantId.Length != 0) {
+      output.WriteRawTag(26);
+      output.WriteString(GrantId);
+    }
+    if (_unknownFields != null) {
+      _unknownFields.WriteTo(output);
+    }
+  #endif
+  }
+
+  #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  void pb::IBufferMessage.InternalWriteTo(ref pb::WriteContext output) {
+    if (BattleId.Length != 0) {
+      output.WriteRawTag(10);
+      output.WriteString(BattleId);
+    }
+    if (UnitId.Length != 0) {
+      output.WriteRawTag(18);
+      output.WriteString(UnitId);
+    }
+    if (GrantId.Length != 0) {
+      output.WriteRawTag(26);
+      output.WriteString(GrantId);
+    }
+    if (_unknownFields != null) {
+      _unknownFields.WriteTo(ref output);
+    }
+  }
+  #endif
+
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public int CalculateSize() {
+    int size = 0;
+    if (BattleId.Length != 0) {
+      size += 1 + pb::CodedOutputStream.ComputeStringSize(BattleId);
+    }
+    if (UnitId.Length != 0) {
+      size += 1 + pb::CodedOutputStream.ComputeStringSize(UnitId);
+    }
+    if (GrantId.Length != 0) {
+      size += 1 + pb::CodedOutputStream.ComputeStringSize(GrantId);
+    }
+    if (_unknownFields != null) {
+      size += _unknownFields.CalculateSize();
+    }
+    return size;
+  }
+
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public void MergeFrom(ClaimBattleGrantReq other) {
+    if (other == null) {
+      return;
+    }
+    if (other.BattleId.Length != 0) {
+      BattleId = other.BattleId;
+    }
+    if (other.UnitId.Length != 0) {
+      UnitId = other.UnitId;
+    }
+    if (other.GrantId.Length != 0) {
+      GrantId = other.GrantId;
+    }
+    _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
+  }
+
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public void MergeFrom(pb::CodedInputStream input) {
+  #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+    input.ReadRawMessage(this);
+  #else
+    uint tag;
+    while ((tag = input.ReadTag()) != 0) {
+    if ((tag & 7) == 4) {
+      // Abort on any end group tag.
+      return;
+    }
+    switch(tag) {
+        default:
+          _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, input);
+          break;
+        case 10: {
+          BattleId = input.ReadString();
+          break;
+        }
+        case 18: {
+          UnitId = input.ReadString();
+          break;
+        }
+        case 26: {
+          GrantId = input.ReadString();
+          break;
+        }
+      }
+    }
+  #endif
+  }
+
+  #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  void pb::IBufferMessage.InternalMergeFrom(ref pb::ParseContext input) {
+    uint tag;
+    while ((tag = input.ReadTag()) != 0) {
+    if ((tag & 7) == 4) {
+      // Abort on any end group tag.
+      return;
+    }
+    switch(tag) {
+        default:
+          _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, ref input);
+          break;
+        case 10: {
+          BattleId = input.ReadString();
+          break;
+        }
+        case 18: {
+          UnitId = input.ReadString();
+          break;
+        }
+        case 26: {
+          GrantId = input.ReadString();
           break;
         }
       }

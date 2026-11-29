@@ -12,7 +12,7 @@ namespace XiuXian.Editor
     /// <summary>In-memory protocol integration checks. Never contacts a server or modifies inventories.</summary>
     public static class ImmortalV3IntegrationCheck
     {
-        private sealed class Socket : IWebSocketTransport
+        internal sealed class Socket : IWebSocketTransport
         {
             public bool IsOpen {get;private set;}=true;
             public event Action OnOpen;public event Action<string> OnClose;public event Action<string> OnError;public event Action<byte[]> OnMessage;
@@ -26,6 +26,47 @@ namespace XiuXian.Editor
         private static readonly BindingFlags Flags=BindingFlags.Instance|BindingFlags.NonPublic;
         private static void Check(bool value,string message){if(!value)throw new Exception(message);}
         private static void Reply(IMessage message){typeof(NetworkManager).GetMethod("HandleMessage",Flags).Invoke(net,new object[]{FrameCodec.Encode(message.Descriptor.Name,message.ToByteArray())});}
+        public static string VerifyProtocolLogs()
+        {
+            var root = new GameObject("ProtocolLogValidation");
+            root.SetActive(false);
+            var client = root.AddComponent<NetworkManager>();
+            typeof(NetworkManager).GetField("_transport", Flags).SetValue(client, new Socket());
+            var receive = typeof(NetworkManager).GetMethod("HandleMessage", Flags);
+            var lines = new List<string>();
+            void Capture(string text, string stack, LogType type)
+            {
+                if (text.Contains("[Proto]")) lines.Add(text);
+            }
+            void Receive(IMessage message) => receive.Invoke(client, new object[] {
+                FrameCodec.Encode(message.Descriptor.Name, message.ToByteArray()) });
+            Application.logMessageReceived += Capture;
+            try
+            {
+                client.SendProto(new BattleInputReq { SkillId = "3" });
+                bool delivered = false;
+                client.RegisterProtoHandler("BattleInputAck", BattleInputAck.Parser, ack => delivered = ack.Sequence == 12);
+                Receive(new BattleInputAck { Sequence = 12 });
+                Receive(new BattleActionNtf { Event = new BattleEvent { SkillId = "3" } });
+                client.RegisterHandler("ServerListAck", bytes => { });
+                Receive(new ServerListAck());
+                client.Send("LoginReq", new LoginReq { Password = "protocol-test-secret" }.ToByteArray());
+                Check(delivered && lines.Count == 5, "Every frame must log once and a typed reply must still dispatch.");
+                Check(lines[0].Contains("=> BattleInputReq") && lines[0].Contains("\"skillId\": \"3\"") &&
+                    lines[1].Contains("<= BattleInputAck") && lines[1].Contains("\"code\"") &&
+                    lines[2].Contains("<= BattleActionNtf") && lines[2].Contains("\"skillId\": \"3\"") &&
+                    lines[3].Contains("<= ServerListAck") && lines[4].Contains("=> LoginReq") &&
+                    lines[4].Contains("***") && !lines[4].Contains("protocol-test-secret"),
+                    "Logs must show directions, payloads, default fields and redacted credentials.");
+                return "PASS: 5 frames logged once, including battle traffic, raw messages and an unhandled notification.";
+            }
+            finally
+            {
+                Application.logMessageReceived -= Capture;
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
         public static string Run()
         {
             if(socket!=null)throw new Exception("Finish previous test first");

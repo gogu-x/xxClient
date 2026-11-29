@@ -1,5 +1,7 @@
 using System;
 using System.Collections.Generic;
+using Google.Protobuf;
+using Google.Protobuf.Reflection;
 
 namespace XiuXian.Network
 {
@@ -26,116 +28,128 @@ namespace XiuXian.Network
         private const string PkgSoulJade = "github.com/gogu-x/gogs/pb/cspb/pb_souljade";
         private const string PkgTalent = "github.com/gogu-x/gogs/pb/cspb/pb_talent";
 
-        // msgTypeName -> 完整 Go 包路径。新增 proto message 时需要在此登记，
-        // 否则 Encode/Decode 时找不到对应的 msgID 映射。
-        private static readonly Dictionary<string, string> MsgTypeToPkg = new()
+        // 每个线协议绑定自己的生成描述符和 Go 包名，未注册业务回调时也能解码。
+        private static readonly Dictionary<MessageDescriptor, string> Messages = new()
         {
             // gateway
-            { "LoginReq", PkgGateway },
-            { "RegisterReq", PkgGateway },
-            { "LogoutReq", PkgGateway },
-            { "LoginAck", PkgGateway },
-            { "RegisterAck", PkgGateway },
-            { "GetServerListReq", PkgGateway },
-            { "ServerListAck", PkgGateway },
+            { global::LoginReq.Descriptor, PkgGateway },
+            { global::RegisterReq.Descriptor, PkgGateway },
+            { global::LogoutReq.Descriptor, PkgGateway },
+            { global::LoginAck.Descriptor, PkgGateway },
+            { global::RegisterAck.Descriptor, PkgGateway },
+            { global::GetServerListReq.Descriptor, PkgGateway },
+            { global::ServerListAck.Descriptor, PkgGateway },
 
             // chat
-            { "ChatReq", PkgChat },
-            { "ChatAck", PkgChat },
+            { global::ChatReq.Descriptor, PkgChat },
+            { global::ChatAck.Descriptor, PkgChat },
 
             // activity
-            { "GetActivityListReq", PkgActivity },
-            { "GetActivityListAck", PkgActivity },
-            { "JoinActivityReq", PkgActivity },
-            { "JoinActivityAck", PkgActivity },
-            { "GetProgressReq", PkgActivity },
-            { "GetProgressAck", PkgActivity },
-            { "ClaimRewardReq", PkgActivity },
-            { "ClaimRewardAck", PkgActivity },
-            { "GetActvListReq", PkgActv },
-            { "GetActvListAck", PkgActv },
-            { "GetSevenDayLoginReq", PkgActv },
-            { "GetSevenDayLoginAck", PkgActv },
-            { "SevenDayLoginNtf", PkgActv },
-            { "GetTaskLotteryReq", PkgActv },
-            { "GetTaskLotteryAck", PkgActv },
-            { "ClaimActvTaskReq", PkgActv },
-            { "DrawActvReq", PkgActv },
-            { "ActvOperationAck", PkgActv },
-            { "TaskLotteryNtf", PkgActv },
-            { "ActvTasksNtf", PkgActv },
-            { "GetActvShopReq", PkgActv },
-            { "GetActvShopAck", PkgActv },
-            { "BuyActvShopReq", PkgActv },
-            { "BuyActvShopAck", PkgActv },
-            { "ActvShopNtf", PkgActv },
-            { "RefreshActvShopReq", PkgActv },
-            { "RefreshActvShopAck", PkgActv },
+            { global::GetActivityListReq.Descriptor, PkgActivity },
+            { global::GetActivityListAck.Descriptor, PkgActivity },
+            { global::JoinActivityReq.Descriptor, PkgActivity },
+            { global::JoinActivityAck.Descriptor, PkgActivity },
+            { global::GetProgressReq.Descriptor, PkgActivity },
+            { global::GetProgressAck.Descriptor, PkgActivity },
+            { global::ClaimRewardReq.Descriptor, PkgActivity },
+            { global::ClaimRewardAck.Descriptor, PkgActivity },
+            { Actv.GetActvListReq.Descriptor, PkgActv },
+            { Actv.GetActvListAck.Descriptor, PkgActv },
+            { Actv.GetSevenDayLoginReq.Descriptor, PkgActv },
+            { Actv.GetSevenDayLoginAck.Descriptor, PkgActv },
+            { Actv.SevenDayLoginNtf.Descriptor, PkgActv },
+            { Actv.GetTaskLotteryReq.Descriptor, PkgActv },
+            { Actv.GetTaskLotteryAck.Descriptor, PkgActv },
+            { Actv.ClaimActvTaskReq.Descriptor, PkgActv },
+            { Actv.DrawActvReq.Descriptor, PkgActv },
+            { Actv.ActvOperationAck.Descriptor, PkgActv },
+            { Actv.TaskLotteryNtf.Descriptor, PkgActv },
+            { Actv.ActvTasksNtf.Descriptor, PkgActv },
+            { Actv.GetActvShopReq.Descriptor, PkgActv },
+            { Actv.GetActvShopAck.Descriptor, PkgActv },
+            { Actv.BuyActvShopReq.Descriptor, PkgActv },
+            { Actv.BuyActvShopAck.Descriptor, PkgActv },
+            { Actv.ActvShopNtf.Descriptor, PkgActv },
+            { Actv.RefreshActvShopReq.Descriptor, PkgActv },
+            { Actv.RefreshActvShopAck.Descriptor, PkgActv },
 
             // guild
-            { "CreateGuildReq", PkgGuild },
-            { "CreateGuildAck", PkgGuild },
-            { "JoinGuildReq", PkgGuild },
-            { "JoinGuildAck", PkgGuild },
-            { "LeaveGuildReq", PkgGuild },
-            { "LeaveGuildAck", PkgGuild },
-            { "GetGuildReq", PkgGuild },
-            { "GetGuildAck", PkgGuild },
+            { global::CreateGuildReq.Descriptor, PkgGuild },
+            { global::CreateGuildAck.Descriptor, PkgGuild },
+            { global::JoinGuildReq.Descriptor, PkgGuild },
+            { global::JoinGuildAck.Descriptor, PkgGuild },
+            { global::LeaveGuildReq.Descriptor, PkgGuild },
+            { global::LeaveGuildAck.Descriptor, PkgGuild },
+            { global::GetGuildReq.Descriptor, PkgGuild },
+            { global::GetGuildAck.Descriptor, PkgGuild },
 
             // battle
-            { "StartBattleReq", PkgBattle },
-            { "StartBattleAck", PkgBattle },
-            { "BattleCreatedNtf", PkgBattle },
-            { "BattleActionNtf", PkgBattle },
-            { "BattleFinishedNtf", PkgBattle },
+            { global::StartBattleReq.Descriptor, PkgBattle },
+            { global::StartBattleAck.Descriptor, PkgBattle },
+            { global::BattleCreatedNtf.Descriptor, PkgBattle },
+            { global::BattleActionNtf.Descriptor, PkgBattle },
+            { global::BattleInputReq.Descriptor, PkgBattle },
+            { global::BattleInputAck.Descriptor, PkgBattle },
+            { global::BattleAdmissionFailedNtf.Descriptor, PkgBattle },
+            { global::ClaimBattleGrantReq.Descriptor, PkgBattle },
+            { global::ClaimBattleGrantAck.Descriptor, PkgBattle },
+            { global::BattleResultConfirmedNtf.Descriptor, PkgBattle },
+            { global::BattleFinishedNtf.Descriptor, PkgBattle },
 
             // authoritative role combat stats
-            { "GetRoleCombatStatsReq", PkgCommon },
-            { "GetRoleCombatStatsAck", PkgCommon },
+            { global::GetRoleCombatStatsReq.Descriptor, PkgCommon },
+            { global::GetRoleCombatStatsAck.Descriptor, PkgCommon },
 
             // equipment
-            { "GetRoleEquipmentReq", PkgEquipment },
-            { "GetRoleEquipmentAck", PkgEquipment },
-            { "ChangeRoleEquipmentReq", PkgEquipment },
-            { "ChangeRoleEquipmentAck", PkgEquipment },
+            { global::GetRoleEquipmentReq.Descriptor, PkgEquipment },
+            { global::GetRoleEquipmentAck.Descriptor, PkgEquipment },
+            { global::ChangeRoleEquipmentReq.Descriptor, PkgEquipment },
+            { global::ChangeRoleEquipmentAck.Descriptor, PkgEquipment },
 
             // 魂玉
-            { "GetRoleSoulJadeReq", PkgSoulJade },
-            { "GetRoleSoulJadeAck", PkgSoulJade },
-            { "ChangeRoleSoulJadeReq", PkgSoulJade },
-            { "ChangeRoleSoulJadeAck", PkgSoulJade },
-            { "UpgradeRoleSoulJadeReq", PkgSoulJade },
-            { "UpgradeRoleSoulJadeAck", PkgSoulJade },
-            { "RefineRoleSoulJadeReq", PkgSoulJade },
-            { "RefineRoleSoulJadeAck", PkgSoulJade },
+            { global::GetRoleSoulJadeReq.Descriptor, PkgSoulJade },
+            { global::GetRoleSoulJadeAck.Descriptor, PkgSoulJade },
+            { global::ChangeRoleSoulJadeReq.Descriptor, PkgSoulJade },
+            { global::ChangeRoleSoulJadeAck.Descriptor, PkgSoulJade },
+            { global::UpgradeRoleSoulJadeReq.Descriptor, PkgSoulJade },
+            { global::UpgradeRoleSoulJadeAck.Descriptor, PkgSoulJade },
+            { global::RefineRoleSoulJadeReq.Descriptor, PkgSoulJade },
+            { global::RefineRoleSoulJadeAck.Descriptor, PkgSoulJade },
 
             // 天赋
-            { "GetRoleTalentReq", PkgTalent },
-            { "GetRoleTalentAck", PkgTalent },
-            { "LearnRoleTalentReq", PkgTalent },
-            { "LearnRoleTalentAck", PkgTalent },
-            { "ResetRoleTalentReq", PkgTalent },
-            { "ResetRoleTalentAck", PkgTalent },
+            { global::GetRoleTalentReq.Descriptor, PkgTalent },
+            { global::GetRoleTalentAck.Descriptor, PkgTalent },
+            { global::LearnRoleTalentReq.Descriptor, PkgTalent },
+            { global::LearnRoleTalentAck.Descriptor, PkgTalent },
+            { global::ResetRoleTalentReq.Descriptor, PkgTalent },
+            { global::ResetRoleTalentAck.Descriptor, PkgTalent },
         };
 
         private static readonly Dictionary<ushort, string> IdToMsgType = new();
-        private static readonly Dictionary<string, ushort> MsgTypeToId = new();
+        private static readonly Dictionary<string, (ushort Id, MessageParser Parser)> MessagesByName = new();
 
         static MsgIdRegistry()
         {
-            foreach (var kv in MsgTypeToPkg)
+            foreach (var kv in Messages)
             {
-                var msgType = kv.Key;
+                var msgType = kv.Key.Name;
                 var pkg = kv.Value;
                 var id = Fnv32a.HashUint16(pkg + "." + msgType);
                 if (IdToMsgType.TryGetValue(id, out var existing))
                     throw new InvalidOperationException($"消息 ID 冲突：{existing} / {msgType} ({id})");
-                MsgTypeToId[msgType] = id;
+                MessagesByName.Add(msgType, (id, kv.Key.Parser));
                 IdToMsgType[id] = msgType;
             }
         }
 
-        public static bool TryGetId(string msgType, out ushort id) => MsgTypeToId.TryGetValue(msgType, out id);
+        public static bool TryGetId(string msgType, out ushort id)
+        {
+            bool found = MessagesByName.TryGetValue(msgType, out var message);
+            id = message.Id;
+            return found;
+        }
+
+        internal static MessageParser ParserFor(string msgType) => MessagesByName[msgType].Parser;
 
         public static bool TryGetMsgType(ushort id, out string msgType) => IdToMsgType.TryGetValue(id, out msgType);
     }

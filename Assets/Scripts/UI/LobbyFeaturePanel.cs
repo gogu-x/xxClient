@@ -251,11 +251,11 @@ namespace XiuXian.Core
             SettingsIcon(d, "control_gamepad", "settings", 105, helpY + 46, 60);
             Q.Text(d, "ControlsHelp", "轻触进入页面 · 上下滑动浏览列表\n操作自定义与独立音乐、音效音量暂未开放", 192, helpY + 38, 644, 110, 25, Q.Muted, TextAlignmentOptions.MidlineLeft);
             Q.Text(d, "SaveHelp", "音量与画质调整后自动保存在本机", 115, helpY + 175, 711, 45, 25, Q.Muted);
-            Q.Button(d, "ResetSettings", "恢复声音默认", 85, helpY + 250, 370, 86, () =>
+            var reset=Q.Button(d, "ResetSettings", "恢复声音默认", 230, helpY + 250, 481, 86, () =>
             {
                 PlayerPrefs.SetFloat("UI.MasterVolume", 1f); PlayerPrefs.Save(); AudioListener.volume = 1; AudioListener.pause = false; Rebuild();
             }, "button_secondary", 28);
-            Q.Button(d, "CloseSettings", "完成", 485, helpY + 250, 370, 86, Close);
+            Q.PinBottom((RectTransform)reset.transform,Q.BackFooterHeight+24f);
         }
         private static string QualityLabel(string value)
         {

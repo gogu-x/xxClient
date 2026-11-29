@@ -54,7 +54,8 @@ namespace XiuXian.Core
             detailLore = Q.Text(design, "SelectedJadeLore", "", 300, 694, 341, 30, 23);
             detailLore.gameObject.SetActive(false);
 
-            CompactInfoCard.Create(design, "SoulInventoryPanel", 50, 824, 841, 604);
+            var inventoryPanel = CompactInfoCard.Create(design, "SoulInventoryPanel", 50, 824, 841, 604);
+            Q.StretchHeight(inventoryPanel.rectTransform, 824, Q.BackFooterHeight + 148);
             Q.Text(design, "InventoryTitle", "魂玉列表", 82, 844, 250, 42, 29, Q.Ink, TextAlignmentOptions.Left);
             BuildInventory();
             SetTopRect("OwnedJadeCount", 730, 865, 250, 36);
@@ -62,12 +63,16 @@ namespace XiuXian.Core
             ownedCountLabel.color = Q.Muted;
             Q.Divider(design, 82, 900, 777);
             SetTopRect("OwnedJadeViewport", 470, 1158, 797, 484);
+            Q.StretchHeight(inventoryScroll.viewport, 916, Q.BackFooterHeight + 172);
             ConfigureInventoryGrid();
 
             equipButton = Q.Button(design, "ReplaceJade", "镶嵌", 80, 1454, 376, 80, EquipSelected);
+            Q.PinBottom((RectTransform)equipButton.transform, Q.BackFooterHeight + 52);
             equipLabel = equipButton.GetComponentInChildren<TMP_Text>();
             removeButton = Q.Button(design, "RemoveJade", "卸下", 485, 1454, 376, 80, RemoveSelected, "button_secondary");
-            Q.Text(design, "InventoryScrollHint", "通用槽位 · 同一魂玉只能镶嵌一次", 100, 1554, 741, 32, 23, Q.Muted);
+            Q.PinBottom((RectTransform)removeButton.transform, Q.BackFooterHeight + 52);
+            var hint = Q.Text(design, "InventoryScrollHint", "通用槽位 · 同一魂玉只能镶嵌一次", 100, 1554, 741, 32, 23, Q.Muted);
+            Q.PinBottom(hint.rectTransform, Q.BackFooterHeight + 8);
         }
 
         private void BuildQuietInkOperation(bool upgrade)
@@ -78,40 +83,44 @@ namespace XiuXian.Core
             operationIsUpgrade = upgrade;
             operationDesign = Q.Page(page.transform, upgrade ? "SoulJadeUpgradePage" : "SoulJadeRefinePage",
                 upgrade ? "魂玉升级" : "魂玉洗练", CloseOperationView, out operationView);
-            CompactInfoCard.Create(operationDesign, "OperationSummary", 55, 330, 831, 154);
-            var icon = Q.Icon(operationDesign, "jade_comma", 88, 352, 108, 108);
+            var summary = CompactInfoCard.Create(operationDesign, "OperationSummary", 55, 174, 831, 154).rectTransform;
+            var icon = Q.Icon(summary, "jade_comma", 33, 22, 108, 108);
             SetJadeIcon(icon, OwnedIcon(owned));
-            Q.Text(operationDesign, "OperationJadeName", owned.Name, 225, 353, 620, 46, 32, Q.Ink, TextAlignmentOptions.Left);
-            Q.Text(operationDesign, "OperationCurrentLevel", "当前等级  " + owned.Level + " / " + owned.MaxLevel,
-                225, 414, 620, 34, 25, Q.Jade, TextAlignmentOptions.Left);
-            CompactInfoCard.Create(operationDesign, "OperationDetails", 55, 518, 831, 324);
-            Q.Text(operationDesign, "OperationHeading", "当前词条", 88, 542, 765, 42, 29, Q.Ink, TextAlignmentOptions.Left);
-            Q.Divider(operationDesign, 88, 598, 765);
+            Q.Text(summary, "OperationJadeName", owned.Name, 170, 23, 620, 46, 32, Q.Ink, TextAlignmentOptions.Left);
+            Q.Text(summary, "OperationCurrentLevel", "当前等级  " + owned.Level + " / " + owned.MaxLevel,
+                170, 84, 620, 34, 25, Q.Jade, TextAlignmentOptions.Left);
+            const float actionsHeight = 462f;
+            const float actionsBottom = Q.BackFooterHeight + 16f;
+            var details = CompactInfoCard.Create(operationDesign, "OperationDetails", 55, 362, 831, 324).rectTransform;
+            Q.StretchHeight(details, 362, actionsBottom + actionsHeight + 24);
+            Q.Text(details, "OperationHeading", "当前词条", 33, 24, 765, 42, 29, Q.Ink, TextAlignmentOptions.Left);
+            Q.Divider(details, 33, 80, 765);
+            var affixes = Q.Scroll(details, "OperationAffixViewport", 36, 101, 759, 199, Mathf.Max(199, owned.Affixes.Count * 49));
+            Q.StretchHeight((RectTransform)affixes.parent, 101, 24);
             for (int i = 0; i < owned.Affixes.Count; i++)
             {
-                string value = i < owned.Affixes.Count
-                    ? FormatAffix(owned.Affixes[i])
-                    : "空词条位";
-                Q.Text(operationDesign, "CurrentAffix" + i, value, 91, 619 + i * 49, 759, 38, 27,
-                    i < owned.Affixes.Count ? Q.Ink : Q.Muted, TextAlignmentOptions.Left);
+                Q.Text(affixes, "CurrentAffix" + i, FormatAffix(owned.Affixes[i]), 0, i * 49, 759, 38, 27,
+                    Q.Ink, TextAlignmentOptions.Left);
             }
+            var actions = Q.Rect(operationDesign, "OperationActions", 0, 0, 941, actionsHeight);
+            Q.PinBottom(actions, actionsBottom);
             long essence = soulService != null && soulService.Data != null ? soulService.Data.Essence : 0;
             long cost = upgrade ? owned.UpgradeCost : owned.RefineCost;
             bool atMax = upgrade && owned.Level >= owned.MaxLevel;
             bool ready = soulService != null && soulService.CanMutate;
-            Q.Text(operationDesign, "OperationRule", upgrade ? "提升魂玉等级，增强当前词条" : "重新生成词条，替换当前属性",
-                110, 878, 721, 40, 25, Q.Muted);
-            Q.Text(operationDesign, "EssenceBalance", "玉髓  " + essence.ToString("N0"), 110, 938, 721, 42, 28, Q.Jade);
-            Q.Text(operationDesign, "OperationCost", atMax ? "已达最高等级" : "消耗玉髓  " + cost.ToString("N0"),
-                110, 992, 721, 38, 24, essence >= cost ? Q.Muted : Q.Cinnabar);
+            Q.Text(actions, "OperationRule", upgrade ? "提升魂玉等级，增强当前词条" : "重新生成词条，替换当前属性",
+                110, 0, 721, 40, 25, Q.Muted);
+            Q.Text(actions, "EssenceBalance", "玉髓  " + essence.ToString("N0"), 110, 60, 721, 42, 28, Q.Jade);
+            Q.Text(actions, "OperationCost", atMax ? "已达最高等级" : "消耗玉髓  " + cost.ToString("N0"),
+                110, 114, 721, 38, 24, essence >= cost ? Q.Muted : Q.Cinnabar);
             string actionLabel = soulService != null && soulService.IsBusy ? "处理中…" : atMax ? "已满级" :
                 essence < cost ? "玉髓不足" : upgrade ? "确认升级" : "确认洗练";
-            var confirm = Q.Button(operationDesign, "ConfirmSoulJadeOperation", actionLabel, 230, 1070, 481, 82,
+            var confirm = Q.Button(actions, "ConfirmSoulJadeOperation", actionLabel, 230, 192, 481, 82,
                 ConfirmSoulJadeOperation, "button_primary", 29);
             confirm.interactable = ready && !atMax && essence >= cost;
-            Q.Text(operationDesign, "OperationStatus", soulService != null ? soulService.Status : "请先同步魂玉",
-                100, 1180, 741, 78, 24, Q.Muted);
-            var refresh = Q.Button(operationDesign, "RefreshOperation", "刷新", 365, 1280, 211, 60,
+            Q.Text(actions, "OperationStatus", soulService != null ? soulService.Status : "请先同步魂玉",
+                100, 302, 741, 78, 24, Q.Muted);
+            var refresh = Q.Button(actions, "RefreshOperation", "刷新", 365, 402, 211, 60,
                 ReloadSoulJades, "button_secondary", 24);
             refresh.interactable = soulService != null && !soulService.IsBusy;
             operationView.transform.SetAsLastSibling();

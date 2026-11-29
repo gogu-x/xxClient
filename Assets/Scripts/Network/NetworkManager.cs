@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using Google.Protobuf;
 using UnityEngine;
 
 namespace XiuXian.Network
@@ -190,6 +191,15 @@ namespace XiuXian.Network
         /// </summary>
         public void RegisterHandler(string msgType, Action<byte[]> handler)
         {
+            SetHandler(msgType, payload =>
+            {
+                NetworkManagerExtensions.LogPayload("<=", msgType, payload);
+                handler(payload);
+            });
+        }
+
+        internal void SetHandler(string msgType, Action<byte[]> handler)
+        {
             _handlers[msgType] = handler;
         }
 
@@ -203,6 +213,9 @@ namespace XiuXian.Network
         /// payload 是已经 Marshal 好的 protobuf 二进制。
         /// </summary>
         public void Send(string msgType, byte[] payload)
+            => Send(msgType, payload, null);
+
+        internal void Send(string msgType, byte[] payload, IMessage message)
         {
             if (!IsConnected)
             {
@@ -210,6 +223,8 @@ namespace XiuXian.Network
                 return;
             }
             var frame = FrameCodec.Encode(msgType, payload);
+            if (message == null) NetworkManagerExtensions.LogPayload("=>", msgType, payload);
+            else NetworkManagerExtensions.LogProto("=>", msgType, message);
             _transport.Send(frame);
         }
 
@@ -235,7 +250,8 @@ namespace XiuXian.Network
         {
             if (!FrameCodec.TryDecode(raw, out var msgType, out var payload))
             {
-                Debug.LogWarning("[NetworkManager] failed to decode frame");
+                string id = raw?.Length >= 2 ? ((raw[0] << 8) | raw[1]).ToString() : "?";
+                Debug.LogWarning($"[Proto] <= unknown id={id} bytes={raw?.Length ?? 0}");
                 return;
             }
             if (_handlers.TryGetValue(msgType, out var handler))
@@ -244,6 +260,7 @@ namespace XiuXian.Network
             }
             else
             {
+                NetworkManagerExtensions.LogPayload("<=", msgType, payload);
                 Debug.LogWarning($"[NetworkManager] no handler for msgType={msgType}");
             }
         }

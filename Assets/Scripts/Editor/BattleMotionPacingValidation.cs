@@ -1,6 +1,5 @@
 #if UNITY_EDITOR
 using System;
-using System.Linq;
 using UnityEngine;
 using UnityEngine.Animations;
 using UnityEngine.Playables;
@@ -17,13 +16,13 @@ namespace XiuXian.EditorTools
             float time = Read<float>(view, "_presentationTime");
             try
             {
-                foreach (string motion in new[] { "BasicAttack" }.Concat(VampireSpellMotions.All
-                    .Where(m => m.Name != "CastIdle").Select(m => m.Name)))
+                foreach (string motion in new[] { "BasicAttack", "RightHandAxeDrive", "OffensiveSkill" })
                 foreach (float duration in new[] { .12f, .6f, 1.2f })
                 {
                     Write(view, "_presentationTime", time);
-                    Write(unit, "IsBasicAttack", motion == "BasicAttack");
-                    Write(unit, "SpellMotionName", motion);
+                    Write(unit, "IsBasicAttack", false);
+                    Write(unit, "SweepAttack", motion == "BasicAttack");
+                    Write(unit, "UseAxeThrust", motion == "RightHandAxeDrive");
                     Invoke(view, "PlayCharacterAttack", unit, duration * .375f, time + duration);
                     Invoke(view, "Update");
                     Check(Mathf.Abs(Read<float>(view, "_presentationTime") - time -
@@ -47,7 +46,7 @@ namespace XiuXian.EditorTools
 
                 Write(view, "_presentationTime", time);
                 Write(unit, "IsBasicAttack", false);
-                Write(unit, "SpellMotionName", "CastGround");
+                Write(unit, "UseAxeThrust", false);
                 Write(unit, "AttackTargetYaw", -30f);
                 Invoke(view, "PlayCharacterAttack", unit, .225f, time + .6f);
                 Write(target, "IsBasicAttack", true);

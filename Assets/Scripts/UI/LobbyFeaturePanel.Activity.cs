@@ -54,6 +54,7 @@ namespace XiuXian.Core
         }
         private void BuildActivities(Transform d)
         {
+            Q.BackButton(d,"Back",24,24,Close);
             if (activityCatalog == null)
             {
                 var asset = Resources.Load<TextAsset>("ActivityCatalog");
@@ -61,35 +62,53 @@ namespace XiuXian.Core
             }
             var service = activityService;
             if (service == null) { Caption(d, "正在准备活动", 500); return; }
-            ActivityButton(d, "Back", "返回", 30, 20, 150, 65, Close, false, 24);
-            Q.Text(d, "ActivityStatus", service.Status, 200, 1535, 520, 40, 20, Q.Ink);
+            var status=Q.Text(d, "ActivityStatus", service.Status, 200, 1535, 520, 40, 20, Q.Ink);
+            Q.PinBottom(status.rectTransform,Q.BackFooterHeight+8f);
             ActivityButton(d, "Reload", "刷新", 755, 20, 150, 65, service.Busy ? null : (UnityEngine.Events.UnityAction)service.Reload, false, 22);
-            var list = Q.Scroll(d, "ActivityList", 45, 1590, 851, 70, Mathf.Max(70, Mathf.CeilToInt(service.Activities.Count / 3f) * 75));
+            var list = Q.Scroll(d, "ActivityList", 230, 1590, 666, 70, Mathf.Max(70, Mathf.CeilToInt(service.Activities.Count / 3f) * 75));
+            Q.PinBottom((RectTransform)list.parent,26f);
             for (int i = 0; i < service.Activities.Count; i++)
             {
                 var info = service.Activities[i];
                 string label = Name(info);
-                ActivityButton(list, "Activity" + i, label, i % 3 * 282, i / 3 * 75, 270, 68, service.Busy ? null : (UnityEngine.Events.UnityAction)(() => { selectedActivity = info.Id; service.Select(info); }), selectedActivity == info.Id, 25);
+                ActivityButton(list, "Activity" + i, label, i % 3 * 222, i / 3 * 75, 210, 68, service.Busy ? null : (UnityEngine.Events.UnityAction)(() => { selectedActivity = info.Id; service.Select(info); }), selectedActivity == info.Id, 25);
             }
-            if (service.Activities.Count == 0) Q.Text(list, "Empty", service.Loaded ? "当前没有开放活动" : "活动数据尚未同步", 25, 35, 750, 60, 28, Q.Muted);
+            if (service.Activities.Count == 0) Q.Text(list, "Empty", service.Loaded ? "当前没有开放活动" : "活动数据尚未同步", 15, 12, 636, 46, 25, Q.Muted);
             var chosen = service.Activities.FirstOrDefault(a => a.Id == selectedActivity);
-            if (chosen == null) { Caption(d, "选择上方活动", 500); return; }
+            if (chosen == null) { Caption(d, "选择下方活动", 500); return; }
             string art = chosen.TemplateType == 7001 ? "login" : chosen.TemplateType == 7002 ? "lottery" : "shop";
             var backgroundTexture = Resources.Load<Texture2D>("UI/ActivityReferenceV2/background_" + art);
             if (backgroundTexture != null)
             {
-                var background = Q.Rect(d, "ActivityBackground", 0, 0, Q.Width, Q.Height).gameObject.AddComponent<RawImage>();
+                var background = Q.Rect(d.parent, "ActivityBackground", 0, 0, Q.Width, Q.Height).gameObject.AddComponent<RawImage>();
                 background.texture = backgroundTexture; background.raycastTarget = false;
+                background.rectTransform.anchorMin=background.rectTransform.anchorMax=background.rectTransform.pivot=new Vector2(.5f,.5f);
+                background.rectTransform.anchoredPosition=Vector2.zero;
+                var fit=background.gameObject.AddComponent<AspectRatioFitter>();
+                fit.aspectMode=AspectRatioFitter.AspectMode.EnvelopeParent;
+                fit.aspectRatio=(float)backgroundTexture.width/backgroundTexture.height;
                 background.transform.SetSiblingIndex(1);
             }
             ActivityResource(d, "TitlePlaque", "title_plaque", 280, 15, 430, 75);
             string title = chosen.TemplateType == 7002 ? "瑶翠宝阁" : chosen.TemplateType == 7003 ? "活动商店" : Name(chosen);
             Q.Text(d, "ActivityTitle", title, 300, 24, 390, 55, 35, Q.Paper);
-            if (chosen.TemplateType != 7003) Q.Text(d, "ActivitySubtitle", chosen.EndTime > 0 ? "活动结束  " + TimeText(chosen.EndTime) : "仙途相会 · 共赴盛典", 200, 210, 680, 38, 22, Q.Ink);
-            if (chosen.TemplateType == 7001) SevenDayDetails(d, service.SevenDay);
-            else if (chosen.TemplateType == 7002) LotteryDetails(d, service);
-            else if (chosen.TemplateType == 7003) ShopDetails(d, service, chosen);
-            else Q.Text(d, "Unavailable", "该活动暂无可用玩法", 70, 690, 800, 70, 28, Q.Muted);
+            if (chosen.TemplateType == 7003)
+            {
+                ShopDetails(d,service,chosen);
+                var goods=d.Find("Goods") as RectTransform;
+                if(goods!=null)Q.StretchHeight(goods,455,192);
+            }
+            else
+            {
+                const float contentTop=112f;
+                var content=Q.Scroll(d,"ActivityDetails",0,contentTop,941,1368,1480);
+                Q.StretchHeight((RectTransform)content.parent,contentTop,192);
+                Q.Text(content, "ActivitySubtitle", chosen.EndTime > 0 ? "活动结束  " + TimeText(chosen.EndTime) : "仙途相会 · 共赴盛典", 200, 210, 680, 38, 22, Q.Ink);
+                if (chosen.TemplateType == 7001) SevenDayDetails(content, service.SevenDay);
+                else if (chosen.TemplateType == 7002) LotteryDetails(content, service);
+                else Q.Text(content, "Unavailable", "该活动暂无可用玩法", 70, 690, 800, 70, 28, Q.Muted);
+                foreach(RectTransform child in content)child.anchoredPosition+=new Vector2(0,contentTop);
+            }
         }
         private static string Name(A.ActvInfo a) => a.TemplateType == 7001 ? "七日登录" : a.TemplateType == 7002 ? "任务与寻宝" : a.TemplateType == 7003 ? "限时商店" : "活动 #" + a.CfgId;
         private static Image ActivityAtlas(Transform parent, string name, string atlas, int columns, int rows, int cell, float x, float y, float w, float h)

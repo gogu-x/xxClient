@@ -20,8 +20,11 @@ namespace XiuXian.Core
         private bool cultivationReady;
         private static Sprite[] cultivationPillSprites;
 
-        private void BuildCultivation(Transform d)
+        private void BuildCultivation(Transform design)
         {
+            const float contentTop=140f;
+            var d=Q.Scroll(design,"CultivationContent",0,contentTop,941,1384,1520);
+            Q.StretchHeight((RectTransform)d.parent,contentTop,Q.BackFooterHeight+12f);
             Q.Text(d, "MeditationCaption", "凝 神 · 聚 气", 270, 160, 401, 42, 26, Q.Muted);
             cultivationRealm = Q.Text(d, "CultivationRealm", "", 130, 210, 681, 70, 48, Q.Ink);
             cultivationNext = Q.Text(d, "NextRealm", "", 130, 285, 681, 40, 25, Q.Muted);
@@ -68,6 +71,7 @@ namespace XiuXian.Core
                 pillButtons[i] = Q.Button(card, "UsePill_" + pillId, "服用", 20, 211, 225, 104, () => UseCultivationPill(pillId), "button_secondary", 28);
             }
             Q.Text(d, "LocalCultivationSave", "本机修炼 · 进度与丹药自动保存", 100, 1607, 741, 38, 23, Q.Muted);
+            foreach(RectTransform child in d) child.anchoredPosition+=new Vector2(0,contentTop);
             cultivationReady = true;
             displayedCultivationProgress = targetCultivationProgress = snapshot.Progress01;
             cultivationFlashUntil = 0;
@@ -89,7 +93,7 @@ namespace XiuXian.Core
             displayedCultivationProgress = Mathf.MoveTowards(displayedCultivationProgress, targetCultivationProgress, Time.unscaledDeltaTime * 1.8f);
             if (cultivationFill != null) cultivationFill.rectTransform.sizeDelta = new Vector2(767 * displayedCultivationProgress, 14);
             float breathe = Mathf.Sin(Time.unscaledTime * 1.5f);
-            if (meditationArt != null) meditationArt.anchoredPosition = new Vector2(180, -320 + breathe * 2);
+            if (meditationArt != null) meditationArt.anchoredPosition = new Vector2(180, -180 + breathe * 2);
             if (cultivationAura != null)
             {
                 float flash = Mathf.Clamp01((cultivationFlashUntil - Time.unscaledTime) / 1.3f);

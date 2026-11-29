@@ -60,15 +60,15 @@ namespace XiuXian.EditorTools
                         {
                             var action = new BattleEvent { Type = BattleEventType.SkillUsed,
                                 ActorId = actor, TargetId = actor, SkillId = skill, Action = ++actionId,
-                                Tick = 50, StartTick = 50, ImpactTick = 50 + duration / 2, EndTick = 50 + duration };
+                                ElapsedMs = 50, StartMs = 50, ImpactMs = 50 + duration / 2, EndMs = 50 + duration };
                             Invoke(view, "RecordTimelineMarker", action);
                             var planner = Read<BattleTimelinePlanner>(view, "_timelinePlanner");
                             Check(planner.TryGetActionWindow(actionId, out var window) &&
-                                window.StartTick == action.StartTick && window.ImpactTick == action.ImpactTick &&
-                                window.EndTick == action.EndTick,
+                                window.StartTick == action.StartMs && window.ImpactTick == action.ImpactMs &&
+                                window.EndTick == action.EndMs,
                                 "Instant support must produce a complete window without waiting for an attack slot.");
                             Invoke(view, "RecordTimelineMarker", new BattleEvent { Type = BattleEventType.ActionEnded,
-                                ActorId = actor, SkillId = skill, Action = actionId, Tick = action.EndTick });
+                                ActorId = actor, SkillId = skill, Action = actionId, ElapsedMs = action.EndMs });
                             int running = Read<int>(view, "_runningAnimations");
                             int effectCount = effects.Count;
                             Invoke(view, "DispatchEvent", action);

@@ -26,6 +26,8 @@ namespace XiuXian.Core
         {
             var blend = unit.PoseBlend;
             if (blend == null) return;
+            // 交接下一段攻击时只捕获基础动作，正在衰减的受击层随后再叠加。
+            ClearAppliedHitPose(unit);
             for (int i = 0; i < blend.Bones.Length; i++)
             {
                 blend.Positions[i] = blend.Bones[i].localPosition;
@@ -53,6 +55,32 @@ namespace XiuXian.Core
             }
             unit.CastRoot.localPosition = Vector3.Lerp(blend.CastPosition, unit.CastRoot.localPosition, weight);
             unit.CastRoot.localRotation = Quaternion.Slerp(blend.CastRotation, unit.CastRoot.localRotation, weight);
+        }
+
+        private static void ClearAppliedHitPose(UnitVisual unit)
+        {
+            if (!unit.RecoilBonesPosed) return;
+            unit.RecoilBonesPosed = false;
+            if (unit.Chest != null) unit.Chest.localRotation = unit.ChestBeforeRecoil;
+            if (unit.HeadTop != null && unit.HeadTop.parent != null)
+                unit.HeadTop.parent.localRotation = unit.HeadBeforeRecoil;
+        }
+
+        private static void ApplyHitPose(UnitVisual unit)
+        {
+            if (unit.DeathStarted || unit.Chest == null || !unit.AttackGraph.IsValid() ||
+                !unit.Sphere.gameObject.activeInHierarchy ||
+                (unit.RecoilTorsoAngles.sqrMagnitude < .0001f && unit.RecoilHeadAngles.sqrMagnitude < .0001f)) return;
+            var head = unit.HeadTop != null ? unit.HeadTop.parent : null;
+            unit.ChestBeforeRecoil = unit.Chest.localRotation;
+            if (head != null) unit.HeadBeforeRecoil = head.localRotation;
+            unit.RecoilBonesPosed = true;
+            // 来力按战场的左右、纵深定义；两副模型的朝向和骨骼局部轴都不同。
+            var frame = unit.ReactionRoot.parent.rotation;
+            var inverse = Quaternion.Inverse(frame);
+            unit.Chest.rotation = frame * Quaternion.Euler(unit.RecoilTorsoAngles) * inverse * unit.Chest.rotation;
+            if (head != null)
+                head.rotation = frame * Quaternion.Euler(unit.RecoilHeadAngles) * inverse * head.rotation;
         }
 
         private static float SamplePoseTime(float from, float to, float fromTangent, float toTangent, float t)

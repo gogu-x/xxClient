@@ -10,6 +10,7 @@ namespace XiuXian.Core
     public static class QuietInkUI
     {
         public const float Width = 941, Height = 1672;
+        public const float BackFooterHeight = 136f;
         public const string ResourceRoot = "UI/QuietInkV2/";
         public static readonly Color Paper = new Color32(243,240,232,255);
         public static readonly Color Ink = new Color32(39,51,48,255);
@@ -46,18 +47,52 @@ namespace XiuXian.Core
             r.SetParent(parent,false); r.anchorMin=r.anchorMax=r.pivot=new Vector2(0,1);
             r.anchoredPosition=new Vector2(x,-y); r.sizeDelta=new Vector2(w,h); return r;
         }
-        public static RectTransform Design(Transform parent,string name="Design")
+        public static RectTransform Design(Transform parent,string name="Design",bool fullHeight=false)
         {
             var d=Rect(parent,name,0,0,Width,Height);
             d.anchorMin=d.anchorMax=d.pivot=new Vector2(.5f,.5f);d.anchoredPosition=Vector2.zero;
-            d.gameObject.AddComponent<LobbyPortraitLayout>(); return d;
+            var layout=d.gameObject.AddComponent<LobbyPortraitLayout>();
+            layout.FullHeight=fullHeight;layout.ApplyLayout();return d;
         }
         public static RectTransform Page(Transform parent,string name,string title,UnityAction close,out GameObject page,string background="bg-paper",bool showHeader=true)
         {
             var r=Rect(parent,name,0,0,0,0);r.anchorMin=Vector2.zero;r.anchorMax=Vector2.one;r.offsetMin=r.offsetMax=Vector2.zero;
             page=r.gameObject; var blocker=page.AddComponent<Image>();blocker.color=Paper;
-            var d=Design(r);Art(d,background,0,0,Width,Height);
+            CoverBackground(Art(r,background,0,0,Width,Height));
+            var d=Design(r,fullHeight:true);
             if(showHeader)Header(d,title,close);return d;
+        }
+        public static void CoverBackground(Image image)
+        {
+            if(image==null)return;
+            var rect=image.rectTransform;
+            rect.anchorMin=rect.anchorMax=rect.pivot=new Vector2(.5f,.5f);
+            rect.anchoredPosition=Vector2.zero;
+            var fit=image.GetComponent<AspectRatioFitter>()??image.gameObject.AddComponent<AspectRatioFitter>();
+            fit.aspectMode=AspectRatioFitter.AspectMode.EnvelopeParent;
+            fit.aspectRatio=image.sprite!=null?image.sprite.rect.width/image.sprite.rect.height:Width/Height;
+            image.raycastTarget=false;rect.SetAsFirstSibling();
+        }
+        public static void PinBottom(RectTransform rect,float bottom)
+        {
+            var position=rect.anchoredPosition;
+            rect.anchorMin=new Vector2(rect.anchorMin.x,0);
+            rect.anchorMax=new Vector2(rect.anchorMax.x,0);
+            rect.pivot=new Vector2(rect.pivot.x,0);
+            rect.anchoredPosition=new Vector2(position.x,bottom);
+        }
+        public static void StretchHeight(RectTransform rect,float top,float bottom)
+        {
+            rect.anchorMin=new Vector2(rect.anchorMin.x,0);
+            rect.anchorMax=new Vector2(rect.anchorMax.x,1);
+            rect.offsetMin=new Vector2(rect.offsetMin.x,bottom);
+            rect.offsetMax=new Vector2(rect.offsetMax.x,-top);
+        }
+        public static void DockBackButton(Button button)
+        {
+            if(button==null)return;
+            var layout=button.GetComponent<MobileBackButtonLayout>()??button.gameObject.AddComponent<MobileBackButtonLayout>();
+            layout.ApplyLayout();
         }
         public static Image Art(Transform p,string id,float x,float y,float w,float h,bool fit=false)
         {
@@ -101,34 +136,38 @@ namespace XiuXian.Core
             StyleBackButton(button);
             return button;
         }
+        private static Sprite backArt;
         public static void StyleBackButton(Button button)
         {
             if(button==null)return;
+            DockBackButton(button);
             var rect=(RectTransform)button.transform;
             rect.sizeDelta=new Vector2(160,104);
-            if(rect.Find("QuietInkBackplate")!=null)return;
+            var plate=rect.Find("BackArt")?.GetComponent<Image>();
             var previousChildren=new List<Transform>();
-            foreach(Transform child in rect)previousChildren.Add(child);
+            foreach(Transform child in rect)
+                if(plate==null||child!=plate.transform)previousChildren.Add(child);
             foreach(var child in previousChildren)
             {
                 child.gameObject.SetActive(false);
+                child.name+="-Replaced";
                 if(Application.isPlaying)Object.Destroy(child.gameObject);
                 else Object.DestroyImmediate(child.gameObject);
             }
             var hit=button.GetComponent<Image>()??button.gameObject.AddComponent<Image>();
             hit.sprite=null;hit.color=Color.clear;hit.raycastTarget=true;
-            var plate=Rect(rect,"QuietInkBackplate",0,0,160,104).gameObject.AddComponent<QuietInkBackplate>();
-            plate.raycastTarget=false;
+            if(plate==null)plate=Rect(rect,"BackArt",24,16,112,72).gameObject.AddComponent<Image>();
+            if(backArt==null)backArt=Resources.Load<Sprite>("UI/JadeBack");
+            plate.sprite=backArt;plate.type=Image.Type.Simple;plate.preserveAspect=true;
+            plate.color=Color.white;plate.raycastTarget=false;
             button.targetGraphic=plate;button.transition=Selectable.Transition.ColorTint;
             var colors=button.colors;
             colors.normalColor=Color.white;
-            colors.highlightedColor=new Color(1f,.99f,.94f);
-            colors.pressedColor=new Color(.81f,.9f,.84f);
+            colors.highlightedColor=new Color(.93f,1f,.97f);
+            colors.pressedColor=new Color(.72f,.80f,.77f);
             colors.selectedColor=Color.white;
-            colors.disabledColor=new Color(.75f,.75f,.71f,.6f);
+            colors.disabledColor=new Color(.68f,.68f,.68f);
             colors.fadeDuration=.08f;button.colors=colors;
-            var label=Text(rect,"Label","返回",57,14,86,76,30,Jade);
-            label.textWrappingMode=TextWrappingModes.NoWrap;
         }
         public static void Header(Transform p,string title,UnityAction back)
         { BackButton(p,"Back",24,24,back);Text(p,"Title",title,210,35,521,88,44); }

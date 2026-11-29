@@ -90,7 +90,7 @@ try {
     $statuses = New-Table "CfgID`tKind" @("101`t1", "7`t2")
     $stunEffects = Quote-Tsv '[{"typ":"battle_damage","id":0},{"typ":"battle_status","id":101}]'
     $silenceEffects = Quote-Tsv '[{"typ":"battle_status","id":7}]'
-    $skills = New-Table "CfgID`tEffects" @("907`t$stunEffects", "101`t$silenceEffects")
+    $skills = New-Table "CfgID`tEffects`tTargetRule`tCooldown" @("907`t$stunEffects`t2`t3", "101`t$silenceEffects`t1`t0")
     $json = [XiuXian.EditorTools.BattleStatusPresentationCatalogBuilder]::BuildCatalogJson($statuses, $skills)
     $data = $json | ConvertFrom-Json
     Assert-True ($data.stunStatusIds.Count -eq 1 -and $data.stunStatusIds[0] -eq 101) 'Status classification must use Kind.'
@@ -102,6 +102,9 @@ try {
     Assert-True (-not [XiuXian.Core.BattleStatusPresentationCatalog]::IsStunStatus('7')) 'Silence was incorrectly classified as stun.'
     Assert-True ([XiuXian.Core.BattleStatusPresentationCatalog]::SkillAppliesStun('907')) 'Referenced stun skill was not classified.'
     Assert-True (-not [XiuXian.Core.BattleStatusPresentationCatalog]::SkillAppliesStun('101')) 'Skill IDs must not be treated as status IDs.'
+    Assert-True ([XiuXian.Core.BattleStatusPresentationCatalog]::GetSkillTargetRule('907') -eq 2) 'All-target rules must survive export.'
+    Assert-True ([XiuXian.Core.BattleStatusPresentationCatalog]::GetSkillCooldown('907') -eq 3) 'Action cooldown must survive export.'
+    Assert-True ([XiuXian.Core.BattleStatusPresentationCatalog]::GetSkillTargetRule('101') -eq 1) 'Single-target rules must survive export.'
     Assert-True ([int][XiuXian.Core.BattleStatusPresentationCatalog]::GetSkillEffects('907') -eq 5) 'Damage and stun must both survive export.'
     Assert-True ([int][XiuXian.Core.BattleStatusPresentationCatalog]::GetSkillEffects('101') -eq 8) 'Silence must remain distinct from stun.'
     Assert-True ([int][XiuXian.Core.BattleStatusPresentationCatalog]::GetSkillEffects('unknown') -eq 0) 'Unknown skills must not invent effects.'

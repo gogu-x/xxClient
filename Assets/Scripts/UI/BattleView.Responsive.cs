@@ -1,19 +1,10 @@
-using System.Collections.Generic;
 using UnityEngine;
 
 namespace XiuXian.Core
 {
     public sealed partial class BattleView
     {
-        private readonly Dictionary<RectTransform, Rect> _portraitBattleHud = new();
         private bool _wideBattleLayout;
-
-        private void RememberBattleHudLayout()
-        {
-            foreach (RectTransform rect in _referenceDesign)
-                _portraitBattleHud[rect] = new Rect(rect.anchoredPosition.x, -rect.anchoredPosition.y,
-                    rect.sizeDelta.x, rect.sizeDelta.y);
-        }
 
         private void UpdateBattleDesignLayout()
         {
@@ -21,55 +12,48 @@ namespace XiuXian.Core
             Rect safe = Screen.safeArea;
             float width = parent.rect.width * safe.width / Mathf.Max(1, Screen.width);
             float height = parent.rect.height * safe.height / Mathf.Max(1, Screen.height);
+            if (width <= 0 || height <= 0) return;
             bool wide = width > height * 1.15f;
             var designSize = wide ? new Vector2(1672, 941) : new Vector2(941, 1672);
+            float scale = Mathf.Max(.01f, Mathf.Min(width / designSize.x, height / designSize.y));
             _referenceDesign.sizeDelta = designSize;
-            _referenceDesign.localScale = Vector3.one * Mathf.Max(.01f, Mathf.Min(width / designSize.x, height / designSize.y));
+            _referenceDesign.localScale = Vector3.one * scale;
             _referenceDesign.anchoredPosition = new Vector2(
                 (safe.center.x / Mathf.Max(1, Screen.width) - .5f) * parent.rect.width,
                 (safe.center.y / Mathf.Max(1, Screen.height) - .5f) * parent.rect.height);
-            if (_wideBattleLayout == wide) return;
+            // Controls use the full safe height, with a dedicated navigation footer.
+            // The scene camera still covers the entire screen behind this frame.
+            var frameSize = new Vector2(width / scale - 32f, height / scale - 32f - QuietInkUI.BackFooterHeight);
+            bool changed = _wideBattleLayout != wide || _hudFrame == null ||
+                (_hudFrame.sizeDelta - frameSize).sqrMagnitude > .01f;
             _wideBattleLayout = wide;
-            foreach (var pair in _portraitBattleHud)
-            {
-                var rect = pair.Key;
-                if (rect == null) continue;
-                Rect r = pair.Value;
-                rect.localScale = Vector3.one;
-                if (wide)
-                {
-                    switch (rect.name)
-                    {
-                        case "ExitBattle": r = new Rect(24, 24, 160, 104); break;
-                        case "StageTitle": r = new Rect(575, 24, 521, 66); break;
-                        case "Timeline": r = new Rect(635, 80, 401, 44); break;
-                        case "Environment": r = new Rect(635, 137, 401, 32); break;
-                        case "BattleLogPaper": r = new Rect(0, 847, 1672, 94); break;
-                        case "BattleLog": r = new Rect(420, 857, 830, 72); break;
-                    }
-                }
-                rect.anchoredPosition = new Vector2(r.x, -r.y);
-                rect.sizeDelta = r.size;
-            }
+            if (!changed || _hudFrame == null) return;
+
+            _hudFrame.sizeDelta = frameSize;
+            _hudFrame.anchoredPosition = new Vector2(0f, QuietInkUI.BackFooterHeight * .5f);
+            float w = frameSize.x, h = frameSize.y;
+            float logWidth = Mathf.Min(w - FanWidth - 20f, wide ? 590f : 550f);
+            _logPlate.anchoredPosition = new Vector2(0, -(h - 86f));
+            _logPlate.sizeDelta = new Vector2(logWidth, 86f);
             LayoutBattleRecoveryControl();
+            if (_control != null) RebuildInputButtons();
             LayoutReferenceFormation();
         }
 
         private void LayoutBattleRecoveryControl()
         {
+            if (_logPlate == null || _hudFrame == null) return;
+            _logPlate.gameObject.SetActive(_inputPanel == null || _battleRecoveryControl != null || _showCombatLog);
+            float width = _logPlate.rect.width;
             if (_battleStatusText != null)
-            {
-                var size = _battleStatusText.rectTransform.sizeDelta;
-                size.x = _wideBattleLayout ? 830 : _battleRecoveryControl != null ? 508 : 825;
-                _battleStatusText.rectTransform.sizeDelta = size;
-            }
-            if (_battleRecoveryControl != null)
-            {
-                var rect = (RectTransform)_battleRecoveryControl.transform;
-                rect.anchoredPosition = _wideBattleLayout
-                    ? new Vector2(1298, -856) : new Vector2(598, -1586);
-                rect.sizeDelta = _wideBattleLayout ? new Vector2(320, 76) : new Vector2(289, 76);
-            }
+                _battleStatusText.rectTransform.sizeDelta = new Vector2(width - (_battleRecoveryControl != null ? 240f : 40f), 76f);
+            if (_battleRecoveryControl == null) return;
+            var rect = (RectTransform)_battleRecoveryControl.transform;
+            rect.SetParent(_logPlate, false);
+            rect.anchoredPosition = new Vector2(width - 210f, -7f);
+            rect.sizeDelta = new Vector2(200f, 72f);
+            var text = rect.GetComponentInChildren<TMPro.TMP_Text>(true);
+            if (text != null) StretchAcross(text.rectTransform, 8f, 8f);
         }
     }
 }

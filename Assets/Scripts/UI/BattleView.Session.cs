@@ -31,9 +31,14 @@ namespace XiuXian.Core
             return true;
         }
 
+        internal static void CloseExistingSession()
+        {
+            if (HasResumableBattle) _instance.CloseBattleSession();
+        }
+
         public static void MinimizeToLobby()
         {
-            if (_instance == null || UIManager.Instance == null) return;
+            if (UIManager.Instance == null) return;
             UIManager.Instance.Show(UIScreen.Main);
         }
 
@@ -45,6 +50,11 @@ namespace XiuXian.Core
         /// </summary>
         internal void SetScreenVisible(bool visible)
         {
+            if (!visible)
+            {
+                ClearHeroDamageOverlay();
+                ReleaseBattleListener();
+            }
             if (visible && !gameObject.activeSelf) gameObject.SetActive(true);
             _isBattleMinimized = !visible && _hasBattleSession;
             if (_sessionVisibility == null)
@@ -58,6 +68,8 @@ namespace XiuXian.Core
             _sessionVisibility.alpha = visible ? 1 : 0;
             _sessionVisibility.interactable = visible;
             _sessionVisibility.blocksRaycasts = visible;
+            // Keep the session receiving events while the entire HUD subtree stays off other pages.
+            if (_referenceDesign != null) _referenceDesign.gameObject.SetActive(visible);
             if (_worldRoot != null) _worldRoot.SetActive(visible);
             if (!visible && !_hasBattleSession) gameObject.SetActive(false);
         }

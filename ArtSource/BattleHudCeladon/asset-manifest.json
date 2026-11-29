@@ -1,0 +1,61 @@
+{
+  "reference": "玩家选定的 A 稿（青玉扇形）",
+  "referenceImage": "exec-340ed7b0-35c4-4a51-b5a8-b61c5c5047fa.png",
+  "runtimePath": "Assets/Art/Resources/UI/Battle/Celadon",
+  "source": "ImageGen 透明底素材。第一张 4×4 母稿的裁切分界以 640 为单位，横向 0/176/308/464/640，纵向 0/177/315/468/640。第二张 2×2 母稿按四象限切分。各格按实际 alpha 边界留 2 像素，独立导入为 Unity Sprite。",
+  "groups": [
+    {
+      "use": "普攻",
+      "sprites": [
+        "Basic"
+      ],
+      "placement": "右下，207 设计单位"
+    },
+    {
+      "use": "角色技能",
+      "sprites": [
+        "Slash",
+        "Gale",
+        "Lotus",
+        "Thunder",
+        "Seal",
+        "Flame",
+        "Ward"
+      ],
+      "placement": "右下扇形，111 设计单位"
+    },
+    {
+      "use": "携带物品",
+      "sprites": [
+        "Mirror",
+        "Gourd",
+        "Jian",
+        "Pendant"
+      ],
+      "placement": "顶部物品条及左下主动装备圆座"
+    },
+    {
+      "use": "控件与装饰",
+      "sprites": [
+        "RelicMount",
+        "ToolMount",
+        "Cartouche",
+        "Cloud"
+      ],
+      "placement": "法宝暗铜座、工具小章、名称牌、普攻下方云纹"
+    },
+    {
+      "use": "底部操作",
+      "sprites": [
+        "Return",
+        "Repeat",
+        "Aim",
+        "Blessing"
+      ],
+      "placement": "返回、自动、选敌、领取"
+    }
+  ],
+  "states": "Unity Button 驱动按下色；技能和法宝共用行动冷却逻辑，径向遮罩与 TMP 计数单独绘制。",
+  "review": "1080×1920 Game View，石阵镇守隔离演示。横竖屏布局、点击和选敌回归通过。",
+  "capture": "Captures/BattleHud-A-StoneGuardian-1.png"
+}

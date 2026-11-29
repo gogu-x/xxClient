@@ -11,14 +11,17 @@ namespace XiuXian.Core
     /// </summary>
     public static class BattleStatusPresentationCatalog
     {
-        public const int SchemaVersion = 2;
+        public const int SchemaVersion = 5;
         public const string ResourcePath = "BattleStatusPresentationCatalog";
 
         [Flags]
         public enum SkillEffects { None = 0, Damage = 1, Heal = 2, Stun = 4, Silence = 8, Dot = 16, Hot = 32, Attribute = 64 }
 
         [Serializable]
-        public sealed class SkillEntry { public int id; public int effects; }
+        public sealed class SkillEntry { public int id; public int effects; public int targetRule; public int cooldown; }
+
+        [Serializable]
+        public sealed class StatusEntry { public int id; public int kind; }
 
         [Serializable]
         public sealed class CatalogData
@@ -29,18 +32,38 @@ namespace XiuXian.Core
             public int skillCount;
             public int[] stunStatusIds;
             public int[] stunSkillIds;
+            public StatusEntry[] statuses;
             public SkillEntry[] skills;
         }
 
         private static bool _loaded;
         private static readonly HashSet<int> StunStatuses = new();
         private static readonly HashSet<int> StunSkills = new();
-        private static readonly Dictionary<int, SkillEffects> Effects = new();
+        private static readonly Dictionary<int, SkillEntry> Skills = new();
+        private static readonly Dictionary<int, int> StatusKinds = new();
+
+        public static int GetStatusKind(string statusId)
+        {
+            EnsureLoaded();
+            return TryConfigId(statusId, out int id) && StatusKinds.TryGetValue(id, out int kind) ? kind : 0;
+        }
 
         public static SkillEffects GetSkillEffects(string skillId)
         {
             EnsureLoaded();
-            return TryConfigId(skillId, out int id) && Effects.TryGetValue(id, out var value) ? value : SkillEffects.None;
+            return TryConfigId(skillId, out int id) && Skills.TryGetValue(id, out var skill) ? (SkillEffects)skill.effects : SkillEffects.None;
+        }
+
+        public static int GetSkillTargetRule(string skillId)
+        {
+            EnsureLoaded();
+            return TryConfigId(skillId, out int id) && Skills.TryGetValue(id, out var skill) ? skill.targetRule : 0;
+        }
+
+        public static int GetSkillCooldown(string skillId)
+        {
+            EnsureLoaded();
+            return TryConfigId(skillId, out int id) && Skills.TryGetValue(id, out var skill) ? skill.cooldown : 0;
         }
 
         public static bool IsStunStatus(string statusId)
@@ -59,9 +82,10 @@ namespace XiuXian.Core
         private static void Reset()
         {
             _loaded = false;
+            StatusKinds.Clear();
             StunStatuses.Clear();
             StunSkills.Clear();
-            Effects.Clear();
+            Skills.Clear();
         }
 
         private static bool TryConfigId(string value, out int id) =>
@@ -79,9 +103,16 @@ namespace XiuXian.Core
                 if (data == null || data.schemaVersion != SchemaVersion ||
                     string.IsNullOrEmpty(data.sourceFingerprint) || data.statusCount <= 0 ||
                     data.skillCount <= 0 || data.stunStatusIds == null || data.stunSkillIds == null ||
+                    data.statuses == null || data.statuses.Length != data.statusCount ||
                     data.skills == null || data.skills.Length != data.skillCount)
                 {
                     throw new InvalidOperationException("exported resource has an invalid schema");
+                }
+                foreach (var entry in data.statuses)
+                {
+                    if (entry == null || entry.id <= 0 || entry.kind < 1 || entry.kind > 5 || StatusKinds.ContainsKey(entry.id))
+                        throw new InvalidOperationException("invalid status presentation entry");
+                    StatusKinds.Add(entry.id, entry.kind);
                 }
                 foreach (int id in data.stunStatusIds)
                 {
@@ -95,16 +126,17 @@ namespace XiuXian.Core
                 }
                 foreach (var skill in data.skills)
                 {
-                    if (skill == null || skill.id <= 0 || skill.effects <= 0 || (skill.effects & ~127) != 0 || Effects.ContainsKey(skill.id))
+                    if (skill == null || skill.id <= 0 || skill.effects <= 0 || (skill.effects & ~127) != 0 || skill.targetRule <= 0 || skill.cooldown < 0 || Skills.ContainsKey(skill.id))
                         throw new InvalidOperationException("invalid or duplicate skill presentation entry");
-                    Effects.Add(skill.id, (SkillEffects)skill.effects);
+                    Skills.Add(skill.id, skill);
                 }
             }
             catch (Exception exception)
             {
+                StatusKinds.Clear();
                 StunStatuses.Clear();
                 StunSkills.Clear();
-                Effects.Clear();
+                Skills.Clear();
                 Debug.LogError("[BattleStatusPresentationCatalog] " + exception.Message +
                     "; regenerate with Tools/XiuXian/更新战斗状态表现配置. Control classification is disabled.");
             }

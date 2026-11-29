@@ -38,8 +38,11 @@ namespace XiuXian.Core
             _treeContent = Q.Scroll(d, "TalentTreeViewport", 65, 315, 811, 870, 870);
             _treeContent.name = "SelectedSchoolTalentTree";
             _treeScroll = _treeContent.GetComponentInParent<ScrollRect>();
+            Q.StretchHeight(_treeScroll.viewport, 315, Q.BackFooterHeight + 347);
             _treeHint = Q.Text(d, "TreeScrollHint", "", 100, 1198, 741, 35, 23, Q.Muted);
+            Q.PinBottom(_treeHint.rectTransform, Q.BackFooterHeight + 296);
             var details = CompactInfoCard.Create(d, "TalentEffectDetails", 55, 1250, 831, 264);
+            Q.PinBottom(details.rectTransform, Q.BackFooterHeight + 16);
             _detailsCard = details.gameObject;
             _detailsIconFrame = Q.Icon(details.transform, "talent_node", 28, 25, 104, 104);
             _detailsIcon = Q.Icon(details.transform, "talent", 50, 46, 60, 60);

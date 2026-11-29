@@ -288,8 +288,8 @@ namespace XiuXian.EditorTools
                 }
 
                 var settings = new SerializedObject(assets[0]);
-                // 固定为正常竖屏。Unity 6000.5 的 Device Simulator 不接受 AutoRotation 作为初始 UIOrientation。
-                SetInteger(settings, "defaultScreenOrientation", (int)ScreenOrientation.Portrait);
+                // PlayerSettings 使用 UIOrientation；ScreenOrientation.Portrait 的数值 1 在这里代表倒置竖屏。
+                SetInteger(settings, "defaultScreenOrientation", (int)UIOrientation.Portrait);
                 SetBoolean(settings, "allowedAutorotateToPortrait", true);
                 SetBoolean(settings, "allowedAutorotateToPortraitUpsideDown", false);
                 SetBoolean(settings, "allowedAutorotateToLandscapeRight", false);

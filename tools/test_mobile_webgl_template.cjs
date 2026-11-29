@@ -4,6 +4,26 @@ const path = require('node:path');
 const vm = require('node:vm');
 const test = require('node:test');
 
+test('split data retries a truncated part and streams the original bytes in order', async () => {
+  const manifest = {file: 'Build/test.data.unityweb', bytes: 5, partBytes: 3, parts: 2};
+  let firstAttempts = 0;
+  const window = {fetch: async url => {
+    if (url.endsWith('.part000')) return new Response(new Uint8Array(++firstAttempts === 1 ? [1] : [1, 2, 3]));
+    if (url.endsWith('.part001')) return new Response(new Uint8Array([4, 5]));
+    return new Response('normal request');
+  }};
+  const baseURI = 'http://static.example/game/';
+  const loader = fs.readFileSync(path.join(__dirname, 'web_split_data.js'), 'utf8');
+  vm.runInNewContext(loader.replace('__DATA_PARTS__', JSON.stringify(manifest)), {
+    window, document: {baseURI}, URL, Request, Response, ReadableStream, Uint8Array
+  });
+  const response = await window.fetch(manifest.file);
+  assert.equal(response.headers.get('content-length'), '5');
+  assert.deepEqual([...new Uint8Array(await response.arrayBuffer())], [1, 2, 3, 4, 5]);
+  assert.equal(firstAttempts, 2);
+  assert.equal(await (await window.fetch('StreamingAssets/test.bundle')).text(), 'normal request');
+});
+
 const html = fs.readFileSync(path.join(__dirname,
   '../Assets/WebGLTemplates/MobilePortrait/index.html'), 'utf8');
 const source = html.match(/<script>([\s\S]*?)<\/script>/)[1]

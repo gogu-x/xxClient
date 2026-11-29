@@ -72,12 +72,19 @@ private void OnEnable()
 
         private void EnsureReferenceLobby()
         {
-            if (transform.Find(LobbyReferenceView.MarkerName) != null)
+            var lobbyRoot = transform.Find(LobbyReferenceView.MarkerName) as RectTransform;
+            var layout = lobbyRoot != null ? lobbyRoot.GetComponent<LobbyPortraitLayout>() : null;
+            var background = transform.Find("lobby-background")?.GetComponent<Image>();
+            if (lobbyRoot != null && layout != null && layout.FullHeight && background != null)
             {
-                ApplyBindings(LobbyReferenceView.GetBindings((RectTransform)transform.Find(LobbyReferenceView.MarkerName)));
+                ApplyBindings(LobbyReferenceView.GetBindings(lobbyRoot));
                 return;
             }
 
+            // Saved scenes may still contain the centered, fixed-height composition.
+            // Destroy is deferred in Play Mode; retire its lookup name before rebuilding
+            // so the rest of OnEnable immediately binds to the new root in this frame.
+            if (lobbyRoot != null) lobbyRoot.name = LobbyReferenceView.MarkerName + "-Replaced";
             ApplyBindings(LobbyReferenceView.Build((RectTransform)transform));
         }
 

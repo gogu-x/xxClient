@@ -19,6 +19,11 @@ namespace XiuXian.Core
     public class UIManager : MonoBehaviour
     {
         private static UIManager _instance;
+#if UNITY_EDITOR
+        // Editor previews temporarily own canvases and handlers. Release them before routing.
+        public static event System.Action BeforeScreenChange;
+        internal static void EndPreviewBeforeNavigation() => BeforeScreenChange?.Invoke();
+#endif
 
         public static UIManager Instance
         {
@@ -137,12 +142,11 @@ public void HideLegacyPanels()
 
 public void Show(UIScreen screen)
         {
+#if UNITY_EDITOR
+            EndPreviewBeforeNavigation();
+#endif
             // Login is an account boundary, not a minimized gameplay screen.
-            if (screen == UIScreen.Home && BattleView.HasResumableBattle)
-            {
-                var battle = FindAnyObjectByType<BattleView>(FindObjectsInactive.Include);
-                if (battle != null) battle.CloseBattleSession();
-            }
+            if (screen == UIScreen.Home) BattleView.CloseExistingSession();
             if(Application.isPlaying && ImmortalUIArtPreview.RouteLive(screen))return;
             EnsurePanels();
             foreach (var kv in _panels)

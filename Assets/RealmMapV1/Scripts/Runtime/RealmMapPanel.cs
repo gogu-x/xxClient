@@ -36,6 +36,10 @@ namespace XiuXian.RealmMap
         private readonly Dictionary<string, EntryAvailability> entryAvailability = new Dictionary<string, EntryAvailability>();
         private readonly Dictionary<string, EntryVisual> entryVisuals = new Dictionary<string, EntryVisual>();
         private RealmMapEntranceMotion selectedMotion;
+        // The package is independent of the game's UI assembly; keep this aligned
+        // with QuietInkUI.BackFooterHeight used by the host's back button.
+        private const float NavigationFooterHeight = 136f;
+        private Vector2 lastViewportSize;
 
         private sealed class EntryAvailability
         {
@@ -53,6 +57,20 @@ namespace XiuXian.RealmMap
         private void Awake() { BuildForPreview(); }
         private void OnEnable() { if (!callbacksBound) BuildForPreview(); }
         private void OnDisable() { ClearPointers(); ResetEntranceMotion(); }
+        private void LateUpdate()
+        {
+            if (design == null || viewport == null || world == null || layout == null) return;
+            design.GetComponent<RealmMapPortraitFit>().ApplyLayout();
+            if (viewport.rect.size == lastViewportSize) return;
+            lastViewportSize = viewport.rect.size;
+            // Preserve the explored map center and zoom when the phone changes size.
+            Vector2 center = world.anchoredPosition / Mathf.Max(.001f, baseScale * zoom);
+            baseScale = Mathf.Max(viewport.rect.width / layout.map_width, viewport.rect.height / layout.map_height);
+            world.localScale = Vector3.one * (baseScale * zoom);
+            world.anchoredPosition = center * (baseScale * zoom);
+            RefreshNameplateScale();
+            ClampWorld();
+        }
         private void OnApplicationFocus(bool focused)
         {
             if (!focused) { ClearPointers(); ResetEntranceMotion(); }
@@ -94,13 +112,24 @@ namespace XiuXian.RealmMap
                 if (Application.isPlaying) Destroy(old.gameObject); else DestroyImmediate(old.gameObject);
             }
             ClearPointers(); nameplates.Clear(); entryVisuals.Clear(); SelectedNode = null;
+            var screenBackground = GetComponent<Image>() ?? gameObject.AddComponent<Image>();
+            screenBackground.color = A.Paper;
+            screenBackground.raycastTarget = true;
             layout = A.LoadLayout();
             design = A.Rect(transform, "RealmMapDesign", 0, 0, A.DesignWidth, A.DesignHeight);
             design.anchorMin = design.anchorMax = design.pivot = new Vector2(.5f, .5f);
             design.anchoredPosition = Vector2.zero;
-            design.gameObject.AddComponent<RealmMapPortraitFit>();
+            design.gameObject.AddComponent<RealmMapPortraitFit>().ApplyLayout();
             var pageBackground = A.Fill(design, "Paper", 0, 0, 941, 1672, A.Paper);
+            pageBackground.rectTransform.anchorMin = Vector2.zero;
+            pageBackground.rectTransform.anchorMax = Vector2.one;
+            pageBackground.rectTransform.offsetMin = pageBackground.rectTransform.offsetMax = Vector2.zero;
             pageBackground.raycastTarget = true;
+            var footer = A.Fill(design, "NavigationFooter", 0, 0, 941, NavigationFooterHeight,
+                new Color(A.Paper.r, A.Paper.g, A.Paper.b, .96f));
+            PinBottom(footer.rectTransform, 0f);
+            var back = A.Button(design, "Back", "返回", 24, 0, 160, 104, Close, false, 30);
+            PinBottom((RectTransform)back.transform, 20f);
             if (layout == null || layout.map_width <= 0 || layout.map_height <= 0 || A.Sprite("world-map-base") == null)
             {
                 A.Text(design, "MissingResources", "秘境资源未导入", 100, 700, 741, 140, 38);
@@ -110,6 +139,10 @@ namespace XiuXian.RealmMap
             layout.min_zoom = Mathf.Clamp(layout.min_zoom > 0 ? layout.min_zoom : .7f, .3f, 1.6f);
             layout.max_zoom = Mathf.Max(layout.min_zoom, Mathf.Min(1.6f, layout.max_zoom > 0 ? layout.max_zoom : 1.6f));
             viewport = A.Rect(design, "MapViewport", 0, 165, 941, 1507);
+            viewport.anchorMin = Vector2.zero;
+            viewport.anchorMax = Vector2.one;
+            viewport.offsetMin = new Vector2(0f, NavigationFooterHeight);
+            viewport.offsetMax = new Vector2(0f, -165f);
             var surface = viewport.gameObject.AddComponent<Image>(); surface.color = A.Paper;
             viewport.gameObject.AddComponent<RectMask2D>();
             AddGesture(viewport.gameObject);
@@ -120,7 +153,6 @@ namespace XiuXian.RealmMap
             if (layout.nodes != null)
                 foreach (var node in layout.nodes) BuildNode(node);
             A.Fill(design, "HeaderPaper", 0, 0, 941, 165, new Color(A.Paper.r, A.Paper.g, A.Paper.b, .96f));
-            A.Button(design, "Back", "‹", 22, 32, 88, 88, Close, false, 52);
             A.Text(design, "Title", string.IsNullOrEmpty(layout.title) ? "山海秘境" : layout.title,
                 185, 30, 571, 80, 48);
             A.Fill(design, "RegionRuleLeft", 320, 133, 70, 1.5f, A.Rule);
@@ -130,15 +162,27 @@ namespace XiuXian.RealmMap
             ControlButton("ZoomOut", "−", 1520, () => SetZoom(zoom / 1.2f));
             var locate = ControlButton("Locate", "", 1330, ResetView);
             A.Art(locate.transform, "map_locate", 17, 14, 50, 50);
-            A.Fill(design, "GestureCaptionPaper", 240, 1608, 461, 50, new Color(A.Paper.r, A.Paper.g, A.Paper.b, .8f));
-            A.Text(design, "GestureCaption", "拖动探索 · 双指缩放", 240, 1608, 461, 50, 24, A.Muted);
+            var captionPaper = A.Fill(design, "GestureCaptionPaper", 240, 0, 461, 50,
+                new Color(A.Paper.r, A.Paper.g, A.Paper.b, .8f));
+            var caption = A.Text(design, "GestureCaption", "拖动探索 · 双指缩放", 240, 0, 461, 50, 24, A.Muted);
+            PinBottom(captionPaper.rectTransform, NavigationFooterHeight + 14f);
+            PinBottom(caption.rectTransform, NavigationFooterHeight + 14f);
             BuildDetails();
             ResetView();
+            back.transform.SetAsLastSibling();
+        }
+
+        private static void PinBottom(RectTransform rect, float bottom)
+        {
+            rect.anchorMin = rect.anchorMax = new Vector2(0f, 0f);
+            rect.pivot = new Vector2(0f, 0f);
+            rect.anchoredPosition = new Vector2(rect.anchoredPosition.x, bottom);
         }
 
         private Button ControlButton(string name, string label, float y, UnityAction action)
         {
             var button = A.Button(design, name, label, 825, y, 84, 84, action, false, 42);
+            PinBottom((RectTransform)button.transform, NavigationFooterHeight + A.DesignHeight - y - 84f);
             var disc = A.Rect(button.transform, "ControlDisc", 0, 0, 84, 84).gameObject.AddComponent<RealmMapControlDisc>();
             disc.raycastTarget = false;
             disc.transform.SetAsFirstSibling();
@@ -194,6 +238,7 @@ namespace XiuXian.RealmMap
         private void BuildDetails()
         {
             var rect = A.Rect(design, "EntranceDetails", 34, 1260, 873, 385);
+            PinBottom(rect, NavigationFooterHeight + 14f);
             details = rect.gameObject;
             var paper = details.AddComponent<Image>(); paper.color = new Color(A.Paper.r, A.Paper.g, A.Paper.b, .97f);
             var outline = details.AddComponent<Outline>(); outline.effectColor = A.Rule; outline.effectDistance = Vector2.one;
@@ -287,6 +332,7 @@ namespace XiuXian.RealmMap
         {
             if (world == null || viewport == null) return;
             baseScale = Mathf.Max(viewport.rect.width / layout.map_width, viewport.rect.height / layout.map_height);
+            lastViewportSize = viewport.rect.size;
             zoom = Mathf.Clamp(layout.initial_zoom, layout.min_zoom, layout.max_zoom);
             float scale = baseScale * zoom;
             world.localScale = Vector3.one * scale;

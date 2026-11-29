@@ -37,10 +37,12 @@ namespace XiuXian.Core
                 background.color = Q.Paper;
             }
 
-            var page = Q.Design(root, MarkerName);
-            A.Art(page, "lobby-background", 0, 0, 941, 1672, false);
+            Q.CoverBackground(A.Art(root, "lobby-background", 0, 0, 941, 1672, false));
+            var page = Q.Design(root, MarkerName, fullHeight: true);
             var hero = A.Art(page, "lobby-hero-seated", 115, 640, 475, 420);
             hero.name = "LobbyHero";
+            hero.rectTransform.anchorMin = hero.rectTransform.anchorMax = new Vector2(0, .5f);
+            hero.rectTransform.anchoredPosition = new Vector2(115, Q.Height * .5f - 640);
 
             var profile = Q.Rect(page, "ProfileArtwork", 0, 0, 720, 200);
             var portraitClip = Q.Rect(profile, "PortraitClip", 46, 46, 142, 142);
@@ -77,20 +79,25 @@ namespace XiuXian.Core
             var questCard = A.Art(page, "info_card", 50, 1403, 841, 104, false);
             questCard.name = "QuestCard";
             questCard.color = new Color(1, 1, 1, .92f);
-            Q.Text(page, "QuestTitle", "仙途指引  ›", 77, 1410, 450, 48, 32, Q.Ink, TextAlignmentOptions.Left);
-            Q.Text(page, "QuestHint", "踏入秘境，寻访修行机缘", 77, 1460, 750, 34, 25, Q.Muted, TextAlignmentOptions.Left);
-            ButtonAt(page, "QuestGuide", 50, 1403, 841, 104);
+            Q.PinBottom(questCard.rectTransform, 165);
+            Q.PinBottom(Q.Text(page, "QuestTitle", "仙途指引  ›", 77, 1410, 450, 48, 32, Q.Ink, TextAlignmentOptions.Left).rectTransform, 214);
+            Q.PinBottom(Q.Text(page, "QuestHint", "踏入秘境，寻访修行机缘", 77, 1460, 750, 34, 25, Q.Muted, TextAlignmentOptions.Left).rectTransform, 178);
+            Q.PinBottom((RectTransform)ButtonAt(page, "QuestGuide", 50, 1403, 841, 104).transform, 165);
 
             var footer = Q.Rect(page, "NavigationBackground", 0, 1510, 941, 162).gameObject.AddComponent<Image>();
             footer.color = new Color(Q.Paper.r, Q.Paper.g, Q.Paper.b, .94f);
             footer.raycastTarget = false;
-            Q.Divider(page, 0, 1510, 941);
+            Q.PinBottom(footer.rectTransform, 0);
+            var navigationDivider = Q.Divider(page, 0, 1510, 941);
+            navigationDivider.name = "NavigationDivider";
+            Q.PinBottom(navigationDivider.rectTransform, 162 - navigationDivider.rectTransform.rect.height);
             string[] icons = { "nav_character", "nav_cultivation", "nav_realm", "nav_sect", "nav_inventory", "nav_souljade" };
             string[] names = { "CharacterSide", "Cultivation", "Secret", "Sect", "Inventory", "MagicArtifact" };
             string[] labels = { "角色", "修炼", "秘境", "宗门", "背包", "魂玉" };
             for (int i = 0; i < names.Length; i++)
             {
                 var button = ButtonAt(page, names[i], i * 941f / 6, 1511, 941f / 6, 161);
+                Q.PinBottom((RectTransform)button.transform, 0);
                 A.Art(button.transform, icons[i], 44, 29, 68, 68);
                 Q.Text(button.transform, "Label", labels[i], 4, 99, 941f / 6 - 8, 48, 28, Q.Ink);
             }

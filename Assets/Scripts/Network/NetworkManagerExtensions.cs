@@ -18,6 +18,8 @@ namespace XiuXian.Network
     {
         private const string NetworkLogColor = "#00FF00";
 
+        private static readonly JsonFormatter ProtocolJson = new(new JsonFormatter.Settings(true));
+
         private static readonly Regex SensitiveJsonField = new(
             "(\"(?:password|token|accessToken|refreshToken|secret|credential|authorization)\"\\s*:\\s*)\"(?:\\\\.|[^\"])*\"",
             RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
@@ -31,8 +33,7 @@ namespace XiuXian.Network
             }
 
             var msgType = msg.Descriptor.Name;
-            LogProto("=>", msgType, msg);
-            net.Send(msgType, msg.ToByteArray());
+            net.Send(msgType, msg.ToByteArray(), msg);
         }
 
         /// <summary>
@@ -42,32 +43,46 @@ namespace XiuXian.Network
         public static void RegisterProtoHandler<T>(this NetworkManager net, string msgType, MessageParser<T> parser, Action<T> handler)
             where T : IMessage<T>
         {
-            net.RegisterHandler(msgType, payload =>
+            net.SetHandler(msgType, payload =>
             {
+                T message;
                 try
                 {
-                    var message = parser.ParseFrom(payload);
-                    LogProto("<=", msgType, message);
-                    handler(message);
+                    message = parser.ParseFrom(payload);
                 }
                 catch (Exception exception)
                 {
-                    if (msgType.EndsWith("Ack", StringComparison.Ordinal))
-                    {
-                        string rawPayload = payload == null ? string.Empty : Convert.ToBase64String(payload);
-                        Debug.LogWarning(ColorizeNetworkLog($"[Proto] <= {msgType} {{ \"decode_error\": true, \"exception\": \"{exception.GetType().Name}\", \"payload_base64\": \"{rawPayload}\" }}"));
-                    }
+                    LogDecodeError("<=", msgType, payload, exception);
                     throw;
                 }
+                LogProto("<=", msgType, message);
+                handler(message);
             });
         }
 
-        private static void LogProto(string direction, string msgType, IMessage message)
+        internal static void LogPayload(string direction, string msgType, byte[] payload)
+        {
+            try
+            {
+                LogProto(direction, msgType, MsgIdRegistry.ParserFor(msgType).ParseFrom(payload ?? Array.Empty<byte>()));
+            }
+            catch (Exception exception)
+            {
+                LogDecodeError(direction, msgType, payload, exception);
+            }
+        }
+
+        private static void LogDecodeError(string direction, string msgType, byte[] payload, Exception exception)
+        {
+            Debug.LogWarning(ColorizeNetworkLog($"[Proto] {direction} {msgType} decode_error={exception.GetType().Name} bytes={payload?.Length ?? 0}"));
+        }
+
+        internal static void LogProto(string direction, string msgType, IMessage message)
         {
             string json;
             try
             {
-                json = JsonFormatter.ToDiagnosticString(message);
+                json = ProtocolJson.Format(message);
                 json = SensitiveJsonField.Replace(json, "$1\"***\"");
             }
             catch (Exception exception)

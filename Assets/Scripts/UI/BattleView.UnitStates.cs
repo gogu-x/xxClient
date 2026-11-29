@@ -36,69 +36,38 @@ namespace XiuXian.Core
             SetUnitStunned(EnsureUnitVisual(status.Target), HasActiveStun(status.Target));
         }
 
-        private readonly Dictionary<ulong, (string Target, ulong Version, GameObject Marker, global::StatusType Kind)> _statusMarkers = new();
+        private readonly Dictionary<ulong, (string Target, ulong Version, global::StatusType Kind, long StartMs, long EndMs)> _statusMarkers = new();
 
-        private void ApplyStatusMarker(global::BattleEvent e, UnitVisual visual)
+        private static global::StatusType StatusKind(global::BattleEvent e) =>
+            e.StatusType != global::StatusType.Unspecified ? e.StatusType :
+                (global::StatusType)BattleStatusPresentationCatalog.GetStatusKind(e.StatusId);
+
+        private bool ApplyStatusMarker(global::BattleEvent e, UnitVisual visual)
         {
-            if (e.StatusInstanceId == 0 || visual?.Sphere == null) return;
-            if (_statusMarkers.TryGetValue(e.StatusInstanceId, out var previous))
-            {
-                if (previous.Version > e.StatusVersion) return;
-                if (previous.Marker != null) Destroy(previous.Marker);
-                _statusMarkers.Remove(e.StatusInstanceId);
-            }
-            string label;
-            Color color;
-            switch (e.StatusType)
-            {
-                case global::StatusType.Stun: label = "眩晕"; color = new Color(1f, .75f, .2f); break;
-                case global::StatusType.Silence: label = "沉默"; color = new Color(.7f, .55f, 1f); break;
-                case global::StatusType.Dot: label = "持续伤害"; color = SkillKindColor(SkillKind.Dot); break;
-                case global::StatusType.Hot: label = "持续治疗"; color = new Color(.35f, 1f, .65f); break;
-                case global::StatusType.AttributeModifier: label = "属性变化"; color = new Color(.45f, .8f, 1f); break;
-                default: label = "状态"; color = Color.white; break;
-            }
-            var marker = new GameObject("Status-" + e.StatusInstanceId);
-            marker.transform.SetParent(visual.Sphere, false);
-            marker.transform.localPosition = new Vector3(0f, 1.35f + .19f * StatusCount(e.TargetId), -.7f);
-            var text = marker.AddComponent<TextMeshPro>();
-            if (_uiFont != null) text.font = _uiFont;
-            text.text = label; text.fontSize = 1.1f; text.alignment = TextAlignmentOptions.Center;
-            text.color = color; text.outlineColor = Color.black; text.outlineWidth = .18f;
-            text.sortingOrder = 130;
-            // 几何光环和环绕粒子随状态实例存在，文字只是辅助说明。
-            var ring = CreateControlFx(marker.transform, "StatusAura", true, .55f, 110);
-            ring.transform.localPosition = new Vector3(0f, -.65f, 0f);
-            ring.transform.localScale = new Vector3(.62f, .23f, 1f);
-            ring.color = new Color(color.r, color.g, color.b, .7f);
-            for (int i = 0; i < 5; i++)
-            {
-                var mote = CreateControlFx(marker.transform, "StatusMote" + i, false, .09f, 112);
-                mote.color = color;
-            }
-            _statusMarkers[e.StatusInstanceId] = (e.TargetId, e.StatusVersion, marker, e.StatusType);
+            if (e.StatusInstanceId == 0 || visual?.Sphere == null) return false;
+            bool refresh = _statusMarkers.TryGetValue(e.StatusInstanceId, out var previous);
+            if (refresh && previous.Version >= e.StatusVersion) return false;
+            var kind = StatusKind(e);
+            _statusMarkers[e.StatusInstanceId] = (e.TargetId, e.StatusVersion, kind, e.ElapsedMs, e.StatusExpireMs);
+            if (kind == global::StatusType.Silence && e.TargetId == _control?.UnitId) RefreshCommandSelection();
+            return !refresh;
         }
 
-        private int StatusCount(string target)
+        private bool HasSilence(string target)
         {
-            int count = 0;
-            foreach (var status in _statusMarkers.Values) if (status.Target == target) count++;
-            return count;
+            foreach (var status in _statusMarkers.Values)
+                if (status.Target == target && status.Kind == global::StatusType.Silence) return true;
+            return false;
         }
 
         private void RemoveStatusMarker(global::BattleEvent e)
         {
             if (!_statusMarkers.TryGetValue(e.StatusInstanceId, out var status) || status.Version != e.StatusVersion) return;
-            if (status.Marker != null) Destroy(status.Marker);
             _statusMarkers.Remove(e.StatusInstanceId);
+            if (status.Kind == global::StatusType.Silence && status.Target == _control?.UnitId) RefreshCommandSelection();
         }
 
-        private void ClearStatusMarkers()
-        {
-            foreach (var status in _statusMarkers.Values)
-                if (status.Marker != null) Destroy(status.Marker);
-            _statusMarkers.Clear();
-        }
+        private void ClearStatusMarkers() => _statusMarkers.Clear();
 
         private static readonly Color StunTint = QuietInkUI.Gold;
         private readonly Sprite[] _controlFxSprites = new Sprite[2];
@@ -213,35 +182,7 @@ namespace XiuXian.Core
 
         private void UpdateUnitControlVisuals()
         {
-            foreach (var status in _statusMarkers.Values)
-            {
-                if (status.Marker == null) continue;
-                var root = status.Marker.transform;
-                var ring = root.Find("StatusAura");
-                if (ring != null)
-                {
-                    float pulse = 1f + .1f * Mathf.Sin(PresentationTime * 4f);
-                    ring.localScale = new Vector3(.62f * pulse, .23f * pulse, 1f);
-                    ring.localRotation = Quaternion.Euler(0f, 0f, PresentationTime * 35f);
-                }
-                for (int i = 0; i < 5; i++)
-                {
-                    var mote = root.Find("StatusMote" + i);
-                    if (mote == null) continue;
-                    float phase = PresentationTime * 2.8f + i * Mathf.PI * .4f;
-                    float x = Mathf.Cos(phase) * .38f;
-                    float y = -.65f + Mathf.Sin(phase) * .27f;
-                    if (status.Kind == global::StatusType.Dot)
-                        y = -.92f + Mathf.Repeat(PresentationTime * .45f + i * .19f, .75f);
-                    else if (status.Kind == global::StatusType.Hot)
-                        y = -.95f + Mathf.Repeat(PresentationTime * .65f + i * .19f, .85f);
-                    else if (status.Kind == global::StatusType.Silence)
-                    { x *= .6f; y = -.52f + Mathf.Sin(phase * 2f) * .08f; }
-                    mote.localPosition = new Vector3(x, y, -.02f);
-                    mote.localRotation = Quaternion.Euler(0f, 0f,
-                        (status.Kind == global::StatusType.Stun ? -90f : 45f) * PresentationTime);
-                }
-            }
+
             foreach (var unit in _unitVisuals.Values)
             {
                 bool visible = unit.IsStunned && !unit.DeathStarted && _resultPage == null;
@@ -304,23 +245,141 @@ namespace XiuXian.Core
                     if (star != null) star.enabled = false;
         }
 
+        private sealed class StatusBadge
+        {
+            public RectTransform Root;
+            public UnityEngine.UI.Image Timer;
+            public bool Visible;
+            public long StartMs, EndMs;
+        }
+
+        private const float BadgeWidth = 134f, BadgeHeight = 40f, BadgeGap = 4f;
+
+        private StatusBadge CreateStatusBadge(ReferenceUnitHud hud, global::StatusType type)
+        {
+            var kind = StatusSkillKind(type);
+            var tint = Color.Lerp(SkillKindColor(kind), Color.white, .32f);
+            string label = kind == SkillKind.Unknown ? "状态" : SkillKindLabel(kind);
+            float width = label.Length <= 2 ? 96f : BadgeWidth;
+            var plate = HudBlock(hud.StatusRoot, type.ToString(), 0, 0, width, BadgeHeight,
+                Color.Lerp(new Color(.065f, .09f, .10f), tint, .15f));
+            plate.sprite = GetRoundedBarSprite(.1f);
+            plate.type = UnityEngine.UI.Image.Type.Sliced;
+            plate.pixelsPerUnitMultiplier = .25f;
+            var face = SkillFace(kind);
+            ArtLayer(plate.transform, "Icon", HudArt(face.art), 3, 2, 35, 35);
+            var text = QuietInkUI.Text(plate.transform, "Name", label, 40, 0, width - 42, 35, 22, tint,
+                TextAlignmentOptions.MidlineLeft);
+            text.textWrappingMode = TextWrappingModes.NoWrap;
+            var timer = HudBlock(plate.transform, "TimeLeft", 41, 33, width - 52, 3, tint);
+            timer.type = UnityEngine.UI.Image.Type.Filled;
+            timer.fillMethod = UnityEngine.UI.Image.FillMethod.Horizontal;
+            timer.sprite = plate.sprite;
+            return new StatusBadge { Root = plate.rectTransform, Timer = timer };
+        }
+
         private void RefreshUnitControlHud(UnitVisual unit, ReferenceUnitHud hud)
         {
-            bool visible = unit.IsStunned && !unit.DeathStarted && _resultPage == null;
-            if (hud.StunVisible != visible)
+            foreach (var badge in hud.Badges)
+                if (badge != null) { badge.Visible = false; badge.EndMs = 0; }
+            if (!unit.DeathStarted && _resultPage == null)
             {
-                hud.StunVisible = visible;
-                hud.StatusRoot.gameObject.SetActive(visible);
-                foreach (var dot in hud.ControlDots) dot.gameObject.SetActive(visible);
+                foreach (var status in _statusMarkers.Values)
+                {
+                    if (status.Target != unit.UnitId) continue;
+                    int index = (int)status.Kind;
+                    if (index < 0 || index >= hud.Badges.Length) index = 0;
+                    var badge = hud.Badges[index] ??= CreateStatusBadge(hud, (global::StatusType)index);
+                    badge.Visible = true;
+                    if (status.EndMs > badge.EndMs)
+                    {
+                        badge.StartMs = status.StartMs;
+                        badge.EndMs = status.EndMs;
+                    }
+                }
+                if (unit.IsStunned)
+                    (hud.Badges[1] ??= CreateStatusBadge(hud, global::StatusType.Stun)).Visible = true;
             }
-            if (!visible) return;
-            // 持续旋转的控制标记与角色悬浮一起表明战斗仍在运行。
-            for (int i = 0; i < hud.ControlDots.Length; i++)
+            int count = 0;
+            foreach (var badge in hud.Badges) if (badge != null && badge.Visible) count++;
+            int columns = count > 2 ? 2 : 1;
+            hud.StatusWidth = count == 0 ? 0 : columns * (BadgeWidth + BadgeGap) - BadgeGap;
+            hud.StatusHeight = ((count + columns - 1) / columns) * (BadgeHeight + BadgeGap);
+            hud.StatusRoot.gameObject.SetActive(count != 0);
+            int place = 0;
+            // Start beside the HP bar with controls; unknown effects come last.
+            for (int i = 1; i <= hud.Badges.Length; i++)
             {
-                float angle = PresentationTime * 2.5f + i * Mathf.PI * 2f / hud.ControlDots.Length;
-                hud.ControlDots[i].anchoredPosition = new Vector2(90f + Mathf.Cos(angle) * 26f,
-                    49f + Mathf.Sin(angle) * 6f);
+                var badge = hud.Badges[i % hud.Badges.Length];
+                if (badge == null) continue;
+                badge.Root.gameObject.SetActive(badge.Visible);
+                if (!badge.Visible) continue;
+                int row = place / columns;
+                int cells = Mathf.Min(columns, count - row * columns);
+                float left = (UnitHudWidth - cells * (BadgeWidth + BadgeGap) + BadgeGap) * .5f;
+                badge.Root.anchoredPosition = new Vector2(left + place % columns * (BadgeWidth + BadgeGap) +
+                    (BadgeWidth - badge.Root.sizeDelta.x) * .5f,
+                    (row + 1) * (BadgeHeight + BadgeGap));
+                badge.Timer.enabled = badge.EndMs > badge.StartMs;
+                if (badge.Timer.enabled)
+                {
+                    double nowMs = (PresentationTime - _timelineEpoch) / _tickDurationSeconds;
+                    badge.Timer.fillAmount = Mathf.Clamp01((float)((badge.EndMs - nowMs) / (badge.EndMs - badge.StartMs)));
+                }
+                place++;
             }
+        }
+
+        private IEnumerator AnimateStatusImpact(UnitVisual target, SkillKind kind)
+        {
+            if (!CanShowTransientFeedback || target?.Sphere == null || target.DeathStarted) yield break;
+            var root = new GameObject("StatusImpact-" + kind);
+            root.transform.SetParent(_worldRoot.transform, false);
+            _transientEffects.Add(root);
+            var face = root.AddComponent<SpriteRenderer>();
+            face.sprite = HudArt(SkillFace(kind).art);
+            face.sortingOrder = 125;
+            var ring = CreateControlFx(root.transform, "Imprint", true, 1f, 124);
+            var tint = SkillKindColor(kind);
+            var left = kind == SkillKind.Silence ? CreateControlFx(root.transform, "LeftSeal", false, 1f, 126) : null;
+            var right = left != null ? CreateControlFx(root.transform, "RightSeal", false, 1f, 126) : null;
+            float start = PresentationTime;
+            try
+            {
+                while (root != null && target.Sphere != null && !target.DeathStarted && CanShowTransientFeedback)
+                {
+                    float t = (PresentationTime - start) / .44f;
+                    if (t >= 1f) break;
+                    var camera = _battleCamera.transform;
+                    float height = CharacterNormalizedHeight * target.BaseScale.y;
+                    var center = target.Chest != null ? target.Chest.position : target.Sphere.position + Vector3.up * height * .65f;
+                    float travel = kind == SkillKind.Hot ? .23f : kind == SkillKind.Dot ? -.18f :
+                        kind == SkillKind.Attribute ? .12f : 0f;
+                    root.transform.SetPositionAndRotation(center + camera.up * (height * travel * t) -
+                        camera.forward * height * .35f, camera.rotation);
+                    float size = height * Mathf.Lerp(.27f, .20f, Mathf.SmoothStep(0, 1, t * 3f));
+                    float spriteWidth = face.sprite != null ? face.sprite.bounds.size.x : 1f;
+                    root.transform.localScale = Vector3.one * (size / Mathf.Max(.01f, spriteWidth));
+                    float alpha = 1f - Mathf.SmoothStep(0, 1, Mathf.InverseLerp(.50f, 1f, t));
+                    face.color = new Color(1, 1, 1, alpha);
+                    float radius = kind == SkillKind.Silence ? Mathf.Lerp(2.15f, 1.1f, Mathf.Clamp01(t * 2.5f)) :
+                        Mathf.Lerp(1.4f, 1.95f, t);
+                    ring.transform.localScale = Vector3.one * (spriteWidth * radius);
+                    ring.color = new Color(tint.r, tint.g, tint.b, alpha * .65f);
+                    if (left != null)
+                    {
+                        float separation = spriteWidth * Mathf.Lerp(.88f, .32f, Mathf.SmoothStep(0, 1, t * 3f));
+                        left.transform.localPosition = Vector3.left * separation;
+                        right.transform.localPosition = Vector3.right * separation;
+                        left.transform.localRotation = Quaternion.Euler(0, 0, -32);
+                        right.transform.localRotation = Quaternion.Euler(0, 0, 32);
+                        left.transform.localScale = right.transform.localScale = new Vector3(.14f, 1.05f, 1f) * spriteWidth;
+                        left.color = right.color = new Color(tint.r, tint.g, tint.b, alpha);
+                    }
+                    yield return null;
+                }
+            }
+            finally { DestroyTransientEffect(root); }
         }
     }
 }

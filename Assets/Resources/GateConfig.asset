@@ -12,4 +12,4 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7c38d46c7dbe15a44a1741b0b081ec91, type: 3}
   m_Name: GateConfig
   m_EditorClassIdentifier: XiuXian.Scripts::XiuXian.Network.GateConfig
-  gateUrl: 
+  gateUrl: ws://192.168.1.10:8001/ws

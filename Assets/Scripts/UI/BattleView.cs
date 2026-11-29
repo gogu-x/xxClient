@@ -16,6 +16,7 @@ namespace XiuXian.Core
     public sealed partial class BattleView : MonoBehaviour
     {
         private static BattleView _instance;
+        [SerializeField, HideInInspector] private bool _isGameplayPage;
         private const float CharacterNormalizedHeight = 1.105f;
 
         // ---- 擂台站位 ----
@@ -54,8 +55,10 @@ namespace XiuXian.Core
         private const float HealthBarDrainHoldSeconds = 0.22f;
         // 拖尾消退速度（每秒比例），明显慢于填充，才能看清"掉了多少"。
         private const float HealthBarDrainSpeed = 0.55f;
-        private const float DeathFallDuration = 0.42f;
-        private const float DeathFadeDuration = 0.48f;
+        private const float DeathFallDuration = .28f;
+        private const float AuthoredDeathFallDuration = .56f;
+        private const float DeathHoldDuration = .06f;
+        private const float DeathFadeDuration = .20f;
         private Camera _battleCamera;
         private SpriteRenderer _battleBackground;
         // 按世界高度缓存的圆角胶囊贴图（key = 高度 * 1000）。所有单位共用。
@@ -70,6 +73,7 @@ namespace XiuXian.Core
         private sealed class UnitVisual
         {
             public string UnitId;
+            public float SoloScale = 1f;
             public bool IsDefender;
             public Transform Sphere;
             public Transform Body;
@@ -78,6 +82,7 @@ namespace XiuXian.Core
             public MaterialPropertyBlock TintBlock;
             public Color BaseColor;
             public Vector3 Home;
+            public int FormationOrder;
             public Vector3 BaseScale;
             public Vector3 BodyBaseLocalPosition;
             public Quaternion BodyBaseLocalRotation;
@@ -89,16 +94,57 @@ namespace XiuXian.Core
             public UnityEngine.Animations.AnimationClipPlayable BasicMotion, SkillMotion, SupportMotion, DeathMotion;
             public bool HasAuthoredAttacks;
             public bool HasAuthoredAction, HasAuthoredIdle;
-            public string SpellMotionName;
-            public readonly Dictionary<string, UnityEngine.Animations.AnimationClipPlayable> SpellMotions = new();
+            public bool UseAxeThrust;
+            public readonly HashSet<string> AlternateGestures = new();
+            public bool SpellGesture, LastContactWasSpell;
             public UnityEngine.Animations.AnimationMixerPlayable AttackMixer;
             public UnityEngine.Animations.AnimationPlayableOutput AttackOutput;
             public float AttackClipDuration;
             public float AttackClipReleaseNormalized;
+            public UnitVisual MeleeTarget;
+            public UnitVisual SwingTarget;
+            public readonly Dictionary<ulong, List<global::BattleEvent>> LatchedHits = new();
+            public ulong DeferredDeathAction;
+            public Transform StrikeHand;
+            public Transform Chest, StrikeArm, StrikeForearm, WeaponGrip;
+            public Vector3 WeaponHandPosition, WeaponHandScale;
+            public Quaternion WeaponHandRotation;
+            public float EdgeRoll;
+            public (Transform Bone, Quaternion Rotation)[] AxeGripFingers;
+            public Transform HeadTop;
+            public float CrownHeight;
+            public Transform WeaponTip;
+            public Renderer WeaponRenderer;
+            public Material[] WeaponMaterials;
+            public Vector2 RecoilDirection;
+            public float RecoilCut;
+            public bool HeavyRecoil;
+            public uint RecoilRevision;
+            public Vector3 RecoilTorsoAngles, RecoilHeadAngles;
+            public Quaternion ChestBeforeRecoil, HeadBeforeRecoil;
+            public bool RecoilBonesPosed;
+            public bool SweepAttack;
+            public ulong SwingAction;
+            public ulong LastBladeContact;
+            public float BladeContactUntil;
+            public bool WeightOnWeapon;
+            public UnitVisual ComboTarget;
+            public int ComboBeat;
+            public float ComboUntil;
+            public UnityEngine.Animations.AnimationClipPlayable FollowUpMotion, GuardMotion, SweepMotion;
+            public Transform Pelvis;
+            public Transform LeftThigh, RightThigh;
+            public Transform LeftToe, RightToe, FootShadow;
+            public float RestSoleHeight;
+            public UnityEngine.Animations.AnimationClipPlayable Locomotion;
+            public float StrideWeight, StepPhase, StrideLength;
+            public Vector3 NextMeleePosition;
+            public Vector3 MoveVelocity;
             public AttackStyle MotionStyle;
             public SkillKind SkillKind;
             public SkillCue Cue;
-            public int FeedbackLane;
+            public readonly PooledTransient[] NumberRows = new PooledTransient[2];
+            public int LatestNumberRow;
             public float AttackRecoveryClipTime;
             public float AttackRecoveryClipWeight;
             public bool IsBasicAttack;
@@ -165,36 +211,25 @@ namespace XiuXian.Core
         private Texture2D _beamTrailTexture;
         private Material _beamMaterial;
         private TMP_Text _battleStatusText;
-        private TMP_Text _roundText;
         private GameObject _resultPage;
         private bool _canBeginBattle = true;
-        private RectTransform _battleHeaderRect;
-        private RectTransform _battleCommandDockRect;
-        private RectTransform _playerCardRect;
-        private RectTransform _enemyCardRect;
-        private RectTransform _battleActionsRect;
-        private TMP_Text _playerHealthText;
-        private TMP_Text _enemyHealthText;
-        private Image _playerHealthFill;
-        private Image _enemyHealthFill;
-        private int _lastHudScreenWidth = -1;
-        private int _lastHudScreenHeight = -1;        private float _lastHudRootWidth = -1f;
-        private float _lastHudRootHeight = -1f;
-
-        private Rect _lastHudSafeArea;
-
         private Coroutine _playRoutine;
         private Coroutine _battleCreateTimeout;
         private global::BattleFinishedNtf _pendingFinished;
         private string _battleId;
-        private float _tickDurationSeconds = 0.1f;
+        private float _tickDurationSeconds = 0.001f;
         private float _timelineEpoch;
         private int _runningAnimations;
         private bool _registered;
         private Vector3 _cameraHomePosition;
 
-public static void Show(Transform canvasRoot)
+        public static void Show(Transform canvasRoot) => Show(canvasRoot, "", false);
+
+        public static void Show(Transform canvasRoot, string joinBattleId, bool allowJoin)
         {
+#if UNITY_EDITOR
+            UIManager.EndPreviewBeforeNavigation();
+#endif
             if (ResumeExisting()) return;
             var canvas = canvasRoot != null ? canvasRoot.GetComponentInParent<Canvas>() : null;
             if (canvas == null)
@@ -205,10 +240,11 @@ public static void Show(Transform canvasRoot)
             canvasRoot = canvas.transform;
             if (_instance == null)
             {
-                _instance = FindAnyObjectByType<BattleView>(FindObjectsInactive.Include);
+                // Only the gameplay page belongs to this canvas. Editor preview views have their own owner.
+                _instance = canvasRoot.Find("BattleView")?.GetComponent<BattleView>();
             }
-            if (_instance != null && (_instance.transform.Find("BattleQuietInkV2") == null ||
-                                      _instance._referenceDesign == null))
+            if (_instance != null && (_instance.transform.Find("BattleDuelStage") == null ||
+                                      _instance._referenceDesign == null || _instance._worldRoot == null))
             {
                 var staleView = _instance.gameObject;
                 _instance = null;
@@ -234,35 +270,79 @@ public static void Show(Transform canvasRoot)
                 _instance.transform.SetParent(canvasRoot, false);
             }
 
+            _instance._isGameplayPage = true;
             UIManager.Instance.RegisterScreen(UIScreen.Battle, _instance.gameObject);
             UIManager.Instance.Show(UIScreen.Battle);
             _instance.transform.SetAsLastSibling();
-            _instance.BeginBattle();
+            _instance._joinBattleId = joinBattleId ?? "";
+            _instance._allowJoin = allowJoin;
+#if XIUXIAN_SPLIT_WEB && UNITY_WEBGL && !UNITY_EDITOR
+            if (_instance._loadingMonsterPacks == null)
+                _instance._loadingMonsterPacks = _instance.StartCoroutine(_instance.OpenWithMonsterPacks());
+#else
+            if (string.IsNullOrEmpty(joinBattleId)) _instance.OpenValleyTrail();
+            else _instance.BeginBattle();
+#endif
         }
 
 private void Awake()
         {
-            _instance = this;
             _uiFont = TMP_Settings.defaultFontAsset;
             WarmupControlFx();
-            var versionMarker = new GameObject("BattleQuietInkV2");
+            var versionMarker = new GameObject("BattleDuelStage");
             versionMarker.transform.SetParent(transform, false);
             BuildWorld();
+            BuildBattlefieldTap();
             BuildUi();
+        }
+
+        private void BuildBattlefieldTap()
+        {
+            // A sibling behind the HUD receives only uncovered field taps, including touch on mobile.
+            var area = new GameObject("BattlefieldTap", typeof(RectTransform), typeof(Image), typeof(Button));
+            var rect = (RectTransform)area.transform;
+            rect.SetParent(transform, false);
+            rect.SetAsFirstSibling();
+            rect.anchorMin = Vector2.zero;
+            rect.anchorMax = Vector2.one;
+            rect.offsetMin = rect.offsetMax = Vector2.zero;
+            var image = area.GetComponent<Image>();
+            image.color = Color.clear;
+            var button = area.GetComponent<Button>();
+            button.targetGraphic = image;
+            button.transition = Selectable.Transition.None;
+            button.navigation = new Navigation { mode = Navigation.Mode.None };
+            button.onClick.AddListener(OnBattlefieldTap);
+            var clicks = area.AddComponent<UnityEngine.EventSystems.EventTrigger>();
+            var click = new UnityEngine.EventSystems.EventTrigger.Entry { eventID = UnityEngine.EventSystems.EventTriggerType.PointerClick };
+            click.callback.AddListener(e => SetTrailDestination(((UnityEngine.EventSystems.PointerEventData)e).position));
+            clicks.triggers.Add(click);
         }
 
         private void OnEnable()
         {
-            _instance = this;
+            RestoreHeroDamageOverlay();
+            if (_isGameplayPage) _instance = this;
             if (_worldRoot != null)
             {
                 _worldRoot.SetActive(!_isBattleMinimized);
+                WarmupTransientPool();
             }
             RegisterNetworkHandlers();
         }
 
         private void OnDisable()
         {
+#if XIUXIAN_SPLIT_WEB && UNITY_WEBGL && !UNITY_EDITOR
+            _loadingMonsterPacks = null;
+#endif
+            if (_onTrail)
+            {
+                _onTrail = false;
+                _trailSite = -1;
+                ClearUnitVisuals();
+            }
+            ReleaseBattleListener();
             CloseBattleResponseGate();
             _hasBattleSession = false;
             _isBattleMinimized = false;
@@ -296,10 +376,13 @@ private void Awake()
 
         private void OnDestroy()
         {
+            RemoveTrailActors();
+            ReleaseModelMaterials();
             ReleaseControlFx();
             ReleaseBattleEnvironments();
             UnregisterNetworkHandlers();
             ClearTransientEffects();
+            ReleaseTransientPool();
             if (_worldRoot != null)
             {
                 Destroy(_worldRoot);
@@ -324,6 +407,11 @@ private void Awake()
             _skillFxSprites.Clear();
             if (_beamMaterial != null) Destroy(_beamMaterial);
             if (_beamTrailTexture != null) Destroy(_beamTrailTexture);
+            if (_bloodDrop != null)
+            {
+                Destroy(_bloodDrop.texture);
+                Destroy(_bloodDrop);
+            }
             if (_instance == this)
             {
                 _instance = null;
@@ -341,18 +429,21 @@ private void Awake()
             net.RegisterProtoHandler("BattleCreatedNtf", global::BattleCreatedNtf.Parser, OnBattleCreated);
             net.RegisterProtoHandler("BattleActionNtf", global::BattleActionNtf.Parser, OnBattleAction);
             net.RegisterProtoHandler("BattleFinishedNtf", global::BattleFinishedNtf.Parser, OnBattleFinished);
+            RegisterInputHandlers(net);
             SubscribeBattleConnection(net);
             _registered = true;
         }
 
         private void UnregisterNetworkHandlers()
         {
+            ResetBattleInput();
             UnsubscribeBattleConnection();
             if (!_registered || NetworkManager.Instance == null)
             {
                 return;
             }
             var net = NetworkManager.Instance;
+            UnregisterInputHandlers(net);
             net.UnregisterHandler("StartBattleAck");
             net.UnregisterHandler("BattleCreatedNtf");
             net.UnregisterHandler("BattleActionNtf");
@@ -360,22 +451,21 @@ private void Awake()
             _registered = false;
         }
 
+        private string _joinBattleId = "";
+        private bool _allowJoin;
+
         private void BeginBattle()
         {
             // 创建请求和当前战斗尚未结束时，不能清空本地播放状态再次开战。
             if (!_canBeginBattle) return;
             _canBeginBattle = false;
+            ResetBattleInput();
             BeginBattleResponseGate();
             _hasBattleSession = true;
             _battleIsFinished = false;
             SetScreenVisible(true);
             ClearBattleRecoveryControl();
-            if (_resultPage != null)
-            {
-                _resultPage.SetActive(false);
-                Destroy(_resultPage);
-                _resultPage = null;
-            }
+            DismissBattleResult();
             RegisterNetworkHandlers();
             StopAllCoroutines();
             _battleCreateTimeout = null;
@@ -391,29 +481,24 @@ private void Awake()
             _reactionActive.Clear();
             _pendingFinished = null;
             _battleId = string.Empty;
-            _tickDurationSeconds = 0.1f;
+            _tickDurationSeconds = 0.001f;
             _timelineEpoch = PresentationTime;
             ClearUnitVisuals();
-            SelectBattleEnvironment(true);
-            RefreshTeamHealthHud();
+            SelectBattleEnvironment();
+            if (_onTrail) CreateTrailActors();
             var net = NetworkManager.Instance;
             if (net == null || !net.IsConnected)
             {
                 _canBeginBattle = true;
-                SetBattleStatus("服务器未连接，请返回登录后重试", "连接断开");
+                AppendReferenceLog("服务器未连接，请返回登录后重试");
                 ShowBattleRecoveryControl(returnToLogin: true);
                 ClearFailedBattleCreation();
                 return;
             }
-            SetBattleStatus("正在召唤战场…", "备战");
+            AppendReferenceLog("正在召唤战场…");
 
             _startBattleRequestCount++;
-            net.SendProto(new global::StartBattleReq
-            {
-                BattleType = global::BattleType.Test,
-                BusinessId = "unity-two-sphere-demo",
-                MonsterGroupConfigId = 1,
-            });
+            net.SendProto(new global::StartBattleReq { JoinBattleId = _joinBattleId, AllowJoin = _allowJoin });
             _battleCreateTimeout = StartCoroutine(WaitForBattleCreated());
         }
 
@@ -426,11 +511,11 @@ private void Awake()
         private void OnStartBattleAck(global::StartBattleAck ack)
         {
             if (!_awaitingStartAck) return;
-            if (ack.Code != global::ErrCode.Ok)
+            if ((int)ack.Code != global::ErrCode.Ok)
             {
                 Debug.LogWarning($"[BattleView] 创建战斗失败: code={ack.Code}, battleId={ack.BattleId}");
-                bool timedOut = ack.Code == global::ErrCode.BattleTimeout;
-                FailBattleResponse(LoadoutErrors.ToUserMessage(ack.Code),
+                bool timedOut = (int)ack.Code == global::ErrCode.BattleTimeout;
+                FailBattleResponse(LoadoutErrors.ToUserMessage((int)ack.Code),
                     timedOut ? "创建超时" : "创建失败");
                 return;
             }
@@ -448,12 +533,21 @@ private void Awake()
             {
                 return;
             }
+            if (message.SnapshotSequence < _eventCursor || _timelinePlanner.IsSealed) return;
+            // 漏过行动时清理本地轮换游标，随后以快照恢复技能冷却。
+            string snapshotUnit = message.Controls.Count > 0 ? message.Controls[0].UnitId : null;
+            if (message.SnapshotSequence > _eventCursor || _control?.UnitId != snapshotUnit)
+                ResetSkillRotation();
+            _eventCursor = message.SnapshotSequence;
+            bool entering = _battleCreateTimeout != null;
             CancelBattleCreateTimeout();
             _battleId = message.BattleId;
-            _tickDurationSeconds = Mathf.Max(0.001f,
-                (message.TickDurationMs > 0 ? message.TickDurationMs : 100) / 1000f);
-            _timelineEpoch = PresentationTime;
-            SetBattleStatus("天道演武 · 战斗开始", "时序 0");
+            _timelineEpoch = PresentationTime - message.CurrentMs * _tickDurationSeconds;
+            RestoreInputSnapshot(message);
+            if (entering)
+                AppendReferenceLog(message.CurrentMs > 0 && !string.IsNullOrEmpty(_joinBattleId)
+                    ? "已加入进行中的战斗" : _onTrail && _trailSite >= 0
+                        ? TrailBossNames[_trailSite] + " · 战斗开始" : "天道演武 · 战斗开始");
             _canBeginBattle = false;
             ClearBattleRecoveryControl();
 
@@ -461,18 +555,10 @@ private void Awake()
             // 不能只靠事件懒创建 —— 那样要等某个单位先行动，对面会一直空着。
             foreach (var unit in message.Units)
             {
-                if (unit == null || string.IsNullOrEmpty(unit.InstanceId))
-                {
-                    continue;
-                }
-                var visual = EnsureUnitVisual(unit.InstanceId,
-                    unit.Team == global::BattleTeam.Defender);
-                _unitHp[unit.InstanceId] = System.Math.Max(0L, unit.Hp);
-                _unitMaxHp[unit.InstanceId] = System.Math.Max(0L, unit.MaxHp);
-                UpdateHealthBar(visual);
-                ApplyUnitLifeVisual(visual);
+                ApplyUnitSnapshot(unit);
             }
-            RefreshTeamHealthHud();
+            RestoreSnapshotStatuses(message);
+            RebuildInputButtons();
         }
 
         private void CancelBattleCreateTimeout()
@@ -499,15 +585,11 @@ private void Awake()
             }
 
             _battleId = message.BattleId;
-            string actionLabel = message.Event.Type switch
-            {
-                global::BattleEventType.SkillUsed => "灵诀释放",
-                global::BattleEventType.Damage => "锋芒命中",
-                global::BattleEventType.Heal => "灵息回复",
-                global::BattleEventType.ActionCancelled => "招式中断",
-                _ => "双方交锋中",
-            };
-            // Status and skill slots update when the queued event is actually presented.
+            if (message.Event.Sequence <= _eventCursor) return;
+            _eventCursor = message.Event.Sequence;
+            ObserveSkillRotation(message.Event);
+            // Input must follow the live server clock even while the animation queue is behind.
+            ApplyControlUpdate(message.Event);
             EnsureEventUnits(message.Event);
             RecordTimelineMarker(message.Event);
             // 服务端通常按顺序下发；仅在乱序到达时二分插入，避免播放期间每帧排序整场战报。
@@ -518,7 +600,7 @@ private void Awake()
                 if (insertAt < 0) insertAt = ~insertAt;
             }
             _events.Insert(insertAt, message.Event);
-            EnsurePlaybackStarted(message.Event.Tick);
+            EnsurePlaybackStarted(message.Event.ElapsedMs);
         }
 
         private void OnBattleFinished(global::BattleFinishedNtf message)
@@ -539,7 +621,9 @@ private void Awake()
                 bool isDefender = unit.Team == global::BattleTeam.Defender;
                 EnsureUnitVisual(unit.InstanceId, isDefender);
             }
+            ResetBattleInput();
             _pendingFinished = message;
+            _joinBattleId = "";
 
             // Finished 只表示服务端不再发送 action。已完整的 action 在此之前已经
             // 流式播放；这里只校验是否残留不完整 timing，并等待队列自然排空。
@@ -549,14 +633,14 @@ private void Awake()
             }
             if (_events.Count > 0)
             {
-                EnsurePlaybackStarted(_events[0].Tick);
+                EnsurePlaybackStarted(_events[0].ElapsedMs);
             }
             TryApplyFinished();
         }
 
         private static int CompareEvents(global::BattleEvent left, global::BattleEvent right)
         {
-            int tickOrder = left.Tick.CompareTo(right.Tick);
+            int tickOrder = left.ElapsedMs.CompareTo(right.ElapsedMs);
             return tickOrder != 0 ? tickOrder : left.Sequence.CompareTo(right.Sequence);
         }
 
@@ -576,16 +660,15 @@ private void Awake()
                     BattleTimelineMarkerKind.Impact,
                 _ => BattleTimelineMarkerKind.Other,
             };
-            _timelinePlanner.Add(battleEvent.Action, battleEvent.Tick, kind, battleEvent.ActorId);
+            _timelinePlanner.Add(battleEvent.Action, battleEvent.ElapsedMs, kind, battleEvent.ActorId);
 
             // 服务端已在 SKILL_USED 上带齐动作窗口，收到这一条就能落窗起播，
             // 不必等动作结束的 ActionEnded（流式下发时它会晚整整一个动作到达）。
             // 旧服务端不带这三个字段，此时回落到原有的等待路径。
-            if (kind == BattleTimelineMarkerKind.SkillUsed &&
-                battleEvent.ImpactTick > 0 && battleEvent.EndTick > 0)
+            if (kind == BattleTimelineMarkerKind.SkillUsed)
             {
                 _timelinePlanner.SeedMotionWindow(battleEvent.Action, battleEvent.ActorId,
-                    battleEvent.StartTick, battleEvent.ImpactTick, battleEvent.EndTick);
+                    battleEvent.StartMs, battleEvent.ImpactMs, battleEvent.EndMs);
             }
         }
 
@@ -631,7 +714,7 @@ private void Awake()
                     continue;
                 }
 
-                float dueTime = _timelineEpoch + battleEvent.Tick * _tickDurationSeconds;
+                float dueTime = _timelineEpoch + battleEvent.ElapsedMs * _tickDurationSeconds;
                 if (PresentationTime < dueTime)
                 {
                     // 后到事件在接收时插入有序队列。
@@ -647,6 +730,8 @@ private void Awake()
 
         private void DispatchEvent(global::BattleEvent battleEvent)
         {
+            ApplyUnitSnapshot(battleEvent.JoinedUnit);
+            ApplyUnitSnapshot(battleEvent.UpdatedUnit);
             RecordReferenceEvent(battleEvent);
             switch (battleEvent.Type)
             {
@@ -662,23 +747,18 @@ private void Awake()
                 case global::BattleEventType.Damage:
                 {
                     var targetVisual = EnsureUnitVisual(battleEvent.TargetId);
-                    UpdateHealth(battleEvent.TargetId, battleEvent.HpAfter, battleEvent.HpBefore);
-                    long damage = System.Math.Max(0L, battleEvent.HpBefore - battleEvent.HpAfter);
-                    if (damage > 0)
+                    if (targetVisual == null) break;
+                    bool buffered = false;
+                    if (battleEvent.StatusInstanceId == 0 && battleEvent.HpBefore > battleEvent.HpAfter &&
+                        _unitVisuals.TryGetValue(battleEvent.ActorId, out var source) &&
+                        source.LatchedHits.TryGetValue(battleEvent.Action, out var pending))
                     {
-                        bool periodic = battleEvent.StatusInstanceId != 0;
-                        StartTracked(AnimateFloatingNumber(targetVisual, damage, false, battleEvent.Critical, periodic));
-                        if (!periodic)
-                        {
-                            EnqueueHitReaction(targetVisual);
-                            StartTracked(AnimateDamageImpact(targetVisual, battleEvent.Critical, ImpactSkillKind(battleEvent)));
-                            PlayBattleSound(battleEvent.Critical ? BattleSound.Critical : BattleSound.Hit);
-                        }
+                        pending.Add(battleEvent);
+                        buffered = true;
+                        if (battleEvent.HpAfter <= 0) targetVisual.DeferredDeathAction = battleEvent.Action;
                     }
-                    if (battleEvent.EffectType == global::EffectType.IceBurst)
-                        StartTracked(AnimateChargedEffect(targetVisual, true));
-                    else if (battleEvent.EffectType == global::EffectType.Thunder)
-                        StartTracked(AnimateChargedEffect(targetVisual, false));
+                    UpdateHealth(battleEvent.TargetId, battleEvent.HpAfter, battleEvent.HpBefore);
+                    if (!buffered) PresentDamage(battleEvent, targetVisual);
                     break;
                 }
                 case global::BattleEventType.Heal:
@@ -698,15 +778,15 @@ private void Awake()
                 case global::BattleEventType.StatusApplied:
                 {
                     var targetVisual = EnsureUnitVisual(battleEvent.TargetId);
-                    bool stun = battleEvent.StatusType == global::StatusType.Stun ||
-                        BattleStatusPresentationCatalog.IsStunStatus(battleEvent.StatusId);
+                    var statusType = StatusKind(battleEvent);
+                    bool stun = statusType == global::StatusType.Stun;
+                    bool wasStunned = targetVisual.IsStunned;
                     if (stun) ApplyStunStatus(battleEvent, targetVisual);
-                    if (stun || battleEvent.StatusType == global::StatusType.Silence)
-                        PlayBattleSound(BattleSound.Control);
-                    ApplyStatusMarker(battleEvent, targetVisual);
-                    SkillKind kind = stun ? SkillKind.Stun : StatusSkillKind(battleEvent.StatusType);
-                    StartTracked(AnimateCombatPulse(targetVisual, SkillKindColor(kind),
-                        stun ? null : SkillKindLabel(kind)));
+                    if (ApplyStatusMarker(battleEvent, targetVisual) || (stun && !wasStunned))
+                    {
+                        if (stun || statusType == global::StatusType.Silence) PlayBattleSound(BattleSound.Control);
+                        StartTracked(AnimateStatusImpact(targetVisual, StatusSkillKind(statusType)));
+                    }
                     break;
                 }
                 case global::BattleEventType.StatusRemoved:
@@ -724,7 +804,7 @@ private void Awake()
                         _cancelledActions.Add(battleEvent.Action);
                         UpdateHealth(battleEvent.ActorId, battleEvent.HpAfter, battleEvent.HpBefore);
                     }
-                    else if (!string.IsNullOrEmpty(battleEvent.TargetId))
+                    else if (battleEvent.Reason != global::BattleEventReason.Stunned && !string.IsNullOrEmpty(battleEvent.TargetId))
                     {
                         // target_dead 的 HP 属于目标；群攻中一个目标失效不取消其他目标。
                         _cancelledActionTargets.Add((battleEvent.Action, battleEvent.TargetId));
@@ -737,7 +817,7 @@ private void Awake()
                         if (battleEvent.Reason == global::BattleEventReason.Stunned &&
                             _unitVisuals.TryGetValue(battleEvent.ActorId, out var interrupted) && !interrupted.DeathStarted)
                         {
-                            FinishCharacterAttack(interrupted);
+                            if (interrupted.SwingAction == battleEvent.Action) FinishCharacterAttack(interrupted);
                             CancelSkillCue(interrupted, battleEvent.Action);
                             StartTracked(AnimateCombatPulse(interrupted, StunTint, "招式中断"));
                         }
@@ -755,8 +835,9 @@ private void Awake()
             _cancelledActions.Contains(action) || IsUnitDefeated(actorId);
 
         private bool IsTargetActionAborted(ulong action, string actorId, string targetId) =>
-            IsActionAborted(action, actorId) || IsUnitDefeated(targetId) ||
-            _cancelledActionTargets.Contains((action, targetId));
+            IsActionAborted(action, actorId) || _cancelledActionTargets.Contains((action, targetId)) ||
+            (IsUnitDefeated(targetId) && !(action != 0 && _unitVisuals.TryGetValue(targetId, out var target) &&
+                !target.DeathStarted && target.DeferredDeathAction == action));
         private Coroutine StartTracked(IEnumerator animation)
         {
             if (animation == null)
@@ -815,6 +896,7 @@ private void Awake()
                 Debug.LogError($"[BattleView] action={skillEvent.Action} 没有完整 timing，拒绝启动 motion");
                 return;
             }
+            EnsureUnitVisual(window.ActorId).LatchedHits[skillEvent.Action] = new List<global::BattleEvent>();
             if (_motionQueue.Enqueue(window.ActorId, skillEvent))
             {
                 // 每个 unit 只启动这一个 worker；队列后续动作不会创建新的 Transform owner。
@@ -827,6 +909,9 @@ private void Awake()
             while (_motionQueue.TryTake(unitId, out var skillEvent))
             {
                 yield return AnimateAction(skillEvent);
+                // 未接敌或已取消的动作也须结清飘字和延后的死亡，但不能凭空制造刀伤。
+                if (_unitVisuals.TryGetValue(unitId, out var attacker))
+                    PresentLatchedHits(attacker, skillEvent.Action, false);
             }
             _motionQueue.CompleteOwner(unitId);
         }
@@ -850,123 +935,219 @@ private void Awake()
             {
                 yield break;
             }
-            var target = targets[0];
+            // 群攻以一名敌人为近身支点，各目标仍分别消费服务端命中事件。
+            var target = targets.Find(unit => unit.IsDefender != attacker.IsDefender);
+            if (target == null) yield break;
 
-            // 网络包可能排队晚到。用服务端时间轴计算剩余前摇，过了命中时刻就丢弃，
-            // 避免血量已经结算完毕后又补播一整段攻击。
-            float impactDeadline = _timelineEpoch + timing.ImpactTick * _tickDurationSeconds;
-            float endDeadline = _timelineEpoch + timing.EndTick * _tickDurationSeconds;
-            float windupSeconds = impactDeadline - PresentationTime;
-            if (windupSeconds <= 0f)
+            attacker.MeleeTarget = target;
+            bool instant = timing.StartTick == timing.EndTick;
+            float reach = MeleeReach(attacker, target) * StrikingDistanceFactor;
+            float gap = Mathf.Max(0f, Vector3.Distance(attacker.Sphere.position, target.Sphere.position) - reach);
+            float closestGap = gap;
+            float remainingGap = gap;
+            float pursuit = gap / Mathf.Max(.01f, MeleeRunSpeed(attacker));
+            float approachUntil = instant ? PresentationTime + Mathf.Clamp(.26f + 1.3f * pursuit, .65f, 1.35f)
+                : _timelineEpoch + timing.ImpactTick * _tickDurationSeconds;
+            while (remainingGap > 0f)
             {
-                yield break;
-            }
-            float recoverySeconds = Mathf.Max(0f, endDeadline - impactDeadline);
-            // 极短前摇也给挥击保留时间，不能让最小弹道时长吞掉片段的前半段。
-            float beamTravelSeconds = attacker.HasAuthoredAttacks && !skillEvent.BasicAttack
-                ? Mathf.Min(windupSeconds * .25f, .10f)
-                : Mathf.Min(windupSeconds * .45f, .18f);
-            float preCastSeconds = Mathf.Max(0f, windupSeconds - beamTravelSeconds);
-            float fadeSeconds = Mathf.Clamp(recoverySeconds, 0f, 0.14f);
-            bool stunSkill = BattleStatusPresentationCatalog.SkillAppliesStun(skillEvent.SkillId);
-
-            // 施法图层对齐服务器窗口；弹道抵达仍严格对应真实命中时刻。
-            ConfigureSkillMotion(attacker, skillEvent, targets);
-            AimCharacterAttack(attacker, targets);
-            PlayCharacterAttack(attacker, preCastSeconds, endDeadline);
-            BeginSkillCue(attacker, skillEvent, targets, impactDeadline, endDeadline);
-            attacker.CastPoseUntil = PresentationTime + windupSeconds + recoverySeconds;
-            if (preCastSeconds > 0f)
-            {
-                if (stunSkill)
-                    yield return AnimateStunCharge(attacker, target, preCastSeconds, skillEvent.Action);
-                else
-                    yield return FlyWithinFormation(attacker, preCastSeconds, skillEvent.Action);
-            }
-            // 发射点早于 impact；迟到时不补播旧弹道，伤害反馈只由真实事件触发。
-            targets.RemoveAll(unit => IsTargetActionAborted(skillEvent.Action, skillEvent.ActorId, unit.UnitId));
-            if (IsActionAborted(skillEvent.Action, skillEvent.ActorId) || targets.Count == 0)
-            {
-                FinishCharacterAttack(attacker);
-                CancelSkillCue(attacker, skillEvent.Action);
-                yield break;
-            }
-
-            // 特效的尾迹淡出不占用角色动作轨道；高速连续攻击可以按服务端的下一窗口开始。
-            // 前摇协程可能跨越一个渲染帧，用剩余时间重新计算弹道，避免累积时间误差。
-            float remainingTravel = Mathf.Max(0f, impactDeadline - PresentationTime);
-            // 自身治疗等技能不向自己发射攻击弹道；具体治疗特效由服务端 Heal 事件触发。
-            if (remainingTravel > 0f)
-            {
-                if (attacker.MotionStyle == AttackStyle.Support)
-                    StartTracked(AnimateSupportLinks(attacker, targets, impactDeadline, skillEvent.Action));
-                else
+                if (target.DeathStarted || attacker.IsStunned ||
+                    IsTargetActionAborted(skillEvent.Action, attacker.UnitId, target.UnitId)) yield break;
+                // 即时命中的本地接敌可能需要绕过同伴。只在确实缩短距离时续期，卡在原地仍会释放动作队列。
+                if (instant && closestGap - remainingGap >= reach * .05f)
                 {
-                    StartTracked(AnimateLaunchFlare(attacker, target, Mathf.Min(remainingTravel, .12f),
-                        skillEvent.Action, skillEvent.BasicAttack, stunSkill));
-                    StartTracked(AnimateSkillProjectiles(attacker, targets, remainingTravel, fadeSeconds,
-                        skillEvent.Action, stunSkill, skillEvent.BasicAttack));
-                    PlayBattleSound(BattleSound.Swing);
+                    closestGap = remainingGap;
+                    approachUntil = Mathf.Max(approachUntil, PresentationTime + .4f);
+                }
+                if (PresentationTime >= approachUntil) yield break;
+                yield return null;
+                reach = MeleeReach(attacker, target) * StrikingDistanceFactor;
+                remainingGap = Vector3.Distance(attacker.Sphere.position, target.Sphere.position) - reach;
+            }
+
+            float start = PresentationTime;
+            bool continuing = attacker.ComboTarget == target && start <= attacker.ComboUntil;
+            attacker.ComboBeat = continuing ? (attacker.ComboBeat + 1) % 3 : 0;
+            attacker.ComboTarget = null; // 只有完成触击的动作能衔接下一招。
+            bool counter = attacker.ComboBeat == 1;
+            float ready = skillEvent.BasicAttack
+                ? (counter ? .145f : attacker.ComboBeat == 2 ? .22f : .19f)
+                : (counter ? .24f : .31f);
+            float follow = skillEvent.BasicAttack ? (attacker.ComboBeat == 2 ? .216f : .176f) : .218f;
+            float impact = instant ? start + ready : approachUntil;
+            float end = instant ? impact + follow
+                : _timelineEpoch + timing.EndTick * _tickDurationSeconds;
+            if (end <= start || IsTargetActionAborted(skillEvent.Action, attacker.UnitId, target.UnitId)) yield break;
+            ConfigureSkillMotion(attacker, skillEvent, targets);
+            AimCharacterAttack(attacker, new List<UnitVisual> { target });
+            if (counter) attacker.AttackTurnSign = -attacker.AttackTurnSign;
+            // Release the action queue on schedule. The outgoing clip can use the time before the next strike.
+            float followThrough = skillEvent.BasicAttack ? (attacker.ComboBeat == 2 ? .46f : .36f) : .54f;
+            PlayCharacterAttack(attacker, Mathf.Max(0, impact - start), Mathf.Max(end, impact + followThrough));
+            attacker.WeightOnWeapon = !attacker.SpellGesture;
+            attacker.SwingTarget = target;
+            if (CanShowTransientFeedback && attacker.WeightOnWeapon && (attacker.StrikeHand != null || attacker.SweepAttack))
+                StartTracked(TraceMeleeStroke(attacker, skillEvent.Action, impact, end));
+            bool struck = false;
+            try
+            {
+                while (true)
+                {
+                    // SkillUsed 已确认出手。后来施加的眩晕不撤销这一击，由服务端取消事件中断。
+                    if (IsActionAborted(skillEvent.Action, attacker.UnitId) ||
+                        _cancelledActionTargets.Contains((skillEvent.Action, target.UnitId))) break;
+                    if (!struck && PresentationTime >= impact)
+                    {
+                        struck = true;
+                        attacker.ComboTarget = target;
+                        attacker.ComboUntil = end + .82f;
+                        PresentLatchedHits(attacker, skillEvent.Action, true);
+                    }
+                    if (PresentationTime >= end) break;
+                    yield return null;
                 }
             }
-            while (PresentationTime < endDeadline && !IsActionAborted(skillEvent.Action, skillEvent.ActorId))
-                yield return null;
-            FinishCharacterAttack(attacker);
-        }
-
-        private IEnumerator FlyWithinFormation(UnitVisual attacker, float duration, ulong action)
-        {
-            var ribbon = CreateFlightRibbon(attacker);
-            float elapsed = 0f;
-            while (elapsed < duration)
+            finally
             {
-                if (IsActionAborted(action, attacker.UnitId)) break;
-                elapsed += PresentationDelta;
-                UpdateFlightRibbon(ribbon, attacker);
-                yield return null;
+                if (!struck || PresentationTime < end || IsActionAborted(skillEvent.Action, attacker.UnitId) ||
+                    _cancelledActionTargets.Contains((skillEvent.Action, target.UnitId)))
+                {
+                    FinishCharacterAttack(attacker);
+                    attacker.WeightOnWeapon = false;
+                    attacker.SwingTarget = null;
+                }
             }
-            DestroyTransientEffect(ribbon.transform.parent.gameObject);
         }
 
-        private Vector3 AirCastPosition(UnitVisual unit)
-        {
-            float phase = Mathf.Abs(unit.UnitId.GetHashCode() % 1000) * .01f;
-            float drift = Mathf.Lerp(1f, .65f, unit.StunPoseWeight) * (unit.AttackPlaying ? .45f : 1f);
-            return unit.Home + new Vector3(Mathf.Sin(PresentationTime * 1.1f + phase) * .10f,
-                Mathf.Cos(PresentationTime * 1.4f + phase) * .07f, 0f) * drift;
-        }
+        private static float MeleeReach(UnitVisual unit, UnitVisual target) =>
+            CharacterNormalizedHeight * (unit.BaseScale.y + target.BaseScale.y) * .26f;
 
-        private IEnumerator FlyBackHome(UnitVisual unit, float duration)
+        private const float StrikingDistanceFactor = 1.12f;
+        private static float MeleeRunSpeed(UnitVisual unit) => CharacterNormalizedHeight * unit.BaseScale.y * 2.8f;
+
+        private static bool InStrikingDistance(UnitVisual unit, UnitVisual target) =>
+            Vector3.Distance(unit.Sphere.position, target.Sphere.position) <= MeleeReach(unit, target) * StrikingDistanceFactor;
+
+        private UnitVisual NearestOpponent(UnitVisual unit)
         {
-            var ribbon = CreateFlightRibbon(unit);
-            float elapsed = 0f;
-            while (elapsed < duration)
+            UnitVisual nearest = null;
+            float best = float.PositiveInfinity;
+            foreach (var enemy in unit.IsDefender ? _attackers : _defenders)
             {
-                if (unit.Sphere == null || unit.DeathStarted) break;
-                elapsed += PresentationDelta;
-                UpdateFlightRibbon(ribbon, unit);
-                yield return null;
+                if (enemy.DeathStarted || IsUnitDefeated(enemy.UnitId)) continue;
+                float distance = (enemy.Sphere.position - unit.Sphere.position).sqrMagnitude;
+                if (distance >= best) continue;
+                best = distance;
+                nearest = enemy;
             }
-            DestroyTransientEffect(ribbon.transform.parent.gameObject);
+            return nearest;
         }
 
-        private LineRenderer CreateFlightRibbon(UnitVisual unit)
+        private void UpdateMeleeMovement(float delta)
         {
-            var root = new GameObject("FlightRibbon-" + unit.UnitId);
-            root.transform.SetParent(_worldRoot.transform, false);
-            _transientEffects.Add(root);
-            var line = CreateBeamLine(root.transform, "Slipstream", .055f,
-                unit.IsDefender ? new Color(.73f, .39f, .30f, .28f) : new Color(.20f, .50f, .47f, .32f));
-            line.positionCount = 12;
-            for (int i = 0; i < 12; i++) line.SetPosition(i, unit.Sphere.position);
-            return line;
-        }
+            if (delta <= 0f || _battleIsFinished) return;
+            // 先计算再提交，两侧在同一帧内按同一组位置接敌。
+            foreach (var unit in _unitVisuals.Values)
+            {
+                var position = unit.Sphere.position;
+                unit.NextMeleePosition = position;
+                if (unit.DeathStarted || unit.IsStunned) unit.StrideWeight = 0f;
+                if (unit.DeathStarted || IsUnitDefeated(unit.UnitId))
+                {
+                    unit.MoveVelocity = Vector3.zero;
+                    continue;
+                }
+                var opponent = unit.MeleeTarget;
+                if (opponent == null || opponent.DeathStarted || (IsUnitDefeated(opponent.UnitId) &&
+                    !unit.LatchedHits.ContainsKey(opponent.DeferredDeathAction)))
+                    unit.MeleeTarget = opponent = NearestOpponent(unit);
+                if (opponent == null || unit.IsStunned)
+                {
+                    unit.StrideWeight = Mathf.MoveTowards(unit.StrideWeight, 0f, delta * 8f);
+                    unit.MoveVelocity = Vector3.zero;
+                    continue;
+                }
 
-        private void UpdateFlightRibbon(LineRenderer ribbon, UnitVisual unit)
-        {
-            for (int i = 0; i < ribbon.positionCount - 1; i++)
-                ribbon.SetPosition(i, ribbon.GetPosition(i + 1));
-            ribbon.SetPosition(ribbon.positionCount - 1, unit.Sphere.position + Vector3.up * .35f);
+                var toTarget = opponent.Sphere.position - position;
+                float distance = toTarget.magnitude;
+                float reach = MeleeReach(unit, opponent);
+                float height = CharacterNormalizedHeight * unit.BaseScale.y;
+                float speed = MeleeRunSpeed(unit);
+                float braking = height * 16f;
+                float remaining = Mathf.Max(0f, distance - reach);
+                float speedAtDistance = Mathf.Sqrt(2f * braking * remaining);
+                float advance = distance > reach * StrikingDistanceFactor ? Mathf.Min(speed, speedAtDistance) * delta : 0f;
+                // 相向移动时各走一半剩余距离，低帧率下也能在武器距离停住。
+                if (opponent.MeleeTarget == unit && !opponent.IsStunned && !IsUnitDefeated(opponent.UnitId))
+                    remaining *= .5f;
+                advance = Mathf.Min(advance, remaining);
+                var step = toTarget.normalized * advance;
+                // 正面接近时错开半个身位，让前后排模型的挥击都能看清。
+                float lateral = Vector3.Dot(-toTarget, _battleCamera.transform.right);
+                float sideGap = reach * .8f;
+                if (advance > 0f && Mathf.Abs(lateral) < sideGap)
+                {
+                    float side = Mathf.Abs(lateral) > reach * .05f ? Mathf.Sign(lateral) : unit.IsDefender ? 1f : -1f;
+                    step += _battleCamera.transform.right * (side * Mathf.Min(advance * .85f, sideGap - Mathf.Abs(lateral)));
+                }
+                foreach (var ally in unit.IsDefender ? _defenders : _attackers)
+                {
+                    if (ally == unit || ally.DeathStarted || IsUnitDefeated(ally.UnitId)) continue;
+                    var away = position - ally.Sphere.position;
+                    float gap = away.magnitude;
+                    float clearance = CharacterNormalizedHeight * (ally.BaseScale.y + unit.BaseScale.y) * .26f;
+                    // 队友挡在正前方时绕其侧面接近，不在同一条线上互相顶住。
+                    if (advance > .001f && gap < clearance * 1.5f && Vector3.Dot(-away, toTarget.normalized) > 0f)
+                    {
+                        var side = Vector3.Cross(_battleCamera.transform.forward, toTarget.normalized);
+                        float offset = Vector3.Dot(away, side);
+                        float sign = Mathf.Abs(offset) > clearance * .05f ? Mathf.Sign(offset)
+                            : (string.CompareOrdinal(unit.UnitId, ally.UnitId) < 0 ? -1f : 1f);
+                        step += side * (sign * advance * Mathf.Clamp01(1f - Mathf.Abs(offset) / clearance));
+                    }
+                    // 站定交锋后保持落脚点，否则队友的持续排斥会带着追击者一起滑离场地。
+                    if (advance <= 0f || gap >= clearance) continue;
+                    var outward = gap > .001f ? away / gap :
+                        _battleCamera.transform.right * (string.CompareOrdinal(unit.UnitId, ally.UnitId) < 0 ? -1f : 1f);
+                    step += outward * Mathf.Min((clearance - gap) * .5f, speed * delta * .65f);
+                }
+                // 换目标时绕过挡路的旧对手，避免从它的模型中心穿过去。
+                foreach (var other in unit.IsDefender ? _attackers : _defenders)
+                {
+                    if (other == opponent || other.DeathStarted || advance <= .001f) continue;
+                    var offset = other.Sphere.position - position;
+                    var heading = toTarget.normalized;
+                    float ahead = Vector3.Dot(offset, heading);
+                    if (ahead <= 0 || ahead >= Mathf.Min(distance, height * .9f)) continue;
+                    var side = Vector3.Cross(_battleCamera.transform.forward, heading);
+                    float lateralGap = Vector3.Dot(offset, side);
+                    float clearance = MeleeReach(unit, other) * .8f;
+                    if (Mathf.Abs(lateralGap) >= clearance) continue;
+                    float turn = Mathf.Abs(lateralGap) < clearance * .05f
+                        ? (unit.IsDefender ? 1f : -1f) : -Mathf.Sign(lateralGap);
+                    step += side * (turn * advance * (1f - Mathf.Abs(lateralGap) / clearance));
+                }
+                if (_attackers.Count + _defenders.Count > 2 && distance < reach * 1.55f)
+                    step = ClearCrowdedApproach(unit, opponent, position, reach, height, delta, step);
+                var desiredVelocity = Vector3.ClampMagnitude(ProjectToArenaFloor(step) / delta, speed);
+                bool slowing = Vector3.Dot(desiredVelocity - unit.MoveVelocity, unit.MoveVelocity) < 0f;
+                unit.MoveVelocity = Vector3.MoveTowards(unit.MoveVelocity, desiredVelocity,
+                    (slowing ? braking : height * 11f) * delta);
+                step = unit.MoveVelocity * delta;
+                // 惯性只影响走位，不可越过双方剩余的交锋距离。
+                var closing = toTarget.normalized;
+                float excess = Vector3.Dot(step, closing) - remaining;
+                if (excess > 0f)
+                {
+                    step -= closing * excess;
+                    unit.MoveVelocity = step / delta;
+                }
+                unit.NextMeleePosition += step;
+                // 步幅取决于实际移动距离，停在攻击距离后双脚落定。
+                AdvanceStride(unit, step.magnitude, height,
+                    Mathf.Clamp01(step.magnitude / Mathf.Max(.001f, speed * delta * .5f)), delta);
+            }
+            foreach (var unit in _unitVisuals.Values)
+                unit.Sphere.position = unit.NextMeleePosition;
         }
 
         private void EnqueueHitReaction(UnitVisual visual)
@@ -975,7 +1156,8 @@ private void Awake()
             {
                 return;
             }
-            // 密集命中只播放当前短促反馈，不排队成连续摇晃；伤害数字/命中特效照常显示。
+            // 连击直接改变当前受力，已有的表现协程从当前姿态接续。
+            visual.RecoilRevision++;
             if (_reactionActive.Contains(visual.UnitId)) return;
             if (!_reactionQueues.TryGetValue(visual.UnitId, out var queue))
             {
@@ -1448,12 +1630,18 @@ private void Awake()
                 return;
             }
             _transientEffects.Remove(effect);
+            if (_pooledTransientEffects.TryGetValue(effect, out var pooled))
+            {
+                ReturnTransientEffect(pooled, pooled.Lease);
+                return;
+            }
             // 光带通过顶点颜色区分技能，共享材质由 BattleView 销毁时统一释放。
             Destroy(effect);
         }
 
         private void ClearTransientEffects()
         {
+            ClearHeroDamageOverlay();
             foreach (var effect in new List<GameObject>(_transientEffects))
             {
                 DestroyTransientEffect(effect);
@@ -1468,27 +1656,57 @@ private void Awake()
                 yield break;
             }
 
-            SetUnitColor(visual, Color.Lerp(Color.white, Q.Cinnabar, .22f));
-            float startedAt = PresentationTime;
-            const float duration = .12f;
+            Transform root = visual.ReactionRoot;
             try
             {
-                while (PresentationTime - startedAt < duration && !visual.DeathStarted)
+                while (!visual.DeathStarted)
                 {
-                    float t = Mathf.Clamp01((PresentationTime - startedAt) / duration);
-                    float strength = t < .25f ? Mathf.SmoothStep(0f, 1f, t / .25f)
-                        : 1f - Mathf.SmoothStep(0f, 1f, (t - .25f) / .75f);
-                    // 施法时进一步衰减，只做轻微顿挫，保留原片段的手臂和重心。
-                    strength *= visual.AttackPlaying ? .3f : 1f;
-                    visual.ReactionRoot.localPosition = new Vector3(0f,
-                        (visual.IsDefender ? .004f : -.004f) * strength, 0f);
-                    visual.ReactionRoot.localRotation = Quaternion.Euler(0f, 0f,
-                        (visual.IsDefender ? -.3f : .3f) * strength);
-                    yield return null;
+                    uint revision = visual.RecoilRevision;
+                    bool heavy = visual.HeavyRecoil;
+                    Vector2 away = visual.RecoilDirection.sqrMagnitude > .01f ? visual.RecoilDirection.normalized :
+                        (visual.IsDefender ? Vector2.up : Vector2.down);
+                    float weight = visual.AttackPlaying ? .43f : 1f;
+                    float rise = heavy ? .034f : .025f;
+                    float hold = heavy ? .036f : .017f;
+                    float release = heavy ? .137f : .10f;
+                    float headDelay = heavy ? .028f : .017f;
+                    Vector3 peak = ((Vector3)away * (heavy ? .068f : .032f)
+                        + Vector3.down * (heavy ? .016f : .008f)) * weight;
+                    Vector3 lean = new Vector3(away.y * 4.8f, 0f, -away.x * 6f) * (heavy ? 1f : .65f) * weight;
+                    float crossCut = visual.RecoilCut * (1f - Mathf.Abs(away.x));
+                    Vector3 torso = new Vector3(away.y * 22f, away.x * 16f + crossCut * 18f, -away.x * 25f - crossCut * 6f) *
+                        (heavy ? 1.12f : .73f) * weight;
+                    Vector3 origin = root.localPosition;
+                    Quaternion rotation = root.localRotation;
+                    Vector3 chestOrigin = visual.RecoilTorsoAngles, headOrigin = visual.RecoilHeadAngles;
+                    float start = PresentationTime;
+                    bool tinted = true;
+                    SetUnitColor(visual, Color.Lerp(visual.BaseColor, Q.Cinnabar, heavy ? .35f : .22f));
+                    while (revision == visual.RecoilRevision && !visual.DeathStarted)
+                    {
+                        float elapsed = PresentationTime - start;
+                        if (elapsed >= rise + hold + release + headDelay) yield break;
+                        float body = RecoilEnvelope(elapsed, rise, hold, release);
+                        float head = RecoilEnvelope(elapsed - headDelay, rise, hold, release);
+                        float carry = 1f - Mathf.SmoothStep(0f, 1f, elapsed / rise);
+                        root.localPosition = origin * carry + peak * Mathf.Max(0f, body);
+                        root.localRotation = Quaternion.Slerp(Quaternion.identity, rotation, carry) * Quaternion.Euler(lean * body);
+                        // 胸口先吃力，头颈有惯性；脚下只让一小步，避免整个模型平移。
+                        visual.RecoilTorsoAngles = chestOrigin * carry + torso * body;
+                        visual.RecoilHeadAngles = headOrigin * carry + torso * (.76f * head - .50f * body);
+                        if (tinted && elapsed >= rise + hold)
+                        {
+                            tinted = false;
+                            SetUnitColor(visual, visual.BaseColor);
+                        }
+                        yield return null;
+                    }
                 }
             }
             finally
             {
+                visual.RecoilTorsoAngles = visual.RecoilHeadAngles = Vector3.zero;
+                ClearAppliedHitPose(visual);
                 if (visual.ReactionRoot != null)
                 {
                     visual.ReactionRoot.localPosition = Vector3.zero;
@@ -1498,46 +1716,80 @@ private void Awake()
             }
         }
 
+        private static float RecoilEnvelope(float elapsed, float rise, float hold, float release)
+        {
+            if (elapsed <= 0f) return 0f;
+            if (elapsed < rise)
+            {
+                float remaining = 1f - elapsed / rise;
+                return 1f - remaining * remaining;
+            }
+            float t = (elapsed - rise - hold) / release;
+            if (t <= 0f) return 1f;
+            if (t < .76f) return Mathf.Lerp(1f, -.085f, Mathf.SmoothStep(0f, 1f, t / .76f));
+            return Mathf.Lerp(-.085f, 0f, Mathf.SmoothStep(0f, 1f, (t - .76f) / .24f));
+        }
+
         private IEnumerator AnimateFloatingNumber(UnitVisual visual, long amount, bool healing, bool critical = false, bool periodic = false)
         {
             if (!CanShowTransientFeedback || visual?.Sphere == null || amount <= 0) yield break;
-            var go = new GameObject(healing ? "HealingNumber" : "DamageNumber");
-            go.transform.SetParent(_worldRoot.transform, false);
-            _transientEffects.Add(go);
-            var label = go.AddComponent<TextMeshPro>();
-            label.text = healing ? $"+{amount:N0}" : critical ? $"<size=65%>暴击</size>\n-{amount:N0}" : $"-{amount:N0}";
-            label.alignment = TextAlignmentOptions.Center;
-            label.fontSize = critical ? 2.55f : periodic ? 1.5f : 1.95f;
-            label.fontStyle = FontStyles.Bold;
-            label.color = healing ? Q.Jade : critical ? Q.Gold : Q.Cinnabar;
-            label.outlineColor = critical ? Q.Ink : Q.Paper;
-            label.outlineWidth = .18f;
-            label.enableWordWrapping = false;
-            label.overflowMode = TextOverflowModes.Overflow;
-            if (_uiFont != null) label.font = _uiFont;
-            label.sortingOrder = 120;
-            int lane = visual.FeedbackLane++ % 3 - 1;
-            Vector3 start = GetBeamTarget(visual) + new Vector3(lane * .18f, critical ? .48f : .32f, -0.25f);
-            float duration = critical ? .68f : .48f;
-            float startedAt = PresentationTime;
-            while (PresentationTime - startedAt < duration && CanShowTransientFeedback)
+            var effect = RentTransientEffect(critical ? TransientPoolKind.CriticalNumber : TransientPoolKind.Number,
+                healing ? "HealingNumber" : "DamageNumber");
+            if (effect == null) yield break;
+            uint lease = effect.Lease;
+            try
             {
-                float t = Mathf.Clamp01((PresentationTime - startedAt) / duration);
-                go.transform.position = start + new Vector3(lane * .07f * t,
-                    Mathf.Lerp(0f, critical ? .46f : .34f, Mathf.SmoothStep(0f, 1f, t)), 0f);
-                float maxHp = _unitMaxHp.TryGetValue(visual.UnitId, out var knownMax) && knownMax > 0
-                    ? knownMax
-                    : amount;
-                float emphasis = Mathf.Clamp01((float)((double)amount / maxHp));
-                float numberScale = 1f + emphasis * 0.14f;
-                float pop = Mathf.Sin(Mathf.Clamp01(t * 3.5f) * Mathf.PI) * 0.08f;
-                go.transform.localScale = Vector3.one * Mathf.Lerp(0.72f, numberScale + pop, Mathf.Clamp01(t * 5f));
-                var color = label.color;
-                color.a = 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(.68f, 1f, t));
-                label.color = color;
-                yield return null;
+                var label = effect.Number;
+                string value = amount >= 1000000000000L ? $"{amount / 1000000000000m:0.#}万亿" :
+                    amount >= 100000000 ? $"{amount / 100000000m:0.#}亿" :
+                    amount >= 10000 ? $"{amount / 10000m:0.#}万" : amount.ToString();
+                label.text = healing ? "+" + value : critical ? "<size=78%>暴击</size> -" + value : "-" + value;
+                label.fontSize = critical ? 28f : periodic ? 20f : 24f;
+                label.color = healing ? new Color32(153, 231, 193, 255) :
+                    critical ? new Color32(255, 215, 126, 255) : new Color32(255, 167, 135, 255);
+                var rows = visual.NumberRows;
+                int row = rows[0] == null ? 0 : rows[1] == null ? 1 : 1 - visual.LatestNumberRow;
+                if (rows[row] != null) ReturnTransientEffect(rows[row], rows[row].Lease);
+                rows[row] = effect;
+                visual.LatestNumberRow = row;
+                effect.NumberOwner = visual;
+                effect.NumberRow = row;
+                PositionDamageNumber(effect);
+                float duration = critical ? .58f : .48f;
+                float startedAt = PresentationTime;
+                while (PresentationTime - startedAt < duration && CanShowTransientFeedback && HasTransientLease(effect, lease))
+                {
+                    float t = Mathf.Clamp01((PresentationTime - startedAt) / duration);
+                    var color = label.color;
+                    color.a = 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(.68f, 1f, t));
+                    label.color = color;
+                    yield return null;
+                }
             }
-            DestroyTransientEffect(go);
+            finally { ReturnTransientEffect(effect, lease); }
+        }
+
+        private const float NumberRowHeight = 31f;
+
+        private void PositionDamageNumber(PooledTransient effect)
+        {
+            var unit = effect.NumberOwner;
+            if (_battleCamera == null || unit?.Sphere == null || _referenceDesign == null) return;
+            var screen = _battleCamera.WorldToScreenPoint(unit.Sphere.position);
+            float pixelsPerUnit = Mathf.Abs(_referenceDesign.lossyScale.y);
+            if (_referenceUnitHuds.TryGetValue(unit.UnitId, out var hud) && hud.Root != null)
+            {
+                var offset = new Vector3(UnitHudWidth * .5f, hud.StatusHeight +
+                    (effect.NumberRow + .5f) * NumberRowHeight, 0f);
+                var point = RectTransformUtility.WorldToScreenPoint(null, hud.Root.TransformPoint(offset));
+                screen.x = point.x;
+                screen.y = point.y;
+            }
+            screen.z = _battleCamera.nearClipPlane + .5f;
+            var root = effect.Root.transform;
+            root.SetPositionAndRotation(_battleCamera.ScreenToWorldPoint(screen), _battleCamera.transform.rotation);
+            float worldPerPixel = 2f * _battleCamera.orthographicSize / Mathf.Max(1, _battleCamera.pixelHeight);
+            root.localScale = Vector3.one * (8f * pixelsPerUnit * worldPerPixel);
         }
 
         private IEnumerator AnimateCombatPulse(UnitVisual visual, Color tint, string caption)
@@ -1616,8 +1868,8 @@ private void Awake()
             _unitMaxHp[unitId] = System.Math.Max(previousMax, System.Math.Max(hp, knownMax));
             UpdateHealthBar(visual);
             // 致死时当帧停攻，不等受击协程收尾；正血快照也须同步修复旧的死亡显示状态。
-            if (hp <= 0 || visual.DeathStarted) ApplyUnitLifeVisual(visual);
-            RefreshTeamHealthHud();
+            if (hp > 0) visual.DeferredDeathAction = 0;
+            if ((hp <= 0 && visual.DeferredDeathAction == 0) || visual.DeathStarted) ApplyUnitLifeVisual(visual);
         }
 
         private void CreateHealthBar(UnitVisual visual)
@@ -1875,6 +2127,7 @@ private void Awake()
             bool alive = !_unitHp.TryGetValue(visual.UnitId, out var hp) || hp > 0;
             if (!alive)
             {
+                if (visual.DeferredDeathAction != 0) return;
                 UpdateHealthBar(visual);
                 if (!visual.DeathStarted)
                 {
@@ -1892,6 +2145,7 @@ private void Awake()
                 return;
             }
 
+            visual.DeferredDeathAction = 0;
             if (visual.DeathRoutine != null)
             {
                 StopCoroutine(visual.DeathRoutine);
@@ -1933,11 +2187,13 @@ private void Awake()
             Vector3 standingScale = visual.BodyBaseLocalScale;
             float startedAt = PresentationTime;
             bool authored = visual.DeathMotion.IsValid();
-            float fallDuration = authored ? visual.DeathMotion.GetAnimationClip().length : DeathFallDuration;
+            float clipLength = authored ? visual.DeathMotion.GetAnimationClip().length : 0f;
+            float fallDuration = authored ? Mathf.Min(clipLength, AuthoredDeathFallDuration) : DeathFallDuration;
             while (PresentationTime - startedAt < fallDuration)
             {
-                float t = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((PresentationTime - startedAt) / fallDuration));
-                if (authored) SampleAuthoredDeath(visual, PresentationTime - startedAt);
+                float progress = Mathf.Clamp01((PresentationTime - startedAt) / fallDuration);
+                float t = Mathf.SmoothStep(0f, 1f, progress);
+                if (authored) SampleAuthoredDeath(visual, progress * clipLength);
                 else
                 {
                     visual.Body.localRotation = standingRotation * Quaternion.Euler(0f, 0f, fallDirection * 16f * t);
@@ -1958,8 +2214,8 @@ private void Awake()
                 yield return null;
             }
 
-            if (authored) SampleAuthoredDeath(visual, fallDuration); // 明确采样末帧，低帧率也不能跳过倒地。
-            yield return PresentationWait(0.22f);
+            if (authored) SampleAuthoredDeath(visual, clipLength);
+            yield return PresentationWait(DeathHoldDuration);
             startedAt = PresentationTime;
             while (PresentationTime - startedAt < DeathFadeDuration)
             {
@@ -1990,6 +2246,7 @@ private void Awake()
 
         private void ApplyFinished(global::BattleFinishedNtf message)
         {
+            ClearHeroDamageOverlay();
             _battleIsFinished = true;
             ClearStatusMarkers();
             _activeStuns.Clear();
@@ -2002,7 +2259,6 @@ private void Awake()
                 _unitMaxHp[unit.InstanceId] = System.Math.Max(0L, unit.MaxHp);
                 ApplyUnitLifeVisual(visual);
             }
-            RefreshTeamHealthHud();
             _canBeginBattle = true;
             string result = message.Outcome switch
             {
@@ -2011,9 +2267,26 @@ private void Awake()
                 global::BattleOutcome.Draw => "势均力敌",
                 _ => "战斗结束",
             };
-            SetBattleStatus(result, "结算完成");
-            if (_resultPage != null) Destroy(_resultPage);
-            _resultPage = BattleResultPage.Show(transform, message, BeginBattle, ReturnToLobby);
+            AppendReferenceLog(result);
+            DismissBattleResult();
+            _exitControl.gameObject.SetActive(false);
+            if (_onTrail && _trailSite >= 0 && message.Outcome == global::BattleOutcome.AttackerWin)
+                _trailCleared[_trailSite] = true;
+            _resultPage = _onTrail
+                ? BattleResultPage.Show(transform, message, ContinueValleyTrail, ReturnToLobby,
+                    System.Array.TrueForAll(_trailCleared, defeated => defeated) ? "再探山谷" : "继续探索")
+                : BattleResultPage.Show(transform, message, BeginBattle, ReturnToLobby);
+        }
+
+        private void DismissBattleResult()
+        {
+            if (_resultPage != null)
+            {
+                _resultPage.SetActive(false);
+                Destroy(_resultPage);
+                _resultPage = null;
+            }
+            _exitControl.gameObject.SetActive(true);
         }
         private void EnsureEventUnits(global::BattleEvent battleEvent)
         {
@@ -2059,11 +2332,12 @@ private void Awake()
             }
 
             bool isDefender = defenderOverride ?? IsDefender(unitId);
-            var color = Color.white;
-            var visual = CreateInkCharacterVisual(unitId, isDefender);
+            int trailBoss = _onTrail && isDefender && _defenders.Count == 0 ? _trailSite : -1;
+            var visual = CreateInkCharacterVisual(unitId, isDefender, trailBoss);
             visual.UnitId = unitId;
+            visual.SoloScale = SoloMonsterScale(unitId);
             visual.IsDefender = isDefender;
-            visual.BaseColor = color;
+            visual.BaseColor = trailBoss >= 0 ? BossColors[trailBoss] : Color.white;
             var control = new GameObject("ControlPoseRoot").transform;
             control.SetParent(visual.Sphere, false);
             visual.ControlRoot = control;
@@ -2078,6 +2352,7 @@ private void Awake()
             CreateHealthBar(visual);
             CreateCultivationSeal(visual);
             _unitVisuals.Add(unitId, visual);
+            CreateGroundShadow(visual);
             (isDefender ? _defenders : _attackers).Add(visual);
             LayoutUnitSpheres();
             return visual;
@@ -2107,6 +2382,8 @@ private void Awake()
 
         private void ClearUnitVisuals()
         {
+            if (!_onTrail) RemoveTrailActors();
+            _localDamageUnitId = null;
             ClearSkillCues();
             ClearReferenceUnits();
             ClearStatusMarkers();
@@ -2119,8 +2396,13 @@ private void Awake()
                 }
                 StopCharacterAttack(visual);
                 if (visual.AttackGraph.IsValid()) visual.AttackGraph.Destroy();
-                visual.Sphere.gameObject.SetActive(false);
-                Destroy(visual.Sphere.gameObject);
+            }
+            // Play Mode 热重载会保留场景对象，但丢失按实例编号建立的索引。
+            if (_worldRoot != null) foreach (Transform child in _worldRoot.transform)
+            {
+                if (!child.name.StartsWith("BattleUnit-", System.StringComparison.Ordinal)) continue;
+                child.gameObject.SetActive(false);
+                Destroy(child.gameObject);
             }
             _unitVisuals.Clear();
             ReleaseModelMaterials();
@@ -2206,7 +2488,7 @@ private void Awake()
 
                 var visual = units[i];
                 visual.Home = home;
-                visual.BaseScale = Vector3.one * scaled;
+                visual.BaseScale = Vector3.one * (scaled * (visual.IsDefender && count == 1 ? visual.SoloScale : 1f));
                 visual.Sphere.position = home;
                 visual.Sphere.localScale = visual.BaseScale;
             }
@@ -2281,22 +2563,25 @@ private void Awake()
             _worldRoot = new GameObject("BattleWorld");
             var cameraGo = new GameObject("BattleCamera");
             cameraGo.transform.SetParent(_worldRoot.transform, false);
-            cameraGo.transform.position = new Vector3(0f, 0f, -10f);
+            cameraGo.transform.localRotation = DuelViewAngle;
+            cameraGo.transform.localPosition = DuelViewAngle * (Vector3.back * 10f);
             _cameraHomePosition = cameraGo.transform.localPosition;
             _battleCamera = cameraGo.AddComponent<Camera>();
             _battleCamera.clearFlags = CameraClearFlags.SolidColor;
             _battleCamera.backgroundColor = Q.Paper;
             _battleCamera.orthographic = true;
-            _battleCamera.orthographicSize = 5f;
+            _battleCamera.orthographicSize = NeutralCameraSize;
             _battleCamera.depth = 20f;
             var lightObject = new GameObject("BattleModelLight");
             lightObject.transform.SetParent(_worldRoot.transform, false);
-            lightObject.transform.rotation = Quaternion.Euler(35f, -30f, 0f);
+            lightObject.transform.rotation = Quaternion.Euler(48f, -36f, 0f);
             var modelLight = lightObject.AddComponent<Light>();
             modelLight.type = LightType.Directional;
-            modelLight.intensity = 1.1f;
+            modelLight.color = new Color(1f, .89f, .73f);
+            modelLight.intensity = 1.08f;
+            WarmupTransientPool();
 
-            SelectBattleEnvironment(false);
+            SelectBattleEnvironment();
             if (_landscapeBackgroundSprite == null && _portraitBackgroundSprite == null)
             {
                 return;
@@ -2324,22 +2609,27 @@ private void Awake()
                 LayoutUnitSpheres();
             }
 
-            UpdateBattleHudInsets();
             AnimateHealthBars();
             AnimateCultivationSeals();
             RefreshReferenceViewport();
+            UpdateTrailActors();
             UpdateUnitControlVisuals();
+            if (_hasBattleSession && _registered) UpdateMeleeMovement(PresentationDelta);
+            UpdateDuelCamera();
             UpdateCharacterAnimations();
             foreach (var unit in _unitVisuals.Values)
             {
                 if (unit.Sphere == null || unit.DeathStarted) continue;
-                unit.Sphere.rotation = _battleCamera.transform.rotation;
-                unit.Sphere.position = Vector3.Lerp(unit.Sphere.position, AirCastPosition(unit),
-                    1f - Mathf.Exp(-PresentationDelta * 8f));
+                unit.Sphere.localRotation = unit.Illustration != null ? DuelViewAngle : Quaternion.identity;
+                PlaceGroundShadow(unit);
             }
             UpdateUnitControlStars();
             UpdateSkillCues();
             RefreshReferenceHealth();
+            SeparateNameplates();
+            foreach (var unit in _unitVisuals.Values)
+                foreach (var number in unit.NumberRows)
+                    if (number != null) PositionDamageNumber(number);
         }
 
         private void AnimateCultivationSeals()
@@ -2395,13 +2685,14 @@ private void Awake()
             _battleCamera.rect = new Rect(0f, 0f, 1f, 1f);
             _battleCamera.ResetAspect();
 
-            float viewportHeight = _battleCamera.orthographicSize * 2f;
+            float viewportHeight = NeutralCameraSize * 2f;
             float viewportWidth = viewportHeight * _battleCamera.aspect;
             float scaleX = viewportWidth / spriteSize.x;
             float scaleY = viewportHeight / spriteSize.y;
             float coverScale = Mathf.Max(scaleX, scaleY);
             _battleBackground.transform.localScale = new Vector3(coverScale, coverScale, 1f);
-            _battleBackground.transform.localPosition = new Vector3(0f, 0f, 3f);
+            _battleBackground.transform.localRotation = DuelViewAngle;
+            _battleBackground.transform.localPosition = DuelViewAngle * (Vector3.forward * 8f);
             _backgroundScreenWidth = Screen.width;
             _backgroundScreenHeight = Screen.height;
         }
@@ -2409,327 +2700,13 @@ private void Awake()
         private void BuildUi()
         {
             if (_referenceDesign != null) return;
-            // The single live HUD is built with QuietInkUI (Q) in the presentation partial.
-            // Keep all timeline, log, skill and button bindings on that same responsive design.
             BuildReferenceUi();
-        }
-
-        private Image CreateTeamHealthMeter(Transform parent, bool anchorRight, Color fillColor)
-        {
-            var track = new GameObject("HealthTrack", typeof(RectTransform), typeof(Image));
-            track.transform.SetParent(parent, false);
-            var trackRect = track.GetComponent<RectTransform>();
-            trackRect.anchorMin = new Vector2(0f, 0f);
-            trackRect.anchorMax = new Vector2(1f, 0f);
-            trackRect.offsetMin = anchorRight ? new Vector2(16f, 8f) : new Vector2(88f, 8f);
-            trackRect.offsetMax = anchorRight ? new Vector2(-88f, 18f) : new Vector2(-16f, 18f);
-            track.GetComponent<Image>().color = new Color(0.008f, 0.02f, 0.03f, 0.98f);
-            var fillGo = new GameObject("Fill", typeof(RectTransform), typeof(Image));
-            fillGo.transform.SetParent(track.transform, false);
-            var fillRect = fillGo.GetComponent<RectTransform>();
-            fillRect.anchorMin = Vector2.zero;
-            fillRect.anchorMax = Vector2.one;
-            fillRect.offsetMin = new Vector2(1f, 1f);
-            fillRect.offsetMax = new Vector2(-1f, -1f);
-            var fill = fillGo.GetComponent<Image>();
-            fill.color = fillColor;
-            fill.sprite = Sprite.Create(Texture2D.whiteTexture,new Rect(0,0,1,1),new Vector2(.5f,.5f));
-            fill.type = Image.Type.Filled;
-            fill.fillMethod = Image.FillMethod.Horizontal;
-            fill.fillOrigin = anchorRight ? (int)Image.OriginHorizontal.Right : (int)Image.OriginHorizontal.Left;
-            fill.fillAmount = 1f;
-            fill.raycastTarget = false;
-            return fill;
-        }
-
-        private TMP_Text CreateAnchoredHudText(Transform parent, string name, string value,
-            Vector2 anchorMin, Vector2 anchorMax, Vector2 offsetMin, Vector2 offsetMax,
-            int fontSize, TextAlignmentOptions alignment, Color color)
-        {
-            var go = new GameObject(name, typeof(RectTransform), typeof(TextMeshProUGUI));
-            go.transform.SetParent(parent, false);
-            var rect = go.GetComponent<RectTransform>();
-            rect.anchorMin = anchorMin;
-            rect.anchorMax = anchorMax;
-            rect.offsetMin = offsetMin;
-            rect.offsetMax = offsetMax;
-            var label = go.GetComponent<TextMeshProUGUI>();
-            label.text = value;
-            label.font = _uiFont;
-            label.fontSize = fontSize;
-            label.alignment = alignment;
-            label.color = color;
-            label.raycastTarget = false;
-            label.enableWordWrapping = false;
-            label.overflowMode = TextOverflowModes.Ellipsis;
-            label.extraPadding = true;
-            return label;
-        }
-
-        private void CreateHudIconAt(Transform parent, string name, Vector2 anchor,
-            Vector2 position, Vector2 size, Rect uv)
-        {
-            var texture = Resources.Load<Texture2D>("UI/Battle/Battle_Hud_Icons");
-            if (texture == null) return;
-            var go = new GameObject(name, typeof(RectTransform), typeof(RawImage));
-            go.transform.SetParent(parent, false);
-            var rect = go.GetComponent<RectTransform>();
-            rect.anchorMin = rect.anchorMax = anchor;
-            rect.pivot = new Vector2(0.5f, 0.5f);
-            rect.anchoredPosition = position;
-            rect.sizeDelta = size;
-            var image = go.GetComponent<RawImage>();
-            image.texture = texture;
-            image.uvRect = uv;
-            image.raycastTarget = false;
-        }
-
-private void UpdateBattleHudInsets()
-        {
-            RectTransform root = transform as RectTransform;
-            if (root == null || _battleHeaderRect == null || _battleCommandDockRect == null) return;
-
-            float rootWidth = Mathf.Max(0f, root.rect.width);
-            float rootHeight = Mathf.Max(0f, root.rect.height);
-            Rect safeArea = Screen.safeArea;
-            if (_lastHudScreenWidth == Screen.width && _lastHudScreenHeight == Screen.height &&
-                Mathf.Approximately(_lastHudRootWidth, rootWidth) &&
-                Mathf.Approximately(_lastHudRootHeight, rootHeight) &&
-                _lastHudSafeArea == safeArea) return;
-
-            float safeTop = MobileGuiStandards.GetSafeTopInset(root);
-            float safeBottom = MobileGuiStandards.GetSafeBottomInset(root);
-            float headerHeight = Mathf.Clamp(rootHeight * 0.095f, 156f, 184f);
-            float dockHeight = Mathf.Clamp(rootHeight * 0.078f, 132f, 152f);
-            float dockWidth = Mathf.Min(1360f, Mathf.Max(0f, rootWidth - 48f));
-            float cardWidth = Mathf.Min(
-                Mathf.Clamp(rootWidth * 0.4f, 280f, 760f),
-                Mathf.Max(220f, (rootWidth - 276f) * 0.5f));
-
-            _battleHeaderRect.sizeDelta = new Vector2(0f, headerHeight);
-            _battleHeaderRect.anchoredPosition = new Vector2(0f, -safeTop);
-            _battleCommandDockRect.sizeDelta = new Vector2(dockWidth, dockHeight);
-            _battleCommandDockRect.anchoredPosition = new Vector2(0f, safeBottom + 16f);
-
-            if (_playerCardRect != null) _playerCardRect.sizeDelta = new Vector2(cardWidth, -24f);
-            if (_enemyCardRect != null) _enemyCardRect.sizeDelta = new Vector2(cardWidth, -24f);
-            if (_battleActionsRect != null)
-            {
-                float actionsWidth = Mathf.Clamp(dockWidth * 0.43f, 360f, 476f);
-                _battleActionsRect.sizeDelta = new Vector2(actionsWidth, 76f);
-                _battleActionsRect.anchoredPosition = new Vector2(-22f, 0f);
-            }
-
-            _lastHudScreenWidth = Screen.width;
-            _lastHudScreenHeight = Screen.height;
-            _lastHudRootWidth = rootWidth;
-            _lastHudRootHeight = rootHeight;
-            _lastHudSafeArea = safeArea;
-        }
-
-        private void RefreshTeamHealthHud()
-        {
-            RefreshOneTeamHealthHud(false, _playerHealthText, _playerHealthFill);
-            RefreshOneTeamHealthHud(true, _enemyHealthText, _enemyHealthFill);
-        }
-
-        private void RefreshOneTeamHealthHud(bool defenders, TMP_Text label, Image fill)
-        {
-            if (label == null || fill == null) return;
-            long currentHp = 0L;
-            long maximumHp = 0L;
-            foreach (var visual in _unitVisuals.Values)
-            {
-                if (visual == null || visual.IsDefender != defenders) continue;
-                if (_unitHp.TryGetValue(visual.UnitId, out long hp))
-                    currentHp += System.Math.Max(0L, hp);
-                if (_unitMaxHp.TryGetValue(visual.UnitId, out long maxHp))
-                    maximumHp += System.Math.Max(0L, maxHp);
-            }
-            if (maximumHp <= 0L)
-            {
-                label.text = "生命待命";
-                fill.fillAmount = 0f;
-                return;
-            }
-            currentHp = System.Math.Min(currentHp, maximumHp);
-            fill.fillAmount = Mathf.Clamp01((float)((double)currentHp / maximumHp));
-            label.text = $"生命  {currentHp:N0} / {maximumHp:N0}";
-        }
-
-private void CreateHudCard(Transform parent, string name, bool anchorRight, Color color)
-        {
-            var card = new GameObject(name, typeof(RectTransform), typeof(Image));
-            card.transform.SetParent(parent, false);
-            var rect = card.GetComponent<RectTransform>();
-            rect.anchorMin = anchorRight ? new Vector2(1f, 0f) : Vector2.zero;
-            rect.anchorMax = anchorRight ? Vector2.one : new Vector2(0f, 1f);
-            rect.pivot = anchorRight ? new Vector2(1f, 0.5f) : new Vector2(0f, 0.5f);
-            rect.anchoredPosition = anchorRight ? new Vector2(-24f, 0f) : new Vector2(24f, 0f);
-            rect.sizeDelta = new Vector2(460f, -24f);
-            var cardImage = card.GetComponent<Image>();
-            cardImage.color = color;
-            cardImage.raycastTarget = false;
-
-            Color edgeColor = anchorRight
-                ? new Color(0.95f, 0.4f, 0.27f, 0.88f)
-                : new Color(0.31f, 0.79f, 0.9f, 0.88f);
-            CreateHudRule(card.transform, "CardTopRail",
-                new Vector2(0f, 1f), Vector2.one, Vector2.zero, new Vector2(0f, 1.5f),
-                new Color(0.91f, 0.69f, 0.31f, 0.82f));
-            CreateHudRule(card.transform, "CardBottomRail",
-                Vector2.zero, new Vector2(1f, 0f), Vector2.zero, new Vector2(0f, 1f),
-                new Color(0.91f, 0.69f, 0.31f, 0.42f));
-            CreateHudRule(card.transform, "TeamEdge",
-                anchorRight ? Vector2.zero : new Vector2(1f, 0f),
-                anchorRight ? new Vector2(0f, 1f) : Vector2.one,
-                Vector2.zero, new Vector2(2f, 0f), edgeColor);
-
-            if (anchorRight) _enemyCardRect = rect;
-            else _playerCardRect = rect;
-
-            CreateHudIconAt(card.transform, anchorRight ? "EnemyCrest" : "HeroCrest",
-                anchorRight ? new Vector2(1f, 0.5f) : new Vector2(0f, 0.5f),
-                anchorRight ? new Vector2(-42f, 0f) : new Vector2(42f, 0f),
-                new Vector2(66f, 66f),
-                anchorRight
-                    ? new Rect(1f / 3f, 0.5f, 1f / 3f, 0.5f)
-                    : new Rect(0f, 0.5f, 1f / 3f, 0.5f));
-
-            Vector2 textMin = anchorRight ? new Vector2(16f, -44f) : new Vector2(90f, -44f);
-            Vector2 textMax = anchorRight ? new Vector2(-90f, -20f) : new Vector2(-16f, -20f);
-            TextAlignmentOptions alignment = anchorRight
-                ? TextAlignmentOptions.MidlineRight
-                : TextAlignmentOptions.MidlineLeft;
-
-            CreateAnchoredHudText(card.transform, anchorRight ? "EnemyFaction" : "PlayerFaction",
-                anchorRight ? "幻境守关" : "我方主阵",
-                new Vector2(0f, 1f), new Vector2(1f, 1f),
-                textMin, textMax, 16, alignment,
-                anchorRight ? new Color(1f, 0.69f, 0.56f) : new Color(0.59f, 0.85f, 0.91f));
-
-            textMin = anchorRight ? new Vector2(16f, -73f) : new Vector2(90f, -73f);
-            textMax = anchorRight ? new Vector2(-90f, -46f) : new Vector2(-16f, -46f);
-            CreateAnchoredHudText(card.transform, anchorRight ? "EnemyName" : "PlayerName",
-                anchorRight ? "幻境守卫 · 魔将" : "清风道人",
-                new Vector2(0f, 1f), new Vector2(1f, 1f),
-                textMin, textMax, 26, alignment,
-                anchorRight ? new Color(1f, 0.9f, 0.82f) : new Color(0.91f, 0.97f, 1f));
-
-            textMin = anchorRight ? new Vector2(16f, -99f) : new Vector2(90f, -99f);
-            textMax = anchorRight ? new Vector2(-90f, -76f) : new Vector2(-16f, -76f);
-            CreateAnchoredHudText(card.transform, anchorRight ? "EnemyRealm" : "PlayerRealm",
-                anchorRight ? "试炼之影" : "筑基中期",
-                new Vector2(0f, 1f), new Vector2(1f, 1f),
-                textMin, textMax, 17, alignment,
-                anchorRight ? new Color(0.95f, 0.57f, 0.43f) : new Color(0.47f, 0.75f, 0.83f));
-
-            textMin = anchorRight ? new Vector2(16f, -126f) : new Vector2(90f, -126f);
-            textMax = anchorRight ? new Vector2(-90f, -102f) : new Vector2(-16f, -102f);
-            TMP_Text healthText = CreateAnchoredHudText(card.transform,
-                anchorRight ? "EnemyHealth" : "PlayerHealth", "生命待命",
-                new Vector2(0f, 1f), new Vector2(1f, 1f),
-                textMin, textMax, 16, alignment, new Color(0.87f, 0.9f, 0.9f));
-            if (anchorRight)
-            {
-                _enemyHealthText = healthText;
-                _enemyHealthFill = CreateTeamHealthMeter(card.transform, true,
-                    new Color(1f, 0.39f, 0.26f, 1f));
-            }
-            else
-            {
-                _playerHealthText = healthText;
-                _playerHealthFill = CreateTeamHealthMeter(card.transform, false,
-                    new Color(0.31f, 0.88f, 0.72f, 1f));
-            }
-        }
-
-
-
-        private GameObject CreatePanel(string name, Vector2 anchorMin, Vector2 anchorMax, Vector2 position, Vector2 size, Color color)
-        {
-            var go = new GameObject(name, typeof(RectTransform), typeof(Image)); go.transform.SetParent(transform, false);
-            var rect = go.GetComponent<RectTransform>(); rect.anchorMin = anchorMin; rect.anchorMax = anchorMax; rect.pivot = anchorMax.y > 0.5f ? new Vector2(0.5f, 1f) : new Vector2(0.5f, 0f); rect.anchoredPosition = position; rect.sizeDelta = size;
-            var skin=go.GetComponent<Image>();skin.sprite=ImmortalArtKit.Sprite("panels","jade_dark");skin.type=Image.Type.Sliced;skin.pixelsPerUnitMultiplier=4;skin.color=Color.white; return go;
-        }
-
-        private static void CreateAccent(Transform parent, Vector2 anchorMin, Vector2 anchorMax, float height, Color color)
-        {
-            var go = new GameObject("Accent", typeof(RectTransform), typeof(Image)); go.transform.SetParent(parent, false);
-            var rect = go.GetComponent<RectTransform>(); rect.anchorMin = anchorMin; rect.anchorMax = anchorMax; rect.pivot = anchorMin; rect.sizeDelta = new Vector2(0f, height); go.GetComponent<Image>().color = color;
-        }
-
-private static RectTransform CreateHudRule(Transform parent, string name,
-            Vector2 anchorMin, Vector2 anchorMax, Vector2 position, Vector2 size, Color color)
-        {
-            var go = new GameObject(name, typeof(RectTransform), typeof(Image));
-            go.transform.SetParent(parent, false);
-            var rect = go.GetComponent<RectTransform>();
-            rect.anchorMin = anchorMin;
-            rect.anchorMax = anchorMax;
-            rect.pivot = new Vector2(0.5f, 0.5f);
-            rect.anchoredPosition = position;
-            rect.sizeDelta = size;
-            var image = go.GetComponent<Image>();
-            image.color = color;
-            image.raycastTarget = false;
-            return rect;
-        }
-
-
-
-
-
-
-
-
-
-        private void SetBattleStatus(string status, string round)
-        {
-            AppendReferenceLog(status);
-            if (_roundText != null) _roundText.text = round.StartsWith("时序") || round.StartsWith("战斗序列")
-                ? BattleClockLabel((long)(Mathf.Max(0f, PresentationTime - _timelineEpoch) / _tickDurationSeconds))
-                : round;
         }
 
         private string BattleClockLabel(long tick)
         {
             int seconds = Mathf.Max(0, (int)(tick * _tickDurationSeconds));
             return $"{seconds / 60:00}:{seconds % 60:00}";
-        }
-
-private Button CreateButton(Transform parent, string name, string label,
-            Rect iconUv, bool primary, UnityEngine.Events.UnityAction action)
-        {
-            var go = new GameObject(name, typeof(RectTransform), typeof(Image), typeof(Button));
-            go.transform.SetParent(parent, false);
-            var rect = go.GetComponent<RectTransform>();
-            bool anchorRight = !primary;
-            rect.anchorMin = anchorRight ? new Vector2(0.5f, 0f) : Vector2.zero;
-            rect.anchorMax = anchorRight ? Vector2.one : new Vector2(0.5f, 1f);
-            rect.pivot = new Vector2(0.5f, 0.5f);
-            rect.offsetMin = anchorRight ? new Vector2(10f, 0f) : new Vector2(0f, 0f);
-            rect.offsetMax = anchorRight ? new Vector2(0f, 0f) : new Vector2(-10f, 0f);
-
-            var image = go.GetComponent<Image>();
-            image.color = primary
-                ? new Color(0.12f, 0.43f, 0.5f, 1f)
-                : new Color(0.075f, 0.15f, 0.2f, 1f);
-            var button = go.GetComponent<Button>();
-            button.targetGraphic = image;
-            button.onClick.AddListener(action);
-            image.sprite=ImmortalArtKit.Sprite("controls",primary?"button_gold":"button_jade");
-            image.type=Image.Type.Sliced;image.pixelsPerUnitMultiplier=4;image.color=Color.white;
-            CreateAccent(go.transform, new Vector2(0f, 1f), new Vector2(1f, 1f), 1.5f,
-                new Color(1f, 0.75f, 0.31f, primary ? 0.98f : 0.55f));
-
-            CreateHudIconAt(go.transform, "Icon", new Vector2(0f, 0.5f),
-                new Vector2(34f, 0f), new Vector2(38f, 38f), iconUv);
-            CreateAnchoredHudText(go.transform, "Text", label,
-                Vector2.zero, Vector2.one,
-                new Vector2(62f, 0f), new Vector2(-8f, 0f), 23,
-                TextAlignmentOptions.Center, new Color(1f, 0.93f, 0.76f));
-            return button;
         }
     }
 }

@@ -1,6 +1,8 @@
 #if UNITY_EDITOR
 using System;
 using System.Linq;
+using System.IO;
+using System.IO.Compression;
 using UnityEditor;
 using UnityEngine;
 using XiuXian.Core;
@@ -12,20 +14,37 @@ namespace XiuXian.EditorTools
         public const string SourceFolder = "Assets/Art/Animations/Vampire/Source";
         public const string OutputFolder = "Assets/Resources/BattleAnimations/Vampire";
         public const string SpellSourceFolder = "Assets/Art/Animations/Vampire/SpellSource";
-        private static readonly string[] Motions =
-            { "Sword And Shield Attack", "Great Sword Slash", "Standing Death Forward 01" };
-        private static readonly string[] Outputs = { "BasicAttack", "OffensiveSkill", "DeathForward" };
+        [MenuItem("Tools/Battle/Bake Dreyar Right Hand Axe Drive")]
+        public static void BakeRightHandAxeDrive()
+        {
+            using var file = File.OpenRead("ArtSource/AxeMotions/ChargedThrust.json.gz");
+            using var gzip = new GZipStream(file, CompressionMode.Decompress);
+            using var reader = new StreamReader(gzip);
+            BattleLocomotionBuilder.BakeRetargeted("Characters/DreyarHero/Dreyar", reader.ReadToEnd(),
+                "Assets/Resources/BattleAnimations/RightHandAxeDrive.anim", false, mirror: true);
+            AssetDatabase.SaveAssets();
+        }
+        [MenuItem("Tools/Battle/Bake Hero Axe Motions")]
+        public static void BakeAxeMotions()
+        {
+            foreach (var name in new[] { "BasicAttack", "ChargedThrust", "OffensiveSkill", "AxeGuard" })
+            {
+                using var file = File.OpenRead("ArtSource/AxeMotions/" + name + ".json.gz");
+                using var gzip = new GZipStream(file, CompressionMode.Decompress);
+                using var reader = new StreamReader(gzip);
+                BattleLocomotionBuilder.BakeRetargeted("Characters/Vampire A Lusth@Double Dagger Stab",
+                    reader.ReadToEnd(), OutputFolder + "/" + name + ".anim", false);
+            }
+            AssetDatabase.SaveAssets();
+        }
 
         [MenuItem("Tools/Battle/Rebuild Vampire Animations")]
         public static void Rebuild()
         {
             EnsureFolder("Assets/Resources/BattleAnimations");
             EnsureFolder(OutputFolder);
-            for (int i = 0; i < Motions.Length; i++)
-            {
-                string path = SourceFolder + "/Vampire A Lusth@" + Motions[i] + ".fbx";
-                Extract(path, Outputs[i], false, i != 2);
-            }
+            BakeAxeMotions();
+            Extract(SourceFolder + "/Vampire A Lusth@Standing Death Forward 01.fbx", "DeathForward", false, false);
             foreach (var motion in VampireSpellMotions.All)
                 Extract(SpellSourceFolder + "/" + motion.Source + ".fbx", motion.Name,
                     motion.Name == "CastIdle", true);

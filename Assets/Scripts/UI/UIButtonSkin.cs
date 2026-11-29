@@ -88,7 +88,7 @@ namespace XiuXian.Core
         /// 生成圆角矩形贴图：九宫格四边都切，中间可拉伸，所以按钮拉成任何尺寸圆角都不变形。
         /// 颜色画成灰阶（边缘暗、中间白），由 Image.color 上色。
         /// </summary>
-        private static Sprite GetSharedSprite()
+        internal static Sprite GetSharedSprite()
         {
             if (_sharedSprite != null)
             {

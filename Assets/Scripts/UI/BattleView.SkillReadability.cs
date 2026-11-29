@@ -62,9 +62,9 @@ namespace XiuXian.Core
 
         private SkillKind ImpactSkillKind(global::BattleEvent action)
         {
-            // Damage 本身未携带普攻标志；必须匹配同一行动的施法记录，不能按技能编号猜测。
-            return _unitVisuals.TryGetValue(action.ActorId, out var actor) && actor.Cue != null &&
-                actor.Cue.Action == action.Action ? actor.SkillKind : SkillKind.Unknown;
+            if (action.Action == 0 || !_unitVisuals.TryGetValue(action.ActorId, out var actor) ||
+                actor.SwingAction != action.Action || actor.IsBasicAttack) return SkillKind.Unknown;
+            return actor.SweepAttack ? SkillKind.Area : actor.SkillKind;
         }
 
         private string SkillSummary(string id, int targetCount)

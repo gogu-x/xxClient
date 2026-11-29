@@ -113,42 +113,55 @@ namespace XiuXian.Core
             Q.Tab(d, "TalentTab", "天赋", 594, 140, 247, false, OpenTalents);
             Q.Divider(d, 55, 215, 831);
 
-            Q.Art(d, "character-scene", 0, 185, 941, 855).color = new Color(1, 1, 1, .68f);
-            hero = Q.Art(d, "hero-character", 165, 245, 611, 735, true);
+            const float summaryHeight = 487f;
+            const float summaryBottom = Q.BackFooterHeight + 16f;
+            var portrait = Q.Rect(d, "CharacterPortraitArea", 0, 215, 941, 802);
+            Q.StretchHeight(portrait, 215, summaryBottom + summaryHeight + 16);
+            var scene = Q.Art(portrait, "character-scene", 0, 0, 941, 802);
+            scene.color = new Color(1, 1, 1, .68f);
+            Q.StretchHeight(scene.rectTransform, 0, 0);
+            hero = Q.Art(portrait, "hero-character", 165, 0, 611, 752, true);
+            Q.StretchHeight(hero.rectTransform, 0, 50);
             string[] equipment = { "sword", "crown", "robe", "jade_pendant", "bracers", "boots" };
             int[] equipmentSlots = { 1, 2, 3, 5, 4, 6 };
             for (int i = 0; i < equipment.Length; i++)
             {
                 int slotId = equipmentSlots[i];
                 float x = i % 2 == 0 ? 55 : 726;
-                float y = 280 + (i / 2) * 218;
-                var slot = Q.Button(d, "EquipmentShortcut" + i, "", x, y, 160, 160,
+                float rowAnchor = .82f - (i / 2) * .29f;
+                var slot = Q.Button(portrait, "EquipmentShortcut" + i, "", x, 0, 160, 160,
                     () => (GetComponent<RoleEquipmentPanel>() ?? gameObject.AddComponent<RoleEquipmentPanel>()).OpenSlot(slotId), "equipment_slot");
+                var slotRect = (RectTransform)slot.transform;
+                slotRect.anchorMin = slotRect.anchorMax = new Vector2(0, rowAnchor);
+                slotRect.pivot = new Vector2(0, .5f);
+                slotRect.anchoredPosition = new Vector2(x, 0);
                 Q.Icon(slot.transform, equipment[i], 25, 22, 110, 116);
             }
-            roleName = Q.Text(d, "RoleName", "", 220, 966, 501, 49, 34);
-            roleTitle = Q.Text(d, "RoleTitle", "", 190, 1014, 561, 34, 23, Q.Muted);
-            Q.Button(d, "ChangeAppearance", "切换形象", 716, 968, 170, 55,
+            var summary = Q.Rect(d, "CharacterSummary", 0, 0, 941, summaryHeight);
+            Q.PinBottom(summary, summaryBottom);
+            roleName = Q.Text(summary, "RoleName", "", 220, 0, 501, 49, 34);
+            roleTitle = Q.Text(summary, "RoleTitle", "", 190, 48, 561, 34, 23, Q.Muted);
+            Q.Button(summary, "ChangeAppearance", "切换形象", 716, 2, 170, 55,
                 () => selectionDialog.SetActive(true), null, 24);
 
-            CompactInfoCard.Create(d, "AttributeCard", 55, 1070, 831, 258);
-            Q.Text(d, "AttributesTitle", "角色属性", 85, 1090, 250, 44, 32, Q.Ink, TextAlignmentOptions.Left);
-            Q.Divider(d, 85, 1144, 771);
+            CompactInfoCard.Create(summary, "AttributeCard", 55, 104, 831, 258);
+            Q.Text(summary, "AttributesTitle", "角色属性", 85, 124, 250, 44, 32, Q.Ink, TextAlignmentOptions.Left);
+            Q.Divider(summary, 85, 178, 771);
             string[] attributes = { "气血", "攻击", "防御", "速度" };
             string[] icons = { "health", "attack", "defense", "speed" };
             for (int i = 0; i < attributes.Length; i++)
             {
                 float x = 90 + (i % 2) * 402;
-                float y = 1162 + (i / 2) * 72;
-                Q.Icon(d, icons[i], x, y + 5, 32, 32);
-                Q.Text(d, "AttributeName" + i, attributes[i], x + 49, y, 160, 44, 28, Q.Ink, TextAlignmentOptions.Left);
-                attributeValues[i] = Q.Text(d, "AttributeValue" + i, "—", x + 222, y, 140, 44, 29, Q.Muted, TextAlignmentOptions.Right);
+                float y = 196 + (i / 2) * 72;
+                Q.Icon(summary, icons[i], x, y + 5, 32, 32);
+                Q.Text(summary, "AttributeName" + i, attributes[i], x + 49, y, 160, 44, 28, Q.Ink, TextAlignmentOptions.Left);
+                attributeValues[i] = Q.Text(summary, "AttributeValue" + i, "—", x + 222, y, 140, 44, 29, Q.Muted, TextAlignmentOptions.Right);
             }
-            attributeState = Q.Text(d, "AttributeState", "角色属性待同步", 335, 1093, 400, 38, 21, Q.Muted, TextAlignmentOptions.Right);
-            refreshAttributesButton = Q.Button(d, "RefreshAttributes", "刷新", 750, 1090, 105, 44,
+            attributeState = Q.Text(summary, "AttributeState", "角色属性待同步", 335, 127, 400, 38, 21, Q.Muted, TextAlignmentOptions.Right);
+            refreshAttributesButton = Q.Button(summary, "RefreshAttributes", "刷新", 750, 124, 105, 44,
                 RefreshAttributes, "button_secondary", 23);
-            Q.Button(d, "ViewEquipment", "查看装备", 80, 1370, 376, 83, OpenEquipment);
-            Q.Button(d, "ViewTalents", "天赋", 485, 1370, 376, 83, OpenTalents, "button_secondary");
+            Q.Button(summary, "ViewEquipment", "查看装备", 80, 404, 376, 83, OpenEquipment);
+            Q.Button(summary, "ViewTalents", "天赋", 485, 404, 376, 83, OpenTalents, "button_secondary");
             BuildSelectionDialog();
         }
 

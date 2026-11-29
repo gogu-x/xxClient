@@ -26,7 +26,7 @@ namespace XiuXian.Core
         public void EnsureDisplayModel()
         {
             if (_displayModelReady || modelRoot == null) return;
-            var prefab = Resources.Load<GameObject>("Characters/Vampire A Lusth@Double Dagger Stab");
+            var prefab = Resources.Load<GameObject>(BattleView.HeroModelPath);
             if (prefab == null) return;
 
             for (int i = modelRoot.childCount - 1; i >= 0; i--)
@@ -34,6 +34,8 @@ namespace XiuXian.Core
 
             var model = Instantiate(prefab, modelRoot);
             model.name = "WardrobeCharacter";
+            var idle = System.Array.Find(Resources.LoadAll<AnimationClip>(BattleView.HeroModelPath), clip => clip.name == "CastIdle");
+            if (idle != null) idle.SampleAnimation(model, 0f);
             model.transform.localRotation = Quaternion.Euler(0f, 180f, 0f);
             SetLayerRecursively(model, modelRoot.gameObject.layer);
 
