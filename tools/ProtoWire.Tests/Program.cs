@@ -33,6 +33,18 @@ internal static class Program
             Assert(decoded.Password == "pw", "Go wire password mismatch");
             Assert(decoded.ServerId == 1, "Go wire server_id mismatch");
 
+            // Snapshot with guard timing (12), availability (13), equipment (14) and skill waits (15).
+            var controlWire = Convert.FromHexString("6096016801720208077A050A01781002");
+            var control = BattleControl.Parser.ParseFrom(controlWire);
+            Assert(control.GuardReadyMs == 150 && control.CanGuard, "guard fields changed");
+            Assert(control.CarriedItems.Count == 1 && control.CarriedItems[0].ConfigId == 7,
+                "carried item field changed");
+            Assert(control.SkillWaitActions["x"] == 2, "skill wait field changed");
+            Assert(Convert.ToHexString(control.ToByteArray()) == Convert.ToHexString(controlWire),
+                "battle control wire round trip changed");
+            Assert(BattleControl.Descriptor.FindFieldByNumber(14).Name == "carried_items",
+                "battle descriptor does not match the generated parser");
+
             Console.WriteLine("Proto wire compatibility tests passed (C# <-> Go).");
             return 0;
         }

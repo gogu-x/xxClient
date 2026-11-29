@@ -31,7 +31,7 @@ public static partial class CspbBattleStructReflection {
           "chgEIAEoBRIUCgxicmVha3Rocm91Z2gYBSABKAUSGgoGc2tpbGxzGAYgAygL",
           "MgouUm9sZVNraWxsEhoKBmVxdWlwcxgHIAMoCzIKLlJvbGVFcXVpcBIiChpz",
           "b3VsX2phZGVfZWZmZWN0X2FmZml4X2lkcxgJIAMoBRIkCgxncm93dGhfYm9u",
-          "dXMYCCABKAsyDi5Hcm93dGhCb251c2VzIsEFCgtCYXR0bGVFdmVudBIQCghz",
+          "dXMYCCABKAsyDi5Hcm93dGhCb251c2VzIuMFCgtCYXR0bGVFdmVudBIQCghz",
           "ZXF1ZW5jZRgBIAEoBBIOCgZhY3Rpb24YAiABKAQSEgoKZWxhcHNlZF9tcxgD",
           "IAEoAxIeCgR0eXBlGAQgASgOMhAuQmF0dGxlRXZlbnRUeXBlEhAKCGFjdG9y",
           "X2lkGAUgASgJEhEKCXRhcmdldF9pZBgGIAEoCRIQCghza2lsbF9pZBgHIAEo",
@@ -47,72 +47,80 @@ public static partial class CspbBattleStructReflection {
           "am9pbmVkX3VuaXQYGiABKAsyES5CYXR0bGVVbml0UmVzdWx0EhsKBWdyYW50",
           "GBsgASgLMgwuQmF0dGxlR3JhbnQSJwoMdXBkYXRlZF91bml0GBwgASgLMhEu",
           "QmF0dGxlVW5pdFJlc3VsdBInCg91cGRhdGVkX2NvbnRyb2wYHSABKAsyDi5C",
-          "YXR0bGVDb250cm9sIqcBChBCYXR0bGVVbml0UmVzdWx0EhMKC2luc3RhbmNl",
-          "X2lkGAEgASgJEhkKBHRlYW0YAiABKA4yCy5CYXR0bGVUZWFtEgoKAmhwGAMg",
-          "ASgDEg4KBm1heF9ocBgEIAEoAxINCgVhbGl2ZRgFIAEoCBIRCglvd25lcl91",
-          "aWQYBiABKAQSJQoPcmVjZWl2ZWRfZ3JhbnRzGAcgAygLMgwuQmF0dGxlR3Jh",
-          "bnQiegoLQmF0dGxlR3JhbnQSEAoIZ3JhbnRfaWQYASABKAkSGQoPZXF1aXBf",
-          "Y29uZmlnX2lkGAIgASgFSAASGAoOdGFsZW50X25vZGVfaWQYAyABKAVIABIa",
-          "ChBzdGF0dXNfY29uZmlnX2lkGAQgASgFSABCCAoGZWZmZWN0IlgKEUJhdHRs",
-          "ZUNhcnJpZWRJdGVtEhEKCWNvbmZpZ19pZBgBIAEoBRIMCgRuYW1lGAIgASgJ",
-          "EhAKCGljb25fa2V5GAMgASgJEhAKCHNraWxsX2lkGAQgASgJIqwDCg1CYXR0",
-          "bGVDb250cm9sEiYKEGF2YWlsYWJsZV9ncmFudHMYByADKAsyDC5CYXR0bGVH",
-          "cmFudBIOCgZhdHRhY2sYCCABKAMSDwoHZGVmZW5zZRgJIAEoAxINCgVzcGVl",
-          "ZBgKIAEoAxIaChJhY3Rpb25faW50ZXJ2YWxfbXMYCyABKAMSDwoHdW5pdF9p",
-          "ZBgBIAEoCRITCgtiYXNpY19za2lsbBgCIAEoCRIVCg1hY3RpdmVfc2tpbGxz",
-          "GAMgAygJEhsKE2xhc3RfaW5wdXRfc2VxdWVuY2UYBSABKAQSFQoNbmV4dF9y",
-          "ZWFkeV9tcxgGIAEoAxIpCg1jYXJyaWVkX2l0ZW1zGAwgAygLMhIuQmF0dGxl",
-          "Q2FycmllZEl0ZW0SQAoSc2tpbGxfd2FpdF9hY3Rpb25zGA0gAygLMiQuQmF0",
-          "dGxlQ29udHJvbC5Ta2lsbFdhaXRBY3Rpb25zRW50cnkaNwoVU2tpbGxXYWl0",
-          "QWN0aW9uc0VudHJ5EgsKA2tleRgBIAEoCRINCgV2YWx1ZRgCIAEoBToCOAFK",
-          "BAgEEAVSCnJlYWR5X3RpY2sqmAEKCkJhdHRsZVR5cGUSGwoXQkFUVExFX1RZ",
-          "UEVfVU5TUEVDSUZJRUQQABIVChFCQVRUTEVfVFlQRV9UT1dFUhABEhMKD0JB",
-          "VFRMRV9UWVBFX1BWUBACEhQKEEJBVFRMRV9UWVBFX0JPU1MQAxIVChFCQVRU",
-          "TEVfVFlQRV9TVE9SWRAEEhQKEEJBVFRMRV9UWVBFX1RFU1QQBSpdCgpCYXR0",
-          "bGVUZWFtEhsKF0JBVFRMRV9URUFNX1VOU1BFQ0lGSUVEEAASGAoUQkFUVExF",
-          "X1RFQU1fQVRUQUNLRVIQARIYChRCQVRUTEVfVEVBTV9ERUZFTkRFUhACKooB",
-          "Cg1CYXR0bGVPdXRjb21lEh4KGkJBVFRMRV9PVVRDT01FX1VOU1BFQ0lGSUVE",
-          "EAASHwobQkFUVExFX09VVENPTUVfQVRUQUNLRVJfV0lOEAESHwobQkFUVExF",
-          "X09VVENPTUVfREVGRU5ERVJfV0lOEAISFwoTQkFUVExFX09VVENPTUVfRFJB",
-          "VxADKpgBCgpUYXJnZXRSdWxlEhsKF1RBUkdFVF9SVUxFX1VOU1BFQ0lGSUVE",
-          "EAASHAoYVEFSR0VUX1JVTEVfRU5FTVlfU0lOR0xFEAESGQoVVEFSR0VUX1JV",
-          "TEVfRU5FTVlfQUxMEAISHgoaVEFSR0VUX1JVTEVfQUxMWV9MT1dFU1RfSFAQ",
-          "AxIUChBUQVJHRVRfUlVMRV9TRUxGEAQqqQEKCkVmZmVjdFR5cGUSGwoXRUZG",
-          "RUNUX1RZUEVfVU5TUEVDSUZJRUQQABIWChJFRkZFQ1RfVFlQRV9EQU1BR0UQ",
-          "ARIUChBFRkZFQ1RfVFlQRV9IRUFMEAISHAoYRUZGRUNUX1RZUEVfQVBQTFlf",
-          "U1RBVFVTEAMSGQoVRUZGRUNUX1RZUEVfSUNFX0JVUlNUEAQSFwoTRUZGRUNU",
-          "X1RZUEVfVEhVTkRFUhAFKqYBCgpTdGF0dXNUeXBlEhsKF1NUQVRVU19UWVBF",
-          "X1VOU1BFQ0lGSUVEEAASFAoQU1RBVFVTX1RZUEVfU1RVThABEhcKE1NUQVRV",
-          "U19UWVBFX1NJTEVOQ0UQAhITCg9TVEFUVVNfVFlQRV9ET1QQAxITCg9TVEFU",
-          "VVNfVFlQRV9IT1QQBBIiCh5TVEFUVVNfVFlQRV9BVFRSSUJVVEVfTU9ESUZJ",
-          "RVIQBSrgAwoPQmF0dGxlRXZlbnRUeXBlEiEKHUJBVFRMRV9FVkVOVF9UWVBF",
-          "X1VOU1BFQ0lGSUVEEAASJAogQkFUVExFX0VWRU5UX1RZUEVfQUNUSU9OX1NU",
-          "QVJURUQQARIgChxCQVRUTEVfRVZFTlRfVFlQRV9TS0lMTF9VU0VEEAISHAoY",
-          "QkFUVExFX0VWRU5UX1RZUEVfREFNQUdFEAMSGgoWQkFUVExFX0VWRU5UX1RZ",
-          "UEVfSEVBTBAEEiQKIEJBVFRMRV9FVkVOVF9UWVBFX1NUQVRVU19BUFBMSUVE",
-          "EAUSJAogQkFUVExFX0VWRU5UX1RZUEVfQUNUSU9OX1NLSVBQRUQQBhIiCh5C",
-          "QVRUTEVfRVZFTlRfVFlQRV9BQ1RJT05fRU5ERUQQBxIiCh5CQVRUTEVfRVZF",
-          "TlRfVFlQRV9CQVRUTEVfRU5ERUQQCBImCiJCQVRUTEVfRVZFTlRfVFlQRV9B",
-          "Q1RJT05fQ0FOQ0VMTEVEEAkSJAogQkFUVExFX0VWRU5UX1RZUEVfU1RBVFVT",
-          "X1JFTU9WRUQQChIhCh1CQVRUTEVfRVZFTlRfVFlQRV9VTklUX0pPSU5FRBAL",
-          "EiMKH0JBVFRMRV9FVkVOVF9UWVBFX0dSQU5UX0FQUExJRUQQDCrIAQoRQmF0",
-          "dGxlRXZlbnRSZWFzb24SIwofQkFUVExFX0VWRU5UX1JFQVNPTl9VTlNQRUNJ",
-          "RklFRBAAEiIKHkJBVFRMRV9FVkVOVF9SRUFTT05fQUNUT1JfREVBRBABEh8K",
-          "G0JBVFRMRV9FVkVOVF9SRUFTT05fU1RVTk5FRBACEiMKH0JBVFRMRV9FVkVO",
-          "VF9SRUFTT05fVEFSR0VUX0RFQUQQAxIkCiBCQVRUTEVfRVZFTlRfUkVBU09O",
-          "X0VGRkVDVF9FUlJPUhAEQipaKGdpdGh1Yi5jb20vZ29ndS14L2dvZ3MvcGIv",
-          "Y3NwYi9wYl9iYXR0bGViBnByb3RvMw=="));
+          "YXR0bGVDb250cm9sEg8KB2d1YXJkZWQYHiABKAgSDwoHY291bnRlchgfIAEo",
+          "CCJoCgxCYXR0bGVXaW5kdXASDgoGYWN0aW9uGAEgASgEEhEKCXRhcmdldF9p",
+          "ZBgCIAEoCRIQCghza2lsbF9pZBgDIAEoCRIQCghzdGFydF9tcxgEIAEoAxIR",
+          "CglpbXBhY3RfbXMYBSABKAMi9QEKEEJhdHRsZVVuaXRSZXN1bHQSEwoLaW5z",
+          "dGFuY2VfaWQYASABKAkSGQoEdGVhbRgCIAEoDjILLkJhdHRsZVRlYW0SCgoC",
+          "aHAYAyABKAMSDgoGbWF4X2hwGAQgASgDEg0KBWFsaXZlGAUgASgIEhEKCW93",
+          "bmVyX3VpZBgGIAEoBBIlCg9yZWNlaXZlZF9ncmFudHMYByADKAsyDC5CYXR0",
+          "bGVHcmFudBIdCgZ3aW5kdXAYCCABKAsyDS5CYXR0bGVXaW5kdXASFgoOZ3Vh",
+          "cmRfdW50aWxfbXMYCSABKAMSFQoNY291bnRlcl9yZWFkeRgKIAEoCCJ6CgtC",
+          "YXR0bGVHcmFudBIQCghncmFudF9pZBgBIAEoCRIZCg9lcXVpcF9jb25maWdf",
+          "aWQYAiABKAVIABIYCg50YWxlbnRfbm9kZV9pZBgDIAEoBUgAEhoKEHN0YXR1",
+          "c19jb25maWdfaWQYBCABKAVIAEIICgZlZmZlY3QiWAoRQmF0dGxlQ2Fycmll",
+          "ZEl0ZW0SEQoJY29uZmlnX2lkGAEgASgFEgwKBG5hbWUYAiABKAkSEAoIaWNv",
+          "bl9rZXkYAyABKAkSEAoIc2tpbGxfaWQYBCABKAki1wMKDUJhdHRsZUNvbnRy",
+          "b2wSJgoQYXZhaWxhYmxlX2dyYW50cxgHIAMoCzIMLkJhdHRsZUdyYW50Eg4K",
+          "BmF0dGFjaxgIIAEoAxIPCgdkZWZlbnNlGAkgASgDEg0KBXNwZWVkGAogASgD",
+          "EhoKEmFjdGlvbl9pbnRlcnZhbF9tcxgLIAEoAxIWCg5ndWFyZF9yZWFkeV9t",
+          "cxgMIAEoAxIRCgljYW5fZ3VhcmQYDSABKAgSDwoHdW5pdF9pZBgBIAEoCRIT",
+          "CgtiYXNpY19za2lsbBgCIAEoCRIVCg1hY3RpdmVfc2tpbGxzGAMgAygJEhsK",
+          "E2xhc3RfaW5wdXRfc2VxdWVuY2UYBSABKAQSFQoNbmV4dF9yZWFkeV9tcxgG",
+          "IAEoAxIpCg1jYXJyaWVkX2l0ZW1zGA4gAygLMhIuQmF0dGxlQ2FycmllZEl0",
+          "ZW0SQAoSc2tpbGxfd2FpdF9hY3Rpb25zGA8gAygLMiQuQmF0dGxlQ29udHJv",
+          "bC5Ta2lsbFdhaXRBY3Rpb25zRW50cnkaNwoVU2tpbGxXYWl0QWN0aW9uc0Vu",
+          "dHJ5EgsKA2tleRgBIAEoCRINCgV2YWx1ZRgCIAEoBToCOAFKBAgEEAVSCnJl",
+          "YWR5X3RpY2sqmAEKCkJhdHRsZVR5cGUSGwoXQkFUVExFX1RZUEVfVU5TUEVD",
+          "SUZJRUQQABIVChFCQVRUTEVfVFlQRV9UT1dFUhABEhMKD0JBVFRMRV9UWVBF",
+          "X1BWUBACEhQKEEJBVFRMRV9UWVBFX0JPU1MQAxIVChFCQVRUTEVfVFlQRV9T",
+          "VE9SWRAEEhQKEEJBVFRMRV9UWVBFX1RFU1QQBSpdCgpCYXR0bGVUZWFtEhsK",
+          "F0JBVFRMRV9URUFNX1VOU1BFQ0lGSUVEEAASGAoUQkFUVExFX1RFQU1fQVRU",
+          "QUNLRVIQARIYChRCQVRUTEVfVEVBTV9ERUZFTkRFUhACKooBCg1CYXR0bGVP",
+          "dXRjb21lEh4KGkJBVFRMRV9PVVRDT01FX1VOU1BFQ0lGSUVEEAASHwobQkFU",
+          "VExFX09VVENPTUVfQVRUQUNLRVJfV0lOEAESHwobQkFUVExFX09VVENPTUVf",
+          "REVGRU5ERVJfV0lOEAISFwoTQkFUVExFX09VVENPTUVfRFJBVxADKpgBCgpU",
+          "YXJnZXRSdWxlEhsKF1RBUkdFVF9SVUxFX1VOU1BFQ0lGSUVEEAASHAoYVEFS",
+          "R0VUX1JVTEVfRU5FTVlfU0lOR0xFEAESGQoVVEFSR0VUX1JVTEVfRU5FTVlf",
+          "QUxMEAISHgoaVEFSR0VUX1JVTEVfQUxMWV9MT1dFU1RfSFAQAxIUChBUQVJH",
+          "RVRfUlVMRV9TRUxGEAQqqQEKCkVmZmVjdFR5cGUSGwoXRUZGRUNUX1RZUEVf",
+          "VU5TUEVDSUZJRUQQABIWChJFRkZFQ1RfVFlQRV9EQU1BR0UQARIUChBFRkZF",
+          "Q1RfVFlQRV9IRUFMEAISHAoYRUZGRUNUX1RZUEVfQVBQTFlfU1RBVFVTEAMS",
+          "GQoVRUZGRUNUX1RZUEVfSUNFX0JVUlNUEAQSFwoTRUZGRUNUX1RZUEVfVEhV",
+          "TkRFUhAFKqYBCgpTdGF0dXNUeXBlEhsKF1NUQVRVU19UWVBFX1VOU1BFQ0lG",
+          "SUVEEAASFAoQU1RBVFVTX1RZUEVfU1RVThABEhcKE1NUQVRVU19UWVBFX1NJ",
+          "TEVOQ0UQAhITCg9TVEFUVVNfVFlQRV9ET1QQAxITCg9TVEFUVVNfVFlQRV9I",
+          "T1QQBBIiCh5TVEFUVVNfVFlQRV9BVFRSSUJVVEVfTU9ESUZJRVIQBSqFBAoP",
+          "QmF0dGxlRXZlbnRUeXBlEiEKHUJBVFRMRV9FVkVOVF9UWVBFX1VOU1BFQ0lG",
+          "SUVEEAASJAogQkFUVExFX0VWRU5UX1RZUEVfQUNUSU9OX1NUQVJURUQQARIg",
+          "ChxCQVRUTEVfRVZFTlRfVFlQRV9TS0lMTF9VU0VEEAISHAoYQkFUVExFX0VW",
+          "RU5UX1RZUEVfREFNQUdFEAMSGgoWQkFUVExFX0VWRU5UX1RZUEVfSEVBTBAE",
+          "EiQKIEJBVFRMRV9FVkVOVF9UWVBFX1NUQVRVU19BUFBMSUVEEAUSJAogQkFU",
+          "VExFX0VWRU5UX1RZUEVfQUNUSU9OX1NLSVBQRUQQBhIiCh5CQVRUTEVfRVZF",
+          "TlRfVFlQRV9BQ1RJT05fRU5ERUQQBxIiCh5CQVRUTEVfRVZFTlRfVFlQRV9C",
+          "QVRUTEVfRU5ERUQQCBImCiJCQVRUTEVfRVZFTlRfVFlQRV9BQ1RJT05fQ0FO",
+          "Q0VMTEVEEAkSJAogQkFUVExFX0VWRU5UX1RZUEVfU1RBVFVTX1JFTU9WRUQQ",
+          "ChIhCh1CQVRUTEVfRVZFTlRfVFlQRV9VTklUX0pPSU5FRBALEiMKH0JBVFRM",
+          "RV9FVkVOVF9UWVBFX0dSQU5UX0FQUExJRUQQDBIjCh9CQVRUTEVfRVZFTlRf",
+          "VFlQRV9HVUFSRF9TVEFSVEVEEA0qyAEKEUJhdHRsZUV2ZW50UmVhc29uEiMK",
+          "H0JBVFRMRV9FVkVOVF9SRUFTT05fVU5TUEVDSUZJRUQQABIiCh5CQVRUTEVf",
+          "RVZFTlRfUkVBU09OX0FDVE9SX0RFQUQQARIfChtCQVRUTEVfRVZFTlRfUkVB",
+          "U09OX1NUVU5ORUQQAhIjCh9CQVRUTEVfRVZFTlRfUkVBU09OX1RBUkdFVF9E",
+          "RUFEEAMSJAogQkFUVExFX0VWRU5UX1JFQVNPTl9FRkZFQ1RfRVJST1IQBEIq",
+          "WihnaXRodWIuY29tL2dvZ3UteC9nb2dzL3BiL2NzcGIvcGJfYmF0dGxlYgZw",
+          "cm90bzM="));
     descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
         new pbr::FileDescriptor[] { global::CspbCommonGrowthReflection.Descriptor, },
         new pbr::GeneratedClrTypeInfo(new[] {typeof(global::BattleType), typeof(global::BattleTeam), typeof(global::BattleOutcome), typeof(global::TargetRule), typeof(global::EffectType), typeof(global::StatusType), typeof(global::BattleEventType), typeof(global::BattleEventReason), }, null, new pbr::GeneratedClrTypeInfo[] {
           new pbr::GeneratedClrTypeInfo(typeof(global::RoleSkill), global::RoleSkill.Parser, new[]{ "SkillConfigId", "Level" }, null, null, null, null),
           new pbr::GeneratedClrTypeInfo(typeof(global::RoleEquip), global::RoleEquip.Parser, new[]{ "EquipId", "EquipConfigId", "Level", "RefineLevel" }, null, null, null, null),
           new pbr::GeneratedClrTypeInfo(typeof(global::Role), global::Role.Parser, new[]{ "RoleId", "RoleConfigId", "Level", "Star", "Breakthrough", "Skills", "Equips", "SoulJadeEffectAffixIds", "GrowthBonus" }, null, null, null, null),
-          new pbr::GeneratedClrTypeInfo(typeof(global::BattleEvent), global::BattleEvent.Parser, new[]{ "Sequence", "Action", "ElapsedMs", "Type", "ActorId", "TargetId", "SkillId", "StatusId", "Amount", "HpBefore", "HpAfter", "TargetIds", "StartMs", "ImpactMs", "EndMs", "EffectType", "StatusType", "Critical", "BasicAttack", "Reason", "Outcome", "StatusInstanceId", "StatusExpireMs", "StatusVersion", "JoinedUnit", "Grant", "UpdatedUnit", "UpdatedControl" }, null, null, null, null),
-          new pbr::GeneratedClrTypeInfo(typeof(global::BattleUnitResult), global::BattleUnitResult.Parser, new[]{ "InstanceId", "Team", "Hp", "MaxHp", "Alive", "OwnerUid", "ReceivedGrants" }, null, null, null, null),
+          new pbr::GeneratedClrTypeInfo(typeof(global::BattleEvent), global::BattleEvent.Parser, new[]{ "Sequence", "Action", "ElapsedMs", "Type", "ActorId", "TargetId", "SkillId", "StatusId", "Amount", "HpBefore", "HpAfter", "TargetIds", "StartMs", "ImpactMs", "EndMs", "EffectType", "StatusType", "Critical", "BasicAttack", "Reason", "Outcome", "StatusInstanceId", "StatusExpireMs", "StatusVersion", "JoinedUnit", "Grant", "UpdatedUnit", "UpdatedControl", "Guarded", "Counter" }, null, null, null, null),
+          new pbr::GeneratedClrTypeInfo(typeof(global::BattleWindup), global::BattleWindup.Parser, new[]{ "Action", "TargetId", "SkillId", "StartMs", "ImpactMs" }, null, null, null, null),
+          new pbr::GeneratedClrTypeInfo(typeof(global::BattleUnitResult), global::BattleUnitResult.Parser, new[]{ "InstanceId", "Team", "Hp", "MaxHp", "Alive", "OwnerUid", "ReceivedGrants", "Windup", "GuardUntilMs", "CounterReady" }, null, null, null, null),
           new pbr::GeneratedClrTypeInfo(typeof(global::BattleGrant), global::BattleGrant.Parser, new[]{ "GrantId", "EquipConfigId", "TalentNodeId", "StatusConfigId" }, new[]{ "Effect" }, null, null, null),
           new pbr::GeneratedClrTypeInfo(typeof(global::BattleCarriedItem), global::BattleCarriedItem.Parser, new[]{ "ConfigId", "Name", "IconKey", "SkillId" }, null, null, null, null),
-          new pbr::GeneratedClrTypeInfo(typeof(global::BattleControl), global::BattleControl.Parser, new[]{ "AvailableGrants", "Attack", "Defense", "Speed", "ActionIntervalMs", "UnitId", "BasicSkill", "ActiveSkills", "LastInputSequence", "NextReadyMs", "CarriedItems", "SkillWaitActions" }, null, null, null, new pbr::GeneratedClrTypeInfo[] { null, })
+          new pbr::GeneratedClrTypeInfo(typeof(global::BattleControl), global::BattleControl.Parser, new[]{ "AvailableGrants", "Attack", "Defense", "Speed", "ActionIntervalMs", "GuardReadyMs", "CanGuard", "UnitId", "BasicSkill", "ActiveSkills", "LastInputSequence", "NextReadyMs", "CarriedItems", "SkillWaitActions" }, null, null, null, new pbr::GeneratedClrTypeInfo[] { null, })
         }));
   }
   #endregion
@@ -331,6 +339,10 @@ public enum BattleEventType {
   /// 战中增益已入账，携带最新单位与控制信息。
   /// </summary>
   [pbr::OriginalName("BATTLE_EVENT_TYPE_GRANT_APPLIED")] GrantApplied = 12,
+  /// <summary>
+  /// 架势已生效，附带站姿与行动间隔更新后的快照。
+  /// </summary>
+  [pbr::OriginalName("BATTLE_EVENT_TYPE_GUARD_STARTED")] GuardStarted = 13,
 }
 
 /// <summary>
@@ -1498,6 +1510,8 @@ public sealed partial class BattleEvent : pb::IMessage<BattleEvent>
     grant_ = other.grant_ != null ? other.grant_.Clone() : null;
     updatedUnit_ = other.updatedUnit_ != null ? other.updatedUnit_.Clone() : null;
     updatedControl_ = other.updatedControl_ != null ? other.updatedControl_.Clone() : null;
+    guarded_ = other.guarded_;
+    counter_ = other.counter_;
     _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
   }
 
@@ -1919,6 +1933,36 @@ public sealed partial class BattleEvent : pb::IMessage<BattleEvent>
     }
   }
 
+  /// <summary>Field number for the "guarded" field.</summary>
+  public const int GuardedFieldNumber = 30;
+  private bool guarded_;
+  /// <summary>
+  /// 伤害经过目标的架势减免，目标获得一次反击。
+  /// </summary>
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public bool Guarded {
+    get { return guarded_; }
+    set {
+      guarded_ = value;
+    }
+  }
+
+  /// <summary>Field number for the "counter" field.</summary>
+  public const int CounterFieldNumber = 31;
+  private bool counter_;
+  /// <summary>
+  /// 本次普攻伤害已消耗攻击者的反击机会。
+  /// </summary>
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public bool Counter {
+    get { return counter_; }
+    set {
+      counter_ = value;
+    }
+  }
+
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
   public override bool Equals(object other) {
@@ -1962,6 +2006,8 @@ public sealed partial class BattleEvent : pb::IMessage<BattleEvent>
     if (!object.Equals(Grant, other.Grant)) return false;
     if (!object.Equals(UpdatedUnit, other.UpdatedUnit)) return false;
     if (!object.Equals(UpdatedControl, other.UpdatedControl)) return false;
+    if (Guarded != other.Guarded) return false;
+    if (Counter != other.Counter) return false;
     return Equals(_unknownFields, other._unknownFields);
   }
 
@@ -1997,6 +2043,8 @@ public sealed partial class BattleEvent : pb::IMessage<BattleEvent>
     if (grant_ != null) hash ^= Grant.GetHashCode();
     if (updatedUnit_ != null) hash ^= UpdatedUnit.GetHashCode();
     if (updatedControl_ != null) hash ^= UpdatedControl.GetHashCode();
+    if (Guarded != false) hash ^= Guarded.GetHashCode();
+    if (Counter != false) hash ^= Counter.GetHashCode();
     if (_unknownFields != null) {
       hash ^= _unknownFields.GetHashCode();
     }
@@ -2124,6 +2172,14 @@ public sealed partial class BattleEvent : pb::IMessage<BattleEvent>
       output.WriteRawTag(234, 1);
       output.WriteMessage(UpdatedControl);
     }
+    if (Guarded != false) {
+      output.WriteRawTag(240, 1);
+      output.WriteBool(Guarded);
+    }
+    if (Counter != false) {
+      output.WriteRawTag(248, 1);
+      output.WriteBool(Counter);
+    }
     if (_unknownFields != null) {
       _unknownFields.WriteTo(output);
     }
@@ -2243,6 +2299,14 @@ public sealed partial class BattleEvent : pb::IMessage<BattleEvent>
       output.WriteRawTag(234, 1);
       output.WriteMessage(UpdatedControl);
     }
+    if (Guarded != false) {
+      output.WriteRawTag(240, 1);
+      output.WriteBool(Guarded);
+    }
+    if (Counter != false) {
+      output.WriteRawTag(248, 1);
+      output.WriteBool(Counter);
+    }
     if (_unknownFields != null) {
       _unknownFields.WriteTo(ref output);
     }
@@ -2334,6 +2398,12 @@ public sealed partial class BattleEvent : pb::IMessage<BattleEvent>
     }
     if (updatedControl_ != null) {
       size += 2 + pb::CodedOutputStream.ComputeMessageSize(UpdatedControl);
+    }
+    if (Guarded != false) {
+      size += 2 + 1;
+    }
+    if (Counter != false) {
+      size += 2 + 1;
     }
     if (_unknownFields != null) {
       size += _unknownFields.CalculateSize();
@@ -2440,6 +2510,12 @@ public sealed partial class BattleEvent : pb::IMessage<BattleEvent>
         UpdatedControl = new global::BattleControl();
       }
       UpdatedControl.MergeFrom(other.UpdatedControl);
+    }
+    if (other.Guarded != false) {
+      Guarded = other.Guarded;
+    }
+    if (other.Counter != false) {
+      Counter = other.Counter;
     }
     _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
   }
@@ -2582,6 +2658,14 @@ public sealed partial class BattleEvent : pb::IMessage<BattleEvent>
             UpdatedControl = new global::BattleControl();
           }
           input.ReadMessage(UpdatedControl);
+          break;
+        }
+        case 240: {
+          Guarded = input.ReadBool();
+          break;
+        }
+        case 248: {
+          Counter = input.ReadBool();
           break;
         }
       }
@@ -2727,6 +2811,378 @@ public sealed partial class BattleEvent : pb::IMessage<BattleEvent>
           input.ReadMessage(UpdatedControl);
           break;
         }
+        case 240: {
+          Guarded = input.ReadBool();
+          break;
+        }
+        case 248: {
+          Counter = input.ReadBool();
+          break;
+        }
+      }
+    }
+  }
+  #endif
+
+}
+
+/// <summary>
+/// 已经举刀、尚未命中的单体重击，以战斗经过毫秒计时。
+/// </summary>
+[global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
+public sealed partial class BattleWindup : pb::IMessage<BattleWindup>
+#if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+    , pb::IBufferMessage
+#endif
+{
+  private static readonly pb::MessageParser<BattleWindup> _parser = new pb::MessageParser<BattleWindup>(() => new BattleWindup());
+  private pb::UnknownFieldSet _unknownFields;
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public static pb::MessageParser<BattleWindup> Parser { get { return _parser; } }
+
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public static pbr::MessageDescriptor Descriptor {
+    get { return global::CspbBattleStructReflection.Descriptor.MessageTypes[4]; }
+  }
+
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  pbr::MessageDescriptor pb::IMessage.Descriptor {
+    get { return Descriptor; }
+  }
+
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public BattleWindup() {
+    OnConstruction();
+  }
+
+  partial void OnConstruction();
+
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public BattleWindup(BattleWindup other) : this() {
+    action_ = other.action_;
+    targetId_ = other.targetId_;
+    skillId_ = other.skillId_;
+    startMs_ = other.startMs_;
+    impactMs_ = other.impactMs_;
+    _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
+  }
+
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public BattleWindup Clone() {
+    return new BattleWindup(this);
+  }
+
+  /// <summary>Field number for the "action" field.</summary>
+  public const int ActionFieldNumber = 1;
+  private ulong action_;
+  /// <summary>
+  /// 与技能使用、行动结束或取消事件共用的行动序号。
+  /// </summary>
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public ulong Action {
+    get { return action_; }
+    set {
+      action_ = value;
+    }
+  }
+
+  /// <summary>Field number for the "target_id" field.</summary>
+  public const int TargetIdFieldNumber = 2;
+  private string targetId_ = "";
+  /// <summary>
+  /// 举刀时锁定的目标单位。
+  /// </summary>
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public string TargetId {
+    get { return targetId_; }
+    set {
+      targetId_ = pb::ProtoPreconditions.CheckNotNull(value, "value");
+    }
+  }
+
+  /// <summary>Field number for the "skill_id" field.</summary>
+  public const int SkillIdFieldNumber = 3;
+  private string skillId_ = "";
+  /// <summary>
+  /// 重击技能编号。
+  /// </summary>
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public string SkillId {
+    get { return skillId_; }
+    set {
+      skillId_ = pb::ProtoPreconditions.CheckNotNull(value, "value");
+    }
+  }
+
+  /// <summary>Field number for the "start_ms" field.</summary>
+  public const int StartMsFieldNumber = 4;
+  private long startMs_;
+  /// <summary>
+  /// 举刀时刻。
+  /// </summary>
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public long StartMs {
+    get { return startMs_; }
+    set {
+      startMs_ = value;
+    }
+  }
+
+  /// <summary>Field number for the "impact_ms" field.</summary>
+  public const int ImpactMsFieldNumber = 5;
+  private long impactMs_;
+  /// <summary>
+  /// 预定命中时刻。
+  /// </summary>
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public long ImpactMs {
+    get { return impactMs_; }
+    set {
+      impactMs_ = value;
+    }
+  }
+
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public override bool Equals(object other) {
+    return Equals(other as BattleWindup);
+  }
+
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public bool Equals(BattleWindup other) {
+    if (ReferenceEquals(other, null)) {
+      return false;
+    }
+    if (ReferenceEquals(other, this)) {
+      return true;
+    }
+    if (Action != other.Action) return false;
+    if (TargetId != other.TargetId) return false;
+    if (SkillId != other.SkillId) return false;
+    if (StartMs != other.StartMs) return false;
+    if (ImpactMs != other.ImpactMs) return false;
+    return Equals(_unknownFields, other._unknownFields);
+  }
+
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public override int GetHashCode() {
+    int hash = 1;
+    if (Action != 0UL) hash ^= Action.GetHashCode();
+    if (TargetId.Length != 0) hash ^= TargetId.GetHashCode();
+    if (SkillId.Length != 0) hash ^= SkillId.GetHashCode();
+    if (StartMs != 0L) hash ^= StartMs.GetHashCode();
+    if (ImpactMs != 0L) hash ^= ImpactMs.GetHashCode();
+    if (_unknownFields != null) {
+      hash ^= _unknownFields.GetHashCode();
+    }
+    return hash;
+  }
+
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public override string ToString() {
+    return pb::JsonFormatter.ToDiagnosticString(this);
+  }
+
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public void WriteTo(pb::CodedOutputStream output) {
+  #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+    output.WriteRawMessage(this);
+  #else
+    if (Action != 0UL) {
+      output.WriteRawTag(8);
+      output.WriteUInt64(Action);
+    }
+    if (TargetId.Length != 0) {
+      output.WriteRawTag(18);
+      output.WriteString(TargetId);
+    }
+    if (SkillId.Length != 0) {
+      output.WriteRawTag(26);
+      output.WriteString(SkillId);
+    }
+    if (StartMs != 0L) {
+      output.WriteRawTag(32);
+      output.WriteInt64(StartMs);
+    }
+    if (ImpactMs != 0L) {
+      output.WriteRawTag(40);
+      output.WriteInt64(ImpactMs);
+    }
+    if (_unknownFields != null) {
+      _unknownFields.WriteTo(output);
+    }
+  #endif
+  }
+
+  #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  void pb::IBufferMessage.InternalWriteTo(ref pb::WriteContext output) {
+    if (Action != 0UL) {
+      output.WriteRawTag(8);
+      output.WriteUInt64(Action);
+    }
+    if (TargetId.Length != 0) {
+      output.WriteRawTag(18);
+      output.WriteString(TargetId);
+    }
+    if (SkillId.Length != 0) {
+      output.WriteRawTag(26);
+      output.WriteString(SkillId);
+    }
+    if (StartMs != 0L) {
+      output.WriteRawTag(32);
+      output.WriteInt64(StartMs);
+    }
+    if (ImpactMs != 0L) {
+      output.WriteRawTag(40);
+      output.WriteInt64(ImpactMs);
+    }
+    if (_unknownFields != null) {
+      _unknownFields.WriteTo(ref output);
+    }
+  }
+  #endif
+
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public int CalculateSize() {
+    int size = 0;
+    if (Action != 0UL) {
+      size += 1 + pb::CodedOutputStream.ComputeUInt64Size(Action);
+    }
+    if (TargetId.Length != 0) {
+      size += 1 + pb::CodedOutputStream.ComputeStringSize(TargetId);
+    }
+    if (SkillId.Length != 0) {
+      size += 1 + pb::CodedOutputStream.ComputeStringSize(SkillId);
+    }
+    if (StartMs != 0L) {
+      size += 1 + pb::CodedOutputStream.ComputeInt64Size(StartMs);
+    }
+    if (ImpactMs != 0L) {
+      size += 1 + pb::CodedOutputStream.ComputeInt64Size(ImpactMs);
+    }
+    if (_unknownFields != null) {
+      size += _unknownFields.CalculateSize();
+    }
+    return size;
+  }
+
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public void MergeFrom(BattleWindup other) {
+    if (other == null) {
+      return;
+    }
+    if (other.Action != 0UL) {
+      Action = other.Action;
+    }
+    if (other.TargetId.Length != 0) {
+      TargetId = other.TargetId;
+    }
+    if (other.SkillId.Length != 0) {
+      SkillId = other.SkillId;
+    }
+    if (other.StartMs != 0L) {
+      StartMs = other.StartMs;
+    }
+    if (other.ImpactMs != 0L) {
+      ImpactMs = other.ImpactMs;
+    }
+    _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
+  }
+
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public void MergeFrom(pb::CodedInputStream input) {
+  #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+    input.ReadRawMessage(this);
+  #else
+    uint tag;
+    while ((tag = input.ReadTag()) != 0) {
+    if ((tag & 7) == 4) {
+      // Abort on any end group tag.
+      return;
+    }
+    switch(tag) {
+        default:
+          _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, input);
+          break;
+        case 8: {
+          Action = input.ReadUInt64();
+          break;
+        }
+        case 18: {
+          TargetId = input.ReadString();
+          break;
+        }
+        case 26: {
+          SkillId = input.ReadString();
+          break;
+        }
+        case 32: {
+          StartMs = input.ReadInt64();
+          break;
+        }
+        case 40: {
+          ImpactMs = input.ReadInt64();
+          break;
+        }
+      }
+    }
+  #endif
+  }
+
+  #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  void pb::IBufferMessage.InternalMergeFrom(ref pb::ParseContext input) {
+    uint tag;
+    while ((tag = input.ReadTag()) != 0) {
+    if ((tag & 7) == 4) {
+      // Abort on any end group tag.
+      return;
+    }
+    switch(tag) {
+        default:
+          _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, ref input);
+          break;
+        case 8: {
+          Action = input.ReadUInt64();
+          break;
+        }
+        case 18: {
+          TargetId = input.ReadString();
+          break;
+        }
+        case 26: {
+          SkillId = input.ReadString();
+          break;
+        }
+        case 32: {
+          StartMs = input.ReadInt64();
+          break;
+        }
+        case 40: {
+          ImpactMs = input.ReadInt64();
+          break;
+        }
       }
     }
   }
@@ -2752,7 +3208,7 @@ public sealed partial class BattleUnitResult : pb::IMessage<BattleUnitResult>
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
   public static pbr::MessageDescriptor Descriptor {
-    get { return global::CspbBattleStructReflection.Descriptor.MessageTypes[4]; }
+    get { return global::CspbBattleStructReflection.Descriptor.MessageTypes[5]; }
   }
 
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
@@ -2779,6 +3235,9 @@ public sealed partial class BattleUnitResult : pb::IMessage<BattleUnitResult>
     alive_ = other.alive_;
     ownerUid_ = other.ownerUid_;
     receivedGrants_ = other.receivedGrants_.Clone();
+    windup_ = other.windup_ != null ? other.windup_.Clone() : null;
+    guardUntilMs_ = other.guardUntilMs_;
+    counterReady_ = other.counterReady_;
     _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
   }
 
@@ -2892,6 +3351,51 @@ public sealed partial class BattleUnitResult : pb::IMessage<BattleUnitResult>
     get { return receivedGrants_; }
   }
 
+  /// <summary>Field number for the "windup" field.</summary>
+  public const int WindupFieldNumber = 8;
+  private global::BattleWindup windup_;
+  /// <summary>
+  /// 此单位尚在准备的重击。
+  /// </summary>
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public global::BattleWindup Windup {
+    get { return windup_; }
+    set {
+      windup_ = value;
+    }
+  }
+
+  /// <summary>Field number for the "guard_until_ms" field.</summary>
+  public const int GuardUntilMsFieldNumber = 9;
+  private long guardUntilMs_;
+  /// <summary>
+  /// 架势截止时刻，以战斗经过毫秒计。
+  /// </summary>
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public long GuardUntilMs {
+    get { return guardUntilMs_; }
+    set {
+      guardUntilMs_ = value;
+    }
+  }
+
+  /// <summary>Field number for the "counter_ready" field.</summary>
+  public const int CounterReadyFieldNumber = 10;
+  private bool counterReady_;
+  /// <summary>
+  /// 下次有效普攻可以触发反击。
+  /// </summary>
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public bool CounterReady {
+    get { return counterReady_; }
+    set {
+      counterReady_ = value;
+    }
+  }
+
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
   public override bool Equals(object other) {
@@ -2914,6 +3418,9 @@ public sealed partial class BattleUnitResult : pb::IMessage<BattleUnitResult>
     if (Alive != other.Alive) return false;
     if (OwnerUid != other.OwnerUid) return false;
     if(!receivedGrants_.Equals(other.receivedGrants_)) return false;
+    if (!object.Equals(Windup, other.Windup)) return false;
+    if (GuardUntilMs != other.GuardUntilMs) return false;
+    if (CounterReady != other.CounterReady) return false;
     return Equals(_unknownFields, other._unknownFields);
   }
 
@@ -2928,6 +3435,9 @@ public sealed partial class BattleUnitResult : pb::IMessage<BattleUnitResult>
     if (Alive != false) hash ^= Alive.GetHashCode();
     if (OwnerUid != 0UL) hash ^= OwnerUid.GetHashCode();
     hash ^= receivedGrants_.GetHashCode();
+    if (windup_ != null) hash ^= Windup.GetHashCode();
+    if (GuardUntilMs != 0L) hash ^= GuardUntilMs.GetHashCode();
+    if (CounterReady != false) hash ^= CounterReady.GetHashCode();
     if (_unknownFields != null) {
       hash ^= _unknownFields.GetHashCode();
     }
@@ -2971,6 +3481,18 @@ public sealed partial class BattleUnitResult : pb::IMessage<BattleUnitResult>
       output.WriteUInt64(OwnerUid);
     }
     receivedGrants_.WriteTo(output, _repeated_receivedGrants_codec);
+    if (windup_ != null) {
+      output.WriteRawTag(66);
+      output.WriteMessage(Windup);
+    }
+    if (GuardUntilMs != 0L) {
+      output.WriteRawTag(72);
+      output.WriteInt64(GuardUntilMs);
+    }
+    if (CounterReady != false) {
+      output.WriteRawTag(80);
+      output.WriteBool(CounterReady);
+    }
     if (_unknownFields != null) {
       _unknownFields.WriteTo(output);
     }
@@ -3006,6 +3528,18 @@ public sealed partial class BattleUnitResult : pb::IMessage<BattleUnitResult>
       output.WriteUInt64(OwnerUid);
     }
     receivedGrants_.WriteTo(ref output, _repeated_receivedGrants_codec);
+    if (windup_ != null) {
+      output.WriteRawTag(66);
+      output.WriteMessage(Windup);
+    }
+    if (GuardUntilMs != 0L) {
+      output.WriteRawTag(72);
+      output.WriteInt64(GuardUntilMs);
+    }
+    if (CounterReady != false) {
+      output.WriteRawTag(80);
+      output.WriteBool(CounterReady);
+    }
     if (_unknownFields != null) {
       _unknownFields.WriteTo(ref output);
     }
@@ -3035,6 +3569,15 @@ public sealed partial class BattleUnitResult : pb::IMessage<BattleUnitResult>
       size += 1 + pb::CodedOutputStream.ComputeUInt64Size(OwnerUid);
     }
     size += receivedGrants_.CalculateSize(_repeated_receivedGrants_codec);
+    if (windup_ != null) {
+      size += 1 + pb::CodedOutputStream.ComputeMessageSize(Windup);
+    }
+    if (GuardUntilMs != 0L) {
+      size += 1 + pb::CodedOutputStream.ComputeInt64Size(GuardUntilMs);
+    }
+    if (CounterReady != false) {
+      size += 1 + 1;
+    }
     if (_unknownFields != null) {
       size += _unknownFields.CalculateSize();
     }
@@ -3066,6 +3609,18 @@ public sealed partial class BattleUnitResult : pb::IMessage<BattleUnitResult>
       OwnerUid = other.OwnerUid;
     }
     receivedGrants_.Add(other.receivedGrants_);
+    if (other.windup_ != null) {
+      if (windup_ == null) {
+        Windup = new global::BattleWindup();
+      }
+      Windup.MergeFrom(other.Windup);
+    }
+    if (other.GuardUntilMs != 0L) {
+      GuardUntilMs = other.GuardUntilMs;
+    }
+    if (other.CounterReady != false) {
+      CounterReady = other.CounterReady;
+    }
     _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
   }
 
@@ -3111,6 +3666,21 @@ public sealed partial class BattleUnitResult : pb::IMessage<BattleUnitResult>
         }
         case 58: {
           receivedGrants_.AddEntriesFrom(input, _repeated_receivedGrants_codec);
+          break;
+        }
+        case 66: {
+          if (windup_ == null) {
+            Windup = new global::BattleWindup();
+          }
+          input.ReadMessage(Windup);
+          break;
+        }
+        case 72: {
+          GuardUntilMs = input.ReadInt64();
+          break;
+        }
+        case 80: {
+          CounterReady = input.ReadBool();
           break;
         }
       }
@@ -3160,6 +3730,21 @@ public sealed partial class BattleUnitResult : pb::IMessage<BattleUnitResult>
           receivedGrants_.AddEntriesFrom(ref input, _repeated_receivedGrants_codec);
           break;
         }
+        case 66: {
+          if (windup_ == null) {
+            Windup = new global::BattleWindup();
+          }
+          input.ReadMessage(Windup);
+          break;
+        }
+        case 72: {
+          GuardUntilMs = input.ReadInt64();
+          break;
+        }
+        case 80: {
+          CounterReady = input.ReadBool();
+          break;
+        }
       }
     }
   }
@@ -3185,7 +3770,7 @@ public sealed partial class BattleGrant : pb::IMessage<BattleGrant>
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
   public static pbr::MessageDescriptor Descriptor {
-    get { return global::CspbBattleStructReflection.Descriptor.MessageTypes[5]; }
+    get { return global::CspbBattleStructReflection.Descriptor.MessageTypes[6]; }
   }
 
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
@@ -3575,7 +4160,7 @@ public sealed partial class BattleCarriedItem : pb::IMessage<BattleCarriedItem>
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
   public static pbr::MessageDescriptor Descriptor {
-    get { return global::CspbBattleStructReflection.Descriptor.MessageTypes[6]; }
+    get { return global::CspbBattleStructReflection.Descriptor.MessageTypes[7]; }
   }
 
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
@@ -3887,7 +4472,7 @@ public sealed partial class BattleControl : pb::IMessage<BattleControl>
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
   public static pbr::MessageDescriptor Descriptor {
-    get { return global::CspbBattleStructReflection.Descriptor.MessageTypes[7]; }
+    get { return global::CspbBattleStructReflection.Descriptor.MessageTypes[8]; }
   }
 
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
@@ -3912,6 +4497,8 @@ public sealed partial class BattleControl : pb::IMessage<BattleControl>
     defense_ = other.defense_;
     speed_ = other.speed_;
     actionIntervalMs_ = other.actionIntervalMs_;
+    guardReadyMs_ = other.guardReadyMs_;
+    canGuard_ = other.canGuard_;
     unitId_ = other.unitId_;
     basicSkill_ = other.basicSkill_;
     activeSkills_ = other.activeSkills_.Clone();
@@ -3993,6 +4580,36 @@ public sealed partial class BattleControl : pb::IMessage<BattleControl>
     }
   }
 
+  /// <summary>Field number for the "guard_ready_ms" field.</summary>
+  public const int GuardReadyMsFieldNumber = 12;
+  private long guardReadyMs_;
+  /// <summary>
+  /// 再次可以使用架势的战斗经过毫秒。
+  /// </summary>
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public long GuardReadyMs {
+    get { return guardReadyMs_; }
+    set {
+      guardReadyMs_ = value;
+    }
+  }
+
+  /// <summary>Field number for the "can_guard" field.</summary>
+  public const int CanGuardFieldNumber = 13;
+  private bool canGuard_;
+  /// <summary>
+  /// 此单位已解锁架势，输入技能编号为 guard。
+  /// </summary>
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public bool CanGuard {
+    get { return canGuard_; }
+    set {
+      canGuard_ = value;
+    }
+  }
+
   /// <summary>Field number for the "unit_id" field.</summary>
   public const int UnitIdFieldNumber = 1;
   private string unitId_ = "";
@@ -4053,9 +4670,9 @@ public sealed partial class BattleControl : pb::IMessage<BattleControl>
   }
 
   /// <summary>Field number for the "carried_items" field.</summary>
-  public const int CarriedItemsFieldNumber = 12;
+  public const int CarriedItemsFieldNumber = 14;
   private static readonly pb::FieldCodec<global::BattleCarriedItem> _repeated_carriedItems_codec
-      = pb::FieldCodec.ForMessage(98, global::BattleCarriedItem.Parser);
+      = pb::FieldCodec.ForMessage(114, global::BattleCarriedItem.Parser);
   private readonly pbc::RepeatedField<global::BattleCarriedItem> carriedItems_ = new pbc::RepeatedField<global::BattleCarriedItem>();
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
@@ -4064,9 +4681,9 @@ public sealed partial class BattleControl : pb::IMessage<BattleControl>
   }
 
   /// <summary>Field number for the "skill_wait_actions" field.</summary>
-  public const int SkillWaitActionsFieldNumber = 13;
+  public const int SkillWaitActionsFieldNumber = 15;
   private static readonly pbc::MapField<string, int>.Codec _map_skillWaitActions_codec
-      = new pbc::MapField<string, int>.Codec(pb::FieldCodec.ForString(10, ""), pb::FieldCodec.ForInt32(16, 0), 106);
+      = new pbc::MapField<string, int>.Codec(pb::FieldCodec.ForString(10, ""), pb::FieldCodec.ForInt32(16, 0), 122);
   private readonly pbc::MapField<string, int> skillWaitActions_ = new pbc::MapField<string, int>();
   /// <summary>
   /// 开始下一次行动前，仍需要经过的自身行动次数。
@@ -4097,6 +4714,8 @@ public sealed partial class BattleControl : pb::IMessage<BattleControl>
     if (Defense != other.Defense) return false;
     if (Speed != other.Speed) return false;
     if (ActionIntervalMs != other.ActionIntervalMs) return false;
+    if (GuardReadyMs != other.GuardReadyMs) return false;
+    if (CanGuard != other.CanGuard) return false;
     if (UnitId != other.UnitId) return false;
     if (BasicSkill != other.BasicSkill) return false;
     if(!activeSkills_.Equals(other.activeSkills_)) return false;
@@ -4116,6 +4735,8 @@ public sealed partial class BattleControl : pb::IMessage<BattleControl>
     if (Defense != 0L) hash ^= Defense.GetHashCode();
     if (Speed != 0L) hash ^= Speed.GetHashCode();
     if (ActionIntervalMs != 0L) hash ^= ActionIntervalMs.GetHashCode();
+    if (GuardReadyMs != 0L) hash ^= GuardReadyMs.GetHashCode();
+    if (CanGuard != false) hash ^= CanGuard.GetHashCode();
     if (UnitId.Length != 0) hash ^= UnitId.GetHashCode();
     if (BasicSkill.Length != 0) hash ^= BasicSkill.GetHashCode();
     hash ^= activeSkills_.GetHashCode();
@@ -4175,6 +4796,14 @@ public sealed partial class BattleControl : pb::IMessage<BattleControl>
       output.WriteRawTag(88);
       output.WriteInt64(ActionIntervalMs);
     }
+    if (GuardReadyMs != 0L) {
+      output.WriteRawTag(96);
+      output.WriteInt64(GuardReadyMs);
+    }
+    if (CanGuard != false) {
+      output.WriteRawTag(104);
+      output.WriteBool(CanGuard);
+    }
     carriedItems_.WriteTo(output, _repeated_carriedItems_codec);
     skillWaitActions_.WriteTo(output, _map_skillWaitActions_codec);
     if (_unknownFields != null) {
@@ -4221,6 +4850,14 @@ public sealed partial class BattleControl : pb::IMessage<BattleControl>
       output.WriteRawTag(88);
       output.WriteInt64(ActionIntervalMs);
     }
+    if (GuardReadyMs != 0L) {
+      output.WriteRawTag(96);
+      output.WriteInt64(GuardReadyMs);
+    }
+    if (CanGuard != false) {
+      output.WriteRawTag(104);
+      output.WriteBool(CanGuard);
+    }
     carriedItems_.WriteTo(ref output, _repeated_carriedItems_codec);
     skillWaitActions_.WriteTo(ref output, _map_skillWaitActions_codec);
     if (_unknownFields != null) {
@@ -4245,6 +4882,12 @@ public sealed partial class BattleControl : pb::IMessage<BattleControl>
     }
     if (ActionIntervalMs != 0L) {
       size += 1 + pb::CodedOutputStream.ComputeInt64Size(ActionIntervalMs);
+    }
+    if (GuardReadyMs != 0L) {
+      size += 1 + pb::CodedOutputStream.ComputeInt64Size(GuardReadyMs);
+    }
+    if (CanGuard != false) {
+      size += 1 + 1;
     }
     if (UnitId.Length != 0) {
       size += 1 + pb::CodedOutputStream.ComputeStringSize(UnitId);
@@ -4285,6 +4928,12 @@ public sealed partial class BattleControl : pb::IMessage<BattleControl>
     }
     if (other.ActionIntervalMs != 0L) {
       ActionIntervalMs = other.ActionIntervalMs;
+    }
+    if (other.GuardReadyMs != 0L) {
+      GuardReadyMs = other.GuardReadyMs;
+    }
+    if (other.CanGuard != false) {
+      CanGuard = other.CanGuard;
     }
     if (other.UnitId.Length != 0) {
       UnitId = other.UnitId;
@@ -4360,11 +5009,19 @@ public sealed partial class BattleControl : pb::IMessage<BattleControl>
           ActionIntervalMs = input.ReadInt64();
           break;
         }
-        case 98: {
+        case 96: {
+          GuardReadyMs = input.ReadInt64();
+          break;
+        }
+        case 104: {
+          CanGuard = input.ReadBool();
+          break;
+        }
+        case 114: {
           carriedItems_.AddEntriesFrom(input, _repeated_carriedItems_codec);
           break;
         }
-        case 106: {
+        case 122: {
           skillWaitActions_.AddEntriesFrom(input, _map_skillWaitActions_codec);
           break;
         }
@@ -4427,11 +5084,19 @@ public sealed partial class BattleControl : pb::IMessage<BattleControl>
           ActionIntervalMs = input.ReadInt64();
           break;
         }
-        case 98: {
+        case 96: {
+          GuardReadyMs = input.ReadInt64();
+          break;
+        }
+        case 104: {
+          CanGuard = input.ReadBool();
+          break;
+        }
+        case 114: {
           carriedItems_.AddEntriesFrom(ref input, _repeated_carriedItems_codec);
           break;
         }
-        case 106: {
+        case 122: {
           skillWaitActions_.AddEntriesFrom(ref input, _map_skillWaitActions_codec);
           break;
         }

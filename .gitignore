@@ -10,6 +10,7 @@
 /.idea/
 /.codex/
 *.csproj
+!tools/ProtoWire.Tests/ProtoWire.Tests.csproj
 *.sln
 *.user
 *.pidb

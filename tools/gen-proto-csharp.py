@@ -51,6 +51,11 @@ def parse_args() -> argparse.Namespace:
         help=f"C# output directory (default: {DEFAULT_OUTPUT})",
     )
     parser.add_argument(
+        "--battle-struct-only",
+        action="store_true",
+        help="regenerate BattleControl and related battle types using Unity's existing GrowthBonuses descriptor",
+    )
+    parser.add_argument(
         "--no-clean",
         action="store_true",
         help="do not remove earlier protobuf compiler output before generating",
@@ -142,7 +147,7 @@ def main() -> None:
         sys.exit(f"client protocol directory does not exist: {proto_root}")
 
     output.parent.mkdir(parents=True, exist_ok=True)
-    if not args.no_clean:
+    if not args.no_clean and not args.battle_struct_only:
         removed = remove_generated_files(output.parent)
         if removed:
             print(f"removed {removed} earlier generated C# file(s)")
@@ -151,6 +156,20 @@ def main() -> None:
     with tempfile.TemporaryDirectory(prefix="cspb-csharp-") as temporary_directory:
         staging_root = Path(temporary_directory)
         staged_files = make_flat_proto_copy(proto_root, staging_root)
+        if args.battle_struct_only:
+            # Unity already provides GrowthBonuses from cspb_common_growth.proto.
+            # Compile against the shared definition under that existing descriptor name.
+            battle = staging_root / "cspb_battle_struct.proto"
+            common = staging_root / "cspb_common_struct.proto"
+            growth = staging_root / "cspb_common_growth.proto"
+            common.rename(growth)
+            battle.write_text(
+                battle.read_text(encoding="utf-8").replace(
+                    'import "cspb_common_struct.proto";', 'import "cspb_common_growth.proto";'
+                ),
+                encoding="utf-8",
+            )
+            staged_files = [battle]
         command = [
             "protoc",
             f"--proto_path={staging_root}",
@@ -160,8 +179,7 @@ def main() -> None:
         print(" ".join(map(str, command)))
         subprocess.run(command, check=True)
 
-    generated = sorted(output.glob("*.cs"))
-    print(f"generated {len(generated)} C# protobuf file(s) in {output}")
+    print(f"generated {len(staged_files)} C# protobuf file(s) in {output}")
 
 
 if __name__ == "__main__":
