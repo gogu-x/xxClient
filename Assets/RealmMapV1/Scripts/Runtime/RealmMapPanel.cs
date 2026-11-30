@@ -5,7 +5,7 @@ using UnityEngine;
 using UnityEngine.Events;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
-using A = XiuXian.RealmMap.RealmMapArt;
+using RealmArt = XiuXian.RealmMap.RealmMapArt;
 
 namespace XiuXian.RealmMap
 {
@@ -83,7 +83,7 @@ namespace XiuXian.RealmMap
 
         public static RealmMapPanel Show(Transform parent)
         {
-            var root = A.Rect(parent, "RealmMapPreview", 0, 0, 0, 0);
+            var root = RealmArt.Rect(parent, "RealmMapPreview", 0, 0, 0, 0);
             root.anchorMin = Vector2.zero; root.anchorMax = Vector2.one;
             root.offsetMin = root.offsetMax = Vector2.zero;
             return root.gameObject.AddComponent<RealmMapPanel>();
@@ -113,58 +113,58 @@ namespace XiuXian.RealmMap
             }
             ClearPointers(); nameplates.Clear(); entryVisuals.Clear(); SelectedNode = null;
             var screenBackground = GetComponent<Image>() ?? gameObject.AddComponent<Image>();
-            screenBackground.color = A.Paper;
+            screenBackground.color = RealmArt.Paper;
             screenBackground.raycastTarget = true;
-            layout = A.LoadLayout();
-            design = A.Rect(transform, "RealmMapDesign", 0, 0, A.DesignWidth, A.DesignHeight);
+            layout = RealmArt.LoadLayout();
+            design = RealmArt.Rect(transform, "RealmMapDesign", 0, 0, RealmArt.DesignWidth, RealmArt.DesignHeight);
             design.anchorMin = design.anchorMax = design.pivot = new Vector2(.5f, .5f);
             design.anchoredPosition = Vector2.zero;
             design.gameObject.AddComponent<RealmMapPortraitFit>().ApplyLayout();
-            var pageBackground = A.Fill(design, "Paper", 0, 0, 941, 1672, A.Paper);
+            var pageBackground = RealmArt.Fill(design, "Paper", 0, 0, 941, 1672, RealmArt.Paper);
             pageBackground.rectTransform.anchorMin = Vector2.zero;
             pageBackground.rectTransform.anchorMax = Vector2.one;
             pageBackground.rectTransform.offsetMin = pageBackground.rectTransform.offsetMax = Vector2.zero;
             pageBackground.raycastTarget = true;
-            var footer = A.Fill(design, "NavigationFooter", 0, 0, 941, NavigationFooterHeight,
-                new Color(A.Paper.r, A.Paper.g, A.Paper.b, .96f));
+            var footer = RealmArt.Fill(design, "NavigationFooter", 0, 0, 941, NavigationFooterHeight,
+                new Color(RealmArt.Paper.r, RealmArt.Paper.g, RealmArt.Paper.b, .96f));
             PinBottom(footer.rectTransform, 0f);
-            var back = A.Button(design, "Back", "返回", 24, 0, 160, 104, Close, false, 30);
+            var back = RealmArt.Button(design, "Back", "返回", 24, 0, 160, 104, Close, false, 30);
             PinBottom((RectTransform)back.transform, 20f);
-            if (layout == null || layout.map_width <= 0 || layout.map_height <= 0 || A.Sprite("world-map-base") == null)
+            if (layout == null || layout.map_width <= 0 || layout.map_height <= 0 || RealmArt.Sprite("world-map-base") == null)
             {
-                A.Text(design, "MissingResources", "秘境资源未导入", 100, 700, 741, 140, 38);
+                RealmArt.Text(design, "MissingResources", "秘境资源未导入", 100, 700, 741, 140, 38);
                 return;
             }
             layout.initial_zoom = layout.initial_zoom > 0 ? layout.initial_zoom : 1.1f;
             layout.min_zoom = Mathf.Clamp(layout.min_zoom > 0 ? layout.min_zoom : .7f, .3f, 1.6f);
             layout.max_zoom = Mathf.Max(layout.min_zoom, Mathf.Min(1.6f, layout.max_zoom > 0 ? layout.max_zoom : 1.6f));
-            viewport = A.Rect(design, "MapViewport", 0, 165, 941, 1507);
+            viewport = RealmArt.Rect(design, "MapViewport", 0, 165, 941, 1507);
             viewport.anchorMin = Vector2.zero;
             viewport.anchorMax = Vector2.one;
             viewport.offsetMin = new Vector2(0f, NavigationFooterHeight);
             viewport.offsetMax = new Vector2(0f, -165f);
-            var surface = viewport.gameObject.AddComponent<Image>(); surface.color = A.Paper;
+            var surface = viewport.gameObject.AddComponent<Image>(); surface.color = RealmArt.Paper;
             viewport.gameObject.AddComponent<RectMask2D>();
             AddGesture(viewport.gameObject);
-            world = A.Rect(viewport, "WorldLayers", 0, 0, layout.map_width, layout.map_height);
+            world = RealmArt.Rect(viewport, "WorldLayers", 0, 0, layout.map_width, layout.map_height);
             world.anchorMin = world.anchorMax = world.pivot = new Vector2(.5f, .5f);
             world.anchoredPosition = Vector2.zero;
-            A.Art(world, "world-map-base", 0, 0, layout.map_width, layout.map_height, false);
+            RealmArt.Art(world, "world-map-base", 0, 0, layout.map_width, layout.map_height, false);
             if (layout.nodes != null)
                 foreach (var node in layout.nodes) BuildNode(node);
-            A.Fill(design, "HeaderPaper", 0, 0, 941, 165, new Color(A.Paper.r, A.Paper.g, A.Paper.b, .96f));
-            A.Text(design, "Title", string.IsNullOrEmpty(layout.title) ? "山海秘境" : layout.title,
+            RealmArt.Fill(design, "HeaderPaper", 0, 0, 941, 165, new Color(RealmArt.Paper.r, RealmArt.Paper.g, RealmArt.Paper.b, .96f));
+            RealmArt.Text(design, "Title", string.IsNullOrEmpty(layout.title) ? "山海秘境" : layout.title,
                 185, 30, 571, 80, 48);
-            A.Fill(design, "RegionRuleLeft", 320, 133, 70, 1.5f, A.Rule);
-            A.Fill(design, "RegionRuleRight", 551, 133, 70, 1.5f, A.Rule);
-            A.Text(design, "Region", layout.region, 385, 110, 171, 46, 27, A.Muted);
+            RealmArt.Fill(design, "RegionRuleLeft", 320, 133, 70, 1.5f, RealmArt.Rule);
+            RealmArt.Fill(design, "RegionRuleRight", 551, 133, 70, 1.5f, RealmArt.Rule);
+            RealmArt.Text(design, "Region", layout.region, 385, 110, 171, 46, 27, RealmArt.Muted);
             ControlButton("ZoomIn", "+", 1425, () => SetZoom(zoom * 1.2f));
             ControlButton("ZoomOut", "−", 1520, () => SetZoom(zoom / 1.2f));
             var locate = ControlButton("Locate", "", 1330, ResetView);
-            A.Art(locate.transform, "map_locate", 17, 14, 50, 50);
-            var captionPaper = A.Fill(design, "GestureCaptionPaper", 240, 0, 461, 50,
-                new Color(A.Paper.r, A.Paper.g, A.Paper.b, .8f));
-            var caption = A.Text(design, "GestureCaption", "拖动探索 · 双指缩放", 240, 0, 461, 50, 24, A.Muted);
+            RealmArt.Art(locate.transform, "map_locate", 17, 14, 50, 50);
+            var captionPaper = RealmArt.Fill(design, "GestureCaptionPaper", 240, 0, 461, 50,
+                new Color(RealmArt.Paper.r, RealmArt.Paper.g, RealmArt.Paper.b, .8f));
+            var caption = RealmArt.Text(design, "GestureCaption", "拖动探索 · 双指缩放", 240, 0, 461, 50, 24, RealmArt.Muted);
             PinBottom(captionPaper.rectTransform, NavigationFooterHeight + 14f);
             PinBottom(caption.rectTransform, NavigationFooterHeight + 14f);
             BuildDetails();
@@ -181,9 +181,9 @@ namespace XiuXian.RealmMap
 
         private Button ControlButton(string name, string label, float y, UnityAction action)
         {
-            var button = A.Button(design, name, label, 825, y, 84, 84, action, false, 42);
-            PinBottom((RectTransform)button.transform, NavigationFooterHeight + A.DesignHeight - y - 84f);
-            var disc = A.Rect(button.transform, "ControlDisc", 0, 0, 84, 84).gameObject.AddComponent<RealmMapControlDisc>();
+            var button = RealmArt.Button(design, name, label, 825, y, 84, 84, action, false, 42);
+            PinBottom((RectTransform)button.transform, NavigationFooterHeight + RealmArt.DesignHeight - y - 84f);
+            var disc = RealmArt.Rect(button.transform, "ControlDisc", 0, 0, 84, 84).gameObject.AddComponent<RealmMapControlDisc>();
             disc.raycastTarget = false;
             disc.transform.SetAsFirstSibling();
             return button;
@@ -195,12 +195,12 @@ namespace XiuXian.RealmMap
             float x = layout.normalized ? node.x * layout.map_width : node.x;
             float y = layout.normalized ? node.y * layout.map_height : node.y;
             float w = Mathf.Max(32, node.width), h = Mathf.Max(32, node.height);
-            var button = A.Button(world, "Entrance-" + node.id, "", x, y, w, h, () => SelectNode(node));
+            var button = RealmArt.Button(world, "Entrance-" + node.id, "", x, y, w, h, () => SelectNode(node));
             var rect = (RectTransform)button.transform;
             rect.pivot = new Vector2(.5f, 0);
             // node x/y is the ground contact, independent of generated Sprite pivot.
             rect.anchoredPosition = new Vector2(x, -y);
-            var art = A.Art(rect, node.art, 0, 0, w, h);
+            var art = RealmArt.Art(rect, node.art, 0, 0, w, h);
             // Preserve-aspect artwork must stay grounded when its aspect differs from the hit area.
             art.rectTransform.anchorMin = art.rectTransform.anchorMax = art.rectTransform.pivot = new Vector2(.5f, 0);
             art.rectTransform.anchoredPosition = Vector2.zero;
@@ -211,19 +211,19 @@ namespace XiuXian.RealmMap
             {
                 int count = Mathf.Clamp((node.name ?? "").Length, 1, 8);
                 float plaqueH = Mathf.Max(120, count * 32 + 36);
-                var plate = A.Art(rect, "nameplate_vertical", w - 5, h * .2f, 58, plaqueH, false);
+                var plate = RealmArt.Art(rect, "nameplate_vertical", w - 5, h * .2f, 58, plaqueH, false);
                 plate.name = "EntranceNameplate";
                 nameplates.Add(plate.rectTransform);
-                var text = A.Text(plate.transform, "EntranceName", VerticalName(node.name), 7, 15, 44, plaqueH - 30, 29);
+                var text = RealmArt.Text(plate.transform, "EntranceName", VerticalName(node.name), 7, 15, 44, plaqueH - 30, 29);
                 text.lineSpacing = 0;
             }
-            var status = A.Fill(rect, "EntranceStatus", 0, 0, 106, 38, A.Paper);
+            var status = RealmArt.Fill(rect, "EntranceStatus", 0, 0, 106, 38, RealmArt.Paper);
             status.rectTransform.anchorMin = status.rectTransform.anchorMax = new Vector2(.5f, 0);
             status.rectTransform.pivot = new Vector2(.5f, 1);
             status.rectTransform.anchoredPosition = new Vector2(0, -8);
             nameplates.Add(status.rectTransform);
             visual.statusBackground = status;
-            visual.statusText = A.Text(status.transform, "StatusText", "", 3, 1, 100, 36, 24);
+            visual.statusText = RealmArt.Text(status.transform, "StatusText", "", 3, 1, 100, 36, 24);
             RefreshNodeStatus(node.id);
         }
 
@@ -237,18 +237,18 @@ namespace XiuXian.RealmMap
 
         private void BuildDetails()
         {
-            var rect = A.Rect(design, "EntranceDetails", 34, 1260, 873, 385);
+            var rect = RealmArt.Rect(design, "EntranceDetails", 34, 1260, 873, 385);
             PinBottom(rect, NavigationFooterHeight + 14f);
             details = rect.gameObject;
-            var paper = details.AddComponent<Image>(); paper.color = new Color(A.Paper.r, A.Paper.g, A.Paper.b, .97f);
-            var outline = details.AddComponent<Outline>(); outline.effectColor = A.Rule; outline.effectDistance = Vector2.one;
-            detailName = A.Text(rect, "Name", "", 28, 20, 680, 64, 38, A.Ink, TextAlignmentOptions.Left);
-            detailRegion = A.Text(rect, "Region", "", 30, 90, 700, 40, 24, A.Muted, TextAlignmentOptions.Left);
-            detailBody = A.Text(rect, "Description", "", 30, 145, 810, 74, 26, A.Ink, TextAlignmentOptions.TopLeft);
-            detailState = A.Text(rect, "EntryState", "", 30, 238, 450, 94, 26, A.Muted, TextAlignmentOptions.Left);
-            A.Button(rect, "CloseDetails", "×", 780, 20, 65, 65,
+            var paper = details.AddComponent<Image>(); paper.color = new Color(RealmArt.Paper.r, RealmArt.Paper.g, RealmArt.Paper.b, .97f);
+            var outline = details.AddComponent<Outline>(); outline.effectColor = RealmArt.Rule; outline.effectDistance = Vector2.one;
+            detailName = RealmArt.Text(rect, "Name", "", 28, 20, 680, 64, 38, RealmArt.Ink, TextAlignmentOptions.Left);
+            detailRegion = RealmArt.Text(rect, "Region", "", 30, 90, 700, 40, 24, RealmArt.Muted, TextAlignmentOptions.Left);
+            detailBody = RealmArt.Text(rect, "Description", "", 30, 145, 810, 74, 26, RealmArt.Ink, TextAlignmentOptions.TopLeft);
+            detailState = RealmArt.Text(rect, "EntryState", "", 30, 238, 450, 94, 26, RealmArt.Muted, TextAlignmentOptions.Left);
+            RealmArt.Button(rect, "CloseDetails", "×", 780, 20, 65, 65,
                 () => { details.SetActive(false); ResetEntranceMotion(); }, false, 36);
-            enterButton = A.Button(rect, "EnterRealm", "进入秘境", 515, 260, 320, 88, RequestSelectedEntry, true, 31);
+            enterButton = RealmArt.Button(rect, "EnterRealm", "进入秘境", 515, 260, 320, 88, RequestSelectedEntry, true, 31);
             enterButtonLabel = enterButton.GetComponentInChildren<TMP_Text>();
             details.SetActive(false);
         }
@@ -280,7 +280,7 @@ namespace XiuXian.RealmMap
             {
                 detailState.text = state != null && !string.IsNullOrEmpty(state.detailMessage)
                     ? state.detailMessage : available ? "该秘境已开放" : "该秘境尚未开放";
-                detailState.color = available ? A.Jade : A.Muted;
+                detailState.color = available ? RealmArt.Jade : RealmArt.Muted;
             }
             if (enterButton != null) enterButton.interactable = canEnter;
             if (enterButtonLabel != null) enterButtonLabel.text = !available ? "尚未开放" : canEnter ? "进入秘境" : "暂不可进入";
@@ -305,7 +305,7 @@ namespace XiuXian.RealmMap
             if (!entryVisuals.TryGetValue(id, out var visual)) return;
             bool available = IsEntryAvailable(id);
             visual.statusText.text = available ? "开放" : "未开放";
-            visual.statusText.color = available ? A.Jade : new Color32(108, 113, 107, 255);
+            visual.statusText.color = available ? RealmArt.Jade : new Color32(108, 113, 107, 255);
             visual.statusBackground.color = available
                 ? new Color32(229, 240, 226, 239) : new Color32(246, 242, 231, 218);
         }

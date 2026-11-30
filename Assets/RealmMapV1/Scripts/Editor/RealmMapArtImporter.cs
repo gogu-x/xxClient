@@ -7,7 +7,7 @@ using TMPro;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.UI;
-using A = XiuXian.RealmMap.RealmMapArt;
+using RealmArt = XiuXian.RealmMap.RealmMapArt;
 
 namespace XiuXian.RealmMap.Editor
 {
@@ -118,7 +118,7 @@ namespace XiuXian.RealmMap.Editor
                     if (!EqualBytes(original, target)) File.Copy(original, target, true);
                     AssetDatabase.ImportAsset(Destination + "/" + filename, ImportAssetOptions.ForceSynchronousImport);
                 }
-                AssetDatabase.SaveAssets(); A.ClearCache();
+                AssetDatabase.SaveAssets(); RealmArt.ClearCache();
                 ValidateWorld();
                 string prefabs = BuildPreviewPrefabs();
                 string result = "RealmMapV1 import verified: " + plans.Count + " PNG, " + total + " Sprite.\n" +
@@ -127,7 +127,7 @@ namespace XiuXian.RealmMap.Editor
                 File.WriteAllText(Path.Combine(source, "unity-import-report.txt"), result, new UTF8Encoding(false));
                 return result;
             }
-            finally { A.ClearCache(); EditorUtility.ClearProgressBar(); }
+            finally { RealmArt.ClearCache(); EditorUtility.ClearProgressBar(); }
         }
 
         private static List<Plan> BuildPlan(string source, string assetFolder)
@@ -192,18 +192,18 @@ namespace XiuXian.RealmMap.Editor
 
         private static void ValidateWorld()
         {
-            var world = A.LoadLayout();
+            var world = RealmArt.LoadLayout();
             if (world == null || world.map_width <= 0 || world.map_height <= 0 || world.nodes == null) throw new InvalidDataException("地图布局无效");
             var names = new HashSet<string>();
             foreach (var node in world.nodes)
             {
                 float x = world.normalized ? node.x * world.map_width : node.x;
                 float y = world.normalized ? node.y * world.map_height : node.y;
-                if (string.IsNullOrEmpty(node.id) || !names.Add(node.id) || A.Sprite(node.art) == null || node.width <= 0 || node.height <= 0 ||
+                if (string.IsNullOrEmpty(node.id) || !names.Add(node.id) || RealmArt.Sprite(node.art) == null || node.width <= 0 || node.height <= 0 ||
                     x < 0 || y < 0 || x > world.map_width || y > world.map_height)
                     throw new InvalidDataException("入口坐标/资源/ID 无效：" + node.id);
             }
-            var terrain = A.Sprite("world-map-base");
+            var terrain = RealmArt.Sprite("world-map-base");
             if (terrain == null || Mathf.Abs(terrain.rect.width / terrain.rect.height - world.map_width / world.map_height) > .005f)
                 throw new InvalidDataException("地图设计域与原始底图宽高比不一致");
         }
@@ -219,26 +219,26 @@ namespace XiuXian.RealmMap.Editor
                 map = CanvasRoot("RealmMapPreview");
                 map.AddComponent<RealmMapPanel>().BuildForPreview();
                 PrefabUtility.SaveAsPrefabAsset(map, PrefabFolder + "/RealmMapPreview.prefab");
-                var source = Resources.Load<TextAsset>(A.ResourceRoot + "lobby-layout");
+                var source = Resources.Load<TextAsset>(RealmArt.ResourceRoot + "lobby-layout");
                 if (source == null) throw new InvalidDataException("缺少大厅组合布局");
                 var layout = JsonUtility.FromJson<LobbyLayout>(source.text);
                 lobby = CanvasRoot("LobbyComposition");
-                var design = A.Rect(lobby.transform, "LobbyDesign", 0, 0, layout.design_width, layout.design_height);
+                var design = RealmArt.Rect(lobby.transform, "LobbyDesign", 0, 0, layout.design_width, layout.design_height);
                 design.anchorMin = design.anchorMax = design.pivot = new Vector2(.5f, .5f); design.anchoredPosition = Vector2.zero;
                 design.gameObject.AddComponent<RealmMapPortraitFit>();
-                A.Fill(design, "Paper", 0, 0, layout.design_width, layout.design_height, A.Paper);
+                RealmArt.Fill(design, "Paper", 0, 0, layout.design_width, layout.design_height, RealmArt.Paper);
                 if (layout.layers != null) foreach (var layer in layout.layers)
                 {
-                    if (A.Sprite(layer.asset) == null) throw new InvalidDataException("大厅图层资源缺失：" + layer.asset);
-                    var art = A.Art(design, layer.asset, layer.x, layer.y, layer.width, layer.height, layer.preserveAspect);
+                    if (RealmArt.Sprite(layer.asset) == null) throw new InvalidDataException("大厅图层资源缺失：" + layer.asset);
+                    var art = RealmArt.Art(design, layer.asset, layer.x, layer.y, layer.width, layer.height, layer.preserveAspect);
                     art.name = layer.name ?? layer.asset; art.color = new Color(1, 1, 1, Mathf.Clamp01(layer.opacity));
                 }
                 if (layout.texts != null) foreach (var item in layout.texts)
                 {
-                    Color color; if (!ColorUtility.TryParseHtmlString(item.color ?? "", out color)) color = A.Ink;
+                    Color color; if (!ColorUtility.TryParseHtmlString(item.color ?? "", out color)) color = RealmArt.Ink;
                     TextAlignmentOptions alignment;
                     if (!Enum.TryParse(item.alignment ?? "Center", true, out alignment)) alignment = TextAlignmentOptions.Center;
-                    A.Text(design, item.name, item.text, item.x, item.y, item.width, item.height, item.fontSize, color, alignment);
+                    RealmArt.Text(design, item.name, item.text, item.x, item.y, item.width, item.height, item.fontSize, color, alignment);
                 }
                 PrefabUtility.SaveAsPrefabAsset(lobby, PrefabFolder + "/LobbyComposition.prefab");
                 AssetDatabase.SaveAssets();

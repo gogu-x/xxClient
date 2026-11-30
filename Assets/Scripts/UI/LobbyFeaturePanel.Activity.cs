@@ -4,7 +4,7 @@ using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
 using XiuXian.Network;
-using A = XiuXian.Actv;
+using ActivityProtocol = XiuXian.Actv;
 using Q = XiuXian.Core.QuietInkUI;
 
 namespace XiuXian.Core
@@ -110,7 +110,7 @@ namespace XiuXian.Core
                 foreach(RectTransform child in content)child.anchoredPosition+=new Vector2(0,contentTop);
             }
         }
-        private static string Name(A.ActvInfo a) => a.TemplateType == 7001 ? "七日登录" : a.TemplateType == 7002 ? "任务与寻宝" : a.TemplateType == 7003 ? "限时商店" : "活动 #" + a.CfgId;
+        private static string Name(ActivityProtocol.ActvInfo a) => a.TemplateType == 7001 ? "七日登录" : a.TemplateType == 7002 ? "任务与寻宝" : a.TemplateType == 7003 ? "限时商店" : "活动 #" + a.CfgId;
         private static Image ActivityAtlas(Transform parent, string name, string atlas, int columns, int rows, int cell, float x, float y, float w, float h)
         {
             string[] controls = { "button_claim", "button_draw_jade", "button_locked", "panel_login_row", "title_plaque", "badge_day_jade" };
@@ -159,7 +159,7 @@ namespace XiuXian.Core
             if (reward.RewardType == "1") return reward.RewardID == "1000301" ? 0 : reward.RewardID == "1000302" ? 1 : -1;
             return reward.RewardType == "2" ? reward.RewardID == "1" ? 2 : reward.RewardID == "2" ? 3 : -1 : -1;
         }
-        private void SevenDayDetails(Transform d, A.SevenDayLoginData state)
+        private void SevenDayDetails(Transform d, ActivityProtocol.SevenDayLoginData state)
         {
             if (state == null) return;
             Q.Text(d, "LoginDescription", "累计登录七日 · 获得珍稀奖励", 200, 315, 650, 45, 26, Q.Ink);
@@ -193,7 +193,7 @@ namespace XiuXian.Core
             ActivitySurface(d, "DrawCostPanel", 470, 425, 410, 70);
             ActivityItemIcon(d, 0, 480, 431, 52);
             Q.Text(d, "DrawCost", pool == null ? "抽奖配置不可用" : ItemName(pool.CostItemID) + " · 数量待同步", 540, 437, 320, 44, 22, Q.Ink);
-            bool open = chosen != null && chosen.Status == A.ActvStatus.Ongoing && !service.Busy && state.PendingRewards == 0 && pool != null;
+            bool open = chosen != null && chosen.Status == ActivityProtocol.ActvStatus.Ongoing && !service.Busy && state.PendingRewards == 0 && pool != null;
             ActivityButton(d, "DrawOne", "单次寻宝", 65, 1480, 375, 96, open && AllowsDraw(pool.DrawCounts, 1) ? (UnityEngine.Events.UnityAction)(() => service.Draw(1)) : null, false, 30);
             ActivityButton(d, "DrawTen", "十次寻宝", 500, 1480, 375, 96, open && AllowsDraw(pool.DrawCounts, 10) ? (UnityEngine.Events.UnityAction)(() => service.Draw(10)) : null, true, 30);
             ActivityAtlas(d, "PrizeHeading", "controls", 2, 3, 4, 245, 790, 450, 75);
@@ -220,7 +220,7 @@ namespace XiuXian.Core
                 ActivityButton(list, "Claim" + i, task.Status == 2 ? "已领取" : task.Status == 1 ? "领取" : "进行中", 610, y + 25, 170, 76, open && task.Status == 1 ? (UnityEngine.Events.UnityAction)(() => service.Claim(task.TaskId)) : null, true, 24);
             }
         }
-        private void ShopDetails(Transform d, ActivityService service, A.ActvInfo chosen)
+        private void ShopDetails(Transform d, ActivityService service, ActivityProtocol.ActvInfo chosen)
         {
             var state = service.Shop; if (state == null) return;
             var online = activityCatalog?.ActvOnlineCfg?.FirstOrDefault(x => x.ID == chosen.CfgId.ToString());
@@ -259,7 +259,7 @@ namespace XiuXian.Core
                     ActivityResource(list, "CostIcon" + i, cfg.CostItemID == "1000301" ? "item_summon_ticket" : "currency_jade", 592, y + 13, 42, 42);
                     Q.Text(list, "Price" + i, cfg.CostCount, 635, y + 15, 140, 42, 27, Q.Cinnabar);
                 }
-                bool buy = cfg != null && chosen.Status == A.ActvStatus.Ongoing && !service.Busy && !state.Pending && (limit == 0 || item.Bought < limit);
+                bool buy = cfg != null && chosen.Status == ActivityProtocol.ActvStatus.Ongoing && !service.Busy && !state.Pending && (limit == 0 || item.Bought < limit);
                 ActivityButton(list, "Buy" + i, "兑换", 595, y + 78, 185, 65, buy ? (UnityEngine.Events.UnityAction)(() => service.Buy(item.GoodsId)) : null, true, 26);
             }
         }

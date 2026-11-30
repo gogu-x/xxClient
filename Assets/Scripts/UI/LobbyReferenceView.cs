@@ -2,7 +2,7 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 using Q = XiuXian.Core.QuietInkUI;
-using A = XiuXian.RealmMap.RealmMapArt;
+using RealmArt = XiuXian.RealmMap.RealmMapArt;
 
 namespace XiuXian.Core
 {
@@ -37,9 +37,9 @@ namespace XiuXian.Core
                 background.color = Q.Paper;
             }
 
-            Q.CoverBackground(A.Art(root, "lobby-background", 0, 0, 941, 1672, false));
+            Q.CoverBackground(RealmArt.Art(root, "lobby-background", 0, 0, 941, 1672, false));
             var page = Q.Design(root, MarkerName, fullHeight: true);
-            var hero = A.Art(page, "lobby-hero-seated", 115, 640, 475, 420);
+            var hero = RealmArt.Art(page, "lobby-hero-seated", 115, 640, 475, 420);
             hero.name = "LobbyHero";
             hero.rectTransform.anchorMin = hero.rectTransform.anchorMax = new Vector2(0, .5f);
             hero.rectTransform.anchoredPosition = new Vector2(115, Q.Height * .5f - 640);
@@ -52,7 +52,7 @@ namespace XiuXian.Core
             var portrait = Q.Rect(portraitClip, "portrait", 0, 0, 142, 142).gameObject.AddComponent<RawImage>();
             portrait.name = "portrait";
             portrait.raycastTarget = false;
-            A.Art(profile, "avatar_frame", 40, 36, 154, 154);
+            RealmArt.Art(profile, "avatar_frame", 40, 36, 154, 154);
             Q.Text(profile, "PlayerName", "清风道人", 224, 62, 430, 64, 42, Q.Ink, TextAlignmentOptions.Left);
             Q.Text(profile, "RealmValue", "境界待同步", 226, 128, 400, 44, 28, Q.Muted, TextAlignmentOptions.Left);
             Q.Divider(profile, 226, 122, 320);
@@ -72,11 +72,11 @@ namespace XiuXian.Core
             {
                 float y = 240 + i * 158;
                 var button = ButtonAt(page, sideNames[i], 772, y, 140, 145);
-                A.Art(button.transform, sideIcons[i], 41, 0, 72, 72);
+                RealmArt.Art(button.transform, sideIcons[i], 41, 0, 72, 72);
                 Q.Text(button.transform, "Label", sideLabels[i], 10, 85, 130, 47, 29);
             }
 
-            var questCard = A.Art(page, "info_card", 50, 1403, 841, 104, false);
+            var questCard = RealmArt.Art(page, "info_card", 50, 1403, 841, 104, false);
             questCard.name = "QuestCard";
             questCard.color = new Color(1, 1, 1, .92f);
             Q.PinBottom(questCard.rectTransform, 165);
@@ -98,7 +98,7 @@ namespace XiuXian.Core
             {
                 var button = ButtonAt(page, names[i], i * 941f / 6, 1511, 941f / 6, 161);
                 Q.PinBottom((RectTransform)button.transform, 0);
-                A.Art(button.transform, icons[i], 44, 29, 68, 68);
+                RealmArt.Art(button.transform, icons[i], 44, 29, 68, 68);
                 Q.Text(button.transform, "Label", labels[i], 4, 99, 941f / 6 - 8, 48, 28, Q.Ink);
             }
 
@@ -133,13 +133,13 @@ namespace XiuXian.Core
             var hero = root.Find("LobbyHero")?.GetComponent<Image>();
             if (hero != null)
             {
-                hero.sprite = A.Sprite(female ? "lobby-hero-female" : "lobby-hero-seated");
+                hero.sprite = RealmArt.Sprite(female ? "lobby-hero-female" : "lobby-hero-seated");
                 hero.preserveAspect = true;
             }
 
             var portrait = root.Find("ProfileArtwork/PortraitClip/portrait")?.GetComponent<RawImage>();
             if (portrait == null) return;
-            var avatar = A.Sprite(female ? "lobby-avatar-female" : "lobby-avatar-male");
+            var avatar = RealmArt.Sprite(female ? "lobby-avatar-female" : "lobby-avatar-male");
             if (avatar != null)
             {
                 portrait.texture = avatar.texture;

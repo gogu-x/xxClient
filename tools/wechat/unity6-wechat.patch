@@ -1,0 +1,134 @@
+diff --git a/Editor/WXConvertCore.cs b/Editor/WXConvertCore.cs
+--- a/Editor/WXConvertCore.cs
++++ b/Editor/WXConvertCore.cs
+@@ -1000,6 +1000,16 @@
+                 "_JS_MobileKeybard_"
+             };
+             text = ReplaceOrRemoveFunctionsWithPrefix(text, removePrefixes, replacePrefixes);
++#if UNITY_6000_5_OR_NEWER
++            // Unity emits this import as a function expression, outside the declaration pass above.
++            text = text.Replace("var _JS_Sound_Init=function(", "var _JS_Sound_Init=window.WXWASMSDK._JS_Sound_Init||function(");
++            text = text.Replace("if(e instanceof WebAssembly.RuntimeError)",
++                "if(typeof WebAssembly.RuntimeError===\"function\" && e instanceof WebAssembly.RuntimeError)");
++            // NativeWebSocket uses this Emscripten helper when invoking managed callbacks.
++            if (!text.Contains("function getWasmTableEntry(") && !text.Contains("getWasmTableEntry="))
++                text = text.Replace("class ExitStatus{",
++                    "function getWasmTableEntry(index){return wasmTable.get(index)}class ExitStatus{");
++#endif
+             int i;
+             for (i = 0; i < ReplaceRules.rules.Length; i++)
+             {
+@@ -1145,6 +1155,8 @@
+             }
+ 
+ #else
++            // The converter reads webgl.data, webgl.wasm and webgl.framework.js by name.
++            PlayerSettings.WebGL.nameFilesAsHashes = false;
+             PlayerSettings.WebGL.emscriptenArgs = string.Empty;
+             if (WXExtEnvDef.GETDEF("UNITY_2021_2_OR_NEWER"))
+             {
+@@ -1153,7 +1165,7 @@
+                 {
+                     PlayerSettings.WebGL.emscriptenArgs += ",_WxPerfFrameIntervalCallback";
+                 }
+-#if UNITY_2021_2_5
++#if UNITY_2021_2_5 || UNITY_6000_5_OR_NEWER
+                 PlayerSettings.WebGL.emscriptenArgs += ",_main";
+ #endif
+                 PlayerSettings.WebGL.emscriptenArgs += " -s ERROR_ON_UNDEFINED_SYMBOLS=0";
+@@ -1178,7 +1190,18 @@
+ #endif
+             }
+ 
+-            string original_EXPORTED_RUNTIME_METHODS = "\"ccall\",\"cwrap\",\"stackTrace\",\"addRunDependency\",\"removeRunDependency\",\"FS_createPath\",\"FS_createDataFile\",\"stackTrace\",\"writeStackCookie\",\"checkStackCookie\"";
++            string original_EXPORTED_RUNTIME_METHODS = "\"ccall\",\"cwrap\",\"stackTrace\",\"addRunDependency\",\"removeRunDependency\",\"FS_createPath\",\"FS_createDataFile\"";
++#if UNITY_6000_5_OR_NEWER && !PLATFORM_WEIXINMINIGAME
++            // The WeChat audio adapter reads encoded clips and PCM through Module.
++            // Emscripten refreshes these exported views whenever the Wasm memory grows.
++            original_EXPORTED_RUNTIME_METHODS += ",\"HEAPU8\",\"HEAPF32\"";
++            // Unity 6.5 emits the stack checks in the JS runtime but no longer lists
++            // them as exportable library methods. Expose the real implementations.
++            string stackExports = Path.GetFullPath("Packages/com.qq.weixin.minigame/Editor/StackExports.txt");
++            PlayerSettings.WebGL.emscriptenArgs += " -sSTACK_OVERFLOW_CHECK=1 --post-js \"" + stackExports + "\"";
++#else
++            original_EXPORTED_RUNTIME_METHODS += ",\"writeStackCookie\",\"checkStackCookie\"";
++#endif
+             // 添加额外的EXPORTED_RUNTIME_METHODS
+             string additional_EXPORTED_RUNTIME_METHODS = ",\"lengthBytesUTF8\",\"stringToUTF8\"";
+ 
+@@ -1415,6 +1438,23 @@
+                     UnityEngine.Debug.Log("[WX] EnableRenderThread=false, skipping ConvertForThread");
+                 }
+                 convertDataPackage(false);
++                if (UseIL2CPP && config.ProjectConf.assetLoadType == 0 && !WXRuntimeExtEnvDef.IsPreviewing)
++                {
++                    var splitter = Path.GetFullPath("tools/split_wechat_data.py");
++                    var startInfo = new System.Diagnostics.ProcessStartInfo(
++                        Application.platform == RuntimePlatform.WindowsEditor ? "python" : "python3",
++                        $"\"{splitter}\" \"{config.ProjectConf.DST}\"")
++                    {
++                        UseShellExecute = false,
++                        CreateNoWindow = true
++                    };
++                    using (var process = System.Diagnostics.Process.Start(startInfo))
++                    {
++                        process.WaitForExit();
++                        if (process.ExitCode != 0)
++                            throw new BuildFailedException("WeChat startup resources could not be prepared.");
++                    }
++                }
+                 UnityEngine.Debug.LogFormat("[Converter] All done!");
+                 //ShowNotification(new GUIContent("转换完成"));
+                 Emit(LifeCycle.exportDone);
+diff --git a/Runtime/WXRuntimeExtDef.cs b/Runtime/WXRuntimeExtDef.cs
+--- a/Runtime/WXRuntimeExtDef.cs
++++ b/Runtime/WXRuntimeExtDef.cs
+@@ -132,7 +132,7 @@
+ #if UNITY_2021_3_OR_NEWER
+                 if (args is UnityEngine.Object unityObject)
+                 {
+-                    return unityObject.GetInstanceID();
++                    return unityObject.GetEntityId().GetHashCode();
+                 }
+ #endif
+                 // unityObject.GetInstanceID() would never return 0. 
+diff --git a/Runtime/wechat-default/game.js b/Runtime/wechat-default/game.js
+--- a/Runtime/wechat-default/game.js
++++ b/Runtime/wechat-default/game.js
+@@ -65,6 +65,17 @@
+                 console.error('！！！插件需要申请才可使用\n请勿使用测试AppID，并登录 https://mp.weixin.qq.com/ 并前往：能力地图-开发提效包-快适配 开通\n阅读文档获取详情:https://github.com/wechat-miniprogram/minigame-unity-webgl-transform/blob/main/Design/Transform.md');
+             }
+         }
++        if (typeof UnityManager !== 'function') {
++            const isSimulator = wx.getSystemInfoSync().platform === 'devtools';
++            wx.showModal({
++                title: 'Unity 插件加载失败',
++                content: isSimulator
++                    ? '请在微信公众平台检查当前小游戏的「快适配」授权，再回到开发者工具重新编译。详细错误见 Console。'
++                    : '游戏启动组件暂时无法加载，请稍后重新进入。',
++                showCancel: false,
++            });
++            return;
++        }
+         // JS堆栈能显示更完整
+         Error.stackTraceLimit = Infinity;
+         Object.assign(managerConfig, {
+diff --git a/Editor/StackExports.txt b/Editor/StackExports.txt
+new file mode 100644
+--- /dev/null
++++ b/Editor/StackExports.txt
+@@ -0,0 +1,2 @@
++Module["writeStackCookie"] = writeStackCookie;
++Module["checkStackCookie"] = checkStackCookie;
+diff --git a/Editor/StackExports.txt.meta b/Editor/StackExports.txt.meta
+new file mode 100644
+--- /dev/null
++++ b/Editor/StackExports.txt.meta
+@@ -0,0 +1,7 @@
++fileFormatVersion: 2
++guid: 5da3b5ea84be2e24881cb9751555ffb9
++TextScriptImporter:
++  externalObjects: {}
++  userData: 
++  assetBundleName: 
++  assetBundleVariant: 
