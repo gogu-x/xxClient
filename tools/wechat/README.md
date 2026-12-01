@@ -1,6 +1,6 @@
 # 微信小游戏打包
 
-当前微信 Unity 工程可直接使用 **Tools → XiuXian → 导出微信小游戏**。默认输出在工程旁的 `wx-export`。微信开发者工具导入 `wx-export/minigame`，资源服务的根目录指向 `wx-export/webgl`。本地模拟器使用 `http://127.0.0.1:18763` 加载资源。
+在生成的微信 Unity 工程打开 **Tools → XiuXian → 微信小游戏打包设置**，确认游戏网关（默认 `wss://game.secure3.cn/ws`）和资源 CDN 根地址（默认 `https://game.secure3.cn/cdn`），点击 **保存并导出微信小游戏**。也可以点击 **仅保存**，之后用原有导出菜单或批处理复用已保存的地址。默认输出在工程旁的 `wx-export`。微信开发者工具导入 `wx-export/minigame`，将 `wx-export/webgl/` 下的内容按原目录结构上传到 `/www/cdn/`。本地模拟器调试时可将 CDN 改为 `http://127.0.0.1:18763` 加载资源。
 
 ## 从主客户端源码生成微信工程
 

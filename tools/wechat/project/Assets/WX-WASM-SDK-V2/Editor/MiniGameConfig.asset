@@ -15,7 +15,7 @@ MonoBehaviour:
   ProjectConf:
     projectName: XiuXianGame
     Appid: wxd4bd10da742189c8
-    CDN: http://127.0.0.1:18763
+    CDN: https://game.secure3.cn/cdn
     assetLoadType: 0
     compressDataPackage: 0
     VideoUrl: 
