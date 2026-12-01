@@ -15,7 +15,7 @@ MonoBehaviour:
   ProjectConf:
     projectName: XiuXianGame
     Appid: wxd4bd10da742189c8
-    CDN: https://game.secure3.cn/cdn
+    CDN: https://game-1300190605.cos.ap-chengdu.myqcloud.com/game/webgl
     assetLoadType: 0
     compressDataPackage: 0
     VideoUrl: 
