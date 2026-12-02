@@ -15,12 +15,12 @@
   "unity_visual_review_executed_by_this_check": false,
   "unity_import_report_present": true,
   "actual_world_texture": [
-    1536,
-    1024
+    2304,
+    1536
   ],
   "coordinate_domain": [
-    3840,
-    2560
+    5760,
+    3840
   ],
   "note": "Coordinate domain is not source texture resolution. No 4K or pixel-exact runtime fidelity claim."
 }

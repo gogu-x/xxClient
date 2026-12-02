@@ -9,7 +9,13 @@ namespace XiuXian.Core
         private Vector2 _framingOffset, _contactKick;
         private float _contactKickAt;
         private ulong _contactKickAction;
-        private Sprite _courtyard, _groundShadow, _trailPortrait, _trailLandscape;
+        private static readonly string[] PortraitStages = { "BambooGate", "EmberForge", "FrostCircle", "TidePalace", "StormTerrace" };
+        private static int _nextArenaStage;
+        private int _stageIndex;
+        private readonly Sprite[] _stageSprites = new Sprite[PortraitStages.Length];
+        private bool IsPortraitStage => _backgroundIsPortrait && !(_onTrail && _trailSite < 0);
+
+        private Sprite _sanctum, _groundShadow, _trailPortrait, _trailLandscape;
         private Texture2D _shadowTexture;
         private readonly System.Collections.Generic.List<Rect> _placedNameplates = new();
 
@@ -29,21 +35,27 @@ namespace XiuXian.Core
 
         private void SelectBattleEnvironment()
         {
-            if (_courtyard == null)
+            if (_sanctum == null)
             {
-                var texture = Resources.Load<Texture2D>("BattleScenes/DawnPass");
+                var texture = Resources.Load<Texture2D>("BattleScenes/SunkenSanctum");
                 if (texture == null) texture = Resources.Load<Texture2D>("BattleScenes/MoonArena");
                 if (texture != null)
-                    _courtyard = Sprite.Create(texture, new Rect(0, 0, texture.width, texture.height),
+                    _sanctum = Sprite.Create(texture, new Rect(0, 0, texture.width, texture.height),
                         new Vector2(.5f, .5f), 100f);
             }
-            _landscapeBackgroundSprite = _portraitBackgroundSprite = _courtyard;
-            if (_onTrail)
+            _landscapeBackgroundSprite = _portraitBackgroundSprite = _sanctum;
+            if (_onTrail && _trailSite < 0)
             {
                 if (_trailPortrait == null) _trailPortrait = LoadTrailBackdrop("ValleyTrail");
                 if (_trailLandscape == null) _trailLandscape = LoadTrailBackdrop("ValleyTrailWide");
                 _portraitBackgroundSprite = _trailPortrait;
                 _landscapeBackgroundSprite = _trailLandscape;
+            }
+            else
+            {
+                if (_stageSprites[_stageIndex] == null)
+                    _stageSprites[_stageIndex] = LoadTrailBackdrop(PortraitStages[_stageIndex]);
+                _portraitBackgroundSprite = _stageSprites[_stageIndex];
             }
             if (_battleCamera != null)
             {
@@ -75,7 +87,7 @@ namespace XiuXian.Core
             Rect visible = CombatScreenRect();
             float size = Mathf.Clamp(Mathf.Max(
                 group.extents.x / (_battleCamera.aspect * .85f * visible.width / Screen.width),
-                group.extents.y / (.78f * visible.height / Screen.height)), _onTrail ? 1.72f : 3.68f, NeutralCameraSize);
+                group.extents.y / (.78f * visible.height / Screen.height)), _wideBattleLayout ? 3.68f : 3.15f, NeutralCameraSize);
             // 增援进场时迅速让出空间；倒地减员时平缓推近。
             float blend = 1f - Mathf.Exp(-PresentationDelta * (size > _battleCamera.orthographicSize ? 5f : 2.4f));
             _battleCamera.orthographicSize = Mathf.Lerp(_battleCamera.orthographicSize, size, blend);
@@ -240,7 +252,8 @@ namespace XiuXian.Core
         {
             if (_battleBackground != null) _battleBackground.sprite = null;
             _landscapeBackgroundSprite = _portraitBackgroundSprite = null;
-            if (_courtyard != null) Destroy(_courtyard);
+            foreach (var stage in _stageSprites) if (stage != null) Destroy(stage);
+            if (_sanctum != null) Destroy(_sanctum);
             if (_trailPortrait != null) Destroy(_trailPortrait);
             if (_trailLandscape != null) Destroy(_trailLandscape);
             if (_groundShadow != null) Destroy(_groundShadow);

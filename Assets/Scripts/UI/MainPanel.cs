@@ -27,7 +27,6 @@ namespace XiuXian.Core
         [SerializeField] private Button welfareSideButton;
         [SerializeField] private Button questGuideButton;
         [SerializeField] private Button questBannerButton;
-        [SerializeField] private Button secretPortalButton;
         
         private LobbyFeaturePanel featurePanel;
 private RoleSoulJadePanel soulJadePanel;
@@ -64,7 +63,6 @@ private void OnEnable()
             BindButton(welfareSideButton, OnWelfareClicked);
             BindButton(questGuideButton, OnTaskClicked);
             BindButton(questBannerButton, OnSecretClicked);
-            BindButton(secretPortalButton, OnSecretClicked);
 
             soulJadePanel = GetComponent<RoleSoulJadePanel>() ?? gameObject.AddComponent<RoleSoulJadePanel>();
             featurePanel = GetComponent<LobbyFeaturePanel>() ?? gameObject.AddComponent<LobbyFeaturePanel>();
@@ -105,7 +103,6 @@ private void ApplyBindings(LobbyReferenceView.Bindings bindings)
             welfareSideButton = bindings.WelfareSide;
             questGuideButton = bindings.QuestGuide;
             questBannerButton = bindings.QuestBanner;
-            secretPortalButton = bindings.SecretPortal;
         }
 
         private static void BindButton(Button button, UnityEngine.Events.UnityAction action)

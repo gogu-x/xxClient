@@ -48,8 +48,17 @@ namespace XiuXian.Core
         {
             if (page != null) { page.SetActive(false); Destroy(page); }
             string[] titles = { "修炼", "背包", "仙途指引", "宗门", "活动", "福利", "更多", "道侣", "排行", "洞府", "设置" };
-            bool activityPage = current == Feature.Activity || current == Feature.Welfare;
-            var d = Q.Page(transform, "FeatureV4_" + current, titles[(int)current], Close, out page, "bg-paper", !activityPage);
+            string title = titles[(int)current];
+            if ((current == Feature.Activity || current == Feature.Welfare) && activityService != null)
+            {
+                foreach (var info in activityService.Activities)
+                {
+                    if (info.Id != selectedActivity) continue;
+                    title = info.TemplateType == 7002 ? "瑶翠宝阁" : info.TemplateType == 7003 ? "活动商店" : Name(info);
+                    break;
+                }
+            }
+            var d = Q.Page(transform, "FeatureV4_" + current, title, Close, out page);
             switch (current)
             {
                 case Feature.Cultivation: Cultivation(d); break;

@@ -137,7 +137,7 @@ namespace XiuXian.RealmMap
             }
             layout.initial_zoom = layout.initial_zoom > 0 ? layout.initial_zoom : 1.1f;
             layout.min_zoom = Mathf.Clamp(layout.min_zoom > 0 ? layout.min_zoom : .7f, .3f, 1.6f);
-            layout.max_zoom = Mathf.Max(layout.min_zoom, Mathf.Min(1.6f, layout.max_zoom > 0 ? layout.max_zoom : 1.6f));
+            layout.max_zoom = Mathf.Max(layout.min_zoom, layout.max_zoom > 0 ? layout.max_zoom : 1.6f);
             viewport = RealmArt.Rect(design, "MapViewport", 0, 165, 941, 1507);
             viewport.anchorMin = Vector2.zero;
             viewport.anchorMax = Vector2.one;

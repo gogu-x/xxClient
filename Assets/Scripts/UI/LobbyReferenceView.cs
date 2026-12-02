@@ -11,11 +11,13 @@ namespace XiuXian.Core
     {
         public const string MarkerName = "LobbyRealmMapV1";
 
+        private const string SelectedAvatarKey = "Lobby.SelectedAvatar";
+
         public sealed class Bindings
         {
             public Button Cultivation, Battle, Inventory, MagicArtifact, More, CharacterSide,
                 InventorySide, TaskSide, SectSide, ActivitySide, WelfareSide, QuestGuide,
-                QuestBanner, SecretPortal, Secret, Sect, Partner, SideTask, SideRank, SoulJade, Equipment;
+                QuestBanner, Secret, Sect, Partner, SideTask, SideRank, SoulJade, Equipment;
         }
 
         public static Bindings Build(RectTransform root)
@@ -48,7 +50,8 @@ namespace XiuXian.Core
             var portraitClip = Q.Rect(profile, "PortraitClip", 46, 46, 142, 142);
             var mask = portraitClip.gameObject.AddComponent<LobbyPortraitMask>();
             mask.raycastTarget = false;
-            portraitClip.gameObject.AddComponent<Mask>().showMaskGraphic = false;
+            mask.color = Q.Paper;
+            portraitClip.gameObject.AddComponent<Mask>().showMaskGraphic = true;
             var portrait = Q.Rect(portraitClip, "portrait", 0, 0, 142, 142).gameObject.AddComponent<RawImage>();
             portrait.name = "portrait";
             portrait.raycastTarget = false;
@@ -84,13 +87,6 @@ namespace XiuXian.Core
             Q.PinBottom(Q.Text(page, "QuestHint", "踏入秘境，寻访修行机缘", 77, 1460, 750, 34, 25, Q.Muted, TextAlignmentOptions.Left).rectTransform, 178);
             Q.PinBottom((RectTransform)ButtonAt(page, "QuestGuide", 50, 1403, 841, 104).transform, 165);
 
-            var footer = Q.Rect(page, "NavigationBackground", 0, 1510, 941, 162).gameObject.AddComponent<Image>();
-            footer.color = new Color(Q.Paper.r, Q.Paper.g, Q.Paper.b, .94f);
-            footer.raycastTarget = false;
-            Q.PinBottom(footer.rectTransform, 0);
-            var navigationDivider = Q.Divider(page, 0, 1510, 941);
-            navigationDivider.name = "NavigationDivider";
-            Q.PinBottom(navigationDivider.rectTransform, 162 - navigationDivider.rectTransform.rect.height);
             string[] icons = { "nav_character", "nav_cultivation", "nav_realm", "nav_sect", "nav_inventory", "nav_souljade" };
             string[] names = { "CharacterSide", "Cultivation", "Secret", "Sect", "Inventory", "MagicArtifact" };
             string[] labels = { "角色", "修炼", "秘境", "宗门", "背包", "魂玉" };
@@ -98,8 +94,13 @@ namespace XiuXian.Core
             {
                 var button = ButtonAt(page, names[i], i * 941f / 6, 1511, 941f / 6, 161);
                 Q.PinBottom((RectTransform)button.transform, 0);
-                RealmArt.Art(button.transform, icons[i], 44, 29, 68, 68);
-                Q.Text(button.transform, "Label", labels[i], 4, 99, 941f / 6 - 8, 48, 28, Q.Ink);
+                const float iconHeight = 78;
+                var icon = RealmArt.Art(button.transform, icons[i], 0, 16, iconHeight, iconHeight);
+                var sprite = icon.sprite;
+                float width = sprite == null ? iconHeight : iconHeight * sprite.rect.width / sprite.rect.height;
+                icon.rectTransform.sizeDelta = new Vector2(width, iconHeight);
+                icon.rectTransform.anchoredPosition = new Vector2((941f / 6 - width) / 2, -16);
+                Q.Text(button.transform, "Label", labels[i], 4, 101, 941f / 6 - 8, 44, 31, Q.Ink);
             }
 
             RefreshCharacterSelection(page);
@@ -108,16 +109,31 @@ namespace XiuXian.Core
 
         public static Bindings GetBindings(RectTransform page)
         {
+            // 编辑器中已打开的旧场景可能仍保存着整条导航底板。
+            page.Find("NavigationBackground")?.gameObject.SetActive(false);
+            page.Find("NavigationDivider")?.gameObject.SetActive(false);
             return new Bindings
             {
-                Cultivation = Find(page, "Cultivation"), Inventory = Find(page, "Inventory"),
-                MagicArtifact = Find(page, "MagicArtifact"), CharacterSide = Find(page, "CharacterSide"),
+                Cultivation = NavigationButton(page, "Cultivation", "nav_cultivation"), Inventory = NavigationButton(page, "Inventory", "nav_inventory"),
+                MagicArtifact = NavigationButton(page, "MagicArtifact", "nav_souljade"), CharacterSide = NavigationButton(page, "CharacterSide", "nav_character"),
                 SectSide = Find(page, "SectSide"), ActivitySide = Find(page, "ActivitySide"),
                 WelfareSide = Find(page, "WelfareSide"), QuestGuide = Find(page, "QuestGuide"),
-                SecretPortal = Find(page, "SecretPortal"), Equipment = Find(page, "Equipment"),
-                Secret = Find(page, "Secret"), Sect = Find(page, "Sect"),
+                Equipment = Find(page, "Equipment"),
+                Secret = NavigationButton(page, "Secret", "nav_realm"), Sect = NavigationButton(page, "Sect", "nav_sect"),
                 More = Find(page, "More")
             };
+        }
+
+        private static Button NavigationButton(RectTransform page, string name, string iconName)
+        {
+            var button = Find(page, name);
+            var icon = button?.transform.Find(iconName)?.GetComponent<Image>();
+            if (icon != null)
+            {
+                button.targetGraphic = icon;
+                button.transition = Selectable.Transition.ColorTint;
+            }
+            return button;
         }
 
         private static Button Find(Transform root, string name) => root?.Find(name)?.GetComponent<Button>();
@@ -137,16 +153,33 @@ namespace XiuXian.Core
                 hero.preserveAspect = true;
             }
 
-            var portrait = root.Find("ProfileArtwork/PortraitClip/portrait")?.GetComponent<RawImage>();
-            if (portrait == null) return;
-            var avatar = RealmArt.Sprite(female ? "lobby-avatar-female" : "lobby-avatar-male");
-            if (avatar != null)
-            {
-                portrait.texture = avatar.texture;
-                var rect = avatar.rect;
-                portrait.uvRect = new Rect(rect.x / avatar.texture.width, rect.y / avatar.texture.height,
-                    rect.width / avatar.texture.width, rect.height / avatar.texture.height);
-            }
+            var avatar = RealmArt.Sprite(PlayerPrefs.GetString(SelectedAvatarKey, female ? "lobby-avatar-female" : "lobby-avatar-male"));
+            ApplyAvatar(root, avatar);
+        }
+
+        public static bool SetAvatar(RectTransform root, string resourceName)
+        {
+            if (root == null || string.IsNullOrEmpty(resourceName)) return false;
+            if (!ApplyAvatar(root, RealmArt.Sprite(resourceName))) return false;
+            PlayerPrefs.SetString(SelectedAvatarKey, resourceName);
+            PlayerPrefs.Save();
+            return true;
+        }
+
+        private static bool ApplyAvatar(RectTransform root, Sprite avatar)
+        {
+            var clip = root.Find("ProfileArtwork/PortraitClip");
+            var portrait = clip?.Find("portrait")?.GetComponent<RawImage>();
+            if (portrait == null || avatar == null) return false;
+
+            // 已保存的大厅场景也要显示独立的圆形底色。
+            clip.GetComponent<LobbyPortraitMask>().color = Q.Paper;
+            clip.GetComponent<Mask>().showMaskGraphic = true;
+            portrait.texture = avatar.texture;
+            var rect = avatar.rect;
+            portrait.uvRect = new Rect(rect.x / avatar.texture.width, rect.y / avatar.texture.height,
+                rect.width / avatar.texture.width, rect.height / avatar.texture.height);
+            return true;
         }
 
         private static Button ButtonAt(Transform parent, string name, float x, float y, float w, float h)

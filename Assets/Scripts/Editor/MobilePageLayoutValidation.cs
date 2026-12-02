@@ -230,7 +230,7 @@ namespace XiuXian.EditorTools
             Check(!image.raycastTarget, "Decorative backgrounds must not intercept page controls.");
         }
 
-        private static void VerifyBack(Button button, RectTransform page, float scale)
+        private static void VerifyBack(Button button, RectTransform page, float scale, string spritePath = "UI/JadeBack")
         {
             var rect = (RectTransform)button.transform;
             Rect bounds = Bounds(rect, page), safe = SafeBounds(page);
@@ -247,7 +247,7 @@ namespace XiuXian.EditorTools
             Near(plate.rectTransform.rect.height, 72, "Compact return art height.");
             var colors = button.colors;
             Check(button.targetGraphic == plate && plate.sprite != null && plate.color.a == 1f &&
-                plate.sprite == Resources.Load<Sprite>("UI/JadeBack") && plate.preserveAspect &&
+                plate.sprite == Resources.Load<Sprite>(spritePath) && plate.preserveAspect &&
                 colors.normalColor.a == 1f && colors.highlightedColor.a == 1f && colors.pressedColor.a == 1f &&
                 colors.selectedColor.a == 1f && colors.disabledColor.a == 1f,
                 "The return button must keep a solid center in every interaction state.");
@@ -255,23 +255,22 @@ namespace XiuXian.EditorTools
 
         private static void VerifyLobby(RectTransform design, RectTransform page)
         {
-            var footer = Bounds((RectTransform)design.Find("NavigationBackground"), design);
-            Near(footer.yMin, design.rect.yMin, "Lobby navigation must meet the bottom safe edge.");
+            Check(design.Find("NavigationBackground") == null && design.Find("NavigationDivider") == null,
+                "Lobby navigation should overlay the scenery.");
+            var quest = Bounds((RectTransform)design.Find("QuestCard"), design);
             string[] names = { "CharacterSide", "Cultivation", "Secret", "Sect", "Inventory", "MagicArtifact" };
             float previousRight = design.rect.xMin;
             foreach (string name in names)
             {
                 var bounds = Bounds((RectTransform)design.Find(name), design);
-                Near(bounds.yMin, footer.yMin, "Each navigation hit target must follow its background.");
-                Check(bounds.yMax <= footer.yMax + Tolerance && bounds.xMin >= previousRight - Tolerance,
-                    "Lobby navigation hit targets must not overlap or escape their footer.");
+                Near(bounds.yMin, design.rect.yMin, "Navigation must meet the bottom safe edge.");
+                Check(bounds.yMax <= quest.yMin + Tolerance && bounds.xMin >= previousRight - Tolerance,
+                    "Lobby navigation hit targets must not overlap each other or the quest card.");
                 previousRight = bounds.xMax;
             }
-            var quest = Bounds((RectTransform)design.Find("QuestCard"), design);
             var hit = Bounds((RectTransform)design.Find("QuestGuide"), design);
             Near(hit.yMin, quest.yMin, "Quest hit target must move with its card.");
             Near(hit.yMax, quest.yMax, "Quest hit target must retain the card height.");
-            Check(quest.yMin >= footer.yMax, "Quest card must stay above navigation.");
             foreach (string name in new[] { "QuestTitle", "QuestHint" })
             {
                 Rect text = Bounds((RectTransform)design.Find(name), design);

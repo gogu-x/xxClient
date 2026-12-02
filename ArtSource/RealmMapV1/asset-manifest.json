@@ -20,12 +20,12 @@
     "unity_visual_review_executed_by_this_check": false,
     "unity_import_report_present": true,
     "actual_world_texture": [
-      1536,
-      1024
+      2304,
+      1536
     ],
     "coordinate_domain": [
-      3840,
-      2560
+      5760,
+      3840
     ],
     "note": "Coordinate domain is not source texture resolution. No 4K or pixel-exact runtime fidelity claim."
   },
@@ -120,11 +120,11 @@
     },
     {
       "file": "Assets/world-map-base.png",
-      "width": 1536,
-      "height": 1024,
+      "width": 2304,
+      "height": 1536,
       "color_type": 2,
-      "bytes": 3623722,
-      "sha256": "2b7e8d9ebcbc37632998d35e2d434726b38a057f07956fd0f43d205027622f64"
+      "bytes": 6910070,
+      "sha256": "31a3470732a014bfc807c5fb4f8b811c60fee7683cb9cc36a6db56fca86622c6"
     }
   ],
   "sprites": [
@@ -1033,8 +1033,8 @@
       "atlas": "world-map-base.png",
       "x": 0,
       "y": 0,
-      "width": 1536,
-      "height": 1024,
+      "width": 2304,
+      "height": 1536,
       "standalone": true
     }
   ]

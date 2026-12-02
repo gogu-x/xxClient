@@ -484,8 +484,10 @@ private void Awake()
             _tickDurationSeconds = 0.001f;
             _timelineEpoch = PresentationTime;
             ClearUnitVisuals();
+            _stageIndex = _onTrail && _trailSite >= 0 ? _trailSite : _nextArenaStage;
+            if (!_onTrail) _nextArenaStage = (_nextArenaStage + 1) % PortraitStages.Length;
             SelectBattleEnvironment();
-            if (_onTrail) CreateTrailActors();
+            if (_onTrail) RemoveTrailActors();
             var net = NetworkManager.Instance;
             if (net == null || !net.IsConnected)
             {
@@ -2616,6 +2618,7 @@ private void Awake()
             UpdateUnitControlVisuals();
             if (_hasBattleSession && _registered) UpdateMeleeMovement(PresentationDelta);
             UpdateDuelCamera();
+            if (IsPortraitStage) FitPortraitStage();
             UpdateCharacterAnimations();
             foreach (var unit in _unitVisuals.Values)
             {
@@ -2669,6 +2672,7 @@ private void Awake()
             var selected = _backgroundIsPortrait ? _portraitBackgroundSprite : _landscapeBackgroundSprite;
             selected ??= _backgroundIsPortrait ? _landscapeBackgroundSprite : _portraitBackgroundSprite;
             _battleBackground.sprite = selected;
+            _battleCamera.backgroundColor = IsPortraitStage ? new Color32(15, 19, 24, 255) : Q.Paper;
         }
 
         private void FitBattleBackground()
@@ -2695,6 +2699,18 @@ private void Awake()
             _battleBackground.transform.localPosition = DuelViewAngle * (Vector3.forward * 8f);
             _backgroundScreenWidth = Screen.width;
             _backgroundScreenHeight = Screen.height;
+        }
+
+        // 战斗人物独立推镜，竖屏原画始终在当前视口内等比完整显示。
+        private void FitPortraitStage()
+        {
+            if (_battleCamera == null || _battleBackground == null || _battleBackground.sprite == null) return;
+            Vector2 size = _battleBackground.sprite.bounds.size;
+            float height = 2f * _battleCamera.orthographicSize;
+            float scale = Mathf.Min(height / size.y, height * _battleCamera.aspect / size.x);
+            _battleBackground.transform.localScale = new Vector3(scale, scale, 1f);
+            var cameraTransform = _battleCamera.transform;
+            _battleBackground.transform.position = cameraTransform.position + cameraTransform.forward * 18f;
         }
 
         private void BuildUi()

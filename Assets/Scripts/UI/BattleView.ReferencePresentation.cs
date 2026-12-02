@@ -272,13 +272,7 @@ namespace XiuXian.Core
             float entryY = _wideBattleLayout ? 655f : 1240f;
             Vector3 origin = ReferenceWorld(centerX, entryY);
             Vector3 right = ReferenceWorld(centerX + _referenceDesign.rect.width * (_wideBattleLayout ? .275f : .225f), entryY) - origin;
-            Vector3 forward = ReferenceWorld(centerX, _wideBattleLayout ? 558f : 1132f) - origin;
-            if (_onTrail && _trailSite >= 0)
-            {
-                origin = TrailNodeWorld(BossNodes[_trailSite]);
-                right = ProjectToArenaFloor(DuelViewAngle * Vector3.right);
-                forward = ProjectToArenaFloor(DuelViewAngle * Vector3.up);
-            }
+            Vector3 forward = ReferenceWorld(centerX, _wideBattleLayout ? 558f : 950f) - origin;
             var arena = Matrix4x4.identity;
             arena.SetColumn(0, right);
             arena.SetColumn(1, forward);
@@ -318,23 +312,18 @@ namespace XiuXian.Core
                 }
                 else
                 {
-                    // 远处的一组从画面右上进场，近处的一组向左下错开。队友加入时首位角色保持身量。
-                    x = width * (.475f + side * (.225f + Mathf.Min(row, 2) * .025f) - lateral * .11f);
-                    // 远排仍在城门前的石板上，前排的脚底与底部指令区之间留出空间。
-                    y = (enemy ? 1132f : 1240f) + (lane == 1 ? -285f : lane == 2 ? 94f : 0f) + Mathf.Min(row, 2) * 16f;
-                    modelHeight = lane == 1 ? 286f : lane == 2 ? 325f : 312f;
+                    // 前景从主角肩后留出视线，敌方居中偏右，两翼沿纵深展开。
+                    x = width * ((enemy ? .58f : .36f) + lateral * .24f);
+                    y = (enemy ? 950f : 1230f) + lateral * 62f + side * -Mathf.Min(row, 2) * 48f;
+                    modelHeight = enemy && units.Count == 1 ? 525f : lane == 0 ? 355f : 295f;
                 }
                 modelHeight /= Mathf.Sqrt(Mathf.Max(1, rows)) * (1f + row * .12f);
                 if (enemy) modelHeight *= .97f;
                 Vector3 home = ReferenceWorld(x, y);
                 float height = Vector3.Dot(ReferenceWorld(x, y - modelHeight) - home, _battleCamera.transform.up) /
                     Vector3.Dot(_battleCamera.transform.up, Vector3.up);
-                if (_onTrail && _trailSite >= 0)
-                {
-                    home = enemy ? TrailNodeWorld(BossNodes[_trailSite]) : TrailPlayerWorld();
-                    home += ProjectToArenaFloor(DuelViewAngle * new Vector3(lateral * .48f, row * .38f, 0));
-                    height = enemy && i == 0 ? BossHeights[_trailSite] : TrailHeroHeight;
-                }
+                if (_onTrail && _trailSite >= 0 && enemy && i == 0)
+                    height *= 1.18f + .12f * _trailSite;
                 unit.Home = home;
                 unit.FormationOrder = i * 2 + (enemy ? 1 : 0);
                 if (!_referenceUnitHuds.ContainsKey(unit.UnitId)) unit.Sphere.position = home;
