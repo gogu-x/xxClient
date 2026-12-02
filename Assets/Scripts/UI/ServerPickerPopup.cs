@@ -18,7 +18,6 @@ namespace XiuXian.Core
         private Action<ServerInfo> onSelected;
         private ServerInfo selected;
         private GameObject design;
-        private Image pageBackground;
         private Button confirmButton;
         private bool ownedOnly;
         private bool showRequested;
@@ -44,7 +43,7 @@ namespace XiuXian.Core
             onSelected = callback;
             var current = UIManager.Instance != null ? UIManager.Instance.SelectedServer : null;
             selected = current == null ? null : servers.Find(server => server.ServerId == current.ServerId);
-            ownedOnly = servers.Exists(server => server.Uid != 0);
+            ownedOnly = false;
             showRequested = true;
             gameObject.SetActive(true);
             transform.SetAsLastSibling();
@@ -76,30 +75,27 @@ namespace XiuXian.Core
             }
             var mask = GetComponent<Image>() ?? gameObject.AddComponent<Image>();
             mask.sprite = null;
-            mask.color = Q.Paper;
+            mask.color = new Color(0f, 0f, 0f, .68f);
             mask.raycastTarget = true;
-            if (pageBackground == null) pageBackground = Q.Art(transform, "bg-paper", 0, 0, 941, 1672);
-            pageBackground.gameObject.SetActive(true);
-            Q.CoverBackground(pageBackground);
             var d = Q.Design(transform, "ServerPickerQuietInkV2", fullHeight: true);
             design = d.gameObject;
-            closeButton = Q.BackButton(d, "Close", 24, 24, Hide);
-            Q.Text(d, "Title", "选择服务器", 200, 35, 541, 88, 48);
-            Q.Art(d, "divider", 334, 181, 273, 15, true);
-            Q.Divider(d, 42, 308, 857);
-            Q.Tab(d, "Owned", "我的角色", 74, 232, 370, ownedOnly, () => SetFilter(true));
-            Q.Tab(d, "All", "全部区服", 496, 232, 370, !ownedOnly, () => SetFilter(false));
-
             int count = servers.FindAll(server => !ownedOnly || server.Uid != 0).Count;
-            var content = Q.Scroll(d, "Servers", 42, 355, 857, 834, count * 274);
-            const float confirmHeight = 118f, confirmGap = 24f;
-            float confirmBottom = Q.BackFooterHeight + 20f;
-            Q.StretchHeight((RectTransform)content.parent, 355, confirmBottom + confirmHeight + confirmGap);
+            float listHeight = Mathf.Clamp(count, 1, 6) * ServerListItem.RowStride;
+            var panel = LoginCelestialSkin.Art(d, "panel", 0, 0, 832, 280 + listHeight).rectTransform;
+            panel.anchorMin = panel.anchorMax = panel.pivot = new Vector2(.5f, .5f);
+            panel.anchoredPosition = Vector2.zero;
+            LoginCelestialSkin.Text(panel, "Title", "选择服务器", 38, 20, 560, 64, 38).alignment =
+                TMPro.TextAlignmentOptions.Left;
+            closeButton = Q.Button(panel, "Close", "关闭", 680, 20, 120, 64, Hide, null, 28);
+            closeButton.GetComponentInChildren<TMPro.TMP_Text>().color = Color.white;
+            Q.Tab(panel, "Owned", "我的角色", 32, 90, 384, ownedOnly, () => SetFilter(true));
+            Q.Tab(panel, "All", "全部区服", 416, 90, 384, !ownedOnly, () => SetFilter(false));
+            var content = Q.Scroll(panel, "Servers", 32, 174, 768, listHeight, count * ServerListItem.RowStride);
             listContainer = content;
             foreach (var server in servers)
             {
                 if (ownedOnly && server.Uid == 0) continue;
-                var item = ServerListItem.Create(content, "Server_" + server.ServerId, visibleItems.Count * 274);
+                var item = ServerListItem.Create(content, "Server_" + server.ServerId, visibleItems.Count * ServerListItem.RowStride);
                 item.Setup(server, SelectServer);
                 item.SetSelected(selected != null && selected.ServerId == server.ServerId);
                 visibleItems.Add(item);
@@ -107,11 +103,10 @@ namespace XiuXian.Core
             }
             if (visibleItems.Count == 0)
                 Q.Text(content, "Empty", ownedOnly ? "暂无已创建角色" : "暂无可用服务器",
-                    80, 185, 697, 100, 34, Q.Muted);
+                    0, 0, 768, listHeight, 30, Color.white);
 
-            confirmButton = Q.Button(d, "Confirm", "确认选择", 170, 1250, 601, 118,
-                ConfirmSelection, "button_primary", 44);
-            Q.PinBottom((RectTransform)confirmButton.transform, confirmBottom);
+            confirmButton = LoginCelestialSkin.PrimaryAction(panel, "Confirm", "确认选择", 256, 186 + listHeight, 320, 72,
+                ConfirmSelection);
             confirmButton.interactable = selected != null && selected.IsOnline;
         }
 

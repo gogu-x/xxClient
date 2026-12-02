@@ -18,7 +18,9 @@ namespace XiuXian.Core
             public Vector3 Release;
         }
 
-        private static float RestingCharacterYaw(UnitVisual unit) => unit.IsDefender ? 180f : 0f;
+        // 正交镜头的视线彼此平行，怪物在画面各处都使用同一水平朝向。
+        private static float MonsterScreenYaw => 180f + DuelViewAngle.eulerAngles.y;
+        private static float RestingCharacterYaw(UnitVisual unit) => unit.IsDefender ? MonsterScreenYaw : 0f;
 
         private void ApplyModelTextures(GameObject model, bool defender, string modelPath)
         {
@@ -97,10 +99,10 @@ namespace XiuXian.Core
             var prefab = LoadCharacterAsset<GameObject>(path);
             if (prefab != null)
             {
-                // 我方背对镜头朝敌阵，敌方面向我方；此节点独立于骨骼、受击和控制层。
+                // 我方背对镜头朝敌阵，敌方面向镜头；此节点独立于骨骼、受击和控制层。
                 var facing = new GameObject("ModelFacing").transform;
                 facing.SetParent(body, false);
-                float restingYaw = defender ? 180f : 0f;
+                float restingYaw = defender ? MonsterScreenYaw : 0f;
                 facing.localRotation = Quaternion.Euler(0f, restingYaw, 0f);
                 var model = Instantiate(prefab, facing);
                 model.name = "BattleModel3D";
@@ -317,7 +319,7 @@ namespace XiuXian.Core
             Vector3 direction = unit.Sphere.InverseTransformDirection(center / count - unit.Sphere.position);
             if (direction.sqrMagnitude < .0001f) return;
             float yaw = Mathf.Atan2(direction.x, direction.y) * Mathf.Rad2Deg;
-            unit.AttackTargetYaw += Mathf.DeltaAngle(unit.AttackTargetYaw, yaw);
+            if (!unit.IsDefender) unit.AttackTargetYaw += Mathf.DeltaAngle(unit.AttackTargetYaw, yaw);
             if (Mathf.Abs(direction.x) > .01f) unit.AttackTurnSign = Mathf.Sign(direction.x);
         }
 
@@ -325,7 +327,7 @@ namespace XiuXian.Core
         {
             if (unit.ModelFacing == null) return;
             float restingYaw = RestingCharacterYaw(unit);
-            if (unit.MeleeTarget != null && !unit.MeleeTarget.DeathStarted)
+            if (!unit.IsDefender && unit.MeleeTarget != null && !unit.MeleeTarget.DeathStarted)
             {
                 var direction = unit.Sphere.InverseTransformDirection(unit.MeleeTarget.Sphere.position - unit.Sphere.position);
                 if (direction.sqrMagnitude > .0001f)

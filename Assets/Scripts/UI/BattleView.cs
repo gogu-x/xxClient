@@ -985,8 +985,8 @@ private void Awake()
             PlayCharacterAttack(attacker, Mathf.Max(0, impact - start), Mathf.Max(end, impact + followThrough));
             attacker.WeightOnWeapon = !attacker.SpellGesture;
             attacker.SwingTarget = target;
-            if (CanShowTransientFeedback && attacker.WeightOnWeapon && (attacker.StrikeHand != null || attacker.SweepAttack))
-                StartTracked(TraceMeleeStroke(attacker, skillEvent.Action, impact, end));
+            if (CanShowTransientFeedback && attacker.WeightOnWeapon)
+                StartTracked(PlayMeleeSwingSound(attacker, skillEvent.Action, impact));
             bool struck = false;
             try
             {

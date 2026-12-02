@@ -61,8 +61,8 @@ namespace XiuXian.EditorTools
                 pickerHost.gameObject.SetActive(true);
                 if (!pickerHost.gameObject.activeSelf) pickerHost.gameObject.SetActive(true);
                 var pickerDesign = (RectTransform)pickerHost.Find("ServerPickerQuietInkV2");
-                var serverScroll = pickerDesign.Find("Servers").GetComponent<ScrollRect>();
-                var confirm = pickerDesign.Find("Confirm").GetComponent<Button>();
+                var serverScroll = pickerDesign.Find("panel/Servers").GetComponent<ScrollRect>();
+                var confirm = pickerDesign.Find("panel/Confirm").GetComponent<Button>();
                 Check(serverScroll.content.childCount == servers.Length, "The list must contain all isolated server cards.");
                 Check(!confirm.interactable, "The fixture must not implicitly select a live account's server.");
 
@@ -89,10 +89,8 @@ namespace XiuXian.EditorTools
                     Near(dialogBounds.center.y, safe.center.y, "A fixed dialog must remain vertically centered.");
                     VerifyCover(page.transform.Find("bg-paper").GetComponent<Image>(), (RectTransform)page.transform);
                     VerifyCover(lobbyHost.Find("lobby-background").GetComponent<Image>(), lobbyHost);
-                    VerifyCover(pickerHost.Find("bg-paper").GetComponent<Image>(), pickerHost);
                     VerifyBack(pageBack, (RectTransform)page.transform, pageDesign.localScale.x);
                     VerifyBack(dialogBack, host, dialog.localScale.x);
-                    VerifyBack(pickerDesign.Find("Close").GetComponent<Button>(), pickerHost, pickerDesign.localScale.x);
                     VerifyLobby(lobby, lobbyHost);
                     VerifyServerList(pickerDesign, serverScroll, (RectTransform)confirm.transform);
                     Near(hero.rectTransform.rect.width, 475, "Lobby hero width must remain unchanged.");
@@ -107,8 +105,7 @@ namespace XiuXian.EditorTools
                     }
                     else if (i == 2)
                     {
-                        Check(serverScroll.viewport.rect.height > originalListHeight + 200,
-                            "A tall phone must expose more server-list content rather than adding outside margins.");
+                        Near(serverScroll.viewport.rect.height, originalListHeight, "A taller screen must keep the picker compact.");
                     }
                     else if (i == sizes.Length - 1)
                     {
@@ -123,7 +120,7 @@ namespace XiuXian.EditorTools
                 pageBack.onClick.Invoke();
                 dialogBack.onClick.Invoke();
                 Check(pageReturns == 1 && dialogReturns == 1, "Navigation callbacks must survive layout/style updates exactly once.");
-                pickerDesign.Find("Close").GetComponent<Button>().onClick.Invoke();
+                pickerDesign.Find("panel/Close").GetComponent<Button>().onClick.Invoke();
                 Check(!pickerHost.gameObject.activeSelf, "The isolated picker return button must still close its own popup.");
                 VerifyLegacyLobbyMigration(host);
                 Check(!canvas.enabled, "Layout validation must never expose its fixture canvas.");
@@ -288,10 +285,11 @@ namespace XiuXian.EditorTools
         private static void VerifyServerList(RectTransform design, ScrollRect scroll, RectTransform confirm)
         {
             Rect viewport = Bounds(scroll.viewport, design), action = Bounds(confirm, design);
-            Near(design.rect.yMax - viewport.yMax, 355, "Server-list top must remain below the filter tabs.");
-            Near(viewport.yMin - action.yMax, 24, "Server list must stop above the confirmation button.");
-            Check(action.yMin >= design.rect.yMin + Q.BackFooterHeight,
-                "Confirmation must not overlap the return footer.");
+            Rect panel = Bounds((RectTransform)confirm.parent, design);
+            Near(panel.center.y, design.rect.center.y, "Server picker must stay centered.");
+            Near(panel.yMax - viewport.yMax, 174, "Server list must start below the filters.");
+            Near(viewport.yMin - action.yMax, 12, "Server list must stop above the confirmation button.");
+            Check(viewport.height <= 6 * ServerListItem.RowStride + Tolerance, "Server picker must cap visible rows.");
             Check(viewport.height > 0 && scroll.viewport.GetComponent<RectMask2D>() != null &&
                 scroll.vertical && !scroll.horizontal, "The expanded list must retain clipping and vertical scrolling.");
         }

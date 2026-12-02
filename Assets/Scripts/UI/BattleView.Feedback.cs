@@ -190,43 +190,14 @@ namespace XiuXian.Core
             }
         }
 
-        private IEnumerator TraceMeleeStroke(UnitVisual caster, ulong action, float contact, float end)
+        private IEnumerator PlayMeleeSwingSound(UnitVisual caster, ulong action, float contact)
         {
             if (caster.SpellGesture) yield break;
             bool heavy = !caster.IsBasicAttack;
-            float begin = contact - (heavy ? .115f : .055f);
+            float begin = contact - (heavy ? .16f : .11f);
             while (PresentationTime < begin && !IsActionAborted(action, caster.UnitId)) yield return null;
             if (!CanShowTransientFeedback || IsActionAborted(action, caster.UnitId)) yield break;
             PlayBattleSound(BattleSound.Swing);
-            if (!heavy && caster.WeaponTip == null) yield break;
-            var tip = caster.WeaponTip != null ? caster.WeaponTip : caster.StrikeHand;
-            if (tip == null) yield break;
-            bool sweep = caster.SweepAttack;
-            var effect = RentTransientEffect(TransientPoolKind.BladeTrail, sweep ? "SweepingEdge" : "WeaponEdge");
-            if (effect == null) yield break;
-            uint lease = effect.Lease;
-            try
-            {
-                var trail = effect.BladeTrail;
-                trail.transform.SetParent(tip, false);
-                float height = caster.BaseScale.y * CharacterNormalizedHeight;
-                trail.time = sweep ? .105f : heavy ? .08f : .065f;
-                trail.minVertexDistance = Mathf.Max(.001f, height * .007f);
-                trail.widthMultiplier = height * (sweep ? .055f : heavy ? .038f : .022f);
-                trail.startColor = sweep ? new Color(.65f, .89f, .85f, .8f) :
-                    heavy ? new Color(.96f, .68f, .28f, .85f) : new Color(.88f, .93f, 1f, .88f);
-                trail.endColor = new Color(trail.startColor.r, trail.startColor.g, trail.startColor.b, 0f);
-                trail.Clear();
-                trail.emitting = true;
-                float until = Mathf.Min(end, contact + (sweep ? .102f : .07f));
-                while (PresentationTime < until && CanShowTransientFeedback && HasTransientLease(effect, lease) &&
-                       !IsActionAborted(action, caster.UnitId)) yield return null;
-                if (!HasTransientLease(effect, lease)) yield break;
-                trail.emitting = false;
-                float fadeEnd = PresentationTime + trail.time;
-                while (PresentationTime < fadeEnd && CanShowTransientFeedback) yield return null;
-            }
-            finally { ReturnTransientEffect(effect, lease); }
         }
 
         private IEnumerator AnimateDamageImpact(UnitVisual target, Vector3 contact, bool critical, SkillKind kind)
@@ -254,18 +225,16 @@ namespace XiuXian.Core
                 var core = effect.Core;
                 if (core != null) core.transform.localPosition = surface;
                 var splinters = effect.Pieces;
-                Color tint = critical ? Q.Gold : kind == SkillKind.Unknown || kind == SkillKind.Strike
+                Color tint = critical ? Q.Gold : kind == SkillKind.Unknown
                     ? new Color(.96f, .78f, .54f) : SkillKindColor(kind);
-                float start = PresentationTime, duration = sweep ? .135f : heavy ? .20f : .085f;
+                float start = PresentationTime, duration = sweep ? .22f : heavy ? .24f : .15f;
                 while (PresentationTime - start < duration && CanShowTransientFeedback && HasTransientLease(effect, lease))
                 {
                     float t = Mathf.Clamp01((PresentationTime - start) / duration);
                     float trail = 1f - (1f - t) * (1f - t);
-                    flash.color = sweep ? new Color(.76f, .98f, .94f, 1f - t) :
+                    flash.color = sweep ? new Color(tint.r, tint.g, tint.b, 1f - t) :
                         new Color(1f, .94f, .79f, Mathf.Clamp01(1f - 2.2f * t));
-                    flash.transform.localScale = size * (1f - t) *
-                        (sweep ? new Vector3(.27f, .046f, 1f) :
-                        heavy ? new Vector3(.32f, .105f, 1f) : new Vector3(.15f, .055f, 1f));
+                    flash.transform.localScale = Vector3.one * size * (heavy || sweep ? .18f : .12f) * (1f - t);
                     if (core != null)
                     {
                         core.transform.localScale = Vector3.one * (size * .14f * (1f - trail));
@@ -277,7 +246,7 @@ namespace XiuXian.Core
                         float length = size * ((i & 1) == 0 ? .13f : .085f);
                         var ray = shard.transform.localRotation * Vector3.right;
                         shard.transform.localPosition = surface + ray * (length * (heavy ? 2.55f : 1.9f) * trail);
-                        shard.transform.localScale = new Vector3(length * (1.25f - t), length * .18f, 1f);
+                        shard.transform.localScale = Vector3.one * length * .4f * (1f - t);
                         shard.color = new Color(tint.r, tint.g, tint.b, 1f - t);
                     }
                     yield return null;
