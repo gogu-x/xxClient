@@ -7,70 +7,51 @@ namespace XiuXian.Core
 {
     public sealed partial class RoleSoulJadePanel
     {
-        private readonly TMP_Text[] emptySlotLabels = new TMP_Text[6];
+        private TMP_Text inventoryTitle, selectedSocketLabel;
+        private RectTransform socketRing;
 
         private void BuildQuietInkSoulJadePage()
         {
-            design = Q.Page(transform, "SoulJadeArtDirectionPage", "魂玉", Close, out page, showHeader:false);
-            var mechanism = Q.SceneHeading(design, "scene-jade", "魂玉镶嵌", Close, 755);
-            mechanism.name = "SoulJadeRing";
-            serverStatusLabel = Q.Text(design, "ServerState", "登录后同步魂玉", 390, 680, 385, 48, 22, Color.white);
-            syncButton = Q.Button(design, "RefreshSoulJades", "刷新", 777, 679, 130, 48, ReloadSoulJades, "button_secondary", 23);
-            Q.Tab(design, "SocketTab", "镶嵌", 100, 754, 247, true, CloseOperationView);
-            refineButton = Q.Tab(design, "RefineTab", "洗练", 347, 754, 247, false, ShowRefineView);
+            design = Q.Page(transform, "SoulJadeArtDirectionPage", null, Close, out page, Q.MistBackground);
+            SoulJadeTab(design, "SocketTab", "镶嵌", 55, 22, 277, true, CloseOperationView);
+            refineButton = SoulJadeTab(design, "RefineTab", "洗练", 332, 22, 277, false, ShowRefineView);
             refineLabel = refineButton.GetComponentInChildren<TMP_Text>();
-            upgradeButton = Q.Tab(design, "UpgradeTab", "升级", 594, 754, 247, false, ShowUpgradeView);
+            upgradeButton = SoulJadeTab(design, "UpgradeTab", "升级", 609, 22, 277, false, ShowUpgradeView);
             upgradeLabel = upgradeButton.GetComponentInChildren<TMP_Text>();
-            Vector2[] centers = {
-                new Vector2(470,93), new Vector2(202,239), new Vector2(739,239),
-                new Vector2(202,493), new Vector2(739,493), new Vector2(470,602)
-            };
-            for (int i = 0; i < slotButtons.Length; i++)
-            {
-                int index = i;
-                var p = centers[i];
-                var button = Q.Button(design, "Socket_" + i, "", p.x - 58, p.y - 58, 116, 116,
-                    () => SelectSlot(index), "souljade_socket");
-                slotButtons[i] = button;
-                slotIcons[i] = Q.Icon(button.transform, "jade_comma", 7, 7, 102, 102);
-                slotIcons[i].name = "EquippedJade_" + i;
-                SetJadeIcon(slotIcons[i], null);
-                slotOutlines[i] = button.gameObject.AddComponent<Outline>();
-                slotOutlines[i].effectDistance = new Vector2(1.5f, -1.5f);
-                slotOutlines[i].enabled = false;
-                emptySlotLabels[i] = Q.Text(button.transform, "EmptySocket", "＋", 22, 22, 72, 72, 36, Q.Muted);
-            }
 
-            var inventoryPanel = CompactInfoCard.Create(design, "SoulInventoryPanel", 50, 835, 841, 604);
-            Q.StretchHeight(inventoryPanel.rectTransform, 835, Q.BackFooterHeight + 148);
-            detailName = Q.Text(design, "SelectedJadeName", "", 83, 918, 337, 41, 27, Q.Ink, TextAlignmentOptions.MidlineLeft);
-            detailName.enableWordWrapping = false;
-            detailRarity = Q.Text(design, "SelectedJadeRarity", "", 83, 965, 337, 40, 22, Q.Muted, TextAlignmentOptions.MidlineLeft);
-            detailRarity.enableWordWrapping = false;
-            detailEffect = Q.Text(design, "SelectedJadeAffixes", "", 422, 916, 437, 114, 22, Q.Ink, TextAlignmentOptions.MidlineLeft);
-            detailEffect.enableAutoSizing = true; detailEffect.fontSizeMin = 18; detailEffect.fontSizeMax = 22;
-            detailEffect.lineSpacing = 2;
-            detailEffect.enableWordWrapping = false;
-            detailLore = Q.Text(design, "SelectedJadeLore", "", 300, 694, 341, 30, 23);
-            detailLore.gameObject.SetActive(false);
+            socketRing = Q.Rect(design, "SocketPanel", 42, 139, 478, 478);
+            BuildJadeRing(socketRing);
+            selectedSocketLabel = Q.Text(design, "SelectedSocket", "", 548, 152, 338, 48, 29, Q.Jade, TextAlignmentOptions.MidlineLeft);
+            detailName = Q.Text(design, "SelectedJadeName", "", 548, 216, 338, 78, 43, Q.Ink, TextAlignmentOptions.MidlineLeft);
+            detailRarity = Q.Text(design, "SelectedJadeRarity", "", 548, 299, 338, 50, 29, Q.Jade, TextAlignmentOptions.MidlineLeft);
+            detailEffect = Q.Text(design, "SelectedJadeAffixes", "", 548, 363, 338, 241, 30, Q.Ink, TextAlignmentOptions.TopLeft);
 
-            Q.Text(design, "InventoryTitle", "魂玉列表", 82, 844, 250, 42, 29, Q.Ink, TextAlignmentOptions.Left);
+            inventoryTitle = Q.Text(design, "InventoryTitle", "魂玉库", 55, 650, 340, 64, 38, Q.Ink, TextAlignmentOptions.MidlineLeft);
             BuildInventory();
-            SetTopRect("OwnedJadeCount", 730, 865, 250, 36);
-            ownedCountLabel.fontSize = 23;
-            ownedCountLabel.color = Q.Muted;
-            Q.Divider(design, 82, 900, 777);
-            SetTopRect("OwnedJadeViewport", 470, 1158, 797, 484);
-            Q.StretchHeight(inventoryScroll.viewport, 1044, Q.BackFooterHeight + 172);
+            SetTopRect("OwnedJadeCount", 703, 682, 366, 64);
+            ownedCountLabel.fontSize = 29;
+            ownedCountLabel.alignment = TextAlignmentOptions.MidlineRight;
+            SetTopRect("OwnedJadeViewport", 470.5f, 735, 831, 484);
+            Q.StretchHeight(inventoryScroll.viewport, 734, Q.BackFooterHeight + 64);
             ConfigureInventoryGrid();
 
-            equipButton = Q.Button(design, "ReplaceJade", "镶嵌", 80, 1454, 376, 80, EquipSelected);
-            Q.PinBottom((RectTransform)equipButton.transform, Q.BackFooterHeight + 52);
+            serverStatusLabel = Q.Text(design, "ServerState", "", 55, 0, 831, 54, 26, Q.Muted);
+            Q.PinBottom(serverStatusLabel.rectTransform, Q.BackFooterHeight);
+            removeButton = Q.Button(design, "RemoveJade", "卸下", 232, 0, 280, 88, RemoveSelected, "button_secondary", 34);
+            Q.PinBottom((RectTransform)removeButton.transform, 28);
+            equipButton = Q.Button(design, "ReplaceJade", "镶嵌", 542, 0, 344, 88, EquipSelected, "button_primary", 36);
+            Q.PinBottom((RectTransform)equipButton.transform, 28);
             equipLabel = equipButton.GetComponentInChildren<TMP_Text>();
-            removeButton = Q.Button(design, "RemoveJade", "卸下", 485, 1454, 376, 80, RemoveSelected, "button_secondary");
-            Q.PinBottom((RectTransform)removeButton.transform, Q.BackFooterHeight + 52);
-            var hint = Q.Text(design, "InventoryScrollHint", "通用槽位 · 同一魂玉只能镶嵌一次", 100, 1554, 741, 32, 23, Q.Muted);
-            Q.PinBottom(hint.rectTransform, Q.BackFooterHeight + 8);
+        }
+
+        private static Button SoulJadeTab(Transform parent, string name, string label, float x, float y,
+            float width, bool selected, UnityEngine.Events.UnityAction action)
+        {
+            var button = Q.Tab(parent, name, label, x, y, width, selected, action);
+            var text = button.GetComponentInChildren<TMP_Text>();
+            text.enableAutoSizing = false;
+            text.fontSize = 39;
+            return button;
         }
 
         private void BuildQuietInkOperation(bool upgrade)

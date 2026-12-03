@@ -76,6 +76,7 @@ namespace XiuXian.Core
                     equipped[i] = ownedJades.FindIndex(j => j.InstanceId == slots[i].InstanceId);
                 }
             }
+            if (visibleSlotIds[slotSelected] < 0) slotSelected = 0;
             itemSelected = string.IsNullOrEmpty(selectedId) ? -1 : ownedJades.FindIndex(j => j.InstanceId == selectedId);
             if (firstSnapshot && itemSelected < 0) itemSelected = equipped[slotSelected];
             if (page == null) return;

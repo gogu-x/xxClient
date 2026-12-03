@@ -10,8 +10,10 @@ namespace XiuXian.Core
     public static class QuietInkUI
     {
         public const float Width = 941, Height = 1672;
+        public const float PageTopPadding = 48f;
         public const float BackFooterHeight = 136f;
         public const string ResourceRoot = "UI/QuietInkV2/";
+        public const string MistBackground = "page-mist";
         public static readonly Color Paper = new Color32(248,244,232,255);
         public static readonly Color Ink = new Color32(16,47,61,255);
         public static readonly Color Muted = new Color32(85,104,103,255);
@@ -49,19 +51,19 @@ namespace XiuXian.Core
             r.SetParent(parent,false); r.anchorMin=r.anchorMax=r.pivot=new Vector2(0,1);
             r.anchoredPosition=new Vector2(x,-y); r.sizeDelta=new Vector2(w,h); return r;
         }
-        public static RectTransform Design(Transform parent,string name="Design",bool fullHeight=false)
+        public static RectTransform Design(Transform parent,string name="Design",bool fullHeight=false,float topPadding=0f)
         {
             var d=Rect(parent,name,0,0,Width,Height);
             d.anchorMin=d.anchorMax=d.pivot=new Vector2(.5f,.5f);d.anchoredPosition=Vector2.zero;
             var layout=d.gameObject.AddComponent<LobbyPortraitLayout>();
-            layout.FullHeight=fullHeight;layout.ApplyLayout();return d;
+            layout.FullHeight=fullHeight;layout.TopPadding=topPadding;layout.ApplyLayout();return d;
         }
         public static RectTransform Page(Transform parent,string name,string title,UnityAction close,out GameObject page,string background="bg-paper",bool showHeader=true)
         {
             var r=Rect(parent,name,0,0,0,0);r.anchorMin=Vector2.zero;r.anchorMax=Vector2.one;r.offsetMin=r.offsetMax=Vector2.zero;
             page=r.gameObject; var blocker=page.AddComponent<Image>();blocker.color=Paper;
             CoverBackground(Art(r,background,0,0,Width,Height));
-            var d=Design(r,fullHeight:true);
+            var d=Design(r,fullHeight:true,topPadding:showHeader ? PageTopPadding : 0f);
             if(showHeader)Header(d,title,close);return d;
         }
         public static void CoverBackground(Image image)
