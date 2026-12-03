@@ -30,19 +30,19 @@ namespace XiuXian.Core
             bool female = PlayerPrefs.GetInt(CharacterPanel.SelectedCharacterKey, 0) == 1;
             var landscape = header.GetChild(0).GetComponent<Image>();
             if (female) landscape.sprite = Q.Sprite("scene-gate");
-            cultivationAura = Q.Art(header, "fx-ring", 190, 224, 561, 352, true);
+            cultivationAura = Q.Art(header, "fx-ring", 280, 119, 381, 239, true);
             cultivationAura.transform.SetSiblingIndex(1);
             cultivationAura.name = "QuietCultivationAura";
             cultivationAura.color = new Color(.35f, .72f, .65f, .16f);
             meditationArt = null;
             if (female)
             {
-                var hero = Q.Art(header, "meditation-fairy", 190, 108, 561, 500, true);
+                var hero = Q.Art(header, "meditation-fairy", 286, 22, 369, 329, true);
                 hero.transform.SetSiblingIndex(2);
                 meditationArt = hero.rectTransform;
             }
 
-            var progress = CompactInfoCard.Create(d, "CultivationProgressCard", 55, 365, 831, 230).transform;
+            var progress = Q.Rect(d, "CultivationProgress", 55, 365, 831, 230);
             Q.Text(progress, "ProgressTitle", "修 为", 30, 20, 220, 45, 32, Q.Ink, TextAlignmentOptions.MidlineLeft);
             cultivationPercent = Q.Text(progress, "ProgressPercent", "", 580, 22, 220, 42, 30, Q.Jade, TextAlignmentOptions.MidlineRight);
             var track = Q.Art(progress, "health_track", 32, 88, 767, 14);
@@ -64,14 +64,14 @@ namespace XiuXian.Core
             {
                 int pillId = i + 1;
                 var pill = snapshot.Pills[i];
-                var card = CompactInfoCard.Create(d, "CultivationPill_" + pillId, 55 + i * 283, 840, 265, 324).transform;
-                var icon = Q.Rect(card, "PillIcon", 77, 14, 110, 110).gameObject.AddComponent<Image>();
+                var card = Q.Rect(d, "CultivationPill_" + pillId, 55, 840 + i * 108, 831, 100);
+                var icon = Q.Rect(card, "PillIcon", 0, 4, 90, 90).gameObject.AddComponent<Image>();
                 icon.sprite = Q.Sprite("cultivation_pill_" + pillId); icon.preserveAspect = true; icon.raycastTarget = false;
                 icon.enabled = icon.sprite != null;
-                pillStocks[i] = Q.Text(card, "Stock", "", 175, 12, 72, 32, 23, Q.Muted, TextAlignmentOptions.MidlineRight);
-                Q.Text(card, "PillName", pill.Name, 15, 126, 235, 40, 30, Q.Ink);
-                pillGains[i] = Q.Text(card, "PillGain", "", 10, 170, 245, 34, 24, Q.Jade);
-                pillButtons[i] = Q.Button(card, "UsePill_" + pillId, "服用", 20, 211, 225, 104, () => UseCultivationPill(pillId), "button_secondary", 28);
+                pillStocks[i] = Q.Text(card, "Stock", "", 516, 22, 110, 54, 23, Q.Muted, TextAlignmentOptions.MidlineRight);
+                Q.Text(card, "PillName", pill.Name, 110, 4, 388, 44, 30, Q.Ink, TextAlignmentOptions.MidlineLeft);
+                pillGains[i] = Q.Text(card, "PillGain", "", 110, 52, 388, 38, 24, Q.Jade, TextAlignmentOptions.MidlineLeft);
+                pillButtons[i] = Q.Button(card, "UsePill_" + pillId, "服用", 650, 12, 181, 76, () => UseCultivationPill(pillId), "button_secondary", 28);
             }
             Q.Text(d, "LocalCultivationSave", "本机修炼 · 进度与丹药自动保存", 100, 1182, 741, 38, 23, Q.Muted);
             cultivationReady = true;
@@ -87,7 +87,7 @@ namespace XiuXian.Core
             displayedCultivationProgress = Mathf.MoveTowards(displayedCultivationProgress, targetCultivationProgress, Time.unscaledDeltaTime * 1.8f);
             if (cultivationFill != null) cultivationFill.rectTransform.sizeDelta = new Vector2(767 * displayedCultivationProgress, 14);
             float breathe = Mathf.Sin(Time.unscaledTime * 1.5f);
-            if (meditationArt != null) meditationArt.anchoredPosition = new Vector2(190, -108 + breathe * 2);
+            if (meditationArt != null) meditationArt.anchoredPosition = new Vector2(286, -22 + breathe * 2);
             if (cultivationAura != null)
             {
                 float flash = Mathf.Clamp01((cultivationFlashUntil - Time.unscaledTime) / 1.3f);

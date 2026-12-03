@@ -33,6 +33,7 @@ namespace XiuXian.Core
         [SerializeField] private ServerPickerPopup serverPickerPopup;
 
         private Coroutine _startupRoutine;
+        private NetworkManager _handlerConnection;
         private NetworkManager _startupConnection;
         private System.Action _startupConnectedHandler;
         private System.Action<string> _startupErrorHandler;
@@ -85,10 +86,10 @@ namespace XiuXian.Core
             RestoreCoreControls();
             SetStartupVisuals(true);
 
-            var net = NetworkManager.Instance;
-            net.RegisterProtoHandler("ServerListAck", global::ServerListAck.Parser, OnServerListAck);
-            net.RegisterProtoHandler("RegisterAck", global::RegisterAck.Parser, OnRegisterAck);
-            net.RegisterProtoHandler("LoginAck", global::LoginAck.Parser, OnLoginAck);
+            _handlerConnection = NetworkManager.Instance;
+            _handlerConnection.RegisterProtoHandler("ServerListAck", global::ServerListAck.Parser, OnServerListAck);
+            _handlerConnection.RegisterProtoHandler("RegisterAck", global::RegisterAck.Parser, OnRegisterAck);
+            _handlerConnection.RegisterProtoHandler("LoginAck", global::LoginAck.Parser, OnLoginAck);
 
             StartStartupFlow();
         }
@@ -108,23 +109,13 @@ namespace XiuXian.Core
 #if UNITY_EDITOR || XIUXIAN_DEV_TOOLS
             if (_developerAccountDialog != null) _developerAccountDialog.SetActive(false);
 #endif
-            // 编辑器里关闭/重建场景时 OnDisable 也会被调用。那一瞬间场景正在被拆解，
-            // NetworkManager.Instance 会自己 new 出第二个 NetworkManager，而这个对象
-            // 不属于任何场景 —— 正是 "Some objects were not cleaned up when closing
-            // the scene" 的来源。运行时才需要反注册，编辑模式下直接跳过。
-            if (!Application.isPlaying)
+            if (_handlerConnection != null)
             {
-                return;
+                _handlerConnection.UnregisterHandler("ServerListAck");
+                _handlerConnection.UnregisterHandler("RegisterAck");
+                _handlerConnection.UnregisterHandler("LoginAck");
             }
-
-
-            var net = NetworkManager.Instance;
-            if (net != null)
-            {
-                net.UnregisterHandler("ServerListAck");
-                net.UnregisterHandler("RegisterAck");
-                net.UnregisterHandler("LoginAck");
-            }
+            _handlerConnection = null;
         }
 
         private static void BindButton(Button button, UnityEngine.Events.UnityAction action)
@@ -622,7 +613,8 @@ namespace XiuXian.Core
             LoginCelestialSkin.HomeIcon(root, "More", "menu", 747, 210, 170, 84, ShowMoreDialog);
             statusText = Q.Text(root, "StartupStatus", "正在连接…", 155, 1268, 631, 116, 30, Color.white);
             Q.PinBottom(statusText.rectTransform, 288);
-            var progress = Q.Rect(root, "StartupProgress", 130, 1424, 681, 24);
+            var progress = Q.Rect(transform, "StartupProgress", 0, 0, 0, 24);
+            progress.anchorMax = Vector2.one;
             Q.PinBottom(progress, 240);
             progress.gameObject.AddComponent<Image>().color = Q.LineColor;
             progressBar = progress.gameObject.AddComponent<Slider>();
@@ -711,9 +703,8 @@ namespace XiuXian.Core
             StretchToParent((RectTransform)_registrationDialog.transform);
             _registrationDialog.GetComponent<Image>().color = LoginCelestialSkin.DialogShade;
             var d = Q.Design(_registrationDialog.transform);
-            LoginCelestialSkin.Art(d, LoginCelestialSkin.Panel, 80, 360, 781, 1050);
-            LoginCelestialSkin.Text(d, "Title", "创建角色", 140, 420, 661, 80, 48);
-            LoginCelestialSkin.Divider(d, 140, 526, 661);
+            LoginCelestialSkin.Art(d, LoginCelestialSkin.Panel, 80, 480, 781, 712);
+            LoginCelestialSkin.Text(d, "Title", "创建角色", 134, 526, 673, 72, 44).alignment = TextAlignmentOptions.MidlineLeft;
             string[] names = { "登录方式", "账号凭据", "选择区服" };
             string[] values =
             {
@@ -722,14 +713,13 @@ namespace XiuXian.Core
             };
             for (int i = 0; i < names.Length; i++)
             {
-                float y = 570 + i * 150;
-                Q.Text(d, "FieldLabel" + i, names[i], 145, y, 651, 44, 27, Color.white, TextAlignmentOptions.Left);
-                Q.Text(d, "FieldValue" + i, values[i], 145, y + 48, 651, 58, 34, Color.white, TextAlignmentOptions.Left);
-                LoginCelestialSkin.Divider(d, 145, y + 117, 651);
+                float y = 633 + i * 82;
+                Q.Text(d, "FieldLabel" + i, names[i], 134, y, 170, 64, 26, LoginCelestialSkin.Silver, TextAlignmentOptions.Left);
+                Q.Text(d, "FieldValue" + i, values[i], 320, y, 487, 64, 32, Color.white, TextAlignmentOptions.Left);
             }
             Q.Text(d, "AccountSupport", "当前仅支持游客注册。自定义账号与密码尚未接入。",
-                145, 1054, 651, 78, 27, Color.white);
-            LoginCelestialSkin.Button(d, "Create", "确认创建", 210, 1180, 521, 102, () =>
+                134, 907, 673, 70, 25, LoginCelestialSkin.Silver, TextAlignmentOptions.MidlineLeft);
+            LoginCelestialSkin.Button(d, "Create", "确认创建", 134, 1024, 673, 91, () =>
             {
                 var server = UIManager.Instance.SelectedServer;
                 if (server == null)
@@ -760,11 +750,11 @@ namespace XiuXian.Core
             _messageDialog.GetComponent<Image>().color = LoginCelestialSkin.DialogShade;
             var d = Q.Design(_messageDialog.transform);
             LoginCelestialSkin.Art(d, LoginCelestialSkin.Panel, 95, 470, 751, 750);
-            _messageDialogTitle = LoginCelestialSkin.Text(d, "Title", "提示", 140, 530, 661, 75, 44);
-            LoginCelestialSkin.Divider(d, 150, 628, 641);
-            _messageDialogBody = Q.Text(d, "Body", "", 150, 670, 641, 330, 30,
+            _messageDialogTitle = LoginCelestialSkin.Text(d, "Title", "提示", 150, 530, 641, 75, 44);
+            _messageDialogTitle.alignment = TextAlignmentOptions.MidlineLeft;
+            _messageDialogBody = Q.Text(d, "Body", "", 150, 636, 641, 385, 30,
                 Color.white, TextAlignmentOptions.TopLeft);
-            LoginCelestialSkin.Button(d, "Confirm", "确定", 250, 1080, 441, 95,
+            LoginCelestialSkin.Button(d, "Confirm", "确定", 150, 1060, 641, 95,
                 () => _messageDialog.SetActive(false), "button_primary", 38);
             _messageDialog.transform.SetAsLastSibling();
             _messageDialog.SetActive(false);

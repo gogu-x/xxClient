@@ -567,10 +567,6 @@
       "reason": "生成过程候选与被替换版本，不属于最终素材集。"
     },
     {
-      "path": "ArtSource/QuietInkUIV1/Concepts/01-core-pages-v1.png",
-      "reason": "被02版本替代的历史方案。"
-    },
-    {
       "path": "ArtSource/QuietInkUIV1/Concepts/",
       "reason": "效果图和Unity合成截图仅供设计审阅，不能裁成扁平整页替代可交互UI。"
     }

@@ -10,10 +10,9 @@ var controls=Resources.LoadAll<Sprite>("UI/QuietInkV1/ui-controls");
 System.Func<string,Sprite> control=(n)=>{foreach(var s in controls)if(s.name==n)return s;throw new System.Exception("Missing control "+n);};
 System.Func<Transform,string,Sprite,float,float,float,float,bool,UnityEngine.UI.Image> art=(p,n,s,x,y,w,h,fit)=>{
  var im=rect(p,n,x,y,w,h).gameObject.AddComponent<UnityEngine.UI.Image>();im.sprite=s;im.preserveAspect=fit;im.raycastTarget=false;return im;};
-var display=Resources.Load<TMPro.TMP_FontAsset>("Fonts/LobbyDisplay")??TMPro.TMP_Settings.defaultFontAsset;
-var body=Resources.Load<TMPro.TMP_FontAsset>("Fonts/MSYaHei SDF")??display;
+var font=TMPro.TMP_Settings.defaultFontAsset;
 System.Func<Transform,string,string,float,float,float,float,int,Color,TMPro.TMP_Text> text=(p,n,value,x,y,w,h,size,color)=>{
- var t=rect(p,n,x,y,w,h).gameObject.AddComponent<TMPro.TextMeshProUGUI>();t.font=size>=34?display:body;t.text=value;t.fontSize=size;t.color=color;t.alignment=TMPro.TextAlignmentOptions.Center;t.raycastTarget=false;t.enableWordWrapping=false;return t;};
+ var t=rect(p,n,x,y,w,h).gameObject.AddComponent<TMPro.TextMeshProUGUI>();t.font=font;t.text=value;t.fontSize=size;t.color=color;t.alignment=TMPro.TextAlignmentOptions.Center;t.raycastTarget=false;t.enableWordWrapping=false;return t;};
 var ink=new Color(.188f,.22f,.196f,1f);var muted=new Color(.45f,.48f,.45f,1f);
 art(design,"Background",sprite("bg-login"),0,0,941,1672,false);
 art(design,"TitleLogo",sprite("logo"),145,108,651,326,true);

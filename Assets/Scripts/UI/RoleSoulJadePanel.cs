@@ -272,12 +272,11 @@ namespace XiuXian.Core
             if (toast != null) Destroy(toast);
             var panel = Panel(page.transform, "SoulJadeToast",
                 new Vector2(0.5f, 0.5f), new Vector2(0f, -540f),
-                new Vector2(600f, 64f), new Vector2(0.5f, 0.5f),
+                new Vector2(760f, 122f), new Vector2(0.5f, 0.5f),
                 Q.Paper);
             toast = panel.gameObject;
-            AddOutline(toast, new Color(Jade.r, Jade.g, Jade.b, 0.72f));
-            Text(toast.transform, "Message", message, 19,
-                Vector2.zero, new Vector2(570f, 56f), new Vector2(0.5f, 0.5f),
+            Text(toast.transform, "Message", message, 34,
+                Vector2.zero, new Vector2(720f, 110f), new Vector2(0.5f, 0.5f),
                 Ivory, TextAlignmentOptions.Center, true);
             toastRoutine = StartCoroutine(HideToast());
         }
@@ -292,7 +291,8 @@ namespace XiuXian.Core
 
         private static Color Rarity(string rarity)
         {
-            return rarity == "神品" ? Q.Gold : rarity == "极品" ? Q.Blue : Q.Jade;
+            return rarity == "神品" ? new Color32(116, 77, 27, 255)
+                : rarity == "极品" ? new Color32(42, 90, 118, 255) : Q.Jade;
         }
 
         private static Sprite LoadIcon(string name)
@@ -494,14 +494,6 @@ namespace XiuXian.Core
             text.overflowMode = TextOverflowModes.Ellipsis;
             text.raycastTarget = false;
             return text;
-        }
-
-        private static void AddOutline(GameObject target, Color color)
-        {
-            var outline = target.GetComponent<Outline>();
-            if (outline == null) outline = target.AddComponent<Outline>();
-            outline.effectColor = color;
-            outline.effectDistance = new Vector2(2f, -2f);
         }
 
         private static void Stretch(RectTransform rect)

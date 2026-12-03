@@ -10,7 +10,7 @@ namespace XiuXian.Core
     {
         public const string Primary = "button_primary";
         public const string Row = "selector_row";
-        public const string Panel = "dialog_panel";
+        public const string Panel = "panel";
         public static readonly Color Silver = new Color32(243, 240, 232, 255);
         public static readonly Color Jade = new Color32(52, 127, 120, 255);
         public static readonly Color Muted = new Color32(112, 123, 117, 255);
@@ -22,9 +22,12 @@ namespace XiuXian.Core
             => QuietInkUI.Rect(p, name, x, y, w, h);
 
         public static Image Art(Transform p, string id, float x, float y, float w, float h, bool fit = false)
-            {
+        {
+            if (id == Panel)
+                return QuietInkUI.Panel(p, id, x, y, w, h, new Color32(38, 32, 44, 248));
+
             var image = Rect(p, id, x, y, w, h).gameObject.AddComponent<Image>();
-            image.sprite = SpriteFor(id == Panel ? "panel" : id);
+            image.sprite = SpriteFor(id);
             image.preserveAspect = fit;
             image.raycastTarget = false;
             return image;
@@ -95,11 +98,7 @@ namespace XiuXian.Core
         }
 
         public static Button BackButton(Transform parent, string name, float x, float y, UnityAction action)
-        {
-            var button = QuietInkUI.BackButton(parent, name, x, y, action);
-            ((Image)button.targetGraphic).sprite = SpriteFor("back");
-            return button;
-        }
+            => QuietInkUI.BackButton(parent, name, x, y, action);
 
         public static Button PrimaryAction(Transform parent, string name, string label,
             float x, float y, float width, float height, UnityAction action)

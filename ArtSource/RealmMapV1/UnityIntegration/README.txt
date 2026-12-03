@@ -13,9 +13,8 @@ closed; no separate backend realm progression, rewards or 24-level mapping is in
 
 Requirements
 - Unity 6000.5 compatible UGUI and TextMeshPro packages (already present in g1Client).
-- Chinese TMP fonts. Body text uses Resources/Fonts/MSYaHei SDF, with the TMP default
-  as fallback. Titles and map names prefer Resources/Fonts/LobbyDisplay and fall back to
-  the body font. In another project, supply fonts with Chinese glyphs.
+- The map uses the project's default TMP font for titles, names and body text.
+  g1Client uses V1NEW Extended. Set a Chinese-capable default TMP font when importing into another project.
 
 Installation, when desired
 1. In PowerShell run from this folder:

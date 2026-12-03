@@ -49,40 +49,50 @@ namespace XiuXian.Core
             if (page != null) { page.SetActive(false); Destroy(page); }
             string[] titles = { "修炼", "背包", "仙途指引", "宗门", "活动", "福利", "更多", "道侣", "排行", "洞府", "设置" };
             string title = titles[(int)current];
-            string scene = current switch {
-                Feature.Cultivation => "scene-cultivation", Feature.Inventory => "scene-inventory",
-                Feature.Sect or Feature.Rank => "scene-sect", Feature.Partner => "scene-fairy",
-                Feature.Activity or Feature.Welfare => "scene-chest", _ => "scene-study" };
-            if ((current == Feature.Activity || current == Feature.Welfare) && activityService != null)
-            {
-                foreach (var info in activityService.Activities)
-                {
-                    if (info.Id != selectedActivity) continue;
-                    title = info.TemplateType == 7002 ? "瑶翠宝阁" : info.TemplateType == 7003 ? "活动商店" : Name(info);
-                    if (info.TemplateType == 7003) scene = "scene-market";
-                    break;
-                }
-            }
             bool activityPage = current == Feature.Activity || current == Feature.Welfare;
-            float header = activityPage ? 530 : current == Feature.Cultivation ? 720 : 690;
+            var ongoing = activityPage ? activityService?.Activities.FindAll(IsOngoing) : null;
+            bool emptyActivity = activityPage && (ongoing == null || ongoing.Count == 0);
+            string background = current switch {
+                Feature.Activity or Feature.Welfare => Q.LanternBackground,
+                Feature.Inventory => Q.WorkshopBackground,
+                Feature.Estate or Feature.Partner or Feature.Sect => Q.ValleyBackground,
+                _ => Q.MistBackground };
+            var chosen = ongoing?.Find(info => info.Id == selectedActivity);
+            if (chosen == null) selectedActivity = 0;
+            if (current is Feature.Inventory or Feature.Rank or Feature.Estate or Feature.Partner or Feature.Sect
+                || current == Feature.Task && category != 0 || emptyActivity)
+            {
+                var body = Q.Page(transform, "FeatureV4_" + current, current == Feature.Sect ? title : null, Close, out page, background);
+                if (current == Feature.Sect) Sect(body);
+                if (current == Feature.Inventory) Inventory(body);
+                if (current == Feature.Rank) Tabs(body, new[] { "战力榜", "秘境榜", "宗门榜" }, 32);
+                if (current == Feature.Task) Tabs(body, new[] { "主线", "每日", "成就" }, 32);
+                page.transform.SetAsLastSibling();
+                return;
+            }
+            if (chosen != null)
+            {
+                var detail = Q.Page(transform, "FeatureV4_" + current, null, ShowActivityList, out page, Q.MistBackground);
+                BuildActivities(detail, ongoing, chosen);
+                page.transform.SetAsLastSibling();
+                return;
+            }
+            string scene = current switch {
+                Feature.Cultivation => "scene-cultivation",
+                Feature.Activity or Feature.Welfare => "scene-chest", _ => "scene-study" };
+            float header = activityPage ? 228 : current == Feature.Cultivation ? 428 : 690;
             float start = activityPage ? 0 : current == Feature.Cultivation ? 150 : 145;
             float end = current switch {
                 Feature.Cultivation => 1250, Feature.Settings => 1580, Feature.Task => 1350,
-                Feature.More => 1100, Feature.Inventory or Feature.Partner => 1030,
-                Feature.Rank => 780, _ => 1150 };
+                Feature.More => 1020, _ => 1150 };
             var d = Q.ScenicPage(transform, "FeatureV4_" + current, title, Close, out page,
-                scene, header, start, end, activityPage);
+                scene, header, start, end, activityPage, background);
             switch (current)
             {
                 case Feature.Cultivation: Cultivation(d); break;
-                case Feature.Inventory: Inventory(d); break;
                 case Feature.Task: Tasks(d); break;
-                case Feature.Sect: Sect(d); break;
-                case Feature.Activity: Activity(d); break;
-                case Feature.Welfare: Welfare(d); break;
-                case Feature.Partner: Partner(d); break;
-                case Feature.Rank: Rank(d); break;
-                case Feature.Estate: Estate(d); break;
+                case Feature.Activity:
+                case Feature.Welfare: BuildActivities(d, ongoing, chosen); break;
                 case Feature.Settings: Settings(d); break;
                 default: More(d); break;
             }
@@ -98,11 +108,6 @@ namespace XiuXian.Core
             }
             Q.Divider(d, 55, y + 76, 831);
         }
-        private static void Caption(Transform d, string text, float y)
-        {
-            Q.Divider(d, 160, y + 23, 110); Q.Divider(d, 671, y + 23, 110);
-            Q.Text(d, "ServiceState", text, 280, y, 381, 46, 25, Q.Muted);
-        }
         private static void Illustration(Transform d, string key, float x, float y, float w, float h)
         {
             var art = Q.Art(d, key, x, y, w, h, true);
@@ -115,11 +120,11 @@ namespace XiuXian.Core
         private static void ServiceCard(Transform d, string name, string title, string description,
             string art, float y, string actionLabel = "尚未开放", UnityAction action = null)
         {
-            var card = CompactInfoCard.Create(d, name, 55, y, 831, 190);
-            Illustration(card.transform, art, 22, 27, 136, 136);
-            Q.Text(card.transform, "Name", title, 182, 23, 410, 48, 34, Q.Ink, TextAlignmentOptions.MidlineLeft);
-            Q.Text(card.transform, "Description", description, 182, 80, 410, 85, 26, Q.Muted, TextAlignmentOptions.TopLeft);
-            Q.Button(card.transform, "Action", actionLabel, 631, 60, 170, 78, action, action == null ? "button_disabled" : "button_secondary", 27);
+            var card = Q.Rect(d, name, 55, y, 831, 152);
+            Illustration(card.transform, art, 0, 22, 106, 106);
+            Q.Text(card.transform, "Name", title, 128, 10, 484, 48, 34, Q.Ink, TextAlignmentOptions.MidlineLeft);
+            Q.Text(card.transform, "Description", description, 128, 65, 484, 75, 26, Q.Muted, TextAlignmentOptions.TopLeft);
+            Q.Button(card.transform, "Action", actionLabel, 649, 34, 182, 78, action, action == null ? "button_disabled" : "button_secondary", 27);
         }
         private void Cultivation(Transform d)
         {
@@ -127,125 +132,63 @@ namespace XiuXian.Core
         }
         private void Inventory(Transform d)
         {
-            Tabs(d, new[] { "全部", "装备", "材料", "消耗品" });
-            Caption(d, "背包数据待同步", 405);
-            string[] help = {
-                "当前背包服务尚未接入\n已同步的装备可在灵器仓库查看",
-                "装备数据可在灵器仓库查看\n此页尚未接入背包列表",
-                "材料列表与数量尚未接入\n暂无可显示的道具数据",
-                "消耗品列表与数量尚未接入\n暂不可使用道具"
-            };
-            Q.Text(d, "InventoryHelp", help[Mathf.Clamp(category, 0, help.Length - 1)], 155, 506, 631, 108, 28, Q.Muted);
-            Q.Button(d, "Equipment", "查看灵器仓库", 230, 755, 481, 96, OpenEquipment, "button_secondary");
+            Tabs(d, new[] { "全部", "装备", "材料", "消耗品" }, 32);
+            if (category == 0 || category == 1)
+                ServiceCard(d, "EquipmentStorage", "灵器仓库", "查看已同步的装备", "task_furnace",
+                    146, "查看", OpenEquipment);
         }
         private void Tasks(Transform d)
         {
             Tabs(d, new[] { "主线", "每日", "成就" });
-            if (category == 0)
-            {
-                ServiceCard(d, "BattleGuide", "秘境探索", "游历山海，寻找秘境。\n在地图中查看各处入口。", "task_gate", 305, "前往", OpenRealm);
-                ServiceCard(d, "EquipmentGuide", "灵器养成", "查看已有灵器，\n更换身上装备。", "task_furnace", 521, "前往", OpenEquipment);
-                ServiceCard(d, "TalentGuide", "天赋修习", "参悟天赋，规划修习。\n天赋配置保存在本机。", "task_scripture", 737, "前往", OpenTalent);
-                Caption(d, "进度与奖励待同步", 976);
-            }
-            else
-            {
-                Illustration(d, "task_scripture", 240, 440, 461, 400);
-                Caption(d, category == 1 ? "每日任务尚未开放" : "成就数据尚未开放", 900);
-                Q.Text(d, "TasksEmpty", "目标、完成进度与奖励尚未接入。\n可切换主线查看现有玩法入口。", 145, 1000, 651, 110, 28, Q.Muted);
-                Q.Button(d, "OpenMainGuide", "查看仙途指引", 230, 1195, 481, 96, () => { category = 0; Rebuild(); }, "button_secondary");
-            }
+            ServiceCard(d, "BattleGuide", "秘境探索", "游历山海，寻找秘境。\n在地图中查看各处入口。", "task_gate", 281, "前往", OpenRealm);
+            ServiceCard(d, "EquipmentGuide", "灵器养成", "查看已有灵器，\n更换身上装备。", "task_furnace", 451, "前往", OpenEquipment);
+            ServiceCard(d, "TalentGuide", "天赋修习", "参悟天赋，规划修习。\n天赋配置保存在本机。", "task_scripture", 621, "前往", OpenTalent);
         }
         private void Sect(Transform d)
         {
-            CompactInfoCard.Create(d, "SectIntroduction", 55, 220, 831, 190);
-            Illustration(d, "task_gate", 78, 242, 146, 146);
-            Q.Text(d, "SectState", "宗门数据待同步", 252, 243, 590, 48, 34, Q.Ink, TextAlignmentOptions.Left);
-            Q.Text(d, "SectServiceState", "宗门列表、成员与公告尚未接入\n加入宗门与捐献暂不可用", 252, 304, 590, 80, 26, Q.Muted, TextAlignmentOptions.Left);
             string[] labels = { "宗门试炼", "藏经阁", "贡献商店", "成员名册" };
             string[] icons = { "sect", "talent", "welfare", "character" };
-            for (int i = 0; i < labels.Length; i++) EntryCard(d, "SectEntry" + i, labels[i], "尚未开放", icons[i], 65 + i % 2 * 421, 460 + i / 2 * 174, null);
-            Q.Button(d, "Donate", "宗门捐献 · 未开放", 230, 840, 481, 86, null, "button_disabled", 28);
-        }
-        private void Activity(Transform d)
-        {
-            BuildActivities(d);
-        }
-        private void Welfare(Transform d)
-        {
-            BuildActivities(d);
+            for (int i = 0; i < labels.Length; i++)
+                EntryCard(d, "SectEntry" + i, labels[i], null, icons[i],
+                    55 + i % 2 * 430, 150 + i / 2 * 132, null);
+            Q.Button(d, "Donate", "宗门捐献", 230, 434, 481, 86, null, "button_disabled", 28);
         }
         private void More(Transform d)
         {
             string[] names = { "修炼", "背包", "任务", "宗门", "活动", "福利", "道侣", "排行", "洞府", "设置" };
             Feature[] targets = { Feature.Cultivation, Feature.Inventory, Feature.Task, Feature.Sect, Feature.Activity, Feature.Welfare, Feature.Partner, Feature.Rank, Feature.Estate, Feature.Settings };
             string[] icons = { "cultivation", "inventory", "quest", "sect", "activity", "welfare", "character", "rank", "sect", "settings" };
-            string[] descriptions = { "灵根与天赋", "查看背包", "玩法指引", "尚未开放", "尚未开放", "尚未开放", "尚未开放", "尚未开放", "尚未开放", "声音与画面" };
+            string[] descriptions = { "灵根与天赋", "查看背包", "玩法指引", null, null, null, null, null, null, "声音与画面" };
             for (int i = 0; i < names.Length; i++)
             {
                 Feature target = targets[i];
-                EntryCard(d, "Destination" + i, names[i], descriptions[i], icons[i], 65 + i % 2 * 421, 220 + i / 2 * 176, () => ChangeFeature(target));
+                EntryCard(d, "Destination" + i, names[i], descriptions[i], icons[i], 55 + i % 2 * 430, 180 + i / 2 * 142, () => ChangeFeature(target));
             }
         }
         private static void EntryCard(Transform d, string name, string title, string state, string icon, float x, float y, UnityAction action)
         {
-            var button = Q.Button(d, name, "", x, y, 390, 148, action, null);
-            var surface = CompactInfoCard.Create(button.transform, "Surface", 0, 0, 390, 148);
-            surface.transform.SetAsFirstSibling();
-            button.targetGraphic = surface;
+            var button = Q.Button(d, name, "", x, y, 401, 116, action, null);
+            button.targetGraphic = Q.Icon(button.transform, icon, 0, 20, 76, 76);
             var colors = button.colors; colors.disabledColor = new Color(.91f, .92f, .90f, 1); button.colors = colors;
-            Q.Icon(button.transform, icon, 24, 36, 76, 76);
-            Q.Text(button.transform, "Name", title, 122, 24, 240, 44, 30, Q.Ink, TextAlignmentOptions.MidlineLeft);
-            Q.Text(button.transform, "State", state, 122, 82, 240, 36, 24, Q.Muted, TextAlignmentOptions.MidlineLeft);
-        }
-        private void Partner(Transform d)
-        {
-            Caption(d, "道侣服务尚未开放", 365);
-            Q.Text(d, "PartnerEmpty", "羁绊与道侣数据尚未接入\n暂不可查看羁绊或安排上阵", 135, 495, 671, 110, 28, Q.Muted);
-            Q.Button(d, "Bond", "羁绊 · 未开放", 85, 740, 370, 96, null, "button_disabled", 28);
-            Q.Button(d, "DeployPartner", "上阵 · 未开放", 485, 740, 370, 96, null, "button_disabled", 28);
-        }
-        private void Rank(Transform d)
-        {
-            Tabs(d, new[] { "战力榜", "秘境榜", "宗门榜" });
-            Q.Text(d, "RankColumn", "名次", 95, 290, 110, 50, 27, Q.Muted);
-            Q.Text(d, "PlayerColumn", "道友", 260, 290, 330, 50, 27, Q.Muted, TextAlignmentOptions.MidlineLeft);
-            Q.Text(d, "ScoreColumn", "数值", 710, 290, 130, 50, 27, Q.Muted);
-            Q.Divider(d, 75, 350, 791);
-            Q.Text(d, "RankEmpty", "暂无排名数据", 145, 430, 651, 55, 30, Q.Muted);
-            CompactInfoCard.Create(d, "MyRankCard", 55, 580, 831, 108);
-            Q.Text(d, "MyRank", "我的排名  —", 85, 607, 440, 54, 30, Q.Muted, TextAlignmentOptions.MidlineLeft);
-            Q.Button(d, "RefreshRank", "刷新 · 未开放", 595, 594, 255, 80, null, "button_disabled", 26);
-            Caption(d, "排行服务尚未开放", 740);
-        }
-        private void Estate(Transform d)
-        {
-            CompactInfoCard.Create(d, "EstateIntroduction", 55, 220, 831, 190);
-            Illustration(d, "task_gate", 78, 242, 146, 146);
-            Q.Text(d, "EstateState", "洞府尚未开放", 252, 243, 590, 48, 34, Q.Ink, TextAlignmentOptions.Left);
-            Q.Text(d, "EstateEmpty", "洞府等级、建筑与产出尚未接入", 252, 304, 590, 75, 26, Q.Muted, TextAlignmentOptions.Left);
-            string[] labels = { "灵田", "藏经阁", "炼丹房", "静修室" };
-            string[] icons = { "jade_leaf", "talent", "flame", "cultivation" };
-            for (int i = 0; i < labels.Length; i++) EntryCard(d, "EstateBuilding" + i, labels[i], "尚未开放", icons[i], 65 + i % 2 * 421, 460 + i / 2 * 174, null);
-            Q.Button(d, "CollectEstate", "收取 · 未开放", 85, 840, 370, 86, null, "button_disabled", 28);
-            Q.Button(d, "UpgradeEstate", "升级 · 未开放", 485, 840, 370, 86, null, "button_disabled", 28);
+            Q.Text(button.transform, "Name", title, 96, state == null ? 34 : 8, 305, 48, 30, Q.Ink, TextAlignmentOptions.MidlineLeft);
+            if (state != null) Q.Text(button.transform, "State", state, 96, 60, 305, 40, 24, Q.Muted, TextAlignmentOptions.MidlineLeft);
         }
         private void Settings(Transform d)
         {
-            var sound = CompactInfoCard.Create(d, "VolumeCard", 55, 240, 831, 200);
-            SettingsIcon(sound.transform, "audio_volume", "settings", 30, 26, 60);
-            Q.Text(sound.transform, "VolumeTitle", "主音量", 120, 24, 360, 52, 34, Q.Ink, TextAlignmentOptions.MidlineLeft);
+            var sound = Q.Rect(d, "VolumeSection", 55, 176, 831, 178);
+            SettingsIcon(sound.transform, "audio_volume", "settings", 0, 22, 60);
+            Q.Text(sound.transform, "VolumeTitle", "主音量", 84, 24, 360, 52, 34, Q.Ink, TextAlignmentOptions.MidlineLeft);
             float volume = Mathf.Clamp01(PlayerPrefs.GetFloat("UI.MasterVolume", 1f));
-            var value = Q.Text(sound.transform, "VolumeValue", Mathf.RoundToInt(volume * 100) + "%", 646, 24, 140, 52, 28, Q.Muted);
+            var value = Q.Text(sound.transform, "VolumeValue", Mathf.RoundToInt(volume * 100) + "%", 691, 24, 140, 52, 28, Q.Muted, TextAlignmentOptions.MidlineRight);
             BuildVolumeSlider(sound.transform, volume, v =>
             {
                 AudioListener.volume = v; PlayerPrefs.SetFloat("UI.MasterVolume", v); PlayerPrefs.Save();
                 value.text = Mathf.RoundToInt(v * 100) + "%";
             });
-            var mute = CompactInfoCard.Create(d, "MuteCard", 55, 465, 831, 130);
-            SettingsIcon(mute.transform, "audio_mute", "settings", 30, 35, 60);
-            Q.Text(mute.transform, "MuteTitle", "静音", 120, 36, 360, 55, 34, Q.Ink, TextAlignmentOptions.MidlineLeft);
-            var muteButton = Q.Button(mute.transform, "Mute", "", 624, 26, 160, 77, null, null);
+            var mute = Q.Rect(d, "MuteSection", 55, 364, 831, 100);
+            SettingsIcon(mute.transform, "audio_mute", "settings", 0, 17, 60);
+            Q.Text(mute.transform, "MuteTitle", "静音", 84, 20, 360, 55, 34, Q.Ink, TextAlignmentOptions.MidlineLeft);
+            var muteButton = Q.Button(mute.transform, "Mute", "", 671, 9, 160, 77, null, null);
             muteButton.interactable = true;
             var toggle = Q.Art(muteButton.transform, AudioListener.pause ? "switch-on" : "switch-off", 10, 12, 140, 53, true);
             toggle.name = "Toggle";
@@ -254,28 +197,27 @@ namespace XiuXian.Core
             string[] qualities = QualitySettings.names;
             int rows = Mathf.Max(1, Mathf.CeilToInt(qualities.Length / 3f));
             float qualityHeight = Mathf.Clamp(112 + rows * 76, 188, 340);
-            var quality = CompactInfoCard.Create(d, "QualityCard", 55, 620, 831, qualityHeight);
-            SettingsIcon(quality.transform, "quality_landscape", "sect", 30, 25, 60);
-            Q.Text(quality.transform, "QualityTitle", "画面质量", 120, 25, 600, 52, 34, Q.Ink, TextAlignmentOptions.MidlineLeft);
-            var qualityContent = Q.Scroll(quality.transform, "QualityChoices", 120, 96, 664, qualityHeight - 112, rows * 76);
+            var quality = Q.Rect(d, "QualitySection", 55, 491, 831, qualityHeight);
+            SettingsIcon(quality.transform, "quality_landscape", "sect", 0, 22, 60);
+            Q.Text(quality.transform, "QualityTitle", "画面质量", 84, 25, 600, 52, 34, Q.Ink, TextAlignmentOptions.MidlineLeft);
+            var qualityContent = Q.Scroll(quality.transform, "QualityChoices", 84, 96, 747, qualityHeight - 112, rows * 76);
             for (int i = 0; i < qualities.Length; i++)
             {
                 int selectedQuality = i;
-                Q.Button(qualityContent, "Quality" + i, QualityLabel(qualities[i]), i % 3 * 221, i / 3 * 76, 207, 68, () =>
+                Q.Button(qualityContent, "Quality" + i, QualityLabel(qualities[i]), i % 3 * 254, i / 3 * 76, 239, 68, () =>
                 {
                     QualitySettings.SetQualityLevel(selectedQuality); PlayerPrefs.SetInt("UI.Quality", selectedQuality); PlayerPrefs.Save(); Rebuild();
                 }, QualitySettings.GetQualityLevel() == i ? "button_primary" : "button_secondary", 26);
             }
-            float helpY = 660 + qualityHeight;
+            float helpY = 520 + qualityHeight;
             Q.Divider(d, 100, helpY, 741);
             SettingsIcon(d, "control_gamepad", "settings", 105, helpY + 46, 60);
             Q.Text(d, "ControlsHelp", "轻触进入页面 · 上下滑动浏览列表\n操作自定义与独立音乐、音效音量暂未开放", 192, helpY + 38, 644, 110, 25, Q.Muted, TextAlignmentOptions.MidlineLeft);
             Q.Text(d, "SaveHelp", "音量与画质调整后自动保存在本机", 115, helpY + 175, 711, 45, 25, Q.Muted);
-            var reset=Q.Button(d, "ResetSettings", "恢复声音默认", 230, helpY + 250, 481, 86, () =>
+            Q.Button(d, "ResetSettings", "恢复声音默认", 230, helpY + 250, 481, 86, () =>
             {
                 PlayerPrefs.SetFloat("UI.MasterVolume", 1f); PlayerPrefs.Save(); AudioListener.volume = 1; AudioListener.pause = false; Rebuild();
             }, "button_secondary", 28);
-            Q.PinBottom((RectTransform)reset.transform,Q.BackFooterHeight+24f);
         }
         private static string QualityLabel(string value)
         {
@@ -292,15 +234,15 @@ namespace XiuXian.Core
         }
         private static void BuildVolumeSlider(Transform parent, float value, UnityAction<float> changed)
         {
-            var r = Q.Rect(parent, "MasterVolume", 120, 95, 664, 80);
+            var r = Q.Rect(parent, "MasterVolume", 84, 88, 747, 80);
             r.gameObject.AddComponent<Image>().color = Color.clear;
             var slider = r.gameObject.AddComponent<Slider>();
-            Q.Art(r, "health_track", 0, 31, 664, 18);
-            var fillArea = Q.Rect(r, "FillArea", 17, 35, 630, 10);
-            var fill = Q.Art(fillArea, "health_fill", 0, 0, 630, 10); fill.color = Q.Jade;
+            Q.Art(r, "health_track", 0, 31, 747, 18);
+            var fillArea = Q.Rect(r, "FillArea", 17, 35, 713, 10);
+            var fill = Q.Art(fillArea, "health_fill", 0, 0, 713, 10); fill.color = Q.Jade;
             fill.rectTransform.anchorMin = Vector2.zero; fill.rectTransform.anchorMax = Vector2.one;
             fill.rectTransform.offsetMin = fill.rectTransform.offsetMax = Vector2.zero;
-            var handleArea = Q.Rect(r, "HandleArea", 17, 15, 630, 50);
+            var handleArea = Q.Rect(r, "HandleArea", 17, 15, 713, 50);
             var handle = Q.Icon(handleArea, "volume-knob", 0, 0, 44, 44);
             handle.name = "VolumeKnob";
             handle.rectTransform.pivot = new Vector2(.5f, .5f);

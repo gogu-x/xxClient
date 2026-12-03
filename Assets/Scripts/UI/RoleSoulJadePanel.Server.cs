@@ -25,12 +25,6 @@ namespace XiuXian.Core
             serviceBound = false;
         }
 
-        private void ReloadSoulJades()
-        {
-            BindService();
-            soulService.Reload();
-        }
-
         private void ApplyServerState()
         {
             bool rebuildOperation = operationView != null && operationView.activeSelf;

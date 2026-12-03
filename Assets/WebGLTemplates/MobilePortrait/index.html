@@ -9,6 +9,14 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <title>{{{ PRODUCT_NAME }}}</title>
   <style>
+    @font-face {
+      font-family: "V1NEW Extended";
+      src: url("loading-v1.woff2") format("woff2");
+      font-style: normal;
+      font-weight: 500;
+      font-display: swap;
+    }
+
     :root {
       color-scheme: dark;
       --page-background: #070b11;
@@ -32,7 +40,8 @@
     body {
       display: grid;
       place-items: center;
-      font-family: Arial, "Microsoft YaHei", sans-serif;
+      font-family: "V1NEW Extended", sans-serif;
+      font-weight: 500;
     }
 
     /* 桌面浏览器中保持 9:16，模拟手机竖屏并居中显示。 */
@@ -73,7 +82,6 @@
       max-width: 90%;
       overflow: hidden;
       font-size: clamp(20px, 4vw, 36px);
-      font-weight: 700;
       letter-spacing: 0.12em;
       text-align: center;
       text-overflow: ellipsis;

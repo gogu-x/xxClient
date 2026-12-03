@@ -18,7 +18,7 @@ namespace XiuXian.Core
         private GameObject _page, _detailsCard, _confirmDialog;
         private RectTransform _branchRoot, _treeContent;
         private ScrollRect _treeScroll;
-        private Button _learnButton, _resetButton, _refreshButton;
+        private Button _learnButton, _resetButton;
         private TMP_Text _pointText, _serverStatus, _detailsTitle, _detailsEffect, _detailsState, _treeHint;
         private Image _detailsIconFrame, _detailsIcon;
         private readonly List<Button> _branchButtons = new List<Button>();
@@ -26,7 +26,8 @@ namespace XiuXian.Core
         private readonly List<EdgeView> _edges = new List<EdgeView>();
         private List<TalentBranchDefinition> _branches = new List<TalentBranchDefinition>();
         private List<TalentNodeDefinition> _nodes = new List<TalentNodeDefinition>();
-        private int _selectedBranch, _selectedTier;
+        private int _selectedBranch;
+        private int _selectedTier = -1;
         private int _lastClickBranch = -1, _lastClickTier = -1;
         private float _lastClickAt = -1;
         private string _branchSignature, _treeSignature;
@@ -87,6 +88,7 @@ namespace XiuXian.Core
         public void Open()
         {
             if (_page == null) BuildQuietInkTalentPage();
+            _selectedTier = -1;
             _confirmDialog.SetActive(false);
             _page.SetActive(true);
             var selection = transform.Find(CharacterPanel.PageRootName);
@@ -130,9 +132,7 @@ namespace XiuXian.Core
         {
             if (branchIndex < 0 || branchIndex >= _branches.Count) return;
             _selectedBranch = branchIndex;
-            _selectedTier = 0;
-            int first = NodeDirectory(branchIndex).FindIndex(n => !n.IsRoot);
-            if (first >= 0) _selectedTier = first;
+            _selectedTier = -1;
             _lastClickBranch = _lastClickTier = -1;
             _lastClickAt = -1;
             Refresh();
@@ -143,14 +143,13 @@ namespace XiuXian.Core
             _branches = BranchDirectory();
             _selectedBranch = Mathf.Clamp(_selectedBranch, 0, Mathf.Max(0, _branches.Count - 1));
             _nodes = NodeDirectory(_selectedBranch);
-            _selectedTier = Mathf.Clamp(_selectedTier, 0, Mathf.Max(0, _nodes.Count - 1));
+            if (_selectedTier >= _nodes.Count) _selectedTier = -1;
             RefreshDirectoryLayout();
-            _pointText.text = TalentService.HasData
-                ? $"天赋点 {EarnedPoints}  ·  已用 {SpentPoints} 点  ·  可用 {AvailablePoints} 点" : "天赋点等待同步";
-            _serverStatus.text = TalentService.Status;
-            _refreshButton.interactable = !TalentService.IsPending;
+            _pointText.text = _nodes.Count > 0
+                ? $"天赋点 {EarnedPoints}  ·  已用 {SpentPoints} 点  ·  可用 {AvailablePoints} 点" : "";
+            _serverStatus.text = _nodes.Count > 0 ? TalentService.Status : "";
             _resetButton.interactable = TalentService.CanWrite && SpentPoints > 0;
-            _treeHint.text = _nodes.Count > 0 ? "上下滑动查看全部 " + _nodes.Count + " 个节点 · 点击查看详情" : "等待服务器同步天赋目录";
+            _treeHint.text = _nodes.Count > 0 ? "上下滑动查看全部 " + _nodes.Count + " 个节点 · 点击查看详情" : "";
             for (int i = 0; i < _branchButtons.Count; i++)
                 _branchButtons[i].GetComponentInChildren<TMP_Text>().color = i == _selectedBranch ? Q.Jade : Q.Muted;
             for (int i = 0; i < _nodeViews.Count; i++)
@@ -179,20 +178,27 @@ namespace XiuXian.Core
         {
             if (_detailsCard == null) return;
             var node = DefinitionAt(branchIndex, nodeIndex);
-            bool lit = node != null && TalentService.IsLearned(node.NodeId);
-            _detailsTitle.text = node == null ? "请选择天赋" : node.Name;
-            _detailsEffect.text = node == null ? "效果待服务器同步" : node.Effect;
-            _detailsState.text = node == null ? "等待天赋数据同步" : TalentService.IsPending ? "正在同步，请稍候…"
+            _detailsCard.SetActive(node != null);
+            var card = (RectTransform)_detailsCard.transform;
+            float hintBottom = Q.BackFooterHeight + 16f;
+            if (node != null) hintBottom = card.offsetMax.y + 16f;
+            Q.PinBottom(_treeHint.rectTransform, hintBottom);
+            Q.StretchHeight(_treeScroll.viewport, TreeTop, _treeHint.rectTransform.offsetMax.y + 16f);
+            if (node == null) return;
+
+            bool lit = TalentService.IsLearned(node.NodeId);
+            _detailsTitle.text = node.Name;
+            _detailsEffect.text = node.Effect;
+            _detailsState.text = TalentService.IsPending ? "正在同步，请稍候…"
                 : lit ? (node.IsRoot ? "主脉核心 · 已开启" : "已点亮 · 下场战斗生效")
                 : node.IsRoot ? "等待服务器开启" : !HasPrerequisites(node) ? "先点亮前置节点后可解锁"
-                : !TalentService.CanWrite ? "请刷新确认天赋状态" : AvailablePoints < node.PointCost ? "可用天赋点不足"
+                : !TalentService.CanWrite ? "请重新打开天赋页同步状态" : AvailablePoints < node.PointCost ? "可用天赋点不足"
                 : node.PointCost == 0 ? "双击节点免费点亮" : "双击节点点亮 · 消耗 " + node.PointCost + " 点";
             _detailsState.color = lit ? Q.Jade : Q.Muted;
             _detailsIcon.sprite = TalentIcon(node);
             _detailsIconFrame.color = lit ? new Color(1, .95f, .75f) : Color.white;
             _learnButton.interactable = CanLearn(node);
             _learnButton.GetComponentInChildren<TMP_Text>().text = lit ? "已点亮" : "修习";
-            _detailsCard.SetActive(true);
         }
         private bool UnlockSelected()
         {

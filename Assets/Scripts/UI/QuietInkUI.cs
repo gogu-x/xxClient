@@ -13,6 +13,11 @@ namespace XiuXian.Core
         public const float PageTopPadding = 48f;
         public const float BackFooterHeight = 136f;
         public const string ResourceRoot = "UI/QuietInkV2/";
+        public const string ValleyBackground = "page-valley";
+        public const string WorkshopBackground = "page-atelier";
+        public const string LanternBackground = "page-lanterns";
+        public const string MeditationBackground = "page-meditation";
+        public const string JourneyBackground = "page-journey";
         public const string MistBackground = "page-mist";
         public static readonly Color Paper = new Color32(248,244,232,255);
         public static readonly Color Ink = new Color32(16,47,61,255);
@@ -23,7 +28,6 @@ namespace XiuXian.Core
         public static readonly Color Cinnabar = new Color32(186,99,77,255);
         public static readonly Color LineColor = new Color32(207,199,180,255);
         private static readonly Dictionary<string, Sprite> Cache = new Dictionary<string, Sprite>();
-        private static TMP_FontAsset display, body;
 
         public static void ClearCache() { Cache.Clear(); }
         public static Sprite Sprite(string id)
@@ -79,9 +83,10 @@ namespace XiuXian.Core
         }
         // Prepared page illustrations stay separate from the live rows, buttons and text.
         public static RectTransform ScenicPage(Transform parent, string name, string title, UnityAction close,
-            out GameObject page, string scene, float headerHeight, float contentStart, float contentEnd, bool fixedBody = false)
+            out GameObject page, string scene, float headerHeight, float contentStart, float contentEnd, bool fixedBody = false,
+            string background = "bg-paper")
         {
-            var design = Page(parent, name, title, close, out page, showHeader:false);
+            var design = Page(parent, name, title, close, out page, background, showHeader:false);
             RectTransform body;
             if (fixedBody)
             {
@@ -91,7 +96,7 @@ namespace XiuXian.Core
             else
             {
                 var content = Scroll(design, "PageContent", 0, headerHeight, Width, 200, contentEnd - contentStart);
-                StretchHeight((RectTransform)content.parent, headerHeight, 0);
+                StretchHeight((RectTransform)content.parent, headerHeight, BackFooterHeight);
                 body = Rect(content, "Controls", 0, -contentStart, Width, contentEnd);
             }
             SceneHeading(design, scene, title, close, headerHeight);
@@ -106,15 +111,13 @@ namespace XiuXian.Core
             CoverBackground(image);
             if (scene == "scene-sage" || scene == "scene-fairy")
                 image.rectTransform.pivot = new Vector2(.5f, 1f);
-            var shade = Rect(frame, "CaptionInk", 0, height-89, Width, 89).gameObject.AddComponent<Image>();
+            bool compact = scene == "scene-cultivation";
+            float captionHeight = compact ? 64f : 89f;
+            var shade = Rect(frame, "CaptionInk", 0, height-captionHeight, Width, captionHeight).gameObject.AddComponent<Image>();
             shade.color = new Color32(12,38,49,165); shade.raycastTarget=false;
-            Text(frame,"Title",title,42,height-86,Width-84,72,43,Color.white,TextAlignmentOptions.MidlineLeft);
+            Text(frame,"Title",title,42,height-captionHeight+3,Width-84,captionHeight-17,compact ? 34 : 43,Color.white,TextAlignmentOptions.MidlineLeft);
             Art(frame,"paper-edge",0,height-10,Width,10);
-            var back = Button(frame,"Back","",25,22,160,66,close,"page-back");
-            var label = back.GetComponentInChildren<TMP_Text>();
-            label.text = "返回"; label.color = Paper;
-            label.rectTransform.anchoredPosition = new Vector2(58,-3);
-            label.rectTransform.sizeDelta = new Vector2(86,60);
+            BackButton(parent, "Back", 0, 0, close);
             return image;
         }
         public static void PinBottom(RectTransform rect,float bottom)
@@ -146,8 +149,13 @@ namespace XiuXian.Core
             return image;
         }
         public static Image Icon(Transform p,string id,float x,float y,float w,float h) { return Art(p,id,x,y,w,h,true); }
-        public static Image Panel(Transform p,string name,float x,float y,float w,float h,string style="info_card")
-        { var im=Art(p,style,x,y,w,h);im.name=name;return im; }
+        public static Image Panel(Transform parent, string name, float x, float y, float width, float height, Color? color = null)
+        {
+            var image = Rect(parent, name, x, y, width, height).gameObject.AddComponent<Image>();
+            image.color = color ?? Paper;
+            image.raycastTarget = false;
+            return image;
+        }
         public static RawImage RawArt(Transform p,string id,float x,float y,float w,float h,bool fit=false)
         {
             var sprite=Sprite(id);var uv=new Rect(0,0,1,1);
@@ -157,9 +165,8 @@ namespace XiuXian.Core
         }
         public static TMP_Text Text(Transform p,string name,string value,float x,float y,float w,float h,int size=28,Color? color=null,TextAlignmentOptions alignment=TextAlignmentOptions.Center)
         {
-            if(display==null)display=Resources.Load<TMP_FontAsset>("Fonts/LobbyDisplay")??TMP_Settings.defaultFontAsset;
-            if(body==null)body=Resources.Load<TMP_FontAsset>("Fonts/MSYaHei SDF")??display;
-            var text=Rect(p,name,x,y,w,h).gameObject.AddComponent<TextMeshProUGUI>();text.font=size>=38?display:body;
+            var text=Rect(p,name,x,y,w,h).gameObject.AddComponent<TextMeshProUGUI>();
+            text.font = TMP_Settings.defaultFontAsset;
             text.text=value;text.fontSize=size;text.color=color??Ink;text.alignment=alignment;text.raycastTarget=false;
             text.enableWordWrapping=true;text.overflowMode=TextOverflowModes.Ellipsis;return text;
         }
@@ -225,7 +232,10 @@ namespace XiuXian.Core
             colors.fadeDuration=.08f;button.colors=colors;
         }
         public static void Header(Transform p,string title,UnityAction back)
-        { BackButton(p,"Back",24,24,back);Text(p,"Title",title,210,35,521,88,44); }
+        {
+            BackButton(p,"Back",24,24,back);
+            if (!string.IsNullOrEmpty(title)) Text(p,"Title",title,210,35,521,88,44);
+        }
         public static Image Divider(Transform p,float x,float y,float w)
         {var im=Art(p,"divider",x,y,w,5f);im.name="Divider";return im;}
         public static Button Tab(Transform p,string name,string label,float x,float y,float w,bool selected,UnityAction action)

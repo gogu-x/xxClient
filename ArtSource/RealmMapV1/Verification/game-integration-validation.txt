@@ -50,7 +50,7 @@ frame-by-frame animation or physical-device visual verification.
 Deliverable screenshots:
 01-lobby-live.png
 11-realm-status-verified.png
-Intermediate diagnostic captures remain in the project but are excluded from the ZIP.
+Intermediate diagnostic captures are available in the Git history.
 
 Boundary: Unity editor validation is not physical touch-device verification.
 Pixel-exact 1:1 fidelity and naturally sampled continuous animation are not asserted.

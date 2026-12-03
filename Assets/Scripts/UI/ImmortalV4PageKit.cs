@@ -11,8 +11,6 @@ namespace XiuXian.Core
         [Serializable] private class Entry { public string id; public float x,y,w,h; }
         [Serializable] private class Catalog { public Entry[] items; }
         private static Dictionary<string,Rect> bounds;
-        private static TMP_FontAsset displayFont;
-        private static TMP_FontAsset bodyFont;
         public static readonly Color Ink=CelestialUITheme.SecondaryText;
         public static readonly Color Ivory=CelestialUITheme.Text;
         public static RectTransform Rect(Transform p,string name,float x,float y,float w,float h)
@@ -53,10 +51,8 @@ namespace XiuXian.Core
         }
         public static TMP_Text Text(Transform p,string name,string value,float x,float y,float w,float h,int size=28,bool dark=false)
         {
-            if(displayFont==null)displayFont=Resources.Load<TMP_FontAsset>("Fonts/LobbyDisplay") ?? TMP_Settings.defaultFontAsset;
-            if(bodyFont==null)bodyFont=Resources.Load<TMP_FontAsset>("Fonts/MSYaHei SDF") ?? displayFont;
             var t=Rect(p,name,x,y,w,h).gameObject.AddComponent<TextMeshProUGUI>();
-            t.font=size<=32&&(h>=90||(!string.IsNullOrEmpty(value)&&value.Contains("\n")))?bodyFont:displayFont;
+            t.font = TMP_Settings.defaultFontAsset;
             t.text=value;t.fontSize=size;t.alignment=TextAlignmentOptions.Center;
             t.color=dark?new Color(.16f,.23f,.19f):ConceptPageSkin.TextColor(p);
             t.raycastTarget=false;t.enableWordWrapping=true;t.overflowMode=TextOverflowModes.Ellipsis;return t;

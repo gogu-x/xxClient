@@ -39,7 +39,6 @@ namespace XiuXian.RealmMap
         public static readonly Color Rule = new Color32(187, 164, 122, 170);
         private static readonly Dictionary<string, Sprite> Sprites = new Dictionary<string, Sprite>();
         private static bool loaded;
-        private static TMP_FontAsset font, displayFont;
         public static void ClearCache() { Sprites.Clear(); loaded = false; }
         public static Sprite Sprite(string id)
         {
@@ -87,10 +86,8 @@ namespace XiuXian.RealmMap
         public static TMP_Text Text(Transform parent, string name, string value, float x, float y, float width, float height,
             float size = 28, Color? color = null, TextAlignmentOptions alignment = TextAlignmentOptions.Center)
         {
-            if (font == null) font = Resources.Load<TMP_FontAsset>("Fonts/MSYaHei SDF") ?? TMP_Settings.defaultFontAsset;
-            if (displayFont == null) displayFont = Resources.Load<TMP_FontAsset>("Fonts/LobbyDisplay") ?? font;
             var text = Rect(parent, name, x, y, width, height).gameObject.AddComponent<TextMeshProUGUI>();
-            text.font = size >= 38 || name == "EntranceName" ? displayFont : font;
+            text.font = TMP_Settings.defaultFontAsset;
             text.text = value ?? string.Empty;
             text.fontSize = size;
             text.color = color ?? Ink;

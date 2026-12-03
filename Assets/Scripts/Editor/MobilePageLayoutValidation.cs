@@ -88,7 +88,7 @@ namespace XiuXian.EditorTools
                     foreach (var layout in host.GetComponentsInChildren<LobbyPortraitLayout>(true)) layout.ApplyLayout();
                     foreach (var back in host.GetComponentsInChildren<MobileBackButtonLayout>(true)) back.ApplyLayout();
 
-                    VerifyFullHeight(pageDesign, (RectTransform)page.transform);
+                    VerifyFullHeight(pageDesign, (RectTransform)page.transform, Q.PageTopPadding);
                     VerifyFullHeight(lobby, lobbyHost);
                     VerifyFullHeight(pickerDesign, pickerHost);
                     Near(dialog.rect.height, Q.Height, "Default dialogs must keep the authored height.");
@@ -213,12 +213,12 @@ namespace XiuXian.EditorTools
             return Rect.MinMaxRect(min.x, min.y, max.x, max.y);
         }
 
-        private static void VerifyFullHeight(RectTransform design, RectTransform parent)
+        private static void VerifyFullHeight(RectTransform design, RectTransform parent, float topPadding = 0f)
         {
             Check(design.GetComponent<LobbyPortraitLayout>().FullHeight, "Full pages must opt into height adaptation.");
             Rect bounds = Bounds(design, parent), safe = SafeBounds(parent);
             Near(bounds.yMin, safe.yMin, "Full pages must meet the bottom safe edge.");
-            Near(bounds.yMax, safe.yMax, "Full pages must meet the top safe edge.");
+            Near(bounds.yMax, safe.yMax - topPadding * design.localScale.y, "Page content must respect its safe-area top padding.");
             Check(bounds.xMin >= safe.xMin - Tolerance && bounds.xMax <= safe.xMax + Tolerance,
                 "Full pages must fit inside horizontal safe edges.");
             Near(design.localScale.x, design.localScale.y, "Design scaling must remain uniform.", .0001f);

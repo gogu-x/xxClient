@@ -438,18 +438,18 @@ private void Awake()
         private void UnregisterNetworkHandlers()
         {
             ResetBattleInput();
+            var net = _battleConnection;
             UnsubscribeBattleConnection();
-            if (!_registered || NetworkManager.Instance == null)
+            _registered = false;
+            if (net == null)
             {
                 return;
             }
-            var net = NetworkManager.Instance;
             UnregisterInputHandlers(net);
             net.UnregisterHandler("StartBattleAck");
             net.UnregisterHandler("BattleCreatedNtf");
             net.UnregisterHandler("BattleActionNtf");
             net.UnregisterHandler("BattleFinishedNtf");
-            _registered = false;
         }
 
         private string _joinBattleId = "";

@@ -175,17 +175,16 @@ namespace XiuXian.RealmMap
 
         private Button BuildBackButton()
         {
-            var hit = RealmArt.Fill(design, "Back", 24, 0, 204, 108, Color.clear);
-            PinBottom(hit.rectTransform, 18f);
+            var hit = RealmArt.Fill(design, "Back", 24, 0, 160, 104, Color.clear);
+            PinBottom(hit.rectTransform, 20f);
             hit.raycastTarget = true;
-            var plate = RealmArt.Art(hit.transform, "gate-map-back", 4, 16, 190, 76);
-            var label = RealmArt.Text(plate.transform, "Label", "返回", 70, 6, 96, 61, 35,
-                new Color32(247, 242, 219, 255));
-            label.textWrappingMode = TextWrappingModes.NoWrap;
+            var plate = RealmArt.Rect(hit.transform, "BackArt", 24, 16, 112, 72).gameObject.AddComponent<Image>();
+            plate.sprite = Resources.Load<Sprite>("UI/JadeBack");
+            plate.preserveAspect = true;
+            plate.raycastTarget = false;
             var button = hit.gameObject.AddComponent<Button>();
             button.targetGraphic = plate;
-            button.transition = Selectable.Transition.SpriteSwap;
-            button.spriteState = new SpriteState { pressedSprite = RealmArt.Sprite("gate-map-back-pressed") };
+            button.transition = Selectable.Transition.ColorTint;
             button.onClick.AddListener(Close);
             return button;
         }

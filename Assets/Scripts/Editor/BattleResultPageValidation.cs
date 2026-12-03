@@ -110,10 +110,11 @@ namespace XiuXian.EditorTools
                 var back = design.Find("Back").GetComponent<Button>();
                 var backArt = back.targetGraphic as Image;
                 var backLabel = back.GetComponentInChildren<TMP_Text>();
-                Check(backArt != null && backArt.sprite != null && backArt.sprite.name == "gate-map-back" &&
-                    back.transition == Selectable.Transition.SpriteSwap && back.spriteState.pressedSprite?.name == "gate-map-back-pressed" &&
-                    backLabel != null && backLabel.text == "返回" && !backLabel.raycastTarget,
-                    "The map back button needs its normal and pressed art and a readable live label.");
+                Check(backArt != null && backArt.sprite != null && backArt.sprite == Resources.Load<Sprite>("UI/JadeBack") &&
+                    back.transition == Selectable.Transition.ColorTint && backLabel == null &&
+                    Vector2.Distance(backArt.rectTransform.TransformPoint(backArt.rectTransform.rect.center),
+                        ((RectTransform)back.transform).TransformPoint(((RectTransform)back.transform).rect.center)) < .1f,
+                    "The map back button must show the shared centered arrow without a label.");
                 var detail = (RectTransform)design.Find("EntranceDetails");
                 var caption = (RectTransform)design.Find("GestureCaption");
                 Check(viewport != null && detail != null && caption != null, "The map layout fixture needs the imported map resources.");
@@ -154,7 +155,7 @@ namespace XiuXian.EditorTools
                     }
                     var backRect = (RectTransform)back.transform;
                     Check(backRect.anchorMin == Vector2.zero && backRect.pivot == Vector2.zero &&
-                        backRect.anchoredPosition == new Vector2(24f, 18f),
+                        backRect.anchoredPosition == new Vector2(24f, 20f),
                         "The map return control must stay inside the lower-left safe area.");
                     Check(detail.anchorMin.y == 0f && caption.anchorMin.y == 0f &&
                         detail.anchoredPosition.y >= backRect.anchoredPosition.y + backRect.rect.height &&

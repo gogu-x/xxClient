@@ -81,7 +81,7 @@ namespace XiuXian.Core
             design = d.gameObject;
             int count = servers.FindAll(server => !ownedOnly || server.Uid != 0).Count;
             float listHeight = Mathf.Clamp(count, 1, 6) * ServerListItem.RowStride;
-            var panel = LoginCelestialSkin.Art(d, "panel", 0, 0, 832, 280 + listHeight).rectTransform;
+            var panel = LoginCelestialSkin.Art(d, LoginCelestialSkin.Panel, 0, 0, 832, 280 + listHeight).rectTransform;
             panel.anchorMin = panel.anchorMax = panel.pivot = new Vector2(.5f, .5f);
             panel.anchoredPosition = Vector2.zero;
             LoginCelestialSkin.Text(panel, "Title", "选择服务器", 38, 20, 560, 64, 38).alignment =
@@ -101,11 +101,7 @@ namespace XiuXian.Core
                 visibleItems.Add(item);
                 visibleServers.Add(server);
             }
-            if (visibleItems.Count == 0)
-                Q.Text(content, "Empty", ownedOnly ? "暂无已创建角色" : "暂无可用服务器",
-                    0, 0, 768, listHeight, 30, Color.white);
-
-            confirmButton = LoginCelestialSkin.PrimaryAction(panel, "Confirm", "确认选择", 256, 186 + listHeight, 320, 72,
+            confirmButton = LoginCelestialSkin.PrimaryAction(panel, "Confirm", "确认选择", 32, 186 + listHeight, 768, 72,
                 ConfirmSelection);
             confirmButton.interactable = selected != null && selected.IsOnline;
         }

@@ -31,8 +31,9 @@ namespace XiuXian.Core
         private TMP_FontAsset _font;
         private GameObject _page;
         private TMP_Text _attributeText;
-        private TMP_Text _inventoryTitle;
-        private TMP_Text _emptyInventoryText;
+        private TMP_Text _inventoryStatus;
+        private GameObject _equippedDetails;
+        private TMP_Text _loadoutHeading;
         private TMP_Text _statusText;
         private RectTransform _inventoryContent;
         private Button _unequipButton;
@@ -44,6 +45,7 @@ namespace XiuXian.Core
         private readonly Image[] _slotFrames = new Image[6];
         private readonly List<Button> _itemButtons = new();
         private RoleEquipmentData _data;
+        private NetworkManager _handlerConnection;
         private int _selectedSlot = 1;
         private bool _requestPending;
         private bool _isSynchronized;
@@ -105,12 +107,12 @@ namespace XiuXian.Core
             if (!Application.isPlaying)
                 return;
 
-            var net = NetworkManager.Instance;
-            if (net == null)
+            _handlerConnection = NetworkManager.Instance;
+            if (_handlerConnection == null)
                 return;
-            net.RegisterProtoHandler("GetRoleEquipmentAck", GetRoleEquipmentAck.Parser, OnLoadoutReceived);
-            net.RegisterProtoHandler("ChangeRoleEquipmentAck", ChangeRoleEquipmentAck.Parser, OnChangeReceived);
-            net.OnDisconnected += OnDisconnected;
+            _handlerConnection.RegisterProtoHandler("GetRoleEquipmentAck", GetRoleEquipmentAck.Parser, OnLoadoutReceived);
+            _handlerConnection.RegisterProtoHandler("ChangeRoleEquipmentAck", ChangeRoleEquipmentAck.Parser, OnChangeReceived);
+            _handlerConnection.OnDisconnected += OnDisconnected;
         }
 
         private void OnDisable()
@@ -119,15 +121,13 @@ namespace XiuXian.Core
             _requestPending = false;
             _pendingRequestId = 0;
             _isSynchronized = false;
-            if (!Application.isPlaying)
-                return;
-
-            var net = NetworkManager.Instance;
-            if (net == null)
-                return;
-            net.UnregisterHandler("GetRoleEquipmentAck");
-            net.UnregisterHandler("ChangeRoleEquipmentAck");
-            net.OnDisconnected -= OnDisconnected;
+            if (_handlerConnection != null)
+            {
+                _handlerConnection.UnregisterHandler("GetRoleEquipmentAck");
+                _handlerConnection.UnregisterHandler("ChangeRoleEquipmentAck");
+                _handlerConnection.OnDisconnected -= OnDisconnected;
+            }
+            _handlerConnection = null;
         }
 
         public void OpenSlot(int slot)
@@ -146,7 +146,7 @@ namespace XiuXian.Core
             _page.transform.SetAsLastSibling();
             if (_data == null) ShowUnavailableView();
             else RefreshView();
-            SetStatus("正在同步角色装备…", Ice);
+            SetStatus(_data == null ? "" : "正在同步角色装备…", Ice);
             RequestLoadout();
             RefreshArtDetail();
         }
@@ -175,7 +175,7 @@ namespace XiuXian.Core
             }
 
             BeginRequest(false);
-            SetStatus("正在同步角色装备…", Ice);
+            SetStatus(_data == null ? "" : "正在同步角色装备…", Ice);
             net.SendProto(new GetRoleEquipmentReq { RequestId = _pendingRequestId });
         }
 
@@ -213,30 +213,19 @@ namespace XiuXian.Core
             RefreshView();
             SetControlsInteractable(true);
             if (_resyncButton != null) _resyncButton.gameObject.SetActive(false);
-            SetStatus(status, Q.Jade);
+            SetStatus(data.Slots.Count > 0 || data.Items.Count > 0 ? status : "", Q.Jade);
         }
 
         private void ShowUnavailableView()
         {
             RefreshSlotDirectory();
-            if (_attributeText != null)
-                _attributeText.text = "装备加成 · 等待服务器同步";
-            for (int i = 0; i < _slotLabels.Length; i++)
-            {
-                if (_slotLabels[i] != null)
-                    _slotLabels[i].text = "槽位 " + (i + 1);
-                if (_slotButtons[i] != null)
-                    _slotButtons[i].interactable = false;
-                RefreshSlotArt(i, false);
-            }
-            if (_unequipButton != null) _unequipButton.interactable = false;
-            if (_inventoryTitle != null)
-                _inventoryTitle.text = "灵器仓库 · 等待同步";
-            if (_emptyInventoryText != null)
-            {
-                _emptyInventoryText.text = "登录后同步灵器仓库\n当前槽位的装备会显示在这里";
-                _emptyInventoryText.gameObject.SetActive(true);
-            }
+            if (_loadoutHeading != null) _loadoutHeading.gameObject.SetActive(false);
+            if (_attributeText != null) _attributeText.gameObject.SetActive(false);
+            foreach (var button in _slotButtons)
+                if (button != null) button.gameObject.SetActive(false);
+            if (_changeButton != null) _changeButton.gameObject.SetActive(false);
+            if (_unequipButton != null) _unequipButton.gameObject.SetActive(false);
+            if (_equippedDetails != null) _equippedDetails.SetActive(false);
             ResizePicker(0);
         }
 
@@ -305,6 +294,10 @@ private void SelectSlot(int slot)
             if (_data == null)
                 return;
             RefreshSlotDirectory();
+            bool hasSlots = _data.Slots.Count > 0;
+            _loadoutHeading.gameObject.SetActive(hasSlots);
+            _attributeText.gameObject.SetActive(_data.Items.Count > 0);
+            _changeButton.gameObject.SetActive(hasSlots);
             if (FindSlotDefinition(_selectedSlot) == null)
                 _selectedSlot = _displayedSlotIds.Length > 0 ? _displayedSlotIds[0] : -1;
 
@@ -316,14 +309,15 @@ private void SelectSlot(int slot)
             for (int index = 0; index < _displayedSlotIds.Length; index++)
             {
                 int slot = _displayedSlotIds[index];
+                _slotButtons[index].gameObject.SetActive(slot >= 0);
                 var equipped = FindEquipped(slot);
                 _slotLabels[index].text = SlotName(slot) + (equipped == null ? "" : " Lv." + equipped.Level);
 
                 RefreshSlotArt(index, equipped != null);
             }
 
-            if (_inventoryTitle != null)
-                _inventoryTitle.text = $"{SlotName(_selectedSlot)} · 可用灵器";
+            if (_inventoryStatus != null)
+                _inventoryStatus.text = $"{SlotName(_selectedSlot)} · 可用灵器";
             if (_unequipButton != null)
                 _unequipButton.interactable = _isSynchronized && !_requestPending && FindEquipped(_selectedSlot) != null;
             RebuildItemList();
@@ -411,11 +405,6 @@ private void RebuildItemList()
                 var button = CreateItemButton(item);
                 _itemButtons.Add(button);
             }
-            if (_emptyInventoryText != null)
-            {
-                _emptyInventoryText.text = count == 0 ? "此槽位暂时没有灵器" : string.Empty;
-                _emptyInventoryText.gameObject.SetActive(count == 0);
-            }
             ResizePicker(count);
         }
 
@@ -484,13 +473,11 @@ private void RebuildItemList()
 
 private void BuildPage()
         {
-            bool female = PlayerPrefs.GetInt(CharacterPanel.SelectedCharacterKey, 0) == 1;
-            var d = Q.ScenicPage(transform, PageName, "灵器装备", Close, out _page,
-                female ? "scene-fairy" : "scene-sage", 648, 132, 1600);
-            const float detailsHeight = 634f;
+            var d = Q.Page(transform, PageName, null, Close, out _page, Q.MistBackground);
+            const float detailsHeight = 480f;
             const float detailsBottom = Q.BackFooterHeight + 16f;
-            var slots = Q.Rect(d, "EquipmentSlots", 0, 212, 941, 572);
-            Q.StretchHeight(slots, 212, detailsBottom + detailsHeight + 102);
+            var slots = Q.Rect(d, "EquipmentSlots", 0, 84, 941, 572);
+            Q.StretchHeight(slots, 84, detailsBottom + detailsHeight + 102);
             for (int i = 0; i < _slotButtons.Length; i++)
             {
                 int slot = i + 1;
@@ -511,7 +498,7 @@ private void BuildPage()
                 _slotLabels[i].fontSizeMin = 23;
                 _slotLabels[i].fontSizeMax = 28;
             }
-            Q.Text(d, "LoadoutHeading", "当前穿戴", 65, 153, 600, 40, 28, Q.Ink, TextAlignmentOptions.Left);
+            _loadoutHeading = Q.Text(d, "LoadoutHeading", "当前穿戴", 65, 25, 600, 40, 28, Q.Ink, TextAlignmentOptions.Left);
             _attributeText = Q.Text(d, "Attributes", "装备加成 · 等待服务器同步", 65, 744, 811, 46, 24, Q.Muted);
             Q.PinBottom(_attributeText.rectTransform, detailsBottom + detailsHeight + 32);
             _attributeText.enableWordWrapping = false;
@@ -521,33 +508,34 @@ private void BuildPage()
 
             var details = Q.Rect(d, "EquipmentSummary", 0, 0, 941, detailsHeight);
             Q.PinBottom(details, detailsBottom);
-            CompactInfoCard.Create(details, "EquipmentDetails", 50, 0, 841, 352);
-            _detailIcon = Q.Icon(details, "equipment", 82, 26, 96, 96);
+            var itemDetails = Q.Rect(details, "EquippedItem", 0, 0, 941, 250);
+            _equippedDetails = itemDetails.gameObject;
+            _detailIcon = Q.Icon(itemDetails, "equipment", 65, 12, 90, 90);
             _detailIcon.enabled = false;
-            _detailName = Q.Text(details, "SelectedName", "", 204, 31, 630, 46, 32, Q.Ink, TextAlignmentOptions.Left);
+            _detailName = Q.Text(itemDetails, "SelectedName", "", 180, 8, 696, 46, 32, Q.Ink, TextAlignmentOptions.Left);
             _detailName.enableWordWrapping = false;
             _detailName.enableAutoSizing = true;
             _detailName.fontSizeMin = 27;
-            _detailLevel = Q.Text(details, "SelectedLevel", "", 204, 84, 630, 34, 24, Q.Muted, TextAlignmentOptions.Left);
-            Q.Divider(details, 82, 145, 777);
+            _detailLevel = Q.Text(itemDetails, "SelectedLevel", "", 180, 62, 696, 34, 24, Q.Muted, TextAlignmentOptions.Left);
+            Q.Divider(itemDetails, 65, 117, 811);
             string[] stats = { "health", "attack", "defense", "speed" };
             string[] statNames = { "生命", "攻击", "防御", "速度" };
             for (int i = 0; i < stats.Length; i++)
             {
-                float x = 84 + (i % 2) * 396, y = 180 + (i / 2) * 74;
-                Q.Icon(details, stats[i], x, y + 5, 28, 28);
-                Q.Text(details, "StatName" + i, statNames[i], x + 42, y, 84, 40, 25, Q.Muted, TextAlignmentOptions.Left);
-                _detailStats[i] = Q.Text(details, "StatValue" + i, "—", x + 140, y, 210, 40, 28, Q.Ink, TextAlignmentOptions.Right);
+                float x = 65 + (i % 2) * 425, y = 136 + (i / 2) * 56;
+                Q.Icon(itemDetails, stats[i], x, y + 5, 28, 28);
+                Q.Text(itemDetails, "StatName" + i, statNames[i], x + 42, y, 84, 40, 25, Q.Muted, TextAlignmentOptions.Left);
+                _detailStats[i] = Q.Text(itemDetails, "StatValue" + i, "—", x + 140, y, 246, 40, 28, Q.Ink, TextAlignmentOptions.Right);
                 _detailStats[i].enableWordWrapping = false;
                 _detailStats[i].enableAutoSizing = true;
                 _detailStats[i].fontSizeMin = 21;
                 _detailStats[i].fontSizeMax = 28;
             }
-            _changeButton = Q.Button(details, "Change", "穿戴 / 更换", 80, 390, 376, 80,
+            _changeButton = Q.Button(details, "Change", "穿戴 / 更换", 65, 261, 487, 80,
                 () => { ResizePicker(_pickerItemCount); _picker.SetActive(true); _picker.transform.SetAsLastSibling(); });
-            _unequipButton = Q.Button(details, "Unequip", "卸下", 485, 390, 376, 80, () => ChangeEquipment(string.Empty), "button_secondary");
-            _statusText = Q.Text(details, "Status", "", 75, 492, 791, 36, 23, Q.Muted);
-            _resyncButton = Q.Button(details, "Resync", "重新同步", 300, 556, 341, 78,
+            _unequipButton = Q.Button(details, "Unequip", "卸下", 572, 261, 304, 80, () => ChangeEquipment(string.Empty), "button_secondary");
+            _statusText = Q.Text(details, "Status", "", 65, 350, 811, 36, 23, Q.Muted);
+            _resyncButton = Q.Button(details, "Resync", "重新同步", 300, 398, 341, 78,
                 RequestLoadout, "button_secondary");
             _resyncButton.gameObject.SetActive(false);
 
@@ -562,17 +550,15 @@ private void BuildPage()
             picker.anchorMin = picker.anchorMax = picker.pivot = new Vector2(0, .5f);
             picker.anchoredPosition = new Vector2(45, 0);
             _pickerSurface = picker;
-            _inventoryTitle = Q.Text(picker, "InventoryTitle", "灵器仓库", 45, 48, 761, 64, 36);
-            Q.Text(picker, "ServerInventoryHint", "穿戴与属性以服务器数据为准", 45, 112, 761, 42, 25, Q.Muted);
+            _inventoryStatus = Q.Text(picker, "InventoryStatus", "等待同步", 45, 28, 761, 48, 26, Q.Muted);
             BuildInventoryScroll();
             var viewport = (RectTransform)_inventoryContent.parent;
             _pickerViewport = viewport;
             viewport.SetParent(picker, false);
             viewport.anchorMin = viewport.anchorMax = viewport.pivot = new Vector2(0, 1);
-            viewport.anchoredPosition = new Vector2(32, -175);
+            viewport.anchoredPosition = new Vector2(32, -133);
             viewport.sizeDelta = new Vector2(787, 885);
             viewport.GetComponent<Image>().color = new Color(0, 0, 0, .001f);
-            _emptyInventoryText.color = Q.Muted;
             _closePickerButton = Q.Button(picker, "ClosePicker", "关闭", 225, 1100, 401, 78, () => _picker.SetActive(false), "button_secondary");
             ResizePicker(0);
             _picker.SetActive(false);
@@ -582,35 +568,31 @@ private void BuildPage()
         private void ResizePicker(int itemCount)
         {
             if (_pickerSurface == null || _pickerViewport == null || _closePickerButton == null) return;
+            _inventoryStatus.gameObject.SetActive(itemCount > 0);
             _pickerItemCount = itemCount;
             var parent = _pickerSurface.parent as RectTransform;
             _pickerAvailableHeight = parent != null ? parent.rect.height : Q.Height;
             float maxListHeight = Mathf.Max(220, _pickerAvailableHeight - 625);
             float listHeight = Mathf.Clamp(itemCount * 170f + 4, 220, maxListHeight);
-            float height = 175 + listHeight + 130;
+            float height = 133 + listHeight + 130;
             _pickerSurface.sizeDelta = new Vector2(851, height);
             _pickerViewport.sizeDelta = new Vector2(787, listHeight);
-            ((RectTransform)_closePickerButton.transform).anchoredPosition = new Vector2(225, -(198 + listHeight));
+            ((RectTransform)_closePickerButton.transform).anchoredPosition = new Vector2(225, -(156 + listHeight));
         }
 
         private void RefreshArtDetail()
         {
             if (_detailName == null) return;
             var item = FindEquipped(_selectedSlot);
-            _detailName.text = item == null ? SlotName(_selectedSlot) : DisplayName(item);
-            _detailLevel.text = item == null ? (_data == null ? "待同步" : "当前槽位未穿戴")
-                : "Lv." + item.Level + " · 当前穿戴";
-            if (item == null)
-            {
-                foreach (var value in _detailStats) if (value != null) value.text = "—";
-            }
-            else
-            {
-                _detailStats[0].text = $"+{item.MaxHp:N0}";
-                _detailStats[1].text = $"+{item.Attack:N0}";
-                _detailStats[2].text = $"+{item.Defense:N0}";
-                _detailStats[3].text = $"+{item.Speed:N0}";
-            }
+            _equippedDetails.SetActive(item != null);
+            _unequipButton.gameObject.SetActive(item != null);
+            if (item == null) return;
+            _detailName.text = DisplayName(item);
+            _detailLevel.text = "Lv." + item.Level + " · 当前穿戴";
+            _detailStats[0].text = $"+{item.MaxHp:N0}";
+            _detailStats[1].text = $"+{item.Attack:N0}";
+            _detailStats[2].text = $"+{item.Defense:N0}";
+            _detailStats[3].text = $"+{item.Speed:N0}";
             _detailIcon.sprite = EquipmentIcon(item, FindSlotDefinition(_selectedSlot));
             _detailIcon.enabled = _detailIcon.sprite != null;
         }
@@ -646,12 +628,6 @@ private void BuildInventoryScroll()
             fitter.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
             fitter.horizontalFit = ContentSizeFitter.FitMode.Unconstrained;
 
-            var empty = MakeText(content.transform, "EmptyInventory", "连接服务器后同步灵器仓库", 24,
-                new Color(0.78f, 0.88f, 0.88f, 0.92f), TextAlignmentOptions.Center);
-            empty.rectTransform.sizeDelta = new Vector2(0f, 160f);
-            _emptyInventoryText = empty;
-            empty.gameObject.AddComponent<LayoutElement>().preferredHeight = 160f;
-
             var scrollRect = viewport.GetComponent<ScrollRect>();
             scrollRect.viewport = viewportRect;
             scrollRect.content = _inventoryContent;
@@ -662,25 +638,6 @@ private void BuildInventoryScroll()
 
         }
 
-
-private GameObject CreateCard(Transform parent, string name, Vector2 min, Vector2 max, Color color)
-        {
-            var card = new GameObject(name, typeof(RectTransform), typeof(Image), typeof(Outline));
-            card.transform.SetParent(parent, false);
-            var rect = card.GetComponent<RectTransform>();
-            rect.anchorMin = min;
-            rect.anchorMax = max;
-            rect.offsetMin = rect.offsetMax = Vector2.zero;
-            var image = card.GetComponent<Image>();
-            image.sprite = Resources.Load<Sprite>("UI/SoulJade/DesignElements/12_Item_Detail_Plaque");
-            image.color = image.sprite != null ? Color.white : color;
-            image.preserveAspect = false;
-            image.raycastTarget = false;
-            var outline = card.GetComponent<Outline>();
-            outline.effectColor = new Color(Gold.r, Gold.g, Gold.b, 0.55f);
-            outline.effectDistance = new Vector2(2f, -2f);
-            return card;
-        }
 
 private Button CreateButton(Transform parent, string name, string label, Vector2 min, Vector2 max,
             Color color, UnityEngine.Events.UnityAction action, TextAlignmentOptions alignment, int fontSize)
