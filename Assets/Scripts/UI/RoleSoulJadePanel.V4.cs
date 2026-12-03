@@ -13,11 +13,7 @@ namespace XiuXian.Core
         private void BuildQuietInkSoulJadePage()
         {
             design = Q.Page(transform, "SoulJadeArtDirectionPage", null, Close, out page, Q.MistBackground);
-            SoulJadeTab(design, "SocketTab", "镶嵌", 55, 22, 277, true, CloseOperationView);
-            refineButton = SoulJadeTab(design, "RefineTab", "洗练", 332, 22, 277, false, ShowRefineView);
-            refineLabel = refineButton.GetComponentInChildren<TMP_Text>();
-            upgradeButton = SoulJadeTab(design, "UpgradeTab", "升级", 609, 22, 277, false, ShowUpgradeView);
-            upgradeLabel = upgradeButton.GetComponentInChildren<TMP_Text>();
+            BuildTabs(design);
 
             socketRing = Q.Rect(design, "SocketPanel", 42, 139, 478, 478);
             BuildJadeRing(socketRing);
@@ -44,25 +40,41 @@ namespace XiuXian.Core
             equipLabel = equipButton.GetComponentInChildren<TMP_Text>();
         }
 
-        private static Button SoulJadeTab(Transform parent, string name, string label, float x, float y,
-            float width, bool selected, UnityEngine.Events.UnityAction action)
+        private void BuildTabs(Transform parent)
         {
-            var button = Q.Tab(parent, name, label, x, y, width, selected, action);
+            bool socket = parent == design;
+            SoulJadeTab(parent, "SocketTab", "镶嵌", 55, socket, CloseOperationView);
+            SoulJadeTab(parent, "RefineTab", "洗练", 332, !socket && !operationIsUpgrade, ShowRefineView);
+            SoulJadeTab(parent, "UpgradeTab", "升级", 609, !socket && operationIsUpgrade, ShowUpgradeView);
+        }
+
+        private static void SoulJadeTab(Transform parent, string name, string label, float x,
+            bool selected, UnityEngine.Events.UnityAction action)
+        {
+            var button = Q.Tab(parent, name, label, x, 22, 277, selected, action);
+            button.interactable = !selected;
+            button.transition = Selectable.Transition.None;
             var text = button.GetComponentInChildren<TMP_Text>();
             text.enableAutoSizing = false;
             text.fontSize = 39;
-            return button;
         }
 
         private void BuildQuietInkOperation(bool upgrade)
         {
             if (operationView != null) { operationView.SetActive(false); Destroy(operationView); }
             var owned = GetSelectedOwned();
-            if (owned == null) return;
             operationIsUpgrade = upgrade;
             operationDesign = Q.Page(page.transform, upgrade ? "SoulJadeUpgradePage" : "SoulJadeRefinePage",
                 null, CloseOperationView, out operationView, Q.MistBackground);
-            var summary = CompactInfoCard.Create(operationDesign, "OperationSummary", 55, 54, 831, 154).rectTransform;
+            BuildTabs(operationDesign);
+            if (owned == null)
+            {
+                string hint = soulService != null && !soulService.IsSynchronized ? soulService.Status :
+                    ownedJades.Count == 0 ? "尚未获得魂玉" : "请先在镶嵌页选择一枚魂玉";
+                Q.Text(operationDesign, "SelectionHint", hint, 55, 139, 831, 96, 34, Q.Ink);
+                return;
+            }
+            var summary = CompactInfoCard.Create(operationDesign, "OperationSummary", 55, 139, 831, 154).rectTransform;
             var icon = Q.Icon(summary, "jade_comma", 33, 22, 108, 108);
             SetJadeIcon(icon, OwnedIcon(owned));
             Q.Text(summary, "OperationJadeName", owned.Name, 170, 11, 620, 70, 40, Q.Ink, TextAlignmentOptions.Left);
@@ -70,9 +82,9 @@ namespace XiuXian.Core
                 170, 81, 620, 57, 34, Q.Jade, TextAlignmentOptions.Left);
             const float actionsHeight = 394f;
             const float actionsBottom = Q.BackFooterHeight + 16f;
-            var details = CompactInfoCard.Create(operationDesign, "OperationDetails", 55, 242, 831, 324).rectTransform;
+            var details = CompactInfoCard.Create(operationDesign, "OperationDetails", 55, 327, 831, 324).rectTransform;
             details.gameObject.SetActive(owned.Affixes.Count > 0);
-            Q.StretchHeight(details, 242, actionsBottom + actionsHeight + 24);
+            Q.StretchHeight(details, 327, actionsBottom + actionsHeight + 24);
             Q.Text(details, "OperationHeading", "当前词条", 33, 13, 765, 62, 39, Q.Ink, TextAlignmentOptions.Left);
             Q.Divider(details, 33, 80, 765);
             var affixes = Q.Scroll(details, "OperationAffixViewport", 36, 101, 759, 199, Mathf.Max(199, owned.Affixes.Count * 57));

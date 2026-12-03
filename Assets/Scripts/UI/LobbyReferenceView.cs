@@ -10,6 +10,7 @@ namespace XiuXian.Core
     public static class LobbyReferenceView
     {
         public const string MarkerName = "LobbyRealmMapV1";
+        public const float TopPadding = 150f;
 
         private const string SelectedAvatarKey = "Lobby.SelectedAvatar";
         private static readonly Color Ivory = new Color32(255, 245, 218, 255);
@@ -42,7 +43,7 @@ namespace XiuXian.Core
             }
 
             Q.CoverBackground(RealmArt.Art(root, "lobby-background", 0, 0, 941, 1672, false));
-            var page = Q.Design(root, MarkerName, fullHeight: true);
+            var page = Q.Design(root, MarkerName, fullHeight: true, topPadding: TopPadding);
             var shade = RealmArt.Art(page, "gate-navigation-shade", 0, 1459, 941, 213, false);
             Q.PinBottom(shade.rectTransform, 0);
             var profile = Q.Rect(page, "ProfileArtwork", 0, 0, 270, 110);

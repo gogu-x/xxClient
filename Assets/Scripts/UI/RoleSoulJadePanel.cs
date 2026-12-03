@@ -67,10 +67,6 @@ namespace XiuXian.Core
         private ScrollRect inventoryScroll;
         private GridLayoutGroup inventoryGrid;
         private TMP_Text ownedCountLabel;
-        private TMP_Text upgradeLabel;
-        private TMP_Text refineLabel;
-        private Button upgradeButton;
-        private Button refineButton;
         private Button equipButton;
         private Button removeButton;
         private TMP_Text serverStatusLabel;
@@ -78,6 +74,7 @@ namespace XiuXian.Core
         private bool serviceBound;
 
         private GameObject page;
+        [NonSerialized] private bool pageBound;
         private GameObject toast;
         private TMP_Text detailName;
         private TMP_Text detailRarity;
@@ -95,7 +92,7 @@ namespace XiuXian.Core
 
         public void Open()
         {
-            if (page == null) Build();
+            Build();
             BindService();
             page.SetActive(true);
             page.transform.SetAsLastSibling();
@@ -169,7 +166,7 @@ namespace XiuXian.Core
             int currentJade = equipped[slotSelected];
             selectedSocketLabel.text = hasSlots
                 ? "槽位 " + (slotSelected + 1) + "  ·  " + (currentJade >= 0 ? ownedJades[currentJade].Name : "空槽") : "";
-            serverStatusLabel.text = soulService != null && (hasSlots || ownedJades.Count > 0) &&
+            serverStatusLabel.text = soulService != null &&
                 (soulService.IsBusy || !soulService.IsSynchronized || soulService.LastErrorCode.HasValue) ? soulService.Status : "";
             SetActionAvailable(removeButton, ready && visibleSlotIds[slotSelected] >= 0 && equipped[slotSelected] >= 0);
             int index = itemSelected >= 0 ? itemSelected : equipped[slotSelected];
@@ -181,10 +178,6 @@ namespace XiuXian.Core
                 detailRarity.text = "";
                 detailEffect.text = "";
                 equipLabel.text = "镶嵌";
-                upgradeLabel.text = "升级";
-                refineLabel.text = "洗练";
-                SetActionAvailable(upgradeButton, false);
-                SetActionAvailable(refineButton, false);
                 SetActionAvailable(equipButton, false, true);
                 return;
             }
@@ -202,10 +195,6 @@ namespace XiuXian.Core
             detailEffect.text = string.Join("\n", lines);
             equipLabel.text = equipped[slotSelected] == index ? "已镶嵌" : equipped[slotSelected] >= 0 ? "替换" : "镶嵌";
             SetActionAvailable(equipButton, ready && visibleSlotIds[slotSelected] >= 0 && equipped[slotSelected] != index, true);
-            upgradeLabel.text = "升级";
-            refineLabel.text = "洗练";
-            SetActionAvailable(upgradeButton, true);
-            SetActionAvailable(refineButton, true);
         }
 
         private static void SetActionAvailable(Button button, bool available, bool primary = false)
@@ -244,13 +233,11 @@ namespace XiuXian.Core
 
         private void ShowUpgradeView()
         {
-            if (GetSelectedOwned() == null) { Toast("请先选择一枚魂玉"); return; }
             BuildOperationView(true);
         }
 
         private void ShowRefineView()
         {
-            if (GetSelectedOwned() == null) { Toast("请先选择一枚魂玉"); return; }
             BuildOperationView(false);
         }
         private OwnedJade GetSelectedOwned()

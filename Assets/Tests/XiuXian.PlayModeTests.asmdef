@@ -1,0 +1,7 @@
+{
+    "name": "XiuXian.PlayModeTests",
+    "references": ["XiuXian.Scripts"],
+    "overrideReferences": true,
+    "precompiledReferences": ["Google.Protobuf.dll", "nunit.framework.dll"],
+    "optionalUnityReferences": ["TestAssemblies"]
+}
