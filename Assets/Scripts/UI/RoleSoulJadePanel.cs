@@ -126,8 +126,14 @@ namespace XiuXian.Core
                 Sprite sprite = itemIndex >= 0 && itemIndex < ownedJades.Count
                     ? OwnedIcon(ownedJades[itemIndex]) : null;
                 SetJadeIcon(slotIcons[i], sprite);
-                if (emptySlotLabels[i] != null) emptySlotLabels[i].gameObject.SetActive(sprite == null);
-                if (emptySlotLabels[i] != null) emptySlotLabels[i].text = visibleSlotIds[i] >= 0 ? "＋" : "未开放";
+                if (emptySlotLabels[i] != null)
+                {
+                    bool locked = visibleSlotIds[i] < 0;
+                    emptySlotLabels[i].gameObject.SetActive(sprite == null && locked);
+                    emptySlotLabels[i].text = "未开放";
+                    emptySlotLabels[i].color = Color.white;
+                    slotButtons[i].image.sprite = Q.Sprite(i == slotSelected ? "socket-selected" : "souljade_socket");
+                }
                 slotButtons[i].interactable = visibleSlotIds[i] >= 0;
                 slotOutlines[i].enabled = i == slotSelected;
                 slotOutlines[i].effectColor = i == slotSelected
@@ -278,6 +284,8 @@ namespace XiuXian.Core
             if (jadeIndex >= 0)
             {
                 string spriteName = "soul_jade_" + jadeIndex.ToString("00");
+                var glyph = Q.Sprite(spriteName);
+                if (glyph != null) return glyph;
                 if (SoulJadeIcons.TryGetValue(spriteName, out var cached) && cached != null) return cached;
                 foreach (var sprite in Resources.LoadAll<Sprite>(SoulJadeIconAtlas))
                     SoulJadeIcons[sprite.name] = sprite;

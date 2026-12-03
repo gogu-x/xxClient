@@ -31,6 +31,76 @@ namespace XiuXian.EditorTools
                     Check(clip != null && clip.length > .1f && !clip.empty, "Missing monster action: " + name);
                 }
             }
+            var first = Seed(view, "monster-1-1", true, 100, 100);
+            VerifyMonsterModel(first, "StoneKing");
+            VerifyHammerContactFrames(view, first);
+            VerifyMonsterModel(Seed(view, "monster-2-1", true, 100, 100), "Nightshade");
+            VerifyHammerFacing(view, first);
+        }
+
+        private static void VerifyMonsterModel(object unit, string modelName)
+        {
+            string path = $"Assets/Resources/Characters/MixamoMonsters/{modelName}/{modelName}.fbx";
+            var skins = Read<Transform>(unit, "Body").GetComponentsInChildren<SkinnedMeshRenderer>(true);
+            Check(skins.Length > 0 && skins.All(s => AssetDatabase.GetAssetPath(s.sharedMesh) == path),
+                $"Expected {modelName} for {Read<string>(unit, "UnitId")}.");
+            if (modelName != "StoneKing") return;
+            Check(skins.Any(s => s.sharedMesh.name == "StoneKing_Hammer"),
+                "The first monster needs its skinned stone hammer.");
+            foreach (var material in skins.SelectMany(s => s.sharedMaterials))
+                Check(material != null && material.mainTexture?.name == "StoneKing_BaseColor" &&
+                    material.GetTexture("_BumpMap")?.name == "StoneKing_Normal" &&
+                    material.HasProperty("_MetallicGlossMap") && material.GetTexture("_MetallicGlossMap")?.name == "StoneKing_Surface",
+                    "The stone body and hammer must use the authored color, normal and metal/smoothness maps.");
+        }
+
+        private static void VerifyHammerContactFrames(BattleView view, object unit)
+        {
+            foreach (bool basic in new[] { true, false })
+            {
+                Write(unit, "IsBasicAttack", basic);
+                Invoke(view, "SelectAttackMotion", unit);
+                var clip = Read<AnimationClipPlayable>(unit, "AttackClip").GetAnimationClip();
+                float contactFrame = Read<float>(unit, "AttackClipReleaseNormalized") * clip.length * clip.frameRate;
+                Check(clip.name == (basic ? "Strike" : "Heavy") && Mathf.Abs(contactFrame - (basic ? 12 : 30)) < .02f,
+                    "The selected hammer attack must release at its authored contact frame.");
+            }
+        }
+
+        private static void VerifyHammerFacing(BattleView view, object unit)
+        {
+            const string targetId = "hammer-aim-target";
+            var target = Read<Transform>(Seed(view, targetId, false, 100, 100), "Sphere");
+            var sphere = Read<Transform>(unit, "Sphere");
+            var facing = Read<Transform>(unit, "ModelFacing");
+            var targets = Invoke(view, "CollectActionTargets", new BattleEvent { ActorId = "monster-1-1", TargetId = targetId });
+            var aim = typeof(BattleView).GetMethod("AimCharacterAttack",
+                System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.NonPublic);
+            var start = target.position;
+            float time = Read<float>(view, "_presentationTime");
+            try
+            {
+                foreach (float x in new[] { -1f, 1f })
+                {
+                    Invoke(view, "StopCharacterAttack", unit);
+                    var direction = new Vector3(x, 0f, -1f);
+                    target.position = sphere.position + sphere.TransformDirection(direction);
+                    Write(view, "_presentationTime", time);
+                    Write(unit, "IsBasicAttack", false);
+                    aim.Invoke(null, new[] { unit, targets });
+                    Invoke(view, "PlayCharacterAttack", unit, .25f, time + 1f);
+                    Write(view, "_presentationTime", time + .25f);
+                    Invoke(view, "UpdateCharacterFacing", unit);
+                    Check(Vector3.Angle(facing.localRotation * Vector3.forward, direction) < .1f,
+                        "At contact the heavy hammer must face the target's ground position.");
+                }
+            }
+            finally
+            {
+                target.position = start;
+                Write(view, "_presentationTime", time);
+                Invoke(view, "StopCharacterAttack", unit);
+            }
         }
 
         private static void VerifyCombatantSurface(BattleView view, string id, bool monster)

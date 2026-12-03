@@ -26,15 +26,14 @@ namespace XiuXian.Core
 
         private void BuildQuietInkTalentPage()
         {
-            var d = Q.Page(transform, PageName, "天赋", Close, out _page);
+            var d = Q.ScenicPage(transform, PageName, "天赋修习", Close, out _page,
+                "scene-starmap", 532, 100, 0, true);
             _serverStatus = Q.Text(d, "TalentServerState", TalentService.Status, 100, 126, 636, 38, 24, Q.Muted);
             _refreshButton = Q.Button(d, "RefreshTalents", "刷新", 756, 116, 130, 57,
                 () => TalentService.RequestRefresh(), "button_secondary", 24);
             _branchRoot = Q.Rect(d, "TalentBranches", 70, 175, 800, 70);
             Q.Divider(d, 55, 247, 831);
             _pointText = Q.Text(d, "PointSummary", "", 70, 264, 801, 38, 25, Q.Muted);
-            var mountain = Q.Art(d, "character-scene", 30, 630, 881, 435);
-            mountain.color = mountain.sprite != null ? new Color(1, 1, 1, .12f) : Color.clear;
             _treeContent = Q.Scroll(d, "TalentTreeViewport", 65, 315, 811, 870, 870);
             _treeContent.name = "SelectedSchoolTalentTree";
             _treeScroll = _treeContent.GetComponentInParent<ScrollRect>();
@@ -71,7 +70,8 @@ namespace XiuXian.Core
                     var branch = _branches[i];
                     var tab = Q.Button(_branchRoot, "SchoolTab" + i, branch.Name, i * width, 0, width, 70,
                         () => SelectBranch(index), null, 30);
-                    if (!string.IsNullOrEmpty(branch.IconKey)) Q.Icon(tab.transform, branch.IconKey, 8, 20, 30, 30);
+                    if (!string.IsNullOrEmpty(branch.IconKey))
+                        Q.Icon(tab.transform, "talent-" + branch.IconKey, 8, 20, 30, 30).sprite = TalentGlyph(branch.IconKey);
                     _branchButtons.Add(tab);
                 }
             }

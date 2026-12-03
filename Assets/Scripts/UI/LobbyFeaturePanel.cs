@@ -49,16 +49,29 @@ namespace XiuXian.Core
             if (page != null) { page.SetActive(false); Destroy(page); }
             string[] titles = { "修炼", "背包", "仙途指引", "宗门", "活动", "福利", "更多", "道侣", "排行", "洞府", "设置" };
             string title = titles[(int)current];
+            string scene = current switch {
+                Feature.Cultivation => "scene-cultivation", Feature.Inventory => "scene-inventory",
+                Feature.Sect or Feature.Rank => "scene-sect", Feature.Partner => "scene-fairy",
+                Feature.Activity or Feature.Welfare => "scene-chest", _ => "scene-study" };
             if ((current == Feature.Activity || current == Feature.Welfare) && activityService != null)
             {
                 foreach (var info in activityService.Activities)
                 {
                     if (info.Id != selectedActivity) continue;
                     title = info.TemplateType == 7002 ? "瑶翠宝阁" : info.TemplateType == 7003 ? "活动商店" : Name(info);
+                    if (info.TemplateType == 7003) scene = "scene-market";
                     break;
                 }
             }
-            var d = Q.Page(transform, "FeatureV4_" + current, title, Close, out page);
+            bool activityPage = current == Feature.Activity || current == Feature.Welfare;
+            float header = activityPage ? 530 : current == Feature.Cultivation ? 720 : 690;
+            float start = activityPage ? 0 : current == Feature.Cultivation ? 150 : 145;
+            float end = current switch {
+                Feature.Cultivation => 1250, Feature.Settings => 1580, Feature.Task => 1350,
+                Feature.More => 1100, Feature.Inventory or Feature.Partner => 1030,
+                Feature.Rank => 780, _ => 1150 };
+            var d = Q.ScenicPage(transform, "FeatureV4_" + current, title, Close, out page,
+                scene, header, start, end, activityPage);
             switch (current)
             {
                 case Feature.Cultivation: Cultivation(d); break;
@@ -115,16 +128,15 @@ namespace XiuXian.Core
         private void Inventory(Transform d)
         {
             Tabs(d, new[] { "全部", "装备", "材料", "消耗品" });
-            Illustration(d, "inventory_empty", 205, 465, 531, 465);
-            Caption(d, "背包数据待同步", 965);
+            Caption(d, "背包数据待同步", 405);
             string[] help = {
                 "当前背包服务尚未接入\n已同步的装备可在灵器仓库查看",
                 "装备数据可在灵器仓库查看\n此页尚未接入背包列表",
                 "材料列表与数量尚未接入\n暂无可显示的道具数据",
                 "消耗品列表与数量尚未接入\n暂不可使用道具"
             };
-            Q.Text(d, "InventoryHelp", help[Mathf.Clamp(category, 0, help.Length - 1)], 155, 1042, 631, 108, 28, Q.Muted);
-            Q.Button(d, "Equipment", "查看灵器仓库", 230, 1215, 481, 96, OpenEquipment, "button_secondary");
+            Q.Text(d, "InventoryHelp", help[Mathf.Clamp(category, 0, help.Length - 1)], 155, 506, 631, 108, 28, Q.Muted);
+            Q.Button(d, "Equipment", "查看灵器仓库", 230, 755, 481, 96, OpenEquipment, "button_secondary");
         }
         private void Tasks(Transform d)
         {
@@ -188,11 +200,10 @@ namespace XiuXian.Core
         }
         private void Partner(Transform d)
         {
-            Illustration(d, "hero-character-female", 270, 190, 401, 650);
-            Caption(d, "道侣服务尚未开放", 900);
-            Q.Text(d, "PartnerEmpty", "羁绊与道侣数据尚未接入\n暂不可查看羁绊或安排上阵", 135, 990, 671, 110, 28, Q.Muted);
-            Q.Button(d, "Bond", "羁绊 · 未开放", 85, 1265, 370, 96, null, "button_disabled", 28);
-            Q.Button(d, "DeployPartner", "上阵 · 未开放", 485, 1265, 370, 96, null, "button_disabled", 28);
+            Caption(d, "道侣服务尚未开放", 365);
+            Q.Text(d, "PartnerEmpty", "羁绊与道侣数据尚未接入\n暂不可查看羁绊或安排上阵", 135, 495, 671, 110, 28, Q.Muted);
+            Q.Button(d, "Bond", "羁绊 · 未开放", 85, 740, 370, 96, null, "button_disabled", 28);
+            Q.Button(d, "DeployPartner", "上阵 · 未开放", 485, 740, 370, 96, null, "button_disabled", 28);
         }
         private void Rank(Transform d)
         {
@@ -236,10 +247,10 @@ namespace XiuXian.Core
             Q.Text(mute.transform, "MuteTitle", "静音", 120, 36, 360, 55, 34, Q.Ink, TextAlignmentOptions.MidlineLeft);
             var muteButton = Q.Button(mute.transform, "Mute", "", 624, 26, 160, 77, null, null);
             muteButton.interactable = true;
-            var toggle = Q.Rect(muteButton.transform, "Toggle", 10, 12, 140, 53).gameObject.AddComponent<QuietInkSettingShape>();
-            toggle.raycastTarget = false;
-            toggle.SetState(AudioListener.pause);
-            muteButton.onClick.AddListener(() => { AudioListener.pause = !AudioListener.pause; toggle.SetState(AudioListener.pause); });
+            var toggle = Q.Art(muteButton.transform, AudioListener.pause ? "switch-on" : "switch-off", 10, 12, 140, 53, true);
+            toggle.name = "Toggle";
+            muteButton.targetGraphic = toggle;
+            muteButton.onClick.AddListener(() => { AudioListener.pause = !AudioListener.pause; toggle.sprite = Q.Sprite(AudioListener.pause ? "switch-on" : "switch-off"); });
             string[] qualities = QualitySettings.names;
             int rows = Mathf.Max(1, Mathf.CeilToInt(qualities.Length / 3f));
             float qualityHeight = Mathf.Clamp(112 + rows * 76, 188, 340);
@@ -290,12 +301,14 @@ namespace XiuXian.Core
             fill.rectTransform.anchorMin = Vector2.zero; fill.rectTransform.anchorMax = Vector2.one;
             fill.rectTransform.offsetMin = fill.rectTransform.offsetMax = Vector2.zero;
             var handleArea = Q.Rect(r, "HandleArea", 17, 15, 630, 50);
-            var handle = Q.Rect(handleArea, "VolumeKnob", 0, 0, 44, 44).gameObject.AddComponent<QuietInkSettingShape>();
-            handle.SetKnobOnly(); handle.raycastTarget = false;
+            var handle = Q.Icon(handleArea, "volume-knob", 0, 0, 44, 44);
+            handle.name = "VolumeKnob";
             handle.rectTransform.pivot = new Vector2(.5f, .5f);
             handle.rectTransform.anchorMin = handle.rectTransform.anchorMax = new Vector2(.5f, .5f);
             handle.rectTransform.sizeDelta = new Vector2(44, 44); handle.rectTransform.anchoredPosition = Vector2.zero;
             slider.fillRect = fill.rectTransform; slider.handleRect = handle.rectTransform; slider.targetGraphic = handle;
+            slider.transition = Selectable.Transition.SpriteSwap;
+            slider.spriteState = new SpriteState { pressedSprite = Q.Sprite("volume-knob-pressed") };
             slider.direction = Slider.Direction.LeftToRight; slider.minValue = 0; slider.maxValue = 1; slider.value = value;
             slider.onValueChanged.AddListener(changed);
         }
@@ -312,53 +325,6 @@ namespace XiuXian.Core
             if (c != null) (c.GetComponent<RoleTalentPanel>() ?? c.gameObject.AddComponent<RoleTalentPanel>()).Open();
         }
         private void OpenRealm() { Close(); RealmMapScreen.Show(transform); }
-    }
-
-    /// <summary>Texture-free setting tracks and circular handles at their actual UI size.</summary>
-    [RequireComponent(typeof(CanvasRenderer))]
-    internal sealed class QuietInkSettingShape : MaskableGraphic
-    {
-        private bool isOn, knobOnly;
-        public void SetState(bool value) { isOn = value; SetVerticesDirty(); }
-        public void SetKnobOnly() { knobOnly = true; SetVerticesDirty(); }
-        protected override void OnPopulateMesh(VertexHelper vh)
-        {
-            vh.Clear();
-            var r = rectTransform.rect;
-            float radius = Mathf.Min(r.width, r.height) * .5f;
-            if (radius <= 0) return;
-            var center = r.center;
-            if (knobOnly)
-            {
-                Circle(vh, center, radius, Q.Gold);
-                Circle(vh, center, radius - 2.5f, Q.Paper);
-                Circle(vh, center, radius - 5f, Q.Gold);
-                return;
-            }
-            Color track = isOn ? Q.Jade : new Color(.59f, .61f, .58f, 1);
-            float left = r.xMin + radius, right = r.xMax - radius;
-            Circle(vh, new Vector2(left, center.y), radius, track);
-            Circle(vh, new Vector2(right, center.y), radius, track);
-            int start = vh.currentVertCount;
-            vh.AddVert(new Vector3(left, r.yMin), track, Vector2.zero);
-            vh.AddVert(new Vector3(left, r.yMax), track, Vector2.zero);
-            vh.AddVert(new Vector3(right, r.yMax), track, Vector2.zero);
-            vh.AddVert(new Vector3(right, r.yMin), track, Vector2.zero);
-            vh.AddTriangle(start, start + 1, start + 2); vh.AddTriangle(start, start + 2, start + 3);
-            Circle(vh, new Vector2(isOn ? right : left, center.y), radius - 4f, Q.Paper);
-        }
-        private static void Circle(VertexHelper vh, Vector2 center, float radius, Color color)
-        {
-            const int segments = 40;
-            int start = vh.currentVertCount;
-            vh.AddVert(center, color, Vector2.zero);
-            for (int i = 0; i <= segments; i++)
-            {
-                float angle = i * Mathf.PI * 2 / segments;
-                vh.AddVert(center + new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * radius, color, Vector2.zero);
-                if (i > 0) vh.AddTriangle(start, start + i, start + i + 1);
-            }
-        }
     }
 }
 

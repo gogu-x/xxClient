@@ -75,6 +75,7 @@ namespace XiuXian.Core
             public string UnitId;
             public float SoloScale = 1f;
             public bool IsDefender;
+            public bool UsesStoneHammer;
             public Transform Sphere;
             public Transform Body;
             public Renderer Renderer;
@@ -771,7 +772,9 @@ private void Awake()
                     if (healing > 0)
                     {
                         StartTracked(AnimateFloatingNumber(targetVisual, healing, true, false, battleEvent.StatusInstanceId != 0));
-                        StartTracked(AnimateHealingImpact(targetVisual));
+                        StartTracked(battleEvent.StatusInstanceId != 0
+                            ? AnimatePaintedImpact(targetVisual, "Regrowth", "HealingBloom", .4f)
+                            : AnimateHealingImpact(targetVisual));
                         PlayBattleSound(BattleSound.Heal);
                     }
                     // UpdateHealth 已处理死亡/复活；普通回血不重置角色当前姿态。
@@ -974,6 +977,8 @@ private void Awake()
             float ready = skillEvent.BasicAttack
                 ? (counter ? .145f : attacker.ComboBeat == 2 ? .22f : .19f)
                 : (counter ? .24f : .31f);
+            bool heavyHammer = attacker.UsesStoneHammer && !skillEvent.BasicAttack;
+            if (heavyHammer) ready = .62f;
             float follow = skillEvent.BasicAttack ? (attacker.ComboBeat == 2 ? .216f : .176f) : .218f;
             float impact = instant ? start + ready : approachUntil;
             float end = instant ? impact + follow
@@ -984,9 +989,12 @@ private void Awake()
             if (counter) attacker.AttackTurnSign = -attacker.AttackTurnSign;
             // Release the action queue on schedule. The outgoing clip can use the time before the next strike.
             float followThrough = skillEvent.BasicAttack ? (attacker.ComboBeat == 2 ? .46f : .36f) : .54f;
+            if (heavyHammer) followThrough = .8f;
             PlayCharacterAttack(attacker, Mathf.Max(0, impact - start), Mathf.Max(end, impact + followThrough));
             attacker.WeightOnWeapon = !attacker.SpellGesture;
             attacker.SwingTarget = target;
+            if (!skillEvent.BasicAttack && attacker.SkillKind is (SkillKind.Area or SkillKind.Strike))
+                StartTracked(AnimateSwingCharge(attacker, impact));
             if (CanShowTransientFeedback && attacker.WeightOnWeapon)
                 StartTracked(PlayMeleeSwingSound(attacker, skillEvent.Action, impact));
             bool struck = false;

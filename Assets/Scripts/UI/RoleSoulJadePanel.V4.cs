@@ -11,22 +11,19 @@ namespace XiuXian.Core
 
         private void BuildQuietInkSoulJadePage()
         {
-            design = Q.Page(transform, "SoulJadeArtDirectionPage", "魂玉", Close, out page);
-            serverStatusLabel = Q.Text(design, "ServerState", "登录后同步魂玉", 145, 116, 595, 48, 22, Q.Muted);
-            syncButton = Q.Button(design, "RefreshSoulJades", "刷新", 750, 113, 130, 48, ReloadSoulJades, "button_secondary", 23);
-            Q.Tab(design, "SocketTab", "镶嵌", 100, 170, 247, true, CloseOperationView);
-            refineButton = Q.Tab(design, "RefineTab", "洗练", 347, 170, 247, false, ShowRefineView);
+            design = Q.Page(transform, "SoulJadeArtDirectionPage", "魂玉", Close, out page, showHeader:false);
+            var mechanism = Q.SceneHeading(design, "scene-jade", "魂玉镶嵌", Close, 755);
+            mechanism.name = "SoulJadeRing";
+            serverStatusLabel = Q.Text(design, "ServerState", "登录后同步魂玉", 390, 680, 385, 48, 22, Color.white);
+            syncButton = Q.Button(design, "RefreshSoulJades", "刷新", 777, 679, 130, 48, ReloadSoulJades, "button_secondary", 23);
+            Q.Tab(design, "SocketTab", "镶嵌", 100, 754, 247, true, CloseOperationView);
+            refineButton = Q.Tab(design, "RefineTab", "洗练", 347, 754, 247, false, ShowRefineView);
             refineLabel = refineButton.GetComponentInChildren<TMP_Text>();
-            upgradeButton = Q.Tab(design, "UpgradeTab", "升级", 594, 170, 247, false, ShowUpgradeView);
+            upgradeButton = Q.Tab(design, "UpgradeTab", "升级", 594, 754, 247, false, ShowUpgradeView);
             upgradeLabel = upgradeButton.GetComponentInChildren<TMP_Text>();
-            Q.Divider(design, 55, 245, 831);
-
-            var ring = Q.Art(design, "soul_ring", 224, 275, 492, 492, true);
-            ring.name = "SoulJadeRing";
-            ring.color = ring.sprite != null ? Color.white : Color.clear;
             Vector2[] centers = {
-                new Vector2(470,310), new Vector2(245,410), new Vector2(695,410),
-                new Vector2(245,610), new Vector2(695,610), new Vector2(470,710)
+                new Vector2(470,93), new Vector2(202,239), new Vector2(739,239),
+                new Vector2(202,493), new Vector2(739,493), new Vector2(470,602)
             };
             for (int i = 0; i < slotButtons.Length; i++)
             {
@@ -44,18 +41,19 @@ namespace XiuXian.Core
                 emptySlotLabels[i] = Q.Text(button.transform, "EmptySocket", "＋", 22, 22, 72, 72, 36, Q.Muted);
             }
 
-            detailName = Q.Text(design, "SelectedJadeName", "", 305, 410, 331, 42, 28);
+            var inventoryPanel = CompactInfoCard.Create(design, "SoulInventoryPanel", 50, 835, 841, 604);
+            Q.StretchHeight(inventoryPanel.rectTransform, 835, Q.BackFooterHeight + 148);
+            detailName = Q.Text(design, "SelectedJadeName", "", 83, 918, 337, 41, 27, Q.Ink, TextAlignmentOptions.MidlineLeft);
             detailName.enableWordWrapping = false;
-            detailRarity = Q.Text(design, "SelectedJadeRarity", "", 305, 456, 331, 32, 22, Q.Muted);
+            detailRarity = Q.Text(design, "SelectedJadeRarity", "", 83, 965, 337, 40, 22, Q.Muted, TextAlignmentOptions.MidlineLeft);
             detailRarity.enableWordWrapping = false;
-            detailEffect = Q.Text(design, "SelectedJadeAffixes", "", 315, 498, 311, 140, 24, Q.Ink);
+            detailEffect = Q.Text(design, "SelectedJadeAffixes", "", 422, 916, 437, 114, 22, Q.Ink, TextAlignmentOptions.MidlineLeft);
+            detailEffect.enableAutoSizing = true; detailEffect.fontSizeMin = 18; detailEffect.fontSizeMax = 22;
             detailEffect.lineSpacing = 2;
             detailEffect.enableWordWrapping = false;
             detailLore = Q.Text(design, "SelectedJadeLore", "", 300, 694, 341, 30, 23);
             detailLore.gameObject.SetActive(false);
 
-            var inventoryPanel = CompactInfoCard.Create(design, "SoulInventoryPanel", 50, 824, 841, 604);
-            Q.StretchHeight(inventoryPanel.rectTransform, 824, Q.BackFooterHeight + 148);
             Q.Text(design, "InventoryTitle", "魂玉列表", 82, 844, 250, 42, 29, Q.Ink, TextAlignmentOptions.Left);
             BuildInventory();
             SetTopRect("OwnedJadeCount", 730, 865, 250, 36);
@@ -63,7 +61,7 @@ namespace XiuXian.Core
             ownedCountLabel.color = Q.Muted;
             Q.Divider(design, 82, 900, 777);
             SetTopRect("OwnedJadeViewport", 470, 1158, 797, 484);
-            Q.StretchHeight(inventoryScroll.viewport, 916, Q.BackFooterHeight + 172);
+            Q.StretchHeight(inventoryScroll.viewport, 1044, Q.BackFooterHeight + 172);
             ConfigureInventoryGrid();
 
             equipButton = Q.Button(design, "ReplaceJade", "镶嵌", 80, 1454, 376, 80, EquipSelected);
@@ -81,8 +79,9 @@ namespace XiuXian.Core
             var owned = GetSelectedOwned();
             if (owned == null) return;
             operationIsUpgrade = upgrade;
-            operationDesign = Q.Page(page.transform, upgrade ? "SoulJadeUpgradePage" : "SoulJadeRefinePage",
-                upgrade ? "魂玉升级" : "魂玉洗练", CloseOperationView, out operationView);
+            operationDesign = Q.ScenicPage(page.transform, upgrade ? "SoulJadeUpgradePage" : "SoulJadeRefinePage",
+                upgrade ? "魂玉升级" : "魂玉洗练", CloseOperationView, out operationView,
+                "scene-jade", 520, 150, 0, true);
             var summary = CompactInfoCard.Create(operationDesign, "OperationSummary", 55, 174, 831, 154).rectTransform;
             var icon = Q.Icon(summary, "jade_comma", 33, 22, 108, 108);
             SetJadeIcon(icon, OwnedIcon(owned));
@@ -110,7 +109,8 @@ namespace XiuXian.Core
             bool ready = soulService != null && soulService.CanMutate;
             Q.Text(actions, "OperationRule", upgrade ? "提升魂玉等级，增强当前词条" : "重新生成词条，替换当前属性",
                 110, 0, 721, 40, 25, Q.Muted);
-            Q.Text(actions, "EssenceBalance", "玉髓  " + essence.ToString("N0"), 110, 60, 721, 42, 28, Q.Jade);
+            Q.Icon(actions, "essence", 255, 55, 48, 48);
+            Q.Text(actions, "EssenceBalance", "玉髓  " + essence.ToString("N0"), 318, 60, 405, 42, 28, Q.Jade, TextAlignmentOptions.Left);
             Q.Text(actions, "OperationCost", atMax ? "已达最高等级" : "消耗玉髓  " + cost.ToString("N0"),
                 110, 114, 721, 38, 24, essence >= cost ? Q.Muted : Q.Cinnabar);
             string actionLabel = soulService != null && soulService.IsBusy ? "处理中…" : atMax ? "已满级" :

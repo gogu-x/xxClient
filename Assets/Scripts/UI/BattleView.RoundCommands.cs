@@ -14,7 +14,8 @@ namespace XiuXian.Core
             new(276, 64), new(127, 112), new(12, 235), new(3, 78)
         };
         private static readonly Dictionary<string, Sprite> CommandArt = new();
-        private readonly List<(string skill, Image shade, TMP_Text counter, GameObject selected, GameObject seal)> _roundActions = new();
+        private readonly List<(string skill, Image shade, TMP_Text counter, GameObject selected, GameObject seal,
+            Sprite disabled)> _roundActions = new();
         private bool _showCombatLog;
 
         private static Sprite HudArt(string name)
@@ -27,7 +28,7 @@ namespace XiuXian.Core
         private static (string art, string caption) SkillFace(SkillKind kind) => kind switch
         {
             SkillKind.Strike => ("Slash", "单攻"), SkillKind.Area => ("Gale", "群攻"),
-            SkillKind.Heal => ("Lotus", "治疗"), SkillKind.Hot => ("Lotus", "回春"),
+            SkillKind.Heal => ("Lotus", "治疗"), SkillKind.Hot => ("Regrowth", "回春"),
             SkillKind.Stun => ("Thunder", "眩晕"), SkillKind.Silence => ("Seal", "沉默"),
             SkillKind.Dot => ("Flame", "持续伤害"), SkillKind.Attribute => ("Ward", "增益"),
             _ => ("Seal", "技能")
@@ -35,7 +36,6 @@ namespace XiuXian.Core
 
         private static Sprite CarriedIcon(string key) => key switch
         {
-            "sword" => HudArt("Jian"), "jade_pendant" => HudArt("Pendant"),
             "mirror" => HudArt("Mirror"), "gourd" => HudArt("Gourd"),
             _ => Q.Sprite(key)
         };
@@ -170,10 +170,19 @@ namespace XiuXian.Core
             button.image.sprite = face;
             button.image.color = Color.white;
             button.image.preserveAspect = true;
+            string key = basic ? "Slash" : face != null ? face.name : "Seal";
+            Sprite disabled = null;
+            if (itemIcon == null && key != "RelicMount")
+            {
+                button.transition = Selectable.Transition.SpriteSwap;
+                disabled = HudArt("CloudGate/Keys/" + key + "Disabled");
+                button.spriteState = new SpriteState {
+                    pressedSprite = HudArt("CloudGate/Keys/" + key + "Pressed"), disabledSprite = disabled
+                };
+            }
             if (itemIcon != null)
                 ArtLayer(button.transform, "Item", itemIcon, size * .16f, size * .14f, size * .68f, size * .68f);
-            var shade = ArtLayer(button.transform, "Cooldown", HudArt("ToolMount"), 0, 0, size, size);
-            shade.color = new Color(.40f, .50f, .48f, .78f);
+            var shade = ArtLayer(button.transform, "Cooldown", HudArt("CloudGate/Keys/Cooldown"), 0, 0, size, size);
             shade.type = Image.Type.Filled;
             shade.fillMethod = Image.FillMethod.Radial360;
             shade.fillAmount = 0;
@@ -181,10 +190,9 @@ namespace XiuXian.Core
             GameObject seal = null;
             if (!basic)
             {
-                var mark = HudBlock(button.transform, "SilenceSeal", 2, 2, 40, 34, new Color(.30f, .19f, .39f));
-                mark.sprite = GetRoundedBarSprite(.1f);
-                mark.type = Image.Type.Sliced;
-                Caption(mark.transform, "Name", "封", 0, -1, 40, 34, 23).color = new Color(.95f, .83f, 1f);
+                var mark = disabled != null
+                    ? ArtLayer(button.transform, "SilenceSeal", HudArt("CloudGate/Keys/" + key + "Sealed"), 0, 0, size, size)
+                    : ArtLayer(button.transform, "SilenceSeal", HudArt("CloudGate/Keys/SealSealed"), 0, 0, 42, 42);
                 seal = mark.gameObject;
                 seal.SetActive(false);
             }
@@ -199,7 +207,7 @@ namespace XiuXian.Core
             selected.color = Brass;
             if (basic) _basicActionDetail = Caption(parent, "ActionState", "", x - 3, y + size + 24, size + 6, 24, 18);
             _attackButtons.Add(button);
-            _roundActions.Add((id, shade, counter, selected.gameObject, seal));
+            _roundActions.Add((id, shade, counter, selected.gameObject, seal, disabled));
         }
     }
 }

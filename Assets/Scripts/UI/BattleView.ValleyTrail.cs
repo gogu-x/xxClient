@@ -19,19 +19,24 @@ namespace XiuXian.Core
 
         private static readonly TrailNode[] TrailRoad =
         {
-            new(-1, .16f,.82f, .12f,.83f), new(0, .12f,.69f, .16f,.74f),
-            new(1, .095f,.53f, .21f,.68f), new(2, .21f,.43f, .23f,.59f),
-            new(3, .16f,.38f, .19f,.50f), new(4, .24f,.32f, .24f,.39f),
-            new(5, .18f,.235f, .22f,.25f), new(3, .44f,.385f, .39f,.46f),
-            new(7, .64f,.345f, .54f,.45f), new(8, .71f,.29f, .71f,.43f),
-            new(9, .74f,.21f, .75f,.27f), new(0, .34f,.81f, .29f,.68f),
-            new(11, .51f,.765f, .41f,.76f), new(12, .55f,.71f, .56f,.79f),
-            new(13, .58f,.62f, .68f,.67f)
+            new(-1, .46f,.695f, .47f,.84f), new(0, .38f,.65f, .46f,.78f),
+            new(1, .425f,.607f, .47f,.725f), new(2, .425f,.575f, .465f,.70f),
+            new(3, .238f,.501f, .35f,.665f), new(16, .151f,.406f, .177f,.562f),
+            new(18, .199f,.286f, .186f,.395f), new(3, .530f,.543f, .568f,.649f),
+            new(7, .548f,.521f, .593f,.626f), new(8, .638f,.471f, .675f,.604f),
+            new(23, .787f,.212f, .835f,.277f), new(9, .674f,.460f, .726f,.621f),
+            new(11, .712f,.451f, .760f,.627f), new(12, .754f,.436f, .793f,.595f),
+            new(13, .759f,.411f, .830f,.555f),
+            new(4, .22f,.483f, .326f,.638f), new(15, .254f,.462f, .287f,.617f),
+            new(5, .259f,.348f, .202f,.515f), new(17, .186f,.316f, .150f,.46f),
+            new(9, .495f,.394f, .635f,.534f), new(19, .566f,.350f, .67f,.481f),
+            new(20, .713f,.304f, .638f,.420f), new(21, .723f,.287f, .739f,.360f),
+            new(22, .701f,.255f, .732f,.324f)
         };
         private static readonly int[] BossNodes = { 6, 10, 14 };
         private static readonly string[] TrailBossNames = { "竹林地精", "寄生魔", "石阵蛮王" };
         private static readonly float[] BossHeights = { .75f, .85f, .96f };
-        private static readonly Color[] BossColors = { new Color32(163, 242, 189, 255),
+        private static readonly Color[] BossColors = { Color.white,
             new Color32(255, 192, 134, 255), new Color32(173, 212, 255, 255) };
         private const float TrailHeroHeight = .68f;
         private const float TrailEngageDistance = .39f;

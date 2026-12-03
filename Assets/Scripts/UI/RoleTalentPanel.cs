@@ -256,7 +256,10 @@ namespace XiuXian.Core
         }
         private static Sprite TalentIcon(TalentNodeDefinition node)
         {
-            return node == null || string.IsNullOrEmpty(node.IconKey) ? Q.Sprite("talent") : Q.Sprite(node.IconKey) ?? Q.Sprite("talent");
+            return TalentGlyph(node?.IconKey);
         }
+
+        private static Sprite TalentGlyph(string key) =>
+            Q.Sprite("talent-" + (string.IsNullOrEmpty(key) ? "talent" : key)) ?? Q.Sprite(key) ?? Q.Sprite("talent-talent");
     }
 }

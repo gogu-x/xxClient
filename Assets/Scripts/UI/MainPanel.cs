@@ -73,7 +73,8 @@ private void OnEnable()
             var lobbyRoot = transform.Find(LobbyReferenceView.MarkerName) as RectTransform;
             var layout = lobbyRoot != null ? lobbyRoot.GetComponent<LobbyPortraitLayout>() : null;
             var background = transform.Find("lobby-background")?.GetComponent<Image>();
-            if (lobbyRoot != null && layout != null && layout.FullHeight && background != null)
+            if (lobbyRoot != null && layout != null && layout.FullHeight && background != null &&
+                lobbyRoot.Find("ProfileArtwork/gate-seal") != null)
             {
                 ApplyBindings(LobbyReferenceView.GetBindings(lobbyRoot));
                 return;

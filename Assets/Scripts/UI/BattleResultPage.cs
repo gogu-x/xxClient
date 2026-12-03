@@ -22,7 +22,7 @@ namespace XiuXian.Core
             var card = Q.Rect(overlay, "ResultPanel", 0, 0, 720, 430);
             card.anchorMin = card.anchorMax = card.pivot = new Vector2(.5f, .5f);
             page._card = card;
-            card.gameObject.AddComponent<Image>().color = new Color32(23, 37, 37, 248);
+            card.gameObject.AddComponent<Image>().color = new Color32(19, 44, 53, 255);
             var gold = new Color32(218, 183, 115, 255);
             var pale = new Color32(238, 233, 212, 255);
             var muted = new Color32(173, 189, 177, 255);
@@ -33,12 +33,26 @@ namespace XiuXian.Core
                 global::BattleOutcome.Draw => "势均力敌",
                 _ => "战斗结束"
             };
-            var accent = result?.Outcome == global::BattleOutcome.DefenderWin ? new Color32(229, 145, 115, 255) : gold;
-            var edge = Q.Divider(card, 0, 0, 720);
+            var accent = result?.Outcome switch {
+                global::BattleOutcome.DefenderWin => new Color32(222, 155, 128, 255),
+                global::BattleOutcome.Draw => new Color32(148, 202, 183, 255),
+                _ => gold
+            };
+            string scene = result?.Outcome switch
+            {
+                global::BattleOutcome.AttackerWin => "Victory",
+                global::BattleOutcome.DefenderWin => "Defeat",
+                _ => "Draw"
+            };
+            var banner = Q.Rect(card, "ResultLandscape", 0, 0, 720, 240).gameObject.AddComponent<Image>();
+            banner.sprite = Resources.Load<Sprite>("UI/Battle/Celadon/CloudGate/Results/" + scene);
+            banner.raycastTarget = false;
+            var edge = Q.Divider(card, 0, 239, 720);
             edge.color = accent;
-            edge.rectTransform.sizeDelta = new Vector2(720, 5);
-            Q.Text(card, "ResultTitle", title, 44, 34, 632, 90, 62, accent, TextAlignmentOptions.Left);
-            Q.Divider(card, 44, 139, 632).color = new Color32(88, 101, 91, 255);
+            edge.rectTransform.sizeDelta = new Vector2(720, 2);
+            Color32 ink = result?.Outcome == global::BattleOutcome.DefenderWin ? pale : new Color32(22, 55, 61, 255);
+            Q.Text(card, "ResultTitle", title, 34, 66, 620, 85, 61, ink, TextAlignmentOptions.Left);
+            Q.Divider(card, 36, 149, 195).color = ink;
 
             int own = 0, enemy = 0;
             if (result != null)
@@ -48,10 +62,11 @@ namespace XiuXian.Core
                         if (unit.Team == global::BattleTeam.Attacker) own++;
                         else if (unit.Team == global::BattleTeam.Defender) enemy++;
                     }
-            Q.Text(card, "OwnLabel", "我方存活", 45, 167, 265, 42, 28, muted, TextAlignmentOptions.Left);
-            Q.Text(card, "EnemyLabel", "敌方存活", 369, 167, 265, 42, 28, muted, TextAlignmentOptions.Left);
-            Q.Text(card, "OwnValue", result == null ? "—" : own.ToString(), 45, 211, 264, 68, 54, pale, TextAlignmentOptions.Left);
-            Q.Text(card, "EnemyValue", result == null ? "—" : enemy.ToString(), 369, 211, 264, 68, 54, pale, TextAlignmentOptions.Left);
+            Q.Text(card, "OwnLabel", "我方存活", 36, 252, 154, 48, 26, muted, TextAlignmentOptions.Left);
+            Q.Text(card, "EnemyLabel", "敌方存活", 380, 252, 154, 48, 26, muted, TextAlignmentOptions.Left);
+            Q.Text(card, "OwnValue", result == null ? "—" : own.ToString(), 196, 252, 122, 48, 34, pale, TextAlignmentOptions.Left);
+            Q.Text(card, "EnemyValue", result == null ? "—" : enemy.ToString(), 540, 252, 130, 48, 34, pale, TextAlignmentOptions.Left);
+            Q.Divider(card, 35, 310, 650).color = new Color32(79, 100, 103, 255);
 
             void Close(UnityAction next)
             {
@@ -64,7 +79,7 @@ namespace XiuXian.Core
             var leave = Q.Button(navigation, "BackToLobby", "返回大厅", 0, 0, 160, 104, () => Close(back), null, 30);
             Q.StyleBackButton(leave);
             var challenge = Q.Button(card, "Retry", actionLabel, 354, 322, 322, 70, () => Close(retry), null, 30);
-            challenge.image.color = gold;
+            challenge.image.color = accent;
             challenge.GetComponentInChildren<TMP_Text>().color = new Color32(23, 37, 37, 255);
             page.LateUpdate();
             return overlay.gameObject;

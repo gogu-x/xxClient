@@ -12,10 +12,10 @@ namespace XiuXian.Core
         public const float Width = 941, Height = 1672;
         public const float BackFooterHeight = 136f;
         public const string ResourceRoot = "UI/QuietInkV2/";
-        public static readonly Color Paper = new Color32(243,240,232,255);
-        public static readonly Color Ink = new Color32(39,51,48,255);
-        public static readonly Color Muted = new Color32(112,123,117,255);
-        public static readonly Color Jade = new Color32(52,127,120,255);
+        public static readonly Color Paper = new Color32(248,244,232,255);
+        public static readonly Color Ink = new Color32(16,47,61,255);
+        public static readonly Color Muted = new Color32(85,104,103,255);
+        public static readonly Color Jade = new Color32(38,105,96,255);
         public static readonly Color Blue = new Color32(64,126,164,255);
         public static readonly Color Gold = new Color32(189,148,81,255);
         public static readonly Color Cinnabar = new Color32(186,99,77,255);
@@ -28,6 +28,8 @@ namespace XiuXian.Core
         {
             if (string.IsNullOrEmpty(id)) return null;
             if (Cache.TryGetValue(id, out var cached) && cached != null) return cached;
+            var cloudGate = Resources.Load<Sprite>("UI/CloudGateFeatures/" + id);
+            if (cloudGate != null) return Cache[id] = cloudGate;
             foreach (var root in new[] { ResourceRoot, "UI/QuietInkV1/" })
             {
                 var direct = Resources.Load<Sprite>(root + id);
@@ -72,6 +74,46 @@ namespace XiuXian.Core
             fit.aspectMode=AspectRatioFitter.AspectMode.EnvelopeParent;
             fit.aspectRatio=image.sprite!=null?image.sprite.rect.width/image.sprite.rect.height:Width/Height;
             image.raycastTarget=false;rect.SetAsFirstSibling();
+        }
+        // Prepared page illustrations stay separate from the live rows, buttons and text.
+        public static RectTransform ScenicPage(Transform parent, string name, string title, UnityAction close,
+            out GameObject page, string scene, float headerHeight, float contentStart, float contentEnd, bool fixedBody = false)
+        {
+            var design = Page(parent, name, title, close, out page, showHeader:false);
+            RectTransform body;
+            if (fixedBody)
+            {
+                body = Rect(design, "Controls", 0, 0, Width, Height);
+                StretchHeight(body, headerHeight-contentStart, 0);
+            }
+            else
+            {
+                var content = Scroll(design, "PageContent", 0, headerHeight, Width, 200, contentEnd - contentStart);
+                StretchHeight((RectTransform)content.parent, headerHeight, 0);
+                body = Rect(content, "Controls", 0, -contentStart, Width, contentEnd);
+            }
+            SceneHeading(design, scene, title, close, headerHeight);
+            return body;
+        }
+
+        public static Image SceneHeading(Transform parent, string scene, string title, UnityAction close, float height)
+        {
+            var frame = Rect(parent, "HeaderArtwork", 0, 0, Width, height);
+            frame.gameObject.AddComponent<RectMask2D>();
+            var image = Art(frame, scene, 0, 0, Width, height);
+            CoverBackground(image);
+            if (scene == "scene-sage" || scene == "scene-fairy")
+                image.rectTransform.pivot = new Vector2(.5f, 1f);
+            var shade = Rect(frame, "CaptionInk", 0, height-89, Width, 89).gameObject.AddComponent<Image>();
+            shade.color = new Color32(12,38,49,165); shade.raycastTarget=false;
+            Text(frame,"Title",title,42,height-86,Width-84,72,43,Color.white,TextAlignmentOptions.MidlineLeft);
+            Art(frame,"paper-edge",0,height-10,Width,10);
+            var back = Button(frame,"Back","",25,22,160,66,close,"page-back");
+            var label = back.GetComponentInChildren<TMP_Text>();
+            label.text = "返回"; label.color = Paper;
+            label.rectTransform.anchoredPosition = new Vector2(58,-3);
+            label.rectTransform.sizeDelta = new Vector2(86,60);
+            return image;
         }
         public static void PinBottom(RectTransform rect,float bottom)
         {
@@ -126,6 +168,17 @@ namespace XiuXian.Core
             else {image=Art(p,style,x,y,w,h);image.name=name;}
             image.raycastTarget=true;var b=image.gameObject.AddComponent<Button>();b.targetGraphic=image;
             var colors=b.colors;colors.highlightedColor=new Color(1,.98f,.91f);colors.pressedColor=new Color(.78f,.85f,.8f);colors.disabledColor=new Color(.62f,.65f,.62f);b.colors=colors;
+            if (style=="equipment_slot" || style=="souljade_socket")
+            {
+                colors.disabledColor = new Color(.90f,.92f,.89f);
+                b.colors = colors;
+            }
+            if (style=="button_primary" || style=="button_secondary")
+            {
+                b.transition=Selectable.Transition.SpriteSwap;
+                b.spriteState=new SpriteState { pressedSprite=Sprite(style+"_pressed"),
+                    disabledSprite=Sprite(style=="button_primary" ? "button_disabled" : "button_secondary_disabled") };
+            }
             var t=Text(image.transform,"Label",label,14,4,w-28,h-8,size,style=="button_primary"?Paper:Ink);
             t.enableWordWrapping=false;t.enableAutoSizing=true;t.fontSizeMin=Mathf.Min(size,22);t.fontSizeMax=size;
             if(action!=null)b.onClick.AddListener(action);else b.interactable=false;return b;
@@ -172,9 +225,9 @@ namespace XiuXian.Core
         public static void Header(Transform p,string title,UnityAction back)
         { BackButton(p,"Back",24,24,back);Text(p,"Title",title,210,35,521,88,44); }
         public static Image Divider(Transform p,float x,float y,float w)
-        {var im=Rect(p,"Divider",x,y,w,1.5f).gameObject.AddComponent<Image>();im.color=LineColor;im.raycastTarget=false;return im;}
+        {var im=Art(p,"divider",x,y,w,5f);im.name="Divider";return im;}
         public static Button Tab(Transform p,string name,string label,float x,float y,float w,bool selected,UnityAction action)
-        {var b=Button(p,name,label,x,y,w,75,action,null,30);b.GetComponentInChildren<TMP_Text>().color=selected?Jade:Muted;if(selected){var line=Divider(b.transform,20,72,w-40);line.color=Jade;line.rectTransform.sizeDelta=new Vector2(w-40,3);}return b;}
+        {var b=Button(p,name,label,x,y,w,75,action,selected?"tab-selected":"tab-normal",30);b.GetComponentInChildren<TMP_Text>().color=selected?Jade:Muted;return b;}
         public static RectTransform Scroll(Transform p,string name,float x,float y,float w,float h,float contentHeight=0)
         {var v=Rect(p,name,x,y,w,h);v.gameObject.AddComponent<Image>().color=new Color(0,0,0,.001f);v.gameObject.AddComponent<RectMask2D>();var scroll=v.gameObject.AddComponent<ScrollRect>();scroll.horizontal=false;scroll.vertical=true;scroll.movementType=ScrollRect.MovementType.Clamped;scroll.scrollSensitivity=45;var c=Rect(v,"Content",0,0,w,Mathf.Max(h,contentHeight));scroll.viewport=v;scroll.content=c;return c;}
     }

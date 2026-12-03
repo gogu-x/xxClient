@@ -11,7 +11,10 @@ namespace XiuXian.Core
         public const string Primary = "button_primary";
         public const string Row = "selector_row";
         public const string Panel = "dialog_panel";
-        public static readonly Color Silver = QuietInkUI.Paper;
+        public static readonly Color Silver = new Color32(243, 240, 232, 255);
+        public static readonly Color Jade = new Color32(52, 127, 120, 255);
+        public static readonly Color Muted = new Color32(112, 123, 117, 255);
+        public static readonly Color DialogShade = new Color(39f / 255f, 51f / 255f, 48f / 255f, .42f);
 
         public static Sprite SpriteFor(string name) => Resources.Load<Sprite>("UI/Login/Flame_" + name);
 
@@ -30,6 +33,22 @@ namespace XiuXian.Core
         public static TMP_Text Text(Transform p, string name, string value, float x, float y,
             float w, float h, int size = 28, bool dark = false)
             => QuietInkUI.Text(p, name, value, x, y, w, h, size, Color.white);
+
+        public static Image Divider(Transform parent, float x, float y, float width, float height = 1.5f)
+        {
+            var line = Rect(parent, "Divider", x, y, width, height).gameObject.AddComponent<Image>();
+            line.color = QuietInkUI.LineColor;
+            line.raycastTarget = false;
+            return line;
+        }
+
+        public static void ServerTab(Transform parent, string name, string label, float x, bool selected, UnityAction action)
+        {
+            var button = QuietInkUI.Button(parent, name, label, x, 90, 384, 75, action, null, 30);
+            button.GetComponentInChildren<TMP_Text>().color = selected ? Jade : Muted;
+            if (selected)
+                Divider(button.transform, 20, 72, 344, 3).color = Jade;
+        }
 
         public static Button Button(Transform p, string name, string label, float x, float y,
             float w, float h, UnityAction action, string art = Row, int size = 32)

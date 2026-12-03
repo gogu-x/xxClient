@@ -636,7 +636,7 @@ namespace XiuXian.Core
             fill.anchorMin = Vector2.zero;
             fill.anchorMax = Vector2.one;
             fill.offsetMin = fill.offsetMax = Vector2.zero;
-            fill.gameObject.AddComponent<Image>().color = Q.Jade;
+            fill.gameObject.AddComponent<Image>().color = LoginCelestialSkin.Jade;
             progressBar.direction = Slider.Direction.LeftToRight;
             progressBar.transition = Selectable.Transition.None;
             progressBar.fillRect = fill;
@@ -652,11 +652,11 @@ namespace XiuXian.Core
                 _moreDialog = new GameObject("LoginMoreDialog", typeof(RectTransform), typeof(Image));
                 _moreDialog.transform.SetParent(transform, false);
                 StretchToParent((RectTransform)_moreDialog.transform);
-                _moreDialog.GetComponent<Image>().color = new Color(Q.Ink.r, Q.Ink.g, Q.Ink.b, .42f);
+                _moreDialog.GetComponent<Image>().color = LoginCelestialSkin.DialogShade;
                 var d = Q.Design(_moreDialog.transform);
                 LoginCelestialSkin.Art(d, LoginCelestialSkin.Panel, 135, 510, 671, 610);
                 LoginCelestialSkin.Text(d, "Title", "更多", 230, 580, 481, 80, 44);
-                Q.Divider(d, 230, 674, 481);
+                LoginCelestialSkin.Divider(d, 230, 674, 481);
                 _switchAccountButton = LoginCelestialSkin.Button(d, "Account", "账号说明", 235, 710, 471, 78,
                     () => { _moreDialog.SetActive(false); OnSwitchAccountClicked(); });
 #if UNITY_EDITOR || XIUXIAN_DEV_TOOLS
@@ -674,7 +674,7 @@ namespace XiuXian.Core
             _developerAccountDialog = new GameObject("DeveloperAccountDialog", typeof(RectTransform), typeof(Image));
             _developerAccountDialog.transform.SetParent(transform, false);
             StretchToParent((RectTransform)_developerAccountDialog.transform);
-            _developerAccountDialog.GetComponent<Image>().color = new Color(Q.Ink.r, Q.Ink.g, Q.Ink.b, .42f);
+            _developerAccountDialog.GetComponent<Image>().color = LoginCelestialSkin.DialogShade;
             var design = Q.Design(_developerAccountDialog.transform);
             LoginCelestialSkin.Art(design, LoginCelestialSkin.Panel, 90, 560, 761, 540);
             LoginCelestialSkin.Text(design, "Title", "开发环境账号", 150, 608, 641, 70, 42);
@@ -688,7 +688,7 @@ namespace XiuXian.Core
             viewport.gameObject.AddComponent<RectMask2D>();
             _developerAccountInput.textViewport = viewport;
             var placeholder = Q.Text(viewport, "Placeholder", "请输入账号", 0, 0, 593, 66, 30,
-                Q.Muted, TextAlignmentOptions.Left);
+                LoginCelestialSkin.Muted, TextAlignmentOptions.Left);
             var inputText = Q.Text(viewport, "Text", "", 0, 0, 593, 66, 30,
                 Color.white, TextAlignmentOptions.Left);
             inputText.enableWordWrapping = false;
@@ -709,11 +709,11 @@ namespace XiuXian.Core
             _registrationDialog = new GameObject("RegistrationQuietInk", typeof(RectTransform), typeof(Image));
             _registrationDialog.transform.SetParent(transform, false);
             StretchToParent((RectTransform)_registrationDialog.transform);
-            _registrationDialog.GetComponent<Image>().color = new Color(Q.Ink.r, Q.Ink.g, Q.Ink.b, .42f);
+            _registrationDialog.GetComponent<Image>().color = LoginCelestialSkin.DialogShade;
             var d = Q.Design(_registrationDialog.transform);
             LoginCelestialSkin.Art(d, LoginCelestialSkin.Panel, 80, 360, 781, 1050);
             LoginCelestialSkin.Text(d, "Title", "创建角色", 140, 420, 661, 80, 48);
-            Q.Divider(d, 140, 526, 661);
+            LoginCelestialSkin.Divider(d, 140, 526, 661);
             string[] names = { "登录方式", "账号凭据", "选择区服" };
             string[] values =
             {
@@ -725,7 +725,7 @@ namespace XiuXian.Core
                 float y = 570 + i * 150;
                 Q.Text(d, "FieldLabel" + i, names[i], 145, y, 651, 44, 27, Color.white, TextAlignmentOptions.Left);
                 Q.Text(d, "FieldValue" + i, values[i], 145, y + 48, 651, 58, 34, Color.white, TextAlignmentOptions.Left);
-                Q.Divider(d, 145, y + 117, 651);
+                LoginCelestialSkin.Divider(d, 145, y + 117, 651);
             }
             Q.Text(d, "AccountSupport", "当前仅支持游客注册。自定义账号与密码尚未接入。",
                 145, 1054, 651, 78, 27, Color.white);
@@ -757,11 +757,11 @@ namespace XiuXian.Core
             _messageDialog = new GameObject("LoginMessageDialog", typeof(RectTransform), typeof(Image));
             _messageDialog.transform.SetParent(transform, false);
             StretchToParent((RectTransform)_messageDialog.transform);
-            _messageDialog.GetComponent<Image>().color = new Color(Q.Ink.r, Q.Ink.g, Q.Ink.b, .42f);
+            _messageDialog.GetComponent<Image>().color = LoginCelestialSkin.DialogShade;
             var d = Q.Design(_messageDialog.transform);
             LoginCelestialSkin.Art(d, LoginCelestialSkin.Panel, 95, 470, 751, 750);
             _messageDialogTitle = LoginCelestialSkin.Text(d, "Title", "提示", 140, 530, 661, 75, 44);
-            Q.Divider(d, 150, 628, 641);
+            LoginCelestialSkin.Divider(d, 150, 628, 641);
             _messageDialogBody = Q.Text(d, "Body", "", 150, 670, 641, 330, 30,
                 Color.white, TextAlignmentOptions.TopLeft);
             LoginCelestialSkin.Button(d, "Confirm", "确定", 250, 1080, 441, 95,

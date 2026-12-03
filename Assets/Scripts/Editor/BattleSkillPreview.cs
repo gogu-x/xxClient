@@ -188,6 +188,8 @@ namespace XiuXian.EditorTools
                 }
                 var entrance = (Vector3)Invoke(view, "TrailPlayerWorld");
                 var actors = Read<System.Array>(view, "_trailActors");
+                var bossModels = new[] { "StoneKing", "Parasite", "Brute" };
+                for (int i = 0; i < bossModels.Length; i++) VerifyMonsterModel(actors.GetValue(i), bossModels[i]);
                 var bossChest = Read<Transform>(actors.GetValue(0), "Chest");
                 var bossRoot = Read<Transform>(actors.GetValue(0), "Sphere");
                 var idleRotation = bossChest.localRotation;
@@ -228,11 +230,19 @@ namespace XiuXian.EditorTools
                     var foot = (Vector3)Invoke(view, "TrailPlayerWorld");
                     Check(Vector3.Distance(foot, Position(nodes[i])) <= .39f, "Encounter must start in range.");
                     Write(view, "_trailSite", i);
-                    var enemy = Seed(view, "monster-trail", true, 500, 500);
+                    Write(view, "_stageIndex", i);
+                    Invoke(view, "SelectBattleEnvironment");
+                    Invoke(view, "RemoveTrailActors");
+                    var enemy = Seed(view, "monster-1-1", true, 500, 500);
+                    VerifyMonsterModel(enemy, bossModels[i]);
+                    if (i == 0) VerifyHammerContactFrames(view, enemy);
                     var hero = Seed(view, "trail-player", false, 500, 500);
-                    Check(Vector3.Distance(Read<Transform>(enemy,"Sphere").position, Position(nodes[i])) < .01f &&
-                        Vector3.Distance(Read<Transform>(hero,"Sphere").position, foot) < .01f,
-                        "Both active fighters must spawn at the encounter on the same map.");
+                    var enemyPosition = Read<Transform>(enemy, "Sphere").position;
+                    var heroPosition = Read<Transform>(hero, "Sphere").position;
+                    Check(Vector3.Distance(enemyPosition, Read<Vector3>(enemy, "Home")) < .01f &&
+                        Vector3.Distance(heroPosition, Read<Vector3>(hero, "Home")) < .01f &&
+                        Vector3.Distance(enemyPosition, heroPosition) > .1f,
+                        "Both fighters must spawn at their own arena formation positions.");
                     if (i == 0)
                     {
                         Invoke(view, "ApplyFinished", new BattleFinishedNtf { Outcome = BattleOutcome.DefenderWin });
@@ -249,11 +259,12 @@ namespace XiuXian.EditorTools
                     Invoke(view, "ContinueValleyTrail");
                     Check(exit.gameObject.activeInHierarchy, "Resuming exploration must restore the battle return button.");
                     if (i < nodes.Length - 1)
-                        Check(!labels[i].gameObject.activeSelf && WalkTo(nodes[i]) == -1, "Cleared bosses must stay cleared.");
+                        Check((labels[i] == null || !labels[i].gameObject.activeSelf) && WalkTo(nodes[i]) == -1,
+                            "Cleared bosses must stay cleared.");
                 }
                 Check(Array.TrueForAll(cleared, c => !c) && Read<int>(view, "_startBattleRequestCount") == 0,
                     "A new run must restore the map without creating a real battle from this fixture.");
-                return "PASS: three road routes, mid-path reversal, proximity, in-place lineup, defeat retry, victory and map reset.";
+                return "PASS: three road routes, mid-path reversal, proximity, arena lineup, defeat retry, victory and map reset.";
             }
             finally { StopSkillPreview(); }
         }
@@ -342,6 +353,7 @@ namespace XiuXian.EditorTools
                     _previewView.StopAllCoroutines();
                     Invoke(_previewView, "UnregisterNetworkHandlers");
                     Invoke(_previewView, "ClearUnitVisuals");
+                    Invoke(_previewView, "RemoveTrailActors");
                     var world = Read<GameObject>(_previewView, "_worldRoot");
                     if (world != null) UnityEngine.Object.DestroyImmediate(world);
                     Write(_previewView, "_worldRoot", null);

@@ -19,7 +19,7 @@ namespace XiuXian.Core
         private static readonly Color EnemyRed = new(.96f, .46f, .33f, 1f);
         private const float UnitHudWidth = 132f;
         private const float UnitHudHeadOffset = 41f;
-        private const float UnitHpFillWidth = UnitHudWidth - 12f;
+        private const float UnitHpFillWidth = UnitHudWidth * .85f;
         private readonly Dictionary<string, ReferenceUnitHud> _referenceUnitHuds = new();
         private readonly Queue<string> _referenceLog = new();
         private float _presentationTime;
@@ -39,6 +39,7 @@ namespace XiuXian.Core
             public RectTransform Root;
             public RectTransform Leader;
             public TMP_Text Health;
+            public Image Frame, FillImage;
             public RectTransform Fill;
             public RectTransform RecentDamage;
             public GameObject TargetMark;
@@ -177,22 +178,16 @@ namespace XiuXian.Core
             select.interactable = unit.IsDefender;
             select.onClick.AddListener(() => SelectTarget(unit.UnitId));
             Color accent = unit.IsDefender ? EnemyRed : AllyJade;
-            var targetMark = Q.Rect(root, "TargetLock", 0, 14, UnitHudWidth, 15);
-            HudBlock(targetMark, "Left", 0, 0, 3, 15, Brass);
-            HudBlock(targetMark, "Right", UnitHudWidth - 3, 0, 3, 15, Brass);
+            var targetMark = Q.Rect(root, "TargetLock", -20, 12, 20, 20);
+            ArtLayer(targetMark, "Reticle", HudArt("CloudGate/Health/Target"), 0, 0, 20, 20);
             targetMark.gameObject.SetActive(false);
-            var frame = Q.Rect(root, "HealthFrame", 3, 15, UnitHudWidth - 6, 13);
+            var frame = Q.Rect(root, "HealthFrame", 0, 15, UnitHudWidth, 15);
             var frameImage = frame.gameObject.AddComponent<Image>();
-            frameImage.sprite = GetRoundedBarSprite(.1f);
-            frameImage.type = Image.Type.Sliced;
-            frameImage.color = InkPanel;
+            frameImage.sprite = HudArt("CloudGate/Health/Normal");
             frameImage.raycastTarget = false;
-            var track = Q.Rect(frame, "Track", 3, 2, UnitHpFillWidth, 9);
-            var trackImage = track.gameObject.AddComponent<Image>();
-            trackImage.color = new Color(.25f, .30f, .30f);
-            trackImage.raycastTarget = false;
-            var recentDamage = HudBlock(track, "RecentDamage", 0, 0, 0, 9, new Color32(242, 205, 141, 255));
-            var fill = Q.Rect(track, "Fill", 0, 0, UnitHpFillWidth, 9);
+            var track = Q.Rect(frame, "Track", 9, 5, UnitHpFillWidth, 6);
+            var recentDamage = HudBlock(track, "RecentDamage", 0, 0, 0, 6, new Color32(242, 205, 141, 255));
+            var fill = Q.Rect(track, "Fill", 0, 0, UnitHpFillWidth, 6);
             var fillImage = fill.gameObject.AddComponent<Image>();
             fillImage.color = accent;
             fillImage.raycastTarget = false;
@@ -205,7 +200,7 @@ namespace XiuXian.Core
             if (unit.CultivationSeal != null) unit.CultivationSeal.gameObject.SetActive(false);
             _referenceUnitHuds[unit.UnitId] = new ReferenceUnitHud
             {
-                Root = root, Health = health, Fill = fill, RecentDamage = recentDamage.rectTransform,
+                Root = root, Health = health, Frame = frameImage, FillImage = fillImage, Fill = fill, RecentDamage = recentDamage.rectTransform,
                 TargetMark = targetMark.gameObject, SelectButton = select,
                 StatusRoot = statusRoot
             };
@@ -234,13 +229,19 @@ namespace XiuXian.Core
                 bool known = _unitHp.TryGetValue(pair.Key, out long hp);
                 _unitMaxHp.TryGetValue(pair.Key, out long max);
                 bool lowHealth = known && hp > 0 && max > 0 && (double)hp / max <= .15;
+                bool hit = unit.HealthBarGhostRatio > unit.HealthBarFillRatio + .008f;
+                hud.Frame.sprite = HudArt(known && hp <= 0 ? "CloudGate/Health/Defeated" :
+                    lowHealth ? "CloudGate/Health/Critical" : hit ? "CloudGate/Health/Hit" :
+                    selected ? "CloudGate/Health/Selected" : "CloudGate/Health/Normal");
+                hud.FillImage.color = lowHealth ? new Color32(227, 146, 132, 255) : hit ? new Color32(221, 158, 126, 255) :
+                    selected ? new Color32(226, 180, 106, 255) : unit.IsDefender ? EnemyRed : AllyJade;
                 hud.Health.gameObject.SetActive(lowHealth);
                 if (lowHealth) hud.Health.text = $"{hp:N0}/{max:N0}";
                 float minimumWidth = Mathf.Max(3f, 2f / Mathf.Max(.1f, Mathf.Abs(_referenceDesign.lossyScale.x)));
                 float width = known && hp > 0 ? Mathf.Max(minimumWidth, UnitHpFillWidth * unit.HealthBarFillRatio) : 0f;
-                hud.Fill.sizeDelta = new Vector2(Mathf.Min(UnitHpFillWidth, width), 9);
+                hud.Fill.sizeDelta = new Vector2(Mathf.Min(UnitHpFillWidth, width), 6);
                 hud.RecentDamage.sizeDelta = new Vector2(known && hp > 0 ?
-                    UnitHpFillWidth * Mathf.Clamp01(unit.HealthBarGhostRatio) : 0f, 9f);
+                    UnitHpFillWidth * Mathf.Clamp01(unit.HealthBarGhostRatio) : 0f, 6f);
                 RefreshUnitControlHud(unit, hud);
             }
         }
@@ -316,6 +317,12 @@ namespace XiuXian.Core
                     x = width * ((enemy ? .58f : .36f) + lateral * .24f);
                     y = (enemy ? 950f : 1230f) + lateral * 62f + side * -Mathf.Min(row, 2) * 48f;
                     modelHeight = enemy && units.Count == 1 ? 525f : lane == 0 ? 355f : 295f;
+                    if (unit.UsesStoneHammer && units.Count == 1)
+                    {
+                        // 大锤从身侧挥到另一侧，竖屏两边都要留出完整锤头的空间。
+                        x = width * .5f;
+                        modelHeight = Mathf.Min(modelHeight, width * .43f);
+                    }
                 }
                 modelHeight /= Mathf.Sqrt(Mathf.Max(1, rows)) * (1f + row * .12f);
                 if (enemy) modelHeight *= .97f;

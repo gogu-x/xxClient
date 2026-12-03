@@ -107,11 +107,11 @@ namespace XiuXian.Core
         {
             if (!string.IsNullOrEmpty(item.IconKey))
             {
+                var icon = Q.Sprite(item.IconKey);
+                if (icon != null) return icon;
                 if (SoulJadeIcons.TryGetValue(item.IconKey, out var cached) && cached != null) return cached;
                 foreach (var sprite in Resources.LoadAll<Sprite>(SoulJadeIconAtlas)) SoulJadeIcons[sprite.name] = sprite;
                 if (SoulJadeIcons.TryGetValue(item.IconKey, out cached) && cached != null) return cached;
-                var icon = Q.Sprite(item.IconKey);
-                if (icon != null) return icon;
             }
             return Q.Sprite("jade_comma");
         }

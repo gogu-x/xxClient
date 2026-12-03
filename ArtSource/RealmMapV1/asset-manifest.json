@@ -20,11 +20,11 @@
     "unity_visual_review_executed_by_this_check": false,
     "unity_import_report_present": true,
     "actual_world_texture": [
-      2304,
-      1536
+      623,
+      623
     ],
     "coordinate_domain": [
-      5760,
+      3840,
       3840
     ],
     "note": "Coordinate domain is not source texture resolution. No 4K or pixel-exact runtime fidelity claim."
@@ -48,11 +48,11 @@
     },
     {
       "file": "Assets/lobby-background.png",
-      "width": 940,
+      "width": 941,
       "height": 1672,
       "color_type": 2,
-      "bytes": 2817711,
-      "sha256": "cb3bc7458b6103238704b7d6e241f6ded9be32aff1c0730a6e5c87ae7f48b5a4"
+      "bytes": 2748114,
+      "sha256": "3600a4ad39625998516fd16f1a6567f097727995768c8d9ec2fb64850ab09213"
     },
     {
       "file": "Assets/lobby-controls.png",
@@ -120,11 +120,11 @@
     },
     {
       "file": "Assets/world-map-base.png",
-      "width": 2304,
-      "height": 1536,
+      "width": 623,
+      "height": 623,
       "color_type": 2,
-      "bytes": 6910070,
-      "sha256": "31a3470732a014bfc807c5fb4f8b811c60fee7683cb9cc36a6db56fca86622c6"
+      "bytes": 919313,
+      "sha256": "e0321568539087ad61be5f64fd623bb3769504dd2e846ed318620e87818d3acd"
     }
   ],
   "sprites": [
@@ -997,7 +997,7 @@
       "atlas": "lobby-background.png",
       "x": 0,
       "y": 0,
-      "width": 940,
+      "width": 941,
       "height": 1672,
       "standalone": true
     },
@@ -1033,8 +1033,8 @@
       "atlas": "world-map-base.png",
       "x": 0,
       "y": 0,
-      "width": 2304,
-      "height": 1536,
+      "width": 623,
+      "height": 623,
       "standalone": true
     }
   ]

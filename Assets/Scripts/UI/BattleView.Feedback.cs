@@ -183,6 +183,8 @@ namespace XiuXian.Core
                 StartTracked(AnimateChargedEffect(target, true));
             else if (hit.EffectType == global::EffectType.Thunder)
                 StartTracked(AnimateChargedEffect(target, false));
+            if (hit.Guarded)
+                StartTracked(AnimatePaintedImpact(target, "Shield", "GuardedHit", .34f));
             if (hit.HpAfter <= 0 && hit.Action != 0 && target.DeferredDeathAction == hit.Action)
             {
                 target.DeferredDeathAction = 0;
@@ -213,6 +215,7 @@ namespace XiuXian.Core
             var root = effect.Root;
             try
             {
+                var frames = EffectFrames.For(sweep ? "Gale" : "Slash");
                 root.transform.position = contact;
                 float size = target.BaseScale.y * CharacterNormalizedHeight;
                 float bearing = Mathf.Atan2(target.RecoilDirection.y, target.RecoilDirection.x) * Mathf.Rad2Deg;
@@ -232,9 +235,10 @@ namespace XiuXian.Core
                 {
                     float t = Mathf.Clamp01((PresentationTime - start) / duration);
                     float trail = 1f - (1f - t) * (1f - t);
-                    flash.color = sweep ? new Color(tint.r, tint.g, tint.b, 1f - t) :
-                        new Color(1f, .94f, .79f, Mathf.Clamp01(1f - 2.2f * t));
-                    flash.transform.localScale = Vector3.one * size * (heavy || sweep ? .18f : .12f) * (1f - t);
+                    flash.sprite = t < .56f ? frames.Burst : frames.Tail;
+                    flash.color = new Color(1f, 1f, 1f, 1f - t * t);
+                    flash.transform.localScale = Vector3.one * (size * (heavy || sweep ? .72f : .46f) *
+                        Mathf.Lerp(.85f, 1.16f, trail) / Mathf.Max(.01f, frames.Burst.bounds.size.x));
                     if (core != null)
                     {
                         core.transform.localScale = Vector3.one * (size * .14f * (1f - trail));
@@ -301,36 +305,8 @@ namespace XiuXian.Core
             finally { ReturnTransientEffect(effect, lease); }
         }
 
-        private IEnumerator AnimateHealingImpact(UnitVisual target)
-        {
-            if (!CanShowTransientFeedback || target.DeathStarted) yield break;
-            var root = new GameObject("HealingBloom");
-            root.transform.SetParent(_worldRoot.transform, false);
-            _transientEffects.Add(root);
-            try
-            {
-                var ring = CreateControlFx(root.transform, "HealingRing", true, .35f, 115);
-                var motes = new SpriteRenderer[3];
-                for (int i = 0; i < motes.Length; i++)
-                    motes[i] = CreateControlFx(root.transform, "HealingMote", false, .075f, 116);
-                float start = PresentationTime;
-                while (PresentationTime - start < .4f && CanShowTransientFeedback && !target.DeathStarted)
-                {
-                    float t = Mathf.Clamp01((PresentationTime - start) / .4f);
-                    root.transform.position = GetBeamTarget(target);
-                    Color tint = new Color(Q.Jade.r, Q.Jade.g, Q.Jade.b, 1f - t);
-                    ring.color = tint;
-                    ring.transform.localScale = new Vector3(.4f + .25f * t, .20f + .12f * t, 1f);
-                    for (int i = 0; i < motes.Length; i++)
-                    {
-                        motes[i].color = tint;
-                        motes[i].transform.localPosition = new Vector3((i - 1) * .15f, -.15f + t * .5f + (i % 2) * .1f, 0f);
-                    }
-                    yield return null;
-                }
-            }
-            finally { DestroyTransientEffect(root); }
-        }
+        private IEnumerator AnimateHealingImpact(UnitVisual target) =>
+            AnimatePaintedImpact(target, "Lotus", "HealingBloom", .4f);
 
         private void FreezeCharacterForDeath(UnitVisual unit)
         {

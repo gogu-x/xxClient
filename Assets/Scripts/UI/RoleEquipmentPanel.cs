@@ -484,7 +484,9 @@ private void RebuildItemList()
 
 private void BuildPage()
         {
-            var d = Q.Page(transform, PageName, "灵器", Close, out _page);
+            bool female = PlayerPrefs.GetInt(CharacterPanel.SelectedCharacterKey, 0) == 1;
+            var d = Q.ScenicPage(transform, PageName, "灵器装备", Close, out _page,
+                female ? "scene-fairy" : "scene-sage", 648, 132, 1600);
             const float detailsHeight = 634f;
             const float detailsBottom = Q.BackFooterHeight + 16f;
             var slots = Q.Rect(d, "EquipmentSlots", 0, 212, 941, 572);

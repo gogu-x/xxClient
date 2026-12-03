@@ -8,6 +8,7 @@ namespace XiuXian.Core
     public sealed partial class BattleView
     {
         internal const string HeroModelPath = "Characters/DreyarHero/Dreyar";
+        private const string StoneKingModelPath = "Characters/MixamoMonsters/StoneKing/StoneKing";
         private static readonly string[] MonsterModels =
             { "Goblin", "Parasite", "Brute", "Nightshade", "Zombiegirl", "Copzombie", "Maw", "Vampire" };
 
@@ -25,6 +26,8 @@ namespace XiuXian.Core
 
         private static string MonsterModelPath(string unitId, int boss)
         {
+            // On the trail the site owns the appearance; a direct tower battle uses its server unit ID.
+            if (boss == 0 || (boss < 0 && unitId == "monster-1-1")) return StoneKingModelPath;
             int index = boss;
             if (index < 0)
             {
@@ -136,7 +139,11 @@ namespace XiuXian.Core
             else
             {
                 unit.AttackClip = unit.IsBasicAttack ? unit.BasicMotion : unit.SkillMotion;
-                unit.AttackClipReleaseNormalized = unit.IsDefender ? .42f : .40f;
+                // The hammer makes contact on frames 13/32 (strike) and 31/65 (heavy), counting from 1.
+                if (unit.UsesStoneHammer)
+                    unit.AttackClipReleaseNormalized = unit.IsBasicAttack ? 12f / 31f : 30f / 64f;
+                else
+                    unit.AttackClipReleaseNormalized = unit.IsDefender ? .42f : .40f;
             }
             ConnectActionMotion(unit, unit.AttackClip);
             unit.AttackClipDuration = unit.AttackClip.GetAnimationClip().length;

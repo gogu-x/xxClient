@@ -88,8 +88,8 @@ namespace XiuXian.Core
                 TMPro.TextAlignmentOptions.Left;
             closeButton = Q.Button(panel, "Close", "关闭", 680, 20, 120, 64, Hide, null, 28);
             closeButton.GetComponentInChildren<TMPro.TMP_Text>().color = Color.white;
-            Q.Tab(panel, "Owned", "我的角色", 32, 90, 384, ownedOnly, () => SetFilter(true));
-            Q.Tab(panel, "All", "全部区服", 416, 90, 384, !ownedOnly, () => SetFilter(false));
+            LoginCelestialSkin.ServerTab(panel, "Owned", "我的角色", 32, ownedOnly, () => SetFilter(true));
+            LoginCelestialSkin.ServerTab(panel, "All", "全部区服", 416, !ownedOnly, () => SetFilter(false));
             var content = Q.Scroll(panel, "Servers", 32, 174, 768, listHeight, count * ServerListItem.RowStride);
             listContainer = content;
             foreach (var server in servers)

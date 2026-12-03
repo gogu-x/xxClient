@@ -12,6 +12,7 @@ namespace XiuXian.Core
         public const string MarkerName = "LobbyRealmMapV1";
 
         private const string SelectedAvatarKey = "Lobby.SelectedAvatar";
+        private static readonly Color Ivory = new Color32(255, 245, 218, 255);
 
         public sealed class Bindings
         {
@@ -28,6 +29,7 @@ namespace XiuXian.Core
             {
                 var child = root.GetChild(i).gameObject;
                 child.SetActive(false);
+                child.name += "-Retired";
                 if (Application.isPlaying) Object.Destroy(child);
                 else Object.DestroyImmediate(child);
             }
@@ -41,66 +43,79 @@ namespace XiuXian.Core
 
             Q.CoverBackground(RealmArt.Art(root, "lobby-background", 0, 0, 941, 1672, false));
             var page = Q.Design(root, MarkerName, fullHeight: true);
-            var hero = RealmArt.Art(page, "lobby-hero-seated", 115, 640, 475, 420);
-            hero.name = "LobbyHero";
-            hero.rectTransform.anchorMin = hero.rectTransform.anchorMax = new Vector2(0, .5f);
-            hero.rectTransform.anchoredPosition = new Vector2(115, Q.Height * .5f - 640);
-
-            var profile = Q.Rect(page, "ProfileArtwork", 0, 0, 720, 200);
-            var portraitClip = Q.Rect(profile, "PortraitClip", 46, 46, 142, 142);
+            var shade = RealmArt.Art(page, "gate-navigation-shade", 0, 1459, 941, 213, false);
+            Q.PinBottom(shade.rectTransform, 0);
+            var profile = Q.Rect(page, "ProfileArtwork", 0, 0, 270, 110);
+            RealmArt.Art(profile, "gate-profile", 20, 24, 247, 84, false);
+            RealmArt.Art(profile, "gate-seal", 40, 37, 63, 64);
+            var portraitClip = Q.Rect(profile, "PortraitClip", 43, 40, 56, 56);
             var mask = portraitClip.gameObject.AddComponent<LobbyPortraitMask>();
             mask.raycastTarget = false;
             mask.color = Q.Paper;
             portraitClip.gameObject.AddComponent<Mask>().showMaskGraphic = true;
-            var portrait = Q.Rect(portraitClip, "portrait", 0, 0, 142, 142).gameObject.AddComponent<RawImage>();
+            var portrait = Q.Rect(portraitClip, "portrait", 0, 0, 56, 56).gameObject.AddComponent<RawImage>();
             portrait.name = "portrait";
             portrait.raycastTarget = false;
-            RealmArt.Art(profile, "avatar_frame", 40, 36, 154, 154);
-            Q.Text(profile, "PlayerName", "清风道人", 224, 62, 430, 64, 42, Q.Ink, TextAlignmentOptions.Left);
-            Q.Text(profile, "RealmValue", "境界待同步", 226, 128, 400, 44, 28, Q.Muted, TextAlignmentOptions.Left);
-            Q.Divider(profile, 226, 122, 320);
-            ButtonAt(page, "AvatarGroup", 32, 32, 640, 165);
-            var more = ButtonAt(page, "More", 799, 49, 100, 100);
-            for (int i = 0; i < 3; i++)
-            {
-                var line = Q.Divider(more.transform, 27, 29 + i * 15, 46);
-                line.color = Q.Ink;
-                line.rectTransform.sizeDelta = new Vector2(46, 3);
-            }
+            Q.Text(profile, "PlayerName", "", 118, 34, 129, 41, 26, Ivory, TextAlignmentOptions.Left);
+            Q.Text(profile, "RealmValue", "境界待同步", 119, 70, 119, 25, 16,
+                new Color32(171, 208, 195, 255), TextAlignmentOptions.Left);
+            ButtonAt(page, "AvatarGroup", 20, 24, 247, 84);
+            var more = ButtonAt(page, "More", 835, 10, 105, 84);
+            RealmArt.Art(more.transform, "gate-menu-base", 15, 8, 79, 54, false);
+            more.targetGraphic = RealmArt.Art(more.transform, "gate-menu", 37, 24, 37, 28);
+            more.transition = Selectable.Transition.ColorTint;
 
             string[] sideIcons = { "activity", "welfare" };
             string[] sideNames = { "ActivitySide", "WelfareSide" };
             string[] sideLabels = { "活动", "福利" };
             for (int i = 0; i < sideNames.Length; i++)
             {
-                float y = 240 + i * 158;
-                var button = ButtonAt(page, sideNames[i], 772, y, 140, 145);
-                RealmArt.Art(button.transform, sideIcons[i], 41, 0, 72, 72);
-                Q.Text(button.transform, "Label", sideLabels[i], 10, 85, 130, 47, 29);
+                var button = ButtonAt(page, sideNames[i], 830, 125 + i * 120, 97, 106);
+                RealmArt.Art(button.transform, "gate-side", 0, 0, 97, 106, false);
+                button.targetGraphic = RealmArt.Art(button.transform, "gate-" + sideIcons[i], 19, 8, 58, 52);
+                button.transition = Selectable.Transition.ColorTint;
+                Q.Text(button.transform, "Caption", sideLabels[i], 5, 58, 90, 40, 26, Ivory);
             }
 
-            var questCard = RealmArt.Art(page, "info_card", 50, 1403, 841, 104, false);
+            var questCard = RealmArt.Art(page, "gate-quest", 33, 1395, 872, 88, false);
             questCard.name = "QuestCard";
-            questCard.color = new Color(1, 1, 1, .92f);
-            Q.PinBottom(questCard.rectTransform, 165);
-            Q.PinBottom(Q.Text(page, "QuestTitle", "仙途指引  ›", 77, 1410, 450, 48, 32, Q.Ink, TextAlignmentOptions.Left).rectTransform, 214);
-            Q.PinBottom(Q.Text(page, "QuestHint", "踏入秘境，寻访修行机缘", 77, 1460, 750, 34, 25, Q.Muted, TextAlignmentOptions.Left).rectTransform, 178);
-            Q.PinBottom((RectTransform)ButtonAt(page, "QuestGuide", 50, 1403, 841, 104).transform, 165);
+            Q.PinBottom(questCard.rectTransform, 189);
+            Q.PinBottom(Q.Text(page, "QuestTitle", "仙途指引", 103, 0, 166, 48, 32, Ivory, TextAlignmentOptions.Left).rectTransform, 211);
+            Q.PinBottom(RealmArt.Art(page, "gate-quest-rule", 287, 0, 320, 14, false).rectTransform, 228);
+            Q.PinBottom(Q.Text(page, "QuestHint", "前往秘境", 669, 0, 146, 48, 29, new Color32(16, 46, 49, 255),
+                TextAlignmentOptions.Left).rectTransform, 211);
+            Q.PinBottom(RealmArt.Art(page, "gate-arrow", 820, 0, 17, 21).rectTransform, 224);
+            var guide = ButtonAt(page, "QuestGuide", 33, 0, 597, 88);
+            var go = ButtonAt(page, "QuestBanner", 630, 0, 275, 88);
+            foreach (var control in new[] { guide, go })
+            {
+                Q.PinBottom((RectTransform)control.transform, 189);
+                control.targetGraphic = questCard;
+                control.transition = Selectable.Transition.SpriteSwap;
+                control.spriteState = new SpriteState { pressedSprite = RealmArt.Sprite("gate-quest-down"),
+                    disabledSprite = RealmArt.Sprite("gate-quest-disabled") };
+            }
 
             string[] icons = { "nav_character", "nav_cultivation", "nav_realm", "nav_sect", "nav_inventory", "nav_souljade" };
             string[] names = { "CharacterSide", "Cultivation", "Secret", "Sect", "Inventory", "MagicArtifact" };
             string[] labels = { "角色", "修炼", "秘境", "宗门", "背包", "魂玉" };
+            float[] centers = { 92, 245, 400, 554, 708, 858 }, sizes = { 90, 83, 90, 101, 84, 81 };
             for (int i = 0; i < names.Length; i++)
             {
                 var button = ButtonAt(page, names[i], i * 941f / 6, 1511, 941f / 6, 161);
                 Q.PinBottom((RectTransform)button.transform, 0);
-                const float iconHeight = 78;
-                var icon = RealmArt.Art(button.transform, icons[i], 0, 16, iconHeight, iconHeight);
-                var sprite = icon.sprite;
-                float width = sprite == null ? iconHeight : iconHeight * sprite.rect.width / sprite.rect.height;
-                icon.rectTransform.sizeDelta = new Vector2(width, iconHeight);
-                icon.rectTransform.anchoredPosition = new Vector2((941f / 6 - width) / 2, -16);
-                Q.Text(button.transform, "Label", labels[i], 4, 101, 941f / 6 - 8, 44, 31, Q.Ink);
+                float cx = centers[i] - i * 941f / 6;
+                var icon = RealmArt.Art(button.transform, "gate-" + icons[i], cx - sizes[i] / 2,
+                    46 - sizes[i] / 2, sizes[i], sizes[i]);
+                icon.name = icons[i];
+                Q.Text(button.transform, "Caption", labels[i], cx - 61, 81, 122, 46, 30, Ivory);
+                var focus = RealmArt.Art(button.transform, "gate-nav-focus", cx - 52, 129, 104, 12, false);
+                var colors = button.colors;
+                colors.normalColor = colors.disabledColor = Color.clear;
+                colors.highlightedColor = colors.pressedColor = colors.selectedColor = Color.white;
+                button.colors = colors;
+                button.targetGraphic = focus;
+                button.transition = Selectable.Transition.ColorTint;
             }
 
             RefreshCharacterSelection(page);
@@ -117,7 +132,7 @@ namespace XiuXian.Core
                 Cultivation = NavigationButton(page, "Cultivation", "nav_cultivation"), Inventory = NavigationButton(page, "Inventory", "nav_inventory"),
                 MagicArtifact = NavigationButton(page, "MagicArtifact", "nav_souljade"), CharacterSide = NavigationButton(page, "CharacterSide", "nav_character"),
                 SectSide = Find(page, "SectSide"), ActivitySide = Find(page, "ActivitySide"),
-                WelfareSide = Find(page, "WelfareSide"), QuestGuide = Find(page, "QuestGuide"),
+                WelfareSide = Find(page, "WelfareSide"), QuestGuide = Find(page, "QuestGuide"), QuestBanner = Find(page, "QuestBanner"),
                 Equipment = Find(page, "Equipment"),
                 Secret = NavigationButton(page, "Secret", "nav_realm"), Sect = NavigationButton(page, "Sect", "nav_sect"),
                 More = Find(page, "More")
@@ -127,7 +142,8 @@ namespace XiuXian.Core
         private static Button NavigationButton(RectTransform page, string name, string iconName)
         {
             var button = Find(page, name);
-            var icon = button?.transform.Find(iconName)?.GetComponent<Image>();
+            var icon = button?.transform.Find("gate-nav-focus")?.GetComponent<Image>()
+                ?? button?.transform.Find(iconName)?.GetComponent<Image>();
             if (icon != null)
             {
                 button.targetGraphic = icon;
@@ -146,21 +162,33 @@ namespace XiuXian.Core
             var displayName = root.Find("ProfileArtwork/PlayerName")?.GetComponent<TMP_Text>();
             if (displayName != null) displayName.text = female ? "云梦仙子" : "清风道人";
 
-            var hero = root.Find("LobbyHero")?.GetComponent<Image>();
-            if (hero != null)
-            {
-                hero.sprite = RealmArt.Sprite(female ? "lobby-hero-female" : "lobby-hero-seated");
-                hero.preserveAspect = true;
-            }
-
-            var avatar = RealmArt.Sprite(PlayerPrefs.GetString(SelectedAvatarKey, female ? "lobby-avatar-female" : "lobby-avatar-male"));
-            ApplyAvatar(root, avatar);
+            var clip = root.Find("ProfileArtwork/PortraitClip");
+            string selected = PlayerPrefs.GetString(SelectedAvatarKey, "");
+            if (string.IsNullOrEmpty(selected) && PlayerPrefs.HasKey(CharacterPanel.SelectedCharacterKey))
+                selected = female ? "avatar-female" : "avatar";
+            var avatar = ResolveAvatar(selected);
+            if (clip != null) clip.gameObject.SetActive(avatar != null);
+            if (avatar != null) ApplyAvatar(root, avatar);
         }
+
+        private static Sprite ResolveAvatar(string name)
+        {
+            switch (name)
+            {
+                case null: case "": return null;
+                case "lobby-avatar-male": case "avatar": return Q.Sprite("portrait-sage");
+                case "lobby-avatar-female": case "avatar-female": return Q.Sprite("portrait-fairy");
+                default: return RealmArt.Sprite(name);
+            }
+        }
+
+        internal static void SetAppearanceAvatar(bool female) =>
+            PlayerPrefs.SetString(SelectedAvatarKey, female ? "avatar-female" : "avatar");
 
         public static bool SetAvatar(RectTransform root, string resourceName)
         {
             if (root == null || string.IsNullOrEmpty(resourceName)) return false;
-            if (!ApplyAvatar(root, RealmArt.Sprite(resourceName))) return false;
+            if (!ApplyAvatar(root, ResolveAvatar(resourceName))) return false;
             PlayerPrefs.SetString(SelectedAvatarKey, resourceName);
             PlayerPrefs.Save();
             return true;
@@ -172,7 +200,7 @@ namespace XiuXian.Core
             var portrait = clip?.Find("portrait")?.GetComponent<RawImage>();
             if (portrait == null || avatar == null) return false;
 
-            // 已保存的大厅场景也要显示独立的圆形底色。
+            clip.gameObject.SetActive(true);
             clip.GetComponent<LobbyPortraitMask>().color = Q.Paper;
             clip.GetComponent<Mask>().showMaskGraphic = true;
             portrait.texture = avatar.texture;

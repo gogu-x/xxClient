@@ -381,6 +381,13 @@ namespace XiuXian.EditorTools
                     var sprites = actions.Select(a => a.image.sprite.name).ToArray();
                     Check(sprites[0] == "Basic" && sprites.Contains("RelicMount") && sprites.Contains("Gale")
                         && !sprites.Contains("ToolMount"), "Attack, skills, equipment and utilities require distinct assets.");
+                    var areaCommand = actions.First(a => a.image.sprite.name == "Gale");
+                    var cooldown = areaCommand.transform.Find("Cooldown").GetComponent<Image>();
+                    var sealedFace = areaCommand.transform.Find("SilenceSeal").GetComponent<Image>();
+                    Check(areaCommand.spriteState.pressedSprite?.name == "GalePressed" &&
+                        sealedFace.sprite?.name == "GaleSealed" && cooldown.sprite?.name == "Cooldown" &&
+                        cooldown.type == Image.Type.Filled && cooldown.fillMethod == Image.FillMethod.Radial360,
+                        "A skill must retain its pressed and sealed art and a radial fill driven by the live cooldown.");
                     float availableHeight = page.rect.height * Screen.safeArea.height / Mathf.Max(1, Screen.height) /
                         Read<RectTransform>(view, "_referenceDesign").localScale.y;
                     Check(Math.Abs(frame.rect.height + QuietInkUI.BackFooterHeight + 32f - availableHeight) < 1f &&

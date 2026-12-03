@@ -73,7 +73,7 @@ namespace XiuXian.Core
         [Serializable]
         private sealed class EquipmentRow
         {
-            public string CfgID, Name;
+            public string CfgID, Name, IconKey;
         }
         private ActivityCatalog activityCatalog;
         private ActivityService activityService;
@@ -119,10 +119,13 @@ namespace XiuXian.Core
                 Caption(d, "正在准备活动", 500);
                 return;
             }
+            var chosen = service.Activities.FirstOrDefault(a => a.Id == selectedActivity);
+            bool lotteryPage = chosen?.TemplateType == 7002;
             var status = Q.Text(d, "ActivityStatus", service.Status, 200, 1535, 520, 40, 20, Q.Ink);
-            Q.PinBottom(status.rectTransform, Q.BackFooterHeight + 8f);
+            Q.PinBottom(status.rectTransform, lotteryPage ? 20f : Q.BackFooterHeight + 8f);
             ActivityButton(d, "Reload", "刷新", 755, 20, 150, 65, service.Busy ? null : (UnityEngine.Events.UnityAction)service.Reload, false, 22);
-            var list = Q.Scroll(d, "ActivityList", (Q.Width - 666) / 2, 130, 666, 70, Mathf.Max(70, Mathf.CeilToInt(service.Activities.Count / 3f) * 75));
+            var list = Q.Scroll(d, "ActivityList", lotteryPage ? 55 : (Q.Width - 666) / 2, lotteryPage ? 20 : 130, 666, 70,
+                Mathf.Max(70, Mathf.CeilToInt(service.Activities.Count / 3f) * 75));
             for (int i = 0; i < service.Activities.Count; i++)
             {
                 var info = service.Activities[i];
@@ -138,13 +141,16 @@ namespace XiuXian.Core
             }
             if (service.Activities.Count == 0)
                 Q.Text(list, "Empty", service.Loaded ? "当前没有开放活动" : "活动数据尚未同步", 15, 12, 636, 46, 25, Q.Muted);
-            var chosen = service.Activities.FirstOrDefault(a => a.Id == selectedActivity);
             if (chosen == null)
             {
                 Caption(d, "选择上方活动", 500);
                 return;
             }
-            if (chosen.TemplateType == 7003)
+            if (lotteryPage)
+            {
+                LotteryDetails(d, service, chosen);
+            }
+            else if (chosen.TemplateType == 7003)
             {
                 ShopDetails(d, service, chosen);
                 var goods = d.Find("Goods") as RectTransform;
@@ -160,8 +166,6 @@ namespace XiuXian.Core
                        38, 22, Q.Ink);
                 if (chosen.TemplateType == 7001)
                     SevenDayDetails(content, service.SevenDay);
-                else if (chosen.TemplateType == 7002)
-                    LotteryDetails(content, service);
                 else
                     Q.Text(content, "Unavailable", "该活动暂无可用玩法", 70, 690, 800, 70, 28, Q.Muted);
                 foreach (RectTransform child in content)
@@ -201,20 +205,23 @@ namespace XiuXian.Core
                 return "—";
             }
         }
-        private static void ActivityItemIcon(Transform parent, int icon, float x, float y, float size)
+        private static void ActivityItemIcon(Transform parent, string key, float x, float y, float size)
         {
-            string[] files = { "item_summon_ticket", "currency_jade", "item_sword", "item_crown" };
-            if (icon >= 0 && icon < files.Length)
-                ActivityResource(parent, "ActivityItemIcon", files[icon], x, y, size, size);
+            if (string.IsNullOrEmpty(key)) return;
+            if (key.StartsWith("item_", StringComparison.Ordinal))
+                ActivityResource(parent, "ActivityItemIcon", key, x, y, size, size);
+            else if (Q.Sprite(key) != null)
+                Q.Icon(parent, key, x, y, size, size);
         }
-        private int RewardIcon(string group)
+        private string RewardIcon(string group)
         {
             var reward = activityCatalog?.ActvRewardCfg?.FirstOrDefault(x => x.GroupID == group);
-            if (reward == null)
-                return -1;
+            if (reward == null) return null;
             if (reward.RewardType == "1")
-                return reward.RewardID == "1000301" ? 0 : reward.RewardID == "1000302" ? 1 : -1;
-            return reward.RewardType == "2" ? reward.RewardID == "1" ? 2 : reward.RewardID == "2" ? 3 : -1 : -1;
+                return reward.RewardID == "1000301" ? "item_summon_ticket" : reward.RewardID;
+            if (reward.RewardType != "2") return null;
+            var key = activityCatalog.BattleEquipCfg?.FirstOrDefault(e => e.CfgID == reward.RewardID)?.IconKey;
+            return key == "sword" || key == "crown" ? "item_" + key : key;
         }
         private void SevenDayDetails(Transform d, ActivityProtocol.SevenDayLoginData state)
         {
@@ -239,47 +246,55 @@ namespace XiuXian.Core
                 Q.Text(d, "Progress" + i, "●", 285 + i * 54, 1540, 46, 46, 24, i < state.LoginDays ? Q.Jade : Q.Muted);
             }
         }
-        private void LotteryDetails(Transform d, ActivityService service)
+        private void LotteryDetails(Transform d, ActivityService service, ActivityProtocol.ActvInfo chosen)
         {
             var state = service.Lottery;
             if (state == null)
                 return;
-            var chosen = service.Activities.FirstOrDefault(a => a.Id == state.ActvId);
+            if (state.ActvId != chosen.Id) return;
             var online = activityCatalog?.ActvOnlineCfg?.FirstOrDefault(x => x.ID == chosen?.CfgId.ToString());
             var lottery = activityCatalog?.ActvTaskLotteryCfg?.FirstOrDefault(x => x.CfgID == online?.ContentID);
             var pool = activityCatalog?.ActvLotteryPoolCfg?.FirstOrDefault(x => x.CfgID == lottery?.LotteryPoolID);
-            CompactInfoCard.Create(d, "DrawCostPanel", 470, 425, 410, 70);
-            ActivityItemIcon(d, 0, 480, 431, 52);
-            Q.Text(d, "DrawCost", pool == null ? "抽奖配置不可用" : ItemName(pool.CostItemID) + " · 数量待同步", 540, 437, 320, 44, 22, Q.Ink);
-            bool open =
-                chosen != null && chosen.Status == ActivityProtocol.ActvStatus.Ongoing && !service.Busy && state.PendingRewards == 0 && pool != null;
-            ActivityButton(d, "DrawOne", "单次寻宝", 65, 1480, 375, 96,
-                           open && AllowsDraw(pool.DrawCounts, 1) ? (UnityEngine.Events.UnityAction)(() => service.Draw(1)) : null, false, 30);
-            ActivityButton(d, "DrawTen", "十次寻宝", 500, 1480, 375, 96,
-                           open && AllowsDraw(pool.DrawCounts, 10) ? (UnityEngine.Events.UnityAction)(() => service.Draw(10)) : null, true, 30);
-            Q.Text(d, "PrizesTitle", showActivityTasks ? "修行任务" : "奖励预览", 245, 802, 450, 46, 28, Q.Ink);
+            float tabY = 110;
+            if (chosen.EndTime > 0)
+            {
+                Q.Text(d, "ActivitySubtitle", "活动结束  " + TimeText(chosen.EndTime), 55, tabY, 831, 36, 22, Q.Muted);
+                tabY += 44;
+            }
+            Q.Tab(d, "PrizesTab", "奖励预览", 55, tabY, 415, !showActivityTasks, () => { showActivityTasks = false; Rebuild(); });
+            Q.Tab(d, "ToggleTasks", "修行任务", 470, tabY, 416, showActivityTasks, () => { showActivityTasks = true; Rebuild(); });
             var prizes = activityCatalog?.ActvLotteryRewardCfg?.Where(x => x.GroupID == pool?.RewardGroupID).ToArray();
+            bool open = chosen.Status == ActivityProtocol.ActvStatus.Ongoing && !service.Busy && state.PendingRewards == 0 && pool != null;
+            float listTop = tabY + 99;
+            int rows = showActivityTasks ? state.Tasks.Count : Mathf.CeilToInt((prizes?.Length ?? 0) / 4f);
+            float contentHeight = Mathf.Max(108, rows * (showActivityTasks ? 140 : 211));
+            float listHeight = Mathf.Min(contentHeight, 472);
+            var list = Q.Scroll(d, showActivityTasks ? "Tasks" : "Prizes", 55, listTop, 831, listHeight, contentHeight);
             if (!showActivityTasks && (prizes == null || prizes.Length == 0))
-                Q.Text(d, "PrizesUnavailable", "奖池配置不可用", 65, 875, 800, 48, 24, Q.Muted);
+                Q.Text(list, "PrizesUnavailable", "奖池配置不可用", 0, 24, 831, 48, 24, Q.Muted);
             else if (!showActivityTasks)
                 for (int i = 0; i < prizes.Length; i++)
                 {
                     int col = i % 4, row = i / 4;
-                    float x = 60 + col * 205, y = 870 + row * 205;
-                    CompactInfoCard.Create(d, "Prize" + i, x, y, 190, 190);
-                    ActivityItemIcon(d, RewardIcon(prizes[i].RewardGroupID), x + 35, y + 8, 120);
-                    Q.Text(d, "PrizeLabel" + i, Rewards(prizes[i].RewardGroupID), x + 5, y + 132, 180, 50, 20, Q.Ink);
+                    float x = (831 - Mathf.Min(prizes.Length, 4) * 208 + 18) * .5f + col * 208, y = row * 211;
+                    CompactInfoCard.Create(list, "Prize" + i, x, y, 190, 198);
+                    ActivityItemIcon(list, RewardIcon(prizes[i].RewardGroupID), x + 27, y + 5, 136);
+                    Q.Text(list, "PrizeLabel" + i, Rewards(prizes[i].RewardGroupID), x + 5, y + 143, 180, 48, 20, Q.Ink);
                 }
-            ActivityButton(d, "ToggleTasks", showActivityTasks ? "返回奖励预览" : "活动任务  ›", 65, 1360, 810, 82,
-                           () =>
-                           {
-                               showActivityTasks = !showActivityTasks;
-                               Rebuild();
-                           },
-                           false, 26);
+            float costTop = listTop + listHeight + 26;
+            Q.Divider(d, 55, costTop, 831);
+            ActivityItemIcon(d, pool?.CostItemID, 65, costTop + 20, 54);
+            Q.Text(d, "DrawCost", pool == null ? "抽奖配置不可用" : ItemName(pool.CostItemID), 135, costTop + 17, 470, 56, 27, Q.Ink, TextAlignmentOptions.MidlineLeft);
+            if (pool != null)
+                Q.Text(d, "DrawBalance", "数量待同步", 612, costTop + 17, 261, 56, 24, Q.Muted, TextAlignmentOptions.MidlineRight);
+            ActivityButton(d, "DrawOne", "单次寻宝", 55, costTop + 107, 398, 90,
+                           open && AllowsDraw(pool.DrawCounts, 1) ? (UnityEngine.Events.UnityAction)(() => service.Draw(1)) : null, false, 30);
+            ActivityButton(d, "DrawTen", "十次寻宝", 487, costTop + 107, 398, 90,
+                           open && AllowsDraw(pool.DrawCounts, 10) ? (UnityEngine.Events.UnityAction)(() => service.Draw(10)) : null, true, 30);
             if (!showActivityTasks)
                 return;
-            var list = Q.Scroll(d, "Tasks", 55, 870, 831, 460, Mathf.Max(460, state.Tasks.Count * 140));
+            if (state.Tasks.Count == 0)
+                Q.Text(list, "TasksEmpty", "暂无任务", 0, 24, 831, 48, 24, Q.Muted);
             for (int i = 0; i < state.Tasks.Count; i++)
             {
                 var task = state.Tasks[i];
@@ -289,6 +304,8 @@ namespace XiuXian.Core
                 Q.Text(list, "TaskName" + i,
                        (cfg?.Name ?? "任务 #" + task.TaskId) + "  " + task.Progress + "/" + task.Target + "\n" + Rewards(cfg?.RewardGroupID), 20, y + 10,
                        550, 100, 23, Q.Ink, TextAlignmentOptions.MidlineLeft);
+                if (task.Status == 1 || task.Status == 2)
+                    Q.Icon(list, task.Status == 2 ? "claim-done" : "claim-ready", 540, y + 36, 56, 56);
                 ActivityButton(list, "Claim" + i,
                                task.Status == 2   ? "已领取"
                                : task.Status == 1 ? "领取"
@@ -307,7 +324,7 @@ namespace XiuXian.Core
             Q.Text(d, "ShopHeroTitle", "灵缘集市", 65, 208, 580, 70, 52, Q.Ink, TextAlignmentOptions.MidlineLeft);
             Q.Text(d, "ShopDescription", "收集活动道具 · 兑换珍稀奖励", 65, 282, 790, 48, 25, Q.Ink, TextAlignmentOptions.MidlineLeft);
             CompactInfoCard.Create(d, "CurrencyPlate", 560, 280, 325, 62);
-            ActivityResource(d, "ShopCurrency", "currency_jade", 575, 287, 48, 48);
+            ActivityItemIcon(d, "1000302", 575, 287, 48);
             Q.Text(d, "ShopBalance", "余额待同步", 625, 291, 240, 40, 22, Q.Ink);
             string[] categories = { "珍稀装备", "养成材料", "道具礼包", "其他兑换" };
             for (int c = 0; c < categories.Length; c++)
@@ -353,7 +370,7 @@ namespace XiuXian.Core
                 Q.Text(list, "GoodsText" + i, description, 165, y + 65, 390, 80, 22, Q.Ink, TextAlignmentOptions.MidlineLeft);
                 if (cfg != null)
                 {
-                    ActivityResource(list, "CostIcon" + i, cfg.CostItemID == "1000301" ? "item_summon_ticket" : "currency_jade", 592, y + 13, 42, 42);
+                    ActivityItemIcon(list, cfg.CostItemID, 592, y + 13, 42);
                     Q.Text(list, "Price" + i, cfg.CostCount, 635, y + 15, 140, 42, 27, Q.Cinnabar);
                 }
                 bool buy = cfg != null && chosen.Status == ActivityProtocol.ActvStatus.Ongoing && !service.Busy && !state.Pending &&

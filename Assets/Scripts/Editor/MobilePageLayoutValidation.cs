@@ -43,7 +43,17 @@ namespace XiuXian.EditorTools
                 var lobby = (RectTransform)lobbyHost.Find(LobbyReferenceView.MarkerName);
                 Check(lobbyBindings.QuestGuide != null && lobbyBindings.Cultivation != null,
                     "Lobby bindings must still resolve after docking controls.");
-                var hero = lobby.Find("LobbyHero").GetComponent<Image>();
+                var seal = lobby.Find("ProfileArtwork/gate-seal").GetComponent<Image>();
+                var resolveAvatar = typeof(LobbyReferenceView).GetMethod("ResolveAvatar",
+                    BindingFlags.Static | BindingFlags.NonPublic);
+                Check(resolveAvatar != null && resolveAvatar.Invoke(null, new object[] { "" }) == null,
+                    "A new profile shows the mountain seal until an appearance is selected.");
+                foreach (var pair in new[] { ("lobby-avatar-male", "portrait-sage"), ("lobby-avatar-female", "portrait-fairy") })
+                {
+                    var art = Q.Sprite(pair.Item2);
+                    Check(art != null && (Sprite)resolveAvatar.Invoke(null, new object[] { pair.Item1 }) == art,
+                        "Saved lobby avatars must resolve to the current character portraits.");
+                }
                 var lobbyLabel = lobby.Find("ProfileArtwork/PlayerName").GetComponent<TMP_Text>();
                 float originalFontSize = lobbyLabel.fontSize;
 
@@ -93,9 +103,8 @@ namespace XiuXian.EditorTools
                     VerifyBack(dialogBack, host, dialog.localScale.x);
                     VerifyLobby(lobby, lobbyHost);
                     VerifyServerList(pickerDesign, serverScroll, (RectTransform)confirm.transform);
-                    Near(hero.rectTransform.rect.width, 475, "Lobby hero width must remain unchanged.");
-                    Near(hero.rectTransform.rect.height, 420, "Lobby hero height must remain unchanged.");
-                    Check(hero.preserveAspect, "Lobby artwork must retain its aspect ratio.");
+                    Near(seal.rectTransform.rect.width, 63, "The mountain seal must keep its authored width.");
+                    Check(seal.preserveAspect && seal.sprite != null, "The mountain seal must remain legible.");
                     Near(lobbyLabel.fontSize, originalFontSize, "Adapting height must not resize text.");
 
                     if (i == 0)
@@ -269,6 +278,9 @@ namespace XiuXian.EditorTools
                 previousRight = bounds.xMax;
             }
             var hit = Bounds((RectTransform)design.Find("QuestGuide"), design);
+            var gateHit = Bounds((RectTransform)design.Find("QuestBanner"), design);
+            Near(hit.xMax, gateHit.xMin, "The guide and realm entry must have adjacent hit targets.");
+            Near(gateHit.xMax, quest.xMax, "The gate hit target must reach the end of its banner.");
             Near(hit.yMin, quest.yMin, "Quest hit target must move with its card.");
             Near(hit.yMax, quest.yMax, "Quest hit target must retain the card height.");
             foreach (string name in new[] { "QuestTitle", "QuestHint" })

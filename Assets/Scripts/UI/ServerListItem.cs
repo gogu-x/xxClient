@@ -21,7 +21,8 @@ namespace XiuXian.Core
 
         public static ServerListItem Create(Transform parent, string name, float y, float width = 768)
         {
-            var card = Q.Panel(parent, name, 0, y, width, RowStride - 8, "info_card");
+            var card = LoginCelestialSkin.Art(parent, "field", 0, y, width, RowStride - 8);
+            card.name = name;
             card.raycastTarget = true;
             var item = card.gameObject.AddComponent<ServerListItem>();
             item.selectButton = card.gameObject.AddComponent<Button>();
@@ -32,8 +33,8 @@ namespace XiuXian.Core
             item.nameText.enableWordWrapping = false;
             item.nameText.overflowMode = TextOverflowModes.Ellipsis;
             item.statusText = Q.Text(card.transform, "ServerState", "", width - 206, 0, 130, 88, 24,
-                Q.Muted, TextAlignmentOptions.Left);
-            item._stateDot = Q.Text(card.transform, "StateDot", "●", width - 236, 0, 24, 88, 18, Q.Jade);
+                LoginCelestialSkin.Muted, TextAlignmentOptions.Left);
+            item._stateDot = Q.Text(card.transform, "StateDot", "●", width - 236, 0, 24, 88, 18, LoginCelestialSkin.Jade);
             item._selectionMark = LoginCelestialSkin.Art(card.transform, "radio_off", width - 62, 26, 36, 36);
             return item;
         }
@@ -67,7 +68,7 @@ namespace XiuXian.Core
                     _server.Uid != 0 ? "已有角色" : "可创建角色";
                 statusText.color = Color.white;
             }
-            if (_stateDot != null) _stateDot.color = _server.IsOnline ? Q.Jade : Q.Cinnabar;
+            if (_stateDot != null) _stateDot.color = _server.IsOnline ? LoginCelestialSkin.Jade : Q.Cinnabar;
         }
     }
 }

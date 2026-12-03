@@ -78,8 +78,12 @@ namespace XiuXian.Core
                 if (unit.DeathStarted || unit.Sphere == null) continue;
                 var foot = unit.Sphere.position;
                 float height = unit.BaseScale.y * CharacterNormalizedHeight;
-                var chest = Quaternion.Inverse(DuelViewAngle) * (foot + Vector3.up * height * .5f);
-                var bounds = new Bounds(chest, new Vector3(height * .95f, height * 1.12f, 0f));
+                // 从待机起就给宽肩和举过头顶的石锤留位，挥到顶点时无需临时拉镜头。
+                bool frameHammer = unit.UsesStoneHammer && !_wideBattleLayout;
+                var center = Quaternion.Inverse(DuelViewAngle) * (foot + Vector3.up * height * (frameHammer ? .76f : .5f));
+                var bounds = new Bounds(center, frameHammer
+                    ? new Vector3(height * 1.65f, height * 1.64f, 0f)
+                    : new Vector3(height * .95f, height * 1.12f, 0f));
                 if (count++ == 0) group = bounds;
                 else group.Encapsulate(bounds);
             }

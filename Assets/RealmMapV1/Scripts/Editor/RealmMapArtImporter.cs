@@ -111,7 +111,7 @@ namespace XiuXian.RealmMap.Editor
                     total += actual.Count;
                     report.AppendLine(plan.filename + " | " + plan.width + "x" + plan.height + " | sprites " + actual.Count + " | PNG SHA256 unchanged");
                 }
-                foreach (string filename in new[] { "world-layout.json", "lobby-layout.json" })
+                foreach (string filename in new List<string>(Metadata) { "world-layout.json", "lobby-layout.json" })
                 {
                     string original = Path.Combine(source, filename), target = Path.Combine(project, Destination, filename);
                     if (!File.Exists(original)) throw new FileNotFoundException("缺少组合布局", original);
@@ -119,6 +119,7 @@ namespace XiuXian.RealmMap.Editor
                     AssetDatabase.ImportAsset(Destination + "/" + filename, ImportAssetOptions.ForceSynchronousImport);
                 }
                 AssetDatabase.SaveAssets(); RealmArt.ClearCache();
+                ValidateLobbySpriteLoading();
                 ValidateWorld();
                 string prefabs = BuildPreviewPrefabs();
                 string result = "RealmMapV1 import verified: " + plans.Count + " PNG, " + total + " Sprite.\n" +
@@ -188,6 +189,22 @@ namespace XiuXian.RealmMap.Editor
             }
             if (slices.Count > 0 || plans.Count == 0) throw new InvalidDataException("元数据引用的 PNG 缺失");
             return plans;
+        }
+
+        private static void ValidateLobbySpriteLoading()
+        {
+            var cache = (System.Collections.IDictionary)typeof(RealmArt).GetField("Sprites",
+                System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.NonPublic).GetValue(null);
+            foreach (bool female in new[] { false, true })
+            {
+                RealmArt.ClearCache();
+                if (RealmArt.Sprite(female ? "lobby-hero-female" : "lobby-hero-seated") == null ||
+                    RealmArt.Sprite(female ? "lobby-avatar-female" : "lobby-avatar-male") == null || cache.Count != 2)
+                    throw new InvalidDataException("首次大厅取图应只加载所选人物和头像。");
+            }
+            if (RealmArt.Sprite("nav_character") == null || RealmArt.Sprite("nav_souljade") == null ||
+                cache.Contains("world-map-base") || cache.Contains("entrance-qingyun-gate"))
+                throw new InvalidDataException("大厅导航图集应按需加载。");
         }
 
         private static void ValidateWorld()

@@ -36,9 +36,8 @@ namespace XiuXian.RealmMap
         private readonly Dictionary<string, EntryAvailability> entryAvailability = new Dictionary<string, EntryAvailability>();
         private readonly Dictionary<string, EntryVisual> entryVisuals = new Dictionary<string, EntryVisual>();
         private RealmMapEntranceMotion selectedMotion;
-        // The package is independent of the game's UI assembly; keep this aligned
-        // with QuietInkUI.BackFooterHeight used by the host's back button.
-        private const float NavigationFooterHeight = 136f;
+        // Floating controls clear the back button. Terrain fills the area underneath.
+        private const float BottomControlClearance = 136f;
         private Vector2 lastViewportSize;
 
         private sealed class EntryAvailability
@@ -50,6 +49,8 @@ namespace XiuXian.RealmMap
         private sealed class EntryVisual
         {
             public RealmMapEntranceMotion motion;
+            public Image nameplate;
+            public TMP_Text name;
             public Image statusBackground;
             public TMP_Text statusText;
         }
@@ -105,12 +106,15 @@ namespace XiuXian.RealmMap
         {
             callbacksBound = true;
             ResetEntranceMotion();
-            var old = transform.Find("RealmMapDesign");
-            if (old != null)
+            foreach (var layerName in new[] { "MapViewport", "RealmMapDesign" })
             {
+                var old = transform.Find(layerName);
+                if (old == null) continue;
                 old.gameObject.SetActive(false);
+                old.name += "-Retired";
                 if (Application.isPlaying) Destroy(old.gameObject); else DestroyImmediate(old.gameObject);
             }
+            viewport = world = null;
             ClearPointers(); nameplates.Clear(); entryVisuals.Clear(); SelectedNode = null;
             var screenBackground = GetComponent<Image>() ?? gameObject.AddComponent<Image>();
             screenBackground.color = RealmArt.Paper;
@@ -120,29 +124,21 @@ namespace XiuXian.RealmMap
             design.anchorMin = design.anchorMax = design.pivot = new Vector2(.5f, .5f);
             design.anchoredPosition = Vector2.zero;
             design.gameObject.AddComponent<RealmMapPortraitFit>().ApplyLayout();
-            var pageBackground = RealmArt.Fill(design, "Paper", 0, 0, 941, 1672, RealmArt.Paper);
-            pageBackground.rectTransform.anchorMin = Vector2.zero;
-            pageBackground.rectTransform.anchorMax = Vector2.one;
-            pageBackground.rectTransform.offsetMin = pageBackground.rectTransform.offsetMax = Vector2.zero;
-            pageBackground.raycastTarget = true;
-            var footer = RealmArt.Fill(design, "NavigationFooter", 0, 0, 941, NavigationFooterHeight,
-                new Color(RealmArt.Paper.r, RealmArt.Paper.g, RealmArt.Paper.b, .96f));
-            PinBottom(footer.rectTransform, 0f);
-            var back = RealmArt.Button(design, "Back", "返回", 24, 0, 160, 104, Close, false, 30);
-            PinBottom((RectTransform)back.transform, 20f);
+            var back = BuildBackButton();
             if (layout == null || layout.map_width <= 0 || layout.map_height <= 0 || RealmArt.Sprite("world-map-base") == null)
             {
                 RealmArt.Text(design, "MissingResources", "秘境资源未导入", 100, 700, 741, 140, 38);
                 return;
             }
             layout.initial_zoom = layout.initial_zoom > 0 ? layout.initial_zoom : 1.1f;
-            layout.min_zoom = Mathf.Clamp(layout.min_zoom > 0 ? layout.min_zoom : .7f, .3f, 1.6f);
+            // A zoom of one fits the nearest terrain edge to the full viewport.
+            layout.min_zoom = Mathf.Clamp(layout.min_zoom, 1f, 1.6f);
             layout.max_zoom = Mathf.Max(layout.min_zoom, layout.max_zoom > 0 ? layout.max_zoom : 1.6f);
-            viewport = RealmArt.Rect(design, "MapViewport", 0, 165, 941, 1507);
+            viewport = RealmArt.Rect(transform, "MapViewport", 0, 0, 0, 0);
+            viewport.SetAsFirstSibling();
             viewport.anchorMin = Vector2.zero;
             viewport.anchorMax = Vector2.one;
-            viewport.offsetMin = new Vector2(0f, NavigationFooterHeight);
-            viewport.offsetMax = new Vector2(0f, -165f);
+            viewport.offsetMin = viewport.offsetMax = Vector2.zero;
             var surface = viewport.gameObject.AddComponent<Image>(); surface.color = RealmArt.Paper;
             viewport.gameObject.AddComponent<RectMask2D>();
             AddGesture(viewport.gameObject);
@@ -152,24 +148,46 @@ namespace XiuXian.RealmMap
             RealmArt.Art(world, "world-map-base", 0, 0, layout.map_width, layout.map_height, false);
             if (layout.nodes != null)
                 foreach (var node in layout.nodes) BuildNode(node);
-            RealmArt.Fill(design, "HeaderPaper", 0, 0, 941, 165, new Color(RealmArt.Paper.r, RealmArt.Paper.g, RealmArt.Paper.b, .96f));
-            RealmArt.Text(design, "Title", string.IsNullOrEmpty(layout.title) ? "山海秘境" : layout.title,
-                185, 30, 571, 80, 48);
-            RealmArt.Fill(design, "RegionRuleLeft", 320, 133, 70, 1.5f, RealmArt.Rule);
-            RealmArt.Fill(design, "RegionRuleRight", 551, 133, 70, 1.5f, RealmArt.Rule);
-            RealmArt.Text(design, "Region", layout.region, 385, 110, 171, 46, 27, RealmArt.Muted);
+            RealmArt.Art(design, "gate-profile", 20, 20, 244, 81, false);
+            var title = RealmArt.Text(design, "Title", string.IsNullOrEmpty(layout.title) ? "山海秘境" : layout.title,
+                49, 14, 192, 66, 32, RealmArt.Paper, TextAlignmentOptions.MidlineLeft);
+            title.enableWordWrapping = false;
+            title.overflowMode = TextOverflowModes.Overflow;
+            RealmArt.Text(design, "Region", layout.region, 50, 64, 171, 29, 20,
+                new Color32(179, 216, 202, 255), TextAlignmentOptions.Left);
             ControlButton("ZoomIn", "+", 1425, () => SetZoom(zoom * 1.2f));
             ControlButton("ZoomOut", "−", 1520, () => SetZoom(zoom / 1.2f));
             var locate = ControlButton("Locate", "", 1330, ResetView);
             RealmArt.Art(locate.transform, "map_locate", 17, 14, 50, 50);
-            var captionPaper = RealmArt.Fill(design, "GestureCaptionPaper", 240, 0, 461, 50,
-                new Color(RealmArt.Paper.r, RealmArt.Paper.g, RealmArt.Paper.b, .8f));
-            var caption = RealmArt.Text(design, "GestureCaption", "拖动探索 · 双指缩放", 240, 0, 461, 50, 24, RealmArt.Muted);
-            PinBottom(captionPaper.rectTransform, NavigationFooterHeight + 14f);
-            PinBottom(caption.rectTransform, NavigationFooterHeight + 14f);
+            const string gestures = "拖动探索 · 双指缩放";
+            var shadow = RealmArt.Text(design, "GestureCaptionShadow", gestures, 242, 0, 461, 50, 26,
+                new Color32(12, 32, 41, 240));
+            var caption = RealmArt.Text(design, "GestureCaption", gestures, 240, 0, 461, 50, 26,
+                new Color32(255, 248, 224, 255));
+            caption.outlineColor = new Color32(20, 42, 49, 255);
+            caption.outlineWidth = .15f;
+            PinBottom(shadow.rectTransform, 45);
+            PinBottom(caption.rectTransform, 47);
             BuildDetails();
             ResetView();
             back.transform.SetAsLastSibling();
+        }
+
+        private Button BuildBackButton()
+        {
+            var hit = RealmArt.Fill(design, "Back", 24, 0, 204, 108, Color.clear);
+            PinBottom(hit.rectTransform, 18f);
+            hit.raycastTarget = true;
+            var plate = RealmArt.Art(hit.transform, "gate-map-back", 4, 16, 190, 76);
+            var label = RealmArt.Text(plate.transform, "Label", "返回", 70, 6, 96, 61, 35,
+                new Color32(247, 242, 219, 255));
+            label.textWrappingMode = TextWrappingModes.NoWrap;
+            var button = hit.gameObject.AddComponent<Button>();
+            button.targetGraphic = plate;
+            button.transition = Selectable.Transition.SpriteSwap;
+            button.spriteState = new SpriteState { pressedSprite = RealmArt.Sprite("gate-map-back-pressed") };
+            button.onClick.AddListener(Close);
+            return button;
         }
 
         private static void PinBottom(RectTransform rect, float bottom)
@@ -182,7 +200,7 @@ namespace XiuXian.RealmMap
         private Button ControlButton(string name, string label, float y, UnityAction action)
         {
             var button = RealmArt.Button(design, name, label, 825, y, 84, 84, action, false, 42);
-            PinBottom((RectTransform)button.transform, NavigationFooterHeight + RealmArt.DesignHeight - y - 84f);
+            PinBottom((RectTransform)button.transform, BottomControlClearance + RealmArt.DesignHeight - y - 84f);
             var disc = RealmArt.Rect(button.transform, "ControlDisc", 0, 0, 84, 84).gameObject.AddComponent<RealmMapControlDisc>();
             disc.raycastTarget = false;
             disc.transform.SetAsFirstSibling();
@@ -200,7 +218,7 @@ namespace XiuXian.RealmMap
             rect.pivot = new Vector2(.5f, 0);
             // node x/y is the ground contact, independent of generated Sprite pivot.
             rect.anchoredPosition = new Vector2(x, -y);
-            var art = RealmArt.Art(rect, node.art, 0, 0, w, h);
+            var art = RealmArt.Art(rect, "gate-" + node.art, 0, 0, w, h);
             // Preserve-aspect artwork must stay grounded when its aspect differs from the hit area.
             art.rectTransform.anchorMin = art.rectTransform.anchorMax = art.rectTransform.pivot = new Vector2(.5f, 0);
             art.rectTransform.anchoredPosition = Vector2.zero;
@@ -210,12 +228,15 @@ namespace XiuXian.RealmMap
             if (node.show_label)
             {
                 int count = Mathf.Clamp((node.name ?? "").Length, 1, 8);
-                float plaqueH = Mathf.Max(120, count * 32 + 36);
-                var plate = RealmArt.Art(rect, "nameplate_vertical", w - 5, h * .2f, 58, plaqueH, false);
-                plate.name = "EntranceNameplate";
-                nameplates.Add(plate.rectTransform);
-                var text = RealmArt.Text(plate.transform, "EntranceName", VerticalName(node.name), 7, 15, 44, plaqueH - 30, 29);
-                text.lineSpacing = 0;
+                float width = count * 26 + 32;
+                visual.nameplate = RealmArt.Fill(rect, "EntranceNameplate", 0, 0, width, 40, RealmArt.Paper);
+                var plate = visual.nameplate.rectTransform;
+                plate.anchorMin = plate.anchorMax = new Vector2(.5f, 0f);
+                plate.pivot = new Vector2(.5f, 1f);
+                plate.anchoredPosition = new Vector2(0f, -3f);
+                nameplates.Add(plate);
+                visual.name = RealmArt.Text(plate, "EntranceName", node.name, 3, 0, width - 6, 40, 25);
+                visual.name.enableWordWrapping = false;
             }
             var status = RealmArt.Fill(rect, "EntranceStatus", 0, 0, 106, 38, RealmArt.Paper);
             status.rectTransform.anchorMin = status.rectTransform.anchorMax = new Vector2(.5f, 0);
@@ -227,18 +248,10 @@ namespace XiuXian.RealmMap
             RefreshNodeStatus(node.id);
         }
 
-        private static string VerticalName(string value)
-        {
-            if (string.IsNullOrEmpty(value)) return "";
-            var chars = new string[value.Length];
-            for (int i = 0; i < value.Length; i++) chars[i] = value[i].ToString();
-            return string.Join("\n", chars);
-        }
-
         private void BuildDetails()
         {
             var rect = RealmArt.Rect(design, "EntranceDetails", 34, 1260, 873, 385);
-            PinBottom(rect, NavigationFooterHeight + 14f);
+            PinBottom(rect, BottomControlClearance + 14f);
             details = rect.gameObject;
             var paper = details.AddComponent<Image>(); paper.color = new Color(RealmArt.Paper.r, RealmArt.Paper.g, RealmArt.Paper.b, .97f);
             var outline = details.AddComponent<Outline>(); outline.effectColor = RealmArt.Rule; outline.effectDistance = Vector2.one;
@@ -304,6 +317,14 @@ namespace XiuXian.RealmMap
         {
             if (!entryVisuals.TryGetValue(id, out var visual)) return;
             bool available = IsEntryAvailable(id);
+            if (visual.nameplate != null)
+            {
+                visual.nameplate.color = available ? new Color32(22, 61, 69, 250) : new Color32(247, 241, 222, 240);
+                visual.name.color = available ? RealmArt.Paper : RealmArt.Ink;
+            }
+            // A closed entrance reports its status in the detail panel when selected.
+            // The map itself keeps only named landmarks and newly open, unnamed gates labeled.
+            visual.statusBackground.gameObject.SetActive(available && visual.nameplate == null);
             visual.statusText.text = available ? "开放" : "未开放";
             visual.statusText.color = available ? RealmArt.Jade : new Color32(108, 113, 107, 255);
             visual.statusBackground.color = available
@@ -358,8 +379,8 @@ namespace XiuXian.RealmMap
 
         private void RefreshNameplateScale()
         {
-            // Keep names legible as the world zooms out; the portrait fit still handles device scale.
-            float scale = Mathf.Max(1, 1 / Mathf.Max(.001f, baseScale * zoom));
+            // Nameplates live in the full-screen world. Match the safe-area UI's minimum text size.
+            float scale = Mathf.Max(1, design.localScale.x / Mathf.Max(.001f, baseScale * zoom));
             foreach (var plate in nameplates)
                 if (plate != null) plate.localScale = Vector3.one * scale;
         }

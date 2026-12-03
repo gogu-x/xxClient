@@ -1,10 +1,10 @@
 {
   "schema_version": 1,
-  "map_width": 5760,
+  "map_width": 3840,
   "map_height": 3840,
   "source_texture": "world-map-base",
-  "source_texture_width": 2304,
-  "source_texture_height": 1536,
+  "source_texture_width": 623,
+  "source_texture_height": 623,
   "coordinate_origin": "top-left",
   "normalized": true,
   "initial_center_x": 0.463333333,
