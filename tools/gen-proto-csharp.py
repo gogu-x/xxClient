@@ -50,10 +50,16 @@ def parse_args() -> argparse.Namespace:
         default=DEFAULT_OUTPUT,
         help=f"C# output directory (default: {DEFAULT_OUTPUT})",
     )
-    parser.add_argument(
+    scoped = parser.add_mutually_exclusive_group()
+    scoped.add_argument(
         "--battle-struct-only",
         action="store_true",
         help="regenerate BattleControl and related battle types using Unity's existing GrowthBonuses descriptor",
+    )
+    scoped.add_argument(
+        "--gateway-heartbeat-only",
+        action="store_true",
+        help="regenerate clock, login and heartbeat messages using Unity's existing ErrCode descriptor",
     )
     parser.add_argument(
         "--no-clean",
@@ -147,7 +153,7 @@ def main() -> None:
         sys.exit(f"client protocol directory does not exist: {proto_root}")
 
     output.parent.mkdir(parents=True, exist_ok=True)
-    if not args.no_clean and not args.battle_struct_only:
+    if not args.no_clean and not (args.battle_struct_only or args.gateway_heartbeat_only):
         removed = remove_generated_files(output.parent)
         if removed:
             print(f"removed {removed} earlier generated C# file(s)")
@@ -170,6 +176,17 @@ def main() -> None:
                 encoding="utf-8",
             )
             staged_files = [battle]
+        elif args.gateway_heartbeat_only:
+            # gen-activity-proto.py emits the shared ErrCode in XiuXian.Actv.
+            common = staging_root / "cspb_common_error.proto"
+            source = common.read_text(encoding="utf-8")
+            common.write_text(source.replace(
+                'syntax = "proto3";', 'syntax = "proto3";\noption csharp_namespace = "XiuXian.Actv";', 1
+            ), encoding="utf-8")
+            staged_files = [staging_root / name for name in (
+                "cspb_common_server_time.proto", "cspb_auth_ack.proto",
+                "cspb_gateway_ack.proto", "cspb_gateway_heartbeat.proto",
+            )]
         command = [
             "protoc",
             f"--proto_path={staging_root}",

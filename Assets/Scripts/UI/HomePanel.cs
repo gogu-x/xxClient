@@ -359,7 +359,7 @@ namespace XiuXian.Core
         {
             if (response.Code != global::ErrCode.Ok)
             {
-                CompleteServerListQuery(LoadoutErrors.ToUserMessage(response.Code));
+                CompleteServerListQuery(LoadoutErrors.ToUserMessage((int)response.Code));
                 return;
             }
 
@@ -519,7 +519,7 @@ namespace XiuXian.Core
                     enterButton.interactable = true;
                 }
                 Debug.LogWarning($"[HomePanel] 创建角色失败: code={ack.Code}");
-                ShowMessage("创建角色失败", LoadoutErrors.ToUserMessage(ack.Code));
+                ShowMessage("创建角色失败", LoadoutErrors.ToUserMessage((int)ack.Code));
                 return;
             }
 
@@ -563,7 +563,7 @@ namespace XiuXian.Core
             else
             {
                 Debug.LogWarning($"[HomePanel] 登录失败: code={ack.Code}");
-                ShowMessage("登录失败", LoadoutErrors.ToUserMessage(ack.Code));
+                ShowMessage("登录失败", LoadoutErrors.ToUserMessage((int)ack.Code));
             }
         }
 

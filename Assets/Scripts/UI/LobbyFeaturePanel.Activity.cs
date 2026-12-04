@@ -80,21 +80,25 @@ namespace XiuXian.Core
         private ActivityCatalog activityCatalog;
         private ActivityService activityService;
         private ulong selectedActivity;
-        private bool activitySubscribed;
+        private NetworkManager activityClock;
         private bool showActivityTasks;
         private int activityShopCategory;
-        private DateTime activityDay = DateTime.Today;
+        // 未手动选择日期时，日历跟随区服当天。
+        private DateTime? selectedCalendarDay;
+        private DateTime? displayedServerDay;
+        private TimeSpan? displayedOffset;
 
         private void OpenActivities()
         {
             activityService = ActivityService.Instance;
-            if (!activitySubscribed)
+            if (activityClock == null)
             {
                 activityService.Changed += ActivityChanged;
-                activitySubscribed = true;
+                activityClock = NetworkManager.Instance;
+                activityClock.OnServerTimeSynced += OnActivityClockSynced;
             }
             selectedActivity = 0;
-            activityDay = DateTime.Today;
+            selectedCalendarDay = null;
             showActivityTasks = false;
             activityService.Reload();
         }
@@ -105,10 +109,19 @@ namespace XiuXian.Core
         }
         private void StopActivities()
         {
-            if (activitySubscribed && activityService != null)
-                activityService.Changed -= ActivityChanged;
-            activitySubscribed = false;
+            if (activityService != null) activityService.Changed -= ActivityChanged;
+            if (activityClock != null) activityClock.OnServerTimeSynced -= OnActivityClockSynced;
+            activityClock = null;
         }
+        private void OnActivityClockSynced()
+        {
+            var now = activityClock.ServerNow;
+            if (now?.Date == displayedServerDay && now?.Offset == displayedOffset) return;
+            displayedServerDay = now?.Date;
+            displayedOffset = now?.Offset;
+            ActivityChanged();
+        }
+
         private static bool IsOngoing(ActivityProtocol.ActvInfo info)
         {
             return info.Status == ActivityProtocol.ActvStatus.Ongoing;
@@ -128,6 +141,9 @@ namespace XiuXian.Core
                 if (asset != null)
                     activityCatalog = JsonUtility.FromJson<ActivityCatalog>(asset.text);
             }
+            var now = NetworkManager.Instance.ServerNow;
+            displayedServerDay = now?.Date;
+            displayedOffset = now?.Offset;
             var service = activityService;
             bool lotteryPage = chosen?.TemplateType == 7002;
             if (!string.IsNullOrEmpty(service.Status))
@@ -137,7 +153,10 @@ namespace XiuXian.Core
             }
             if (chosen == null)
             {
-                BuildActivityCalendar(d, ongoing);
+                if (now.HasValue)
+                    BuildActivityCalendar(d, ongoing, now.Value);
+                else
+                    Q.Text(d, "ActivityClock", "正在同步区服时间…", 42, 20, 857, 62, 32, Q.Muted);
                 return;
             }
             if (lotteryPage)
@@ -158,12 +177,13 @@ namespace XiuXian.Core
         }
         private void SelectCalendarDay(DateTime day)
         {
-            activityDay = day;
+            selectedCalendarDay = day;
             Rebuild();
         }
 
-        private void BuildActivityCalendar(Transform body, List<ActivityProtocol.ActvInfo> ongoing)
+        private void BuildActivityCalendar(Transform body, List<ActivityProtocol.ActvInfo> ongoing, DateTimeOffset now)
         {
+            var activityDay = selectedCalendarDay ?? now.Date;
             int weekday = ((int)activityDay.DayOfWeek + 6) % 7;
             var monday = activityDay.AddDays(-weekday);
             var sunday = monday.AddDays(6);
@@ -187,8 +207,8 @@ namespace XiuXian.Core
                 label.color = selected ? Color.white : Q.Ink;
             }
 
-            long start = new DateTimeOffset(activityDay).ToUnixTimeSeconds();
-            long end = new DateTimeOffset(activityDay.AddDays(1)).ToUnixTimeSeconds();
+            long start = new DateTimeOffset(activityDay, now.Offset).ToUnixTimeSeconds();
+            long end = new DateTimeOffset(activityDay.AddDays(1), now.Offset).ToUnixTimeSeconds();
             var entries = ongoing.FindAll(info => (info.StartTime == 0 || info.StartTime < end)
                 && (info.EndTime == 0 || info.EndTime > start));
             const float top = 208, stride = 228, height = 210;
@@ -269,10 +289,11 @@ namespace XiuXian.Core
             var tick = new WaitForSecondsRealtime(1f);
             while (fill != null && fill.gameObject.activeInHierarchy)
             {
-                long now = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+                var serverNow = NetworkManager.Instance.ServerNow;
+                if (!serverNow.HasValue) yield break;
+                long now = serverNow.Value.ToUnixTimeSeconds();
                 float elapsed = Mathf.Clamp01((float)((now - start) / (double)(end - start)));
                 fill.anchorMax = new Vector2(elapsed, 1f);
-                if (now >= end) yield break;
                 yield return tick;
             }
         }
@@ -303,7 +324,8 @@ namespace XiuXian.Core
         {
             try
             {
-                return DateTimeOffset.FromUnixTimeSeconds(ts).ToLocalTime().ToString("yyyy-MM-dd HH:mm");
+                var now = NetworkManager.Instance.ServerNow;
+                return now.HasValue ? DateTimeOffset.FromUnixTimeSeconds(ts).ToOffset(now.Value.Offset).ToString("yyyy-MM-dd HH:mm") : "—";
             }
             catch
             {

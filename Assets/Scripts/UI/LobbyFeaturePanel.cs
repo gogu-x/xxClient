@@ -54,19 +54,21 @@ namespace XiuXian.Core
             bool emptyActivity = activityPage && (ongoing == null || ongoing.Count == 0);
             string background = current switch {
                 Feature.Activity or Feature.Welfare => Q.LanternBackground,
-                Feature.Inventory => Q.WorkshopBackground,
-                Feature.Estate or Feature.Partner or Feature.Sect => Q.ValleyBackground,
+                Feature.Inventory => "page-jade-coffer",
+                Feature.Sect => "page-sect-gate",
+                Feature.Task => "page-route-scroll",
+                Feature.Estate or Feature.Partner => Q.ValleyBackground,
                 _ => Q.MistBackground };
             var chosen = ongoing?.Find(info => info.Id == selectedActivity);
             if (chosen == null) selectedActivity = 0;
-            if (current is Feature.Inventory or Feature.Rank or Feature.Estate or Feature.Partner or Feature.Sect
-                || current == Feature.Task && category != 0 || emptyActivity)
+            if (current is Feature.Inventory or Feature.Rank or Feature.Estate or Feature.Partner or Feature.Sect or Feature.Task
+                || emptyActivity)
             {
-                var body = Q.Page(transform, "FeatureV4_" + current, current == Feature.Sect ? title : null, Close, out page, background);
+                var body = Q.Page(transform, "FeatureV4_" + current, null, Close, out page, background);
                 if (current == Feature.Sect) Sect(body);
                 if (current == Feature.Inventory) Inventory(body);
                 if (current == Feature.Rank) Tabs(body, new[] { "战力榜", "秘境榜", "宗门榜" }, 32);
-                if (current == Feature.Task) Tabs(body, new[] { "主线", "每日", "成就" }, 32);
+                if (current == Feature.Task) Tasks(body);
                 page.transform.SetAsLastSibling();
                 return;
             }
@@ -83,14 +85,13 @@ namespace XiuXian.Core
             float header = activityPage ? 228 : current == Feature.Cultivation ? 428 : 690;
             float start = activityPage ? 0 : current == Feature.Cultivation ? 150 : 145;
             float end = current switch {
-                Feature.Cultivation => 1250, Feature.Settings => 1580, Feature.Task => 1350,
+                Feature.Cultivation => 1250, Feature.Settings => 1580,
                 Feature.More => 1020, _ => 1150 };
             var d = Q.ScenicPage(transform, "FeatureV4_" + current, title, Close, out page,
                 scene, header, start, end, activityPage, background);
             switch (current)
             {
                 case Feature.Cultivation: Cultivation(d); break;
-                case Feature.Task: Tasks(d); break;
                 case Feature.Activity:
                 case Feature.Welfare: BuildActivities(d, ongoing, chosen); break;
                 case Feature.Settings: Settings(d); break;
@@ -98,7 +99,7 @@ namespace XiuXian.Core
             }
             page.transform.SetAsLastSibling();
         }
-        private void Tabs(Transform d, string[] names, float y = 175)
+        private void Tabs(Transform d, string[] names, float y)
         {
             float w = 821f / names.Length;
             for (int i = 0; i < names.Length; i++)
@@ -117,14 +118,23 @@ namespace XiuXian.Core
         {
             Q.Icon(parent, Q.Sprite(key) != null ? key : fallback, x, y, size, size);
         }
-        private static void ServiceCard(Transform d, string name, string title, string description,
-            string art, float y, string actionLabel = "尚未开放", UnityAction action = null)
+        private static RectTransform CenteredPageContent(Transform parent, float height)
         {
-            var card = Q.Rect(d, name, 55, y, 831, 152);
-            Illustration(card.transform, art, 0, 22, 106, 106);
-            Q.Text(card.transform, "Name", title, 128, 10, 484, 48, 34, Q.Ink, TextAlignmentOptions.MidlineLeft);
-            Q.Text(card.transform, "Description", description, 128, 65, 484, 75, 26, Q.Muted, TextAlignmentOptions.TopLeft);
-            Q.Button(card.transform, "Action", actionLabel, 649, 34, 182, 78, action, action == null ? "button_disabled" : "button_secondary", 27);
+            // Align to the middle of the open area between the tabs and the foreground artwork.
+            var content = Q.Rect(parent, "PageEntries", 0, 0, Q.Width, height);
+            content.anchorMin = content.anchorMax = new Vector2(.5f, .68f);
+            content.pivot = new Vector2(.5f, .5f);
+            content.anchoredPosition = Vector2.zero;
+            return content;
+        }
+        private static void DestinationRow(Transform d, string name, string title, string description,
+            string art, float y, string actionLabel, UnityAction action)
+        {
+            var row = Q.Button(d, name, "", 55, y, 831, 152, action, null);
+            Illustration(row.transform, art, 28, 18, 116, 116);
+            Q.Text(row.transform, "Name", title, 152, 21, 527, 54, 38, Q.Ink);
+            Q.Text(row.transform, "Description", description, 152, 75, 527, 56, 26, Q.Muted);
+            row.targetGraphic = Q.Text(row.transform, "Action", actionLabel, 687, 41, 116, 70, 29, Q.Jade);
         }
         private void Cultivation(Transform d)
         {
@@ -134,24 +144,31 @@ namespace XiuXian.Core
         {
             Tabs(d, new[] { "全部", "装备", "材料", "消耗品" }, 32);
             if (category == 0 || category == 1)
-                ServiceCard(d, "EquipmentStorage", "灵器仓库", "查看已同步的装备", "task_furnace",
-                    146, "查看", OpenEquipment);
+                DestinationRow(CenteredPageContent(d, 152), "EquipmentStorage", "灵器仓库", "查看已同步的装备",
+                    "task_furnace", 0, "查看", OpenEquipment);
         }
         private void Tasks(Transform d)
         {
-            Tabs(d, new[] { "主线", "每日", "成就" });
-            ServiceCard(d, "BattleGuide", "秘境探索", "游历山海，寻找秘境。\n在地图中查看各处入口。", "task_gate", 281, "前往", OpenRealm);
-            ServiceCard(d, "EquipmentGuide", "灵器养成", "查看已有灵器，\n更换身上装备。", "task_furnace", 451, "前往", OpenEquipment);
-            ServiceCard(d, "TalentGuide", "天赋修习", "参悟天赋，规划修习。\n天赋配置保存在本机。", "task_scripture", 621, "前往", OpenTalent);
+            Tabs(d, new[] { "主线", "每日", "成就" }, 32);
+            if (category != 0) return;
+            var entries = CenteredPageContent(d, 500);
+            DestinationRow(entries, "BattleGuide", "秘境探索", "在地图中查看各处秘境入口", "task_gate", 0, "前往", OpenRealm);
+            DestinationRow(entries, "EquipmentGuide", "灵器养成", "查看灵器，更换身上装备", "task_furnace", 174, "前往", OpenEquipment);
+            DestinationRow(entries, "TalentGuide", "天赋修习", "规划修习，天赋配置保存在本机", "task_scripture", 348, "前往", OpenTalent);
         }
         private void Sect(Transform d)
         {
+            Q.Text(d, "Title", "宗门", 55, 35, 831, 86, 52, Q.Ink);
+            var entries = CenteredPageContent(d, 430);
             string[] labels = { "宗门试炼", "藏经阁", "贡献商店", "成员名册" };
             string[] icons = { "sect", "talent", "welfare", "character" };
             for (int i = 0; i < labels.Length; i++)
-                EntryCard(d, "SectEntry" + i, labels[i], null, icons[i],
-                    55 + i % 2 * 430, 150 + i / 2 * 132, null);
-            Q.Button(d, "Donate", "宗门捐献", 230, 434, 481, 86, null, "button_disabled", 28);
+            {
+                var entry = Q.Button(entries, "SectEntry" + i, "", 55 + i % 2 * 430, i / 2 * 164, 401, 144, null, null);
+                entry.targetGraphic = Q.Icon(entry.transform, icons[i], 162.5f, 0, 76, 76);
+                Q.Text(entry.transform, "Name", labels[i], 0, 85, 401, 48, 30, Q.Ink);
+            }
+            Q.Button(entries, "Donate", "宗门捐献", (Q.Width - 401) / 2, 344, 401, 86, null, "button_disabled", 28);
         }
         private void More(Transform d)
         {
