@@ -69,7 +69,7 @@ namespace XiuXian.Core
 
         private void ClearStatusMarkers() => _statusMarkers.Clear();
 
-        private static readonly Color StunTint = QuietInkUI.Gold;
+        private static Color StunTint => QuietInkUI.Gold;
         private readonly Sprite[] _controlFxSprites = new Sprite[2];
 
         private void WarmupControlFx()

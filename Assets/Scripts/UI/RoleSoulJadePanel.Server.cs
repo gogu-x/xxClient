@@ -28,8 +28,7 @@ namespace XiuXian.Core
         private void ApplyServerState()
         {
             bool rebuildOperation = operationView != null && operationView.activeSelf;
-            string selectedId = GetSelectedOwned()?.InstanceId;
-            bool firstSnapshot = ownedJades.Count == 0;
+            string selectedId = itemSelected >= 0 && itemSelected != equipped[slotSelected] ? GetSelectedOwned()?.InstanceId : null;
             ownedJades.Clear();
             for (int i = 0; i < equipped.Length; i++) { equipped[i] = -1; visibleSlotIds[i] = -1; }
             var data = soulService != null ? soulService.Data : null;
@@ -72,7 +71,7 @@ namespace XiuXian.Core
             }
             if (visibleSlotIds[slotSelected] < 0) slotSelected = 0;
             itemSelected = string.IsNullOrEmpty(selectedId) ? -1 : ownedJades.FindIndex(j => j.InstanceId == selectedId);
-            if (firstSnapshot && itemSelected < 0) itemSelected = equipped[slotSelected];
+            if (itemSelected < 0) itemSelected = equipped[slotSelected];
             if (page == null) return;
             RefreshSlots();
             RefreshInventory();
@@ -82,6 +81,7 @@ namespace XiuXian.Core
 
         private void OnOperationCompleted(bool success, string message)
         {
+            if (success) CloseJadePopup();
             if (page != null && page.activeInHierarchy) Toast(message);
         }
 

@@ -22,28 +22,12 @@ namespace XiuXian.Core
         private int lastWideItemCount = -1;
         private readonly Dictionary<string, Sprite> layoutSprites = new Dictionary<string, Sprite>();
 
-        // Keep the shared safe-area layout; only the scroll content needs a local update.
         private void LateUpdate()
         {
             if (design == null || page == null || !page.activeSelf) return;
             design.GetComponent<LobbyPortraitLayout>()?.ApplyLayout();
             if (operationDesign != null && operationDesign.gameObject.activeInHierarchy)
                 operationDesign.GetComponent<LobbyPortraitLayout>()?.ApplyLayout();
-            ConfigureInventoryGrid();
-        }
-
-        private void ConfigureInventoryGrid()
-        {
-            if (inventoryGrid == null || inventoryScroll == null) return;
-            const int columns = 4;
-            const float gap = 14f;
-            float width = inventoryScroll.viewport.rect.width;
-            float cellSize = Mathf.Max(1f, (width - 16f - gap * (columns - 1)) / columns);
-            inventoryGrid.constraintCount = columns;
-            if (inventoryGrid.padding.left != 8 || inventoryGrid.padding.top != 4)
-                inventoryGrid.padding = new RectOffset(8, 8, 4, 4);
-            inventoryGrid.spacing = new Vector2(gap, gap);
-            inventoryGrid.cellSize = new Vector2(cellSize, 204f);
         }
 
         private void CaptureLayoutDefaults()
@@ -91,23 +75,6 @@ namespace XiuXian.Core
             SetTopRect("WanderingSwordsman", width * .16f, height * .54f, width * .40f, height * .92f);
             SetTopRect("AncientJadeMechanism", ringX, ringY, ringSize, ringSize);
             SetTopRect("FloatingJadeCore", ringX, ringY, ringSize * .40f, ringSize * .57f);
-            float ringScale = ringSize / 630f;
-            Vector2[] centres = { new Vector2(374,270), new Vector2(877,270), new Vector2(187,625),
-                new Vector2(1065,625), new Vector2(374,969), new Vector2(877,969) };
-            for (int i = 0; i < slotButtons.Length; i++)
-            {
-                RectTransform socket = slotButtons[i] != null ? slotButtons[i].GetComponent<RectTransform>() : null;
-                if (socket != null) socket.sizeDelta = new Vector2(108f * ringScale,108f * ringScale);
-                if (slotIcons[i] != null) slotIcons[i].rectTransform.sizeDelta = new Vector2(89f * ringScale,89f * ringScale);
-                float sourceX = centres[i].x / 1254f;
-                float sourceY = centres[i].y / 1254f;
-                float x = ringX + (sourceX - .5f) * ringSize + (i % 2 == 0 ? -77f : 77f) * ringScale;
-                float y = ringY + (sourceY - .5f) * ringSize;
-                SetTopRect("SocketLabel_" + i, x, y, 44f * ringScale, 78f * ringScale);
-                TMP_Text label = design.Find("SocketLabel_" + i)?.GetComponent<TMP_Text>();
-                if (label != null) label.fontSize = Mathf.Clamp(26f * ringScale, 22f, 32f);
-            }
-
             float panelWidth = Mathf.Clamp(width * .43f, width * .32f, Mathf.Min(900f,width * .49f));
             float detailX = width * .76f, detailY = height * .30f, panelHeight = height * .36f;
             float panelLeft = detailX - panelWidth * .5f, panelTop = detailY - panelHeight * .5f;
@@ -242,10 +209,14 @@ namespace XiuXian.Core
                 operationDesign = null;
             }
             pageBound = false;
+            int count = SocketCenters.Length;
+            equipped = new int[count];
+            visibleSlotIds = new int[count];
+            System.Array.Fill(equipped, -1);
+            System.Array.Fill(visibleSlotIds, -1);
             // A lobby theme rebuild may destroy this component's old child hierarchy.
             // Rebuild UI handles without retaining destroyed inventory cards.
-            itemButtons.Clear(); itemIcons.Clear(); itemSelectionOutlines.Clear();
-            itemNames.Clear(); itemLevels.Clear();
+            itemButtons.Clear(); itemIcons.Clear(); equippedMarkers.Clear();
             BuildQuietInkSoulJadePage();
             CaptureLayoutDefaults();
             RefreshSlots(); RefreshInventory(); RefreshDetail();
@@ -264,29 +235,6 @@ namespace XiuXian.Core
             T(design, "Motto", "灵 魂 入 玉 · 以 战 养 战", 20, 281, 250, 370, 36, Muted);
             A(design, "EssenceFrame", "16_Resource_Counter_Frame", 783, 62, 258, 50);
             T(design, "EssenceAmount", "玉髓  1,280   ＋", 22, 799, 62, 210, 36, Ivory);
-        }
-
-        private void BuildJadeRing(RectTransform parent)
-        {
-            var ring = A(parent, "AncientJadeMechanism", "03_Jade_Ring_Mechanism", 239, 239, 478, 478);
-            A(parent, "FloatingJadeCore", "04_Central_Jade_Core", 239, 239, 119, 170);
-            // Centres measured in source texture coordinates, top-left origin.
-            Vector2[] centres = { new Vector2(374,270), new Vector2(877,270),
-                new Vector2(187,625), new Vector2(1065,625),
-                new Vector2(374,969), new Vector2(877,969) };
-            for (int i = 0; i < 6; i++)
-            {
-                int index = i;
-                Vector2 anchor = new Vector2(centres[i].x / 1254f, 1f - centres[i].y / 1254f);
-                var button = HitTarget(ring.transform, "Socket_" + i, anchor, Vector2.zero,
-                    new Vector2(94, 94), () => SelectSlot(index));
-                slotButtons[i] = button;
-                slotIcons[i] = Art(button.transform, "EquippedJade_" + i, JadeIconAliases[i],
-                    new Vector2(.5f,.5f), Vector2.zero, new Vector2(74,74), new Vector2(.5f,.5f));
-                slotOutlines[i] = button.gameObject.AddComponent<Outline>();
-                slotOutlines[i].effectDistance = new Vector2(2f, -2f);
-                slotOutlines[i].enabled = false;
-            }
         }
 
         private void BuildDetail()
@@ -313,33 +261,32 @@ namespace XiuXian.Core
             T(refine.transform,"Label","洗练",23,0,0,100,40,Ivory,true);
         }
 
-        private void BuildInventory()
+        private void BuildInventory(RectTransform sheet)
         {
-            ownedCountLabel=T(design,"OwnedJadeCount","已拥有 0 枚",25,470,1135,400,32,Muted);
             var viewportObject=new GameObject("OwnedJadeViewport",typeof(RectTransform),typeof(Image),typeof(RectMask2D),typeof(ScrollRect));
-            viewportObject.transform.SetParent(design,false);
+            viewportObject.transform.SetParent(sheet,false);
             RectTransform viewportRect=(RectTransform)viewportObject.transform;
             viewportRect.anchorMin=viewportRect.anchorMax=new Vector2(0,1);
             viewportRect.pivot=new Vector2(.5f,.5f);
-            viewportRect.anchoredPosition=new Vector2(470,-1400);
-            viewportRect.sizeDelta=new Vector2(916,490);
+            viewportRect.anchoredPosition=new Vector2(470.5f,-312);
+            viewportRect.sizeDelta=new Vector2(847,464);
             Image viewportImage=viewportObject.GetComponent<Image>();
             viewportImage.color=new Color(0,0,0,.001f);
             viewportImage.raycastTarget=true;
             var contentObject=new GameObject("OwnedJadeContent",typeof(RectTransform),typeof(GridLayoutGroup),typeof(ContentSizeFitter));
             contentObject.transform.SetParent(viewportObject.transform,false);
             RectTransform content=(RectTransform)contentObject.transform;
-            content.anchorMin=new Vector2(0,1); content.anchorMax=new Vector2(1,1);
-            content.pivot=new Vector2(.5f,1); content.anchoredPosition=Vector2.zero;
+            content.anchorMin=new Vector2(0,1); content.anchorMax=Vector2.one;
+            content.pivot=new Vector2(0,1); content.anchoredPosition=Vector2.zero;
             content.sizeDelta=Vector2.zero;
             inventoryGrid=contentObject.GetComponent<GridLayoutGroup>();
             inventoryGrid.startCorner=GridLayoutGroup.Corner.UpperLeft;
             inventoryGrid.startAxis=GridLayoutGroup.Axis.Horizontal;
             inventoryGrid.constraint=GridLayoutGroup.Constraint.FixedColumnCount;
-            inventoryGrid.constraintCount=5;
-            inventoryGrid.spacing=new Vector2(14,14);
-            inventoryGrid.padding=new RectOffset(8,8,4,4);
-            inventoryGrid.cellSize=new Vector2(145,145);
+            inventoryGrid.constraintCount=6;
+            inventoryGrid.spacing=new Vector2(43,18);
+            inventoryGrid.padding=new RectOffset(28,28,8,8);
+            inventoryGrid.cellSize=new Vector2(96,96);
             var fitter=contentObject.GetComponent<ContentSizeFitter>();
             fitter.horizontalFit=ContentSizeFitter.FitMode.Unconstrained;
             fitter.verticalFit=ContentSizeFitter.FitMode.PreferredSize;
@@ -350,7 +297,6 @@ namespace XiuXian.Core
             inventoryScroll.vertical=true;
             inventoryScroll.movementType=ScrollRect.MovementType.Clamped;
             inventoryScroll.inertia=true;
-            ConfigureInventoryGrid();
             for(int i=0;i<ownedJades.Count;i++) AddInventoryCard(i);
             ownedCountLabel.text="已拥有 "+ownedJades.Count+" 枚";
         }
@@ -358,30 +304,15 @@ namespace XiuXian.Core
         private void AddInventoryCard(int index)
         {
             if (inventoryScroll == null || index < 0 || index >= ownedJades.Count) return;
-            var button = Q.Button(inventoryScroll.content, "OwnedJade_" + index, "", 0, 0, 145, 145,
-                () => SelectLibraryJade(index), null);
-            button.GetComponentInChildren<TMP_Text>().gameObject.SetActive(false);
+            var button = HitTarget(inventoryScroll.content, "OwnedJade_" + index, new Vector2(0, 1),
+                Vector2.zero, new Vector2(96, 96), () => SelectLibraryJade(index));
+            button.image.sprite = Q.Sprite("socket-selected");
             itemButtons.Add(button);
-            var outline = button.gameObject.AddComponent<Outline>();
-            outline.enabled = false;
-            outline.effectDistance = new Vector2(1.5f, -1.5f);
-            itemSelectionOutlines.Add(outline);
-            var icon = Q.Icon(button.transform, "jade_comma", 0, 6, 104, 104);
+            var icon = Q.Icon(button.transform, "jade_comma", 8, 8, 80, 80);
             icon.name = "JadeIcon";
-            icon.rectTransform.anchorMin = icon.rectTransform.anchorMax = new Vector2(.5f, 1);
-            icon.rectTransform.pivot = new Vector2(.5f, 1);
-            var nameLabel = Q.Text(button.transform, "Name", "", 0, 112, 0, 45, 29, Q.Ink);
-            var levelLabel = Q.Text(button.transform, "Level", "", 0, 156, 0, 38, 23, Q.Muted);
-            foreach (var label in new[] {nameLabel, levelLabel})
-            {
-                var rect = label.rectTransform;
-                rect.anchorMax = Vector2.one;
-                rect.offsetMin = new Vector2(4, rect.offsetMin.y);
-                rect.offsetMax = new Vector2(-4, rect.offsetMax.y);
-                label.enableWordWrapping = false;
-            }
-            itemNames.Add(nameLabel);
-            itemLevels.Add(levelLabel);
+            var marker = Q.Panel(button.transform, "EquippedMark", 77, 77, 12, 12, CaptionGold);
+            marker.rectTransform.localRotation = Quaternion.Euler(0, 0, 45);
+            equippedMarkers.Add(marker.gameObject);
             SetJadeIcon(icon, OwnedIcon(ownedJades[index]));
             itemIcons.Add(icon);
             RememberLayout(button.transform);

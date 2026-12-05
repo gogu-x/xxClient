@@ -103,6 +103,13 @@ namespace XiuXian.Core
         public static Image Icon(Transform p,string id,float x,float y,float w,float h) { return Art(p,id,x,y,w,h,true); }
         public static Image Panel(Transform p,string name,float x,float y,float w,float h,string style="info_card")
         { var im=Art(p,style,x,y,w,h);im.name=name;return im; }
+        public static Image Panel(Transform parent, string name, float x, float y, float width, float height, Color color)
+        {
+            var image = Rect(parent, name, x, y, width, height).gameObject.AddComponent<Image>();
+            image.color = color;
+            image.raycastTarget = false;
+            return image;
+        }
         public static RawImage RawArt(Transform p,string id,float x,float y,float w,float h,bool fit=false)
         {
             var sprite=Sprite(id);var uv=new Rect(0,0,1,1);

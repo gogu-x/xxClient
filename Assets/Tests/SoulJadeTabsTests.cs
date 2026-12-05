@@ -45,9 +45,9 @@ namespace XiuXian.Tests
                 // Reproduce a retained page with lost managed state after a script reload.
                 var type = typeof(RoleSoulJadePanel);
                 type.GetField("pageBound", fields).SetValue(panel, false);
-                ((Image[])type.GetField("slotIcons", fields).GetValue(panel))[0] = null;
                 panel.Open();
                 yield return null;
+                Assert.IsFalse(Visible("InventoryTitle") || Visible("SocketTab"));
                 Tap("RefineTab");
                 Assert.IsTrue(Visible("SoulJadeRefinePage") && Visible("SelectionHint"));
                 Assert.IsFalse(Visible("ConfirmSoulJadeOperation"));
@@ -55,7 +55,7 @@ namespace XiuXian.Tests
                 Tap("UpgradeTab");
                 Assert.IsTrue(Visible("SoulJadeUpgradePage") && Visible("SelectionHint"));
                 yield return null;
-                Tap("SocketTab");
+                Tap("Back");
                 Assert.IsFalse(Visible("SoulJadeUpgradePage"));
 
                 var snapshot = new RoleSoulJadeData();
@@ -64,14 +64,23 @@ namespace XiuXian.Tests
                 typeof(SoulJadeService).GetProperty("Data").SetValue(SoulJadeService.Instance, snapshot);
                 type.GetMethod("ApplyServerState", fields).Invoke(panel, null);
                 yield return null;
+                Assert.IsTrue(Visible("OwnedJade_0"));
+                Tap("JadeSocket_0");
+                Assert.IsFalse(Visible("JadePopup"));
                 Tap("OwnedJade_0");
+                yield return null;
+                Assert.IsTrue(Visible("JadePopup"));
+                Assert.IsTrue(Visible("OwnedJade_0"));
+                Assert.IsTrue(Visible("ReplaceJade"));
+                Tap("CloseJadePopup");
+                Assert.IsFalse(Visible("JadePopup"));
                 Tap("UpgradeTab");
                 Assert.IsTrue(Visible("OperationSummary") && Visible("ConfirmSoulJadeOperation"));
                 yield return null;
                 Tap("RefineTab");
                 Assert.IsTrue(Visible("SoulJadeRefinePage") && Visible("OperationSummary"));
                 yield return null;
-                Tap("SocketTab");
+                Tap("Back");
                 Tap("Back");
                 Assert.IsFalse(Visible("SoulJadeArtDirectionPage"));
             }

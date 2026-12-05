@@ -25,17 +25,10 @@ namespace XiuXian.Core
             serviceBound = false;
         }
 
-        private void ReloadSoulJades()
-        {
-            BindService();
-            soulService.Reload();
-        }
-
         private void ApplyServerState()
         {
             bool rebuildOperation = operationView != null && operationView.activeSelf;
-            string selectedId = GetSelectedOwned()?.InstanceId;
-            bool firstSnapshot = ownedJades.Count == 0;
+            string selectedId = itemSelected >= 0 && itemSelected != equipped[slotSelected] ? GetSelectedOwned()?.InstanceId : null;
             ownedJades.Clear();
             for (int i = 0; i < equipped.Length; i++) { equipped[i] = -1; visibleSlotIds[i] = -1; }
             var data = soulService != null ? soulService.Data : null;
@@ -76,21 +69,19 @@ namespace XiuXian.Core
                     equipped[i] = ownedJades.FindIndex(j => j.InstanceId == slots[i].InstanceId);
                 }
             }
+            if (visibleSlotIds[slotSelected] < 0) slotSelected = 0;
             itemSelected = string.IsNullOrEmpty(selectedId) ? -1 : ownedJades.FindIndex(j => j.InstanceId == selectedId);
-            if (firstSnapshot && itemSelected < 0) itemSelected = equipped[slotSelected];
+            if (itemSelected < 0) itemSelected = equipped[slotSelected];
             if (page == null) return;
             RefreshSlots();
             RefreshInventory();
             RefreshDetail();
-            if (rebuildOperation)
-            {
-                if (GetSelectedOwned() == null) CloseOperationView();
-                else BuildQuietInkOperation(operationIsUpgrade);
-            }
+            if (rebuildOperation) BuildQuietInkOperation(operationIsUpgrade);
         }
 
         private void OnOperationCompleted(bool success, string message)
         {
+            if (success) CloseJadePopup();
             if (page != null && page.activeInHierarchy) Toast(message);
         }
 
@@ -107,11 +98,11 @@ namespace XiuXian.Core
         {
             if (!string.IsNullOrEmpty(item.IconKey))
             {
+                var icon = Q.Sprite(item.IconKey);
+                if (icon != null) return icon;
                 if (SoulJadeIcons.TryGetValue(item.IconKey, out var cached) && cached != null) return cached;
                 foreach (var sprite in Resources.LoadAll<Sprite>(SoulJadeIconAtlas)) SoulJadeIcons[sprite.name] = sprite;
                 if (SoulJadeIcons.TryGetValue(item.IconKey, out cached) && cached != null) return cached;
-                var icon = Q.Sprite(item.IconKey);
-                if (icon != null) return icon;
             }
             return Q.Sprite("jade_comma");
         }

@@ -15,16 +15,11 @@ namespace XiuXian.Core
         private const string ArtRoot = "UI/SoulJade/DesignElements/";
         private const string SoulJadeIconAtlas = "UI/QuietInkV3/SoulJade/icons";
         private static readonly Dictionary<string, Sprite> SoulJadeIcons = new Dictionary<string, Sprite>();
-        private static readonly Color Gold = Q.Gold;
-        private static readonly Color Jade = Q.Jade;
-        private static readonly Color Ivory = Q.Ink;
-        private static readonly Color Muted = Q.Muted;
+        private static Color Gold => Q.Gold;
+        private static Color Jade => Q.Jade;
+        private static Color Ivory => Q.Ink;
+        private static Color Muted => Q.Muted;
 
-        private static readonly string[] JadeIconAliases =
-        {
-            "21_Lieyang", "22_Guanri", "23_Xuanwu", "24_Canglang", "25_Chixiao",
-            "26_Fulong", "27_Hanxue", "28_Qinglian", "29_Zixiao", "30_Jinwu"
-        };
 
         [Serializable]
         private sealed class JadeAffix
@@ -54,29 +49,22 @@ namespace XiuXian.Core
             ? AffixNames[affix.Key]
             : AffixNames[affix.Key] + "  +" + affix.Value.ToString("0.#") + "%";
         private readonly List<OwnedJade> ownedJades = new List<OwnedJade>();
-        private readonly int[] equipped = { -1, -1, -1, -1, -1, -1 };
-        private readonly int[] visibleSlotIds = { -1, -1, -1, -1, -1, -1 };
-        private readonly Button[] slotButtons = new Button[6];
-        private readonly Image[] slotIcons = new Image[6];
-        private readonly Outline[] slotOutlines = new Outline[6];
+        private int[] equipped;
+        private int[] visibleSlotIds;
         private readonly List<Button> itemButtons = new List<Button>();
         private readonly List<Image> itemIcons = new List<Image>();
-        private readonly List<Outline> itemSelectionOutlines = new List<Outline>();
+        private readonly List<GameObject> equippedMarkers = new List<GameObject>();
         private ScrollRect inventoryScroll;
         private GridLayoutGroup inventoryGrid;
         private TMP_Text ownedCountLabel;
-        private TMP_Text upgradeLabel;
-        private TMP_Text refineLabel;
-        private Button upgradeButton;
-        private Button refineButton;
         private Button equipButton;
         private Button removeButton;
-        private Button syncButton;
         private TMP_Text serverStatusLabel;
         private SoulJadeService soulService;
         private bool serviceBound;
 
         private GameObject page;
+        [NonSerialized] private bool pageBound;
         private GameObject toast;
         private TMP_Text detailName;
         private TMP_Text detailRarity;
@@ -94,7 +82,7 @@ namespace XiuXian.Core
 
         public void Open()
         {
-            if (page == null) Build();
+            Build();
             BindService();
             page.SetActive(true);
             page.transform.SetAsLastSibling();
@@ -104,6 +92,7 @@ namespace XiuXian.Core
 
         public void Close()
         {
+            CloseJadePopup();
             if (operationView != null) operationView.SetActive(false);
             if (page != null) page.SetActive(false);
             if (toastRoutine != null) StopCoroutine(toastRoutine);
@@ -120,26 +109,31 @@ namespace XiuXian.Core
 
         private void RefreshSlots()
         {
-            for (int i = 0; i < slotButtons.Length; i++)
+            int filled = 0, available = 0;
+            for (int i = 0; i < sockets.Length; i++)
             {
-                int itemIndex = equipped[i];
-                Sprite sprite = itemIndex >= 0 && itemIndex < ownedJades.Count
-                    ? OwnedIcon(ownedJades[itemIndex]) : null;
-                SetJadeIcon(slotIcons[i], sprite);
-                if (emptySlotLabels[i] != null) emptySlotLabels[i].gameObject.SetActive(sprite == null);
-                if (emptySlotLabels[i] != null) emptySlotLabels[i].text = visibleSlotIds[i] >= 0 ? "＋" : "未开放";
-                slotButtons[i].interactable = visibleSlotIds[i] >= 0;
-                slotOutlines[i].enabled = i == slotSelected;
-                slotOutlines[i].effectColor = i == slotSelected
-                    ? new Color(Jade.r, Jade.g, Jade.b, 0.98f)
-                    : new Color(Gold.r, Gold.g, Gold.b, 0.32f);
+                bool open = visibleSlotIds[i] >= 0;
+                sockets[i].gameObject.SetActive(open);
+                if (!open) continue;
+                available++;
+                if (equipped[i] >= 0) filled++;
+                bool selected = i == slotSelected;
+                int shown = equipped[i];
+                SetJadeIcon(insetIcons[i], shown >= 0 ? OwnedIcon(ownedJades[shown]) : null);
+                socketPluses[i].SetActive(shown < 0);
+                var rim = sockets[i].image;
+                rim.sprite = selected ? Q.Sprite("socket-selected") : null;
+                rim.color = selected ? Color.white : Color.clear;
             }
+            socketCount.text = available > 0 ? $"{filled} / {available}" : "";
         }
 
         private void RefreshInventory()
         {
             while (inventoryScroll != null && itemButtons.Count < ownedJades.Count) AddInventoryCard(itemButtons.Count);
-            if (ownedCountLabel != null) ownedCountLabel.text = "已拥有 " + ownedJades.Count + " 枚";
+            bool hasItems = ownedJades.Count > 0;
+            inventoryEmpty.text = !hasItems && soulService != null && soulService.IsSynchronized ? "尚未获得魂玉" : "";
+            ownedCountLabel.text = hasItems || (soulService != null && soulService.IsSynchronized) ? ownedJades.Count + " 枚" : "";
             for (int i=0;i<itemButtons.Count;i++)
             {
                 bool valid = i < ownedJades.Count;
@@ -147,9 +141,8 @@ namespace XiuXian.Core
                 if (!valid) continue;
                 OwnedJade owned = ownedJades[i];
                 SetJadeIcon(itemIcons[i], OwnedIcon(owned));
-                itemSelectionOutlines[i].enabled = i == itemSelected;
-                itemSelectionOutlines[i].effectColor = i == itemSelected
-                    ? new Color(Jade.r, Jade.g, Jade.b, .9f) : new Color(Gold.r, Gold.g, Gold.b, 0f);
+                equippedMarkers[i].SetActive(Array.IndexOf(equipped, i) >= 0);
+                itemButtons[i].image.color = i == itemSelected ? Color.white : new Color(1f, 1f, 1f, .33f);
             }
         }
 
@@ -157,41 +150,41 @@ namespace XiuXian.Core
         {
             if (detailName == null) return;
             bool ready = soulService != null && soulService.CanMutate;
-            if (serverStatusLabel != null) serverStatusLabel.text = soulService != null ? soulService.Status : "登录后同步魂玉";
-            SetActionAvailable(syncButton, soulService != null && !soulService.IsBusy);
+            bool hasSlots = visibleSlotIds[0] >= 0;
+            int currentJade = equipped[slotSelected];
+            bool preview = itemSelected >= 0 && itemSelected != currentJade;
+            selectedSocketLabel.text = hasSlots ? "玉位 " + visibleSlotIds[slotSelected] +
+                (preview ? "  ·  待镶嵌" : currentJade >= 0 ? "  ·  已镶嵌" : "  ·  空位") : "";
+            serverStatusLabel.text = soulService != null &&
+                (soulService.IsBusy || !soulService.IsSynchronized || soulService.LastErrorCode.HasValue) ? soulService.Status : "";
             SetActionAvailable(removeButton, ready && visibleSlotIds[slotSelected] >= 0 && equipped[slotSelected] >= 0);
             int index = itemSelected >= 0 ? itemSelected : equipped[slotSelected];
+            equipButton.gameObject.SetActive(preview && hasSlots);
+            removeButton.gameObject.SetActive(!preview && hasSlots && currentJade >= 0);
             if (index < 0 || index >= ownedJades.Count)
             {
-                detailName.text = "请选择一枚魂玉";
+                CloseJadePopup();
+                detailName.text = hasSlots ? "从列表选择魂玉" : "等待玉位信息";
                 detailRarity.text = "";
-                detailEffect.text = "";
+                SetAffixText("");
                 equipLabel.text = "镶嵌";
-                upgradeLabel.text = "升级";
-                refineLabel.text = "洗练";
-                SetActionAvailable(upgradeButton, false);
-                SetActionAvailable(refineButton, false);
                 SetActionAvailable(equipButton, false, true);
                 return;
             }
 
             OwnedJade owned = ownedJades[index];
+            SetJadeIcon(popupIcon, OwnedIcon(owned));
             detailName.text = owned.Name;
-            detailRarity.text = owned.Rarity + "  ·  Lv." + owned.Level + "  ·  词条 " + owned.Affixes.Count;
-            detailRarity.color = Rarity(owned.Rarity);
+            detailRarity.text = string.IsNullOrEmpty(owned.Rarity) ? "Lv." + owned.Level : owned.Rarity + "  ·  Lv." + owned.Level;
             var lines = new List<string>();
             for (int i=0;i<owned.Affixes.Count;i++)
             {
                 JadeAffix affix = owned.Affixes[i];
                 lines.Add(FormatAffix(affix));
             }
-            detailEffect.text = string.Join("\n", lines);
-            equipLabel.text = equipped[slotSelected] == index ? "已镶嵌" : "镶嵌";
+            SetAffixText(string.Join("\n", lines));
+            equipLabel.text = currentJade >= 0 ? "确认替换" : "确认镶嵌";
             SetActionAvailable(equipButton, ready && visibleSlotIds[slotSelected] >= 0 && equipped[slotSelected] != index, true);
-            upgradeLabel.text = "升级";
-            refineLabel.text = "洗练";
-            SetActionAvailable(upgradeButton, true);
-            SetActionAvailable(refineButton, true);
         }
 
         private static void SetActionAvailable(Button button, bool available, bool primary = false)
@@ -200,19 +193,13 @@ namespace XiuXian.Core
             button.interactable = available;
             var label = button.GetComponentInChildren<TMP_Text>();
             label.color = available ? (primary ? Q.Paper : Q.Ink) : new Color32(63, 76, 73, 255);
-            if (button.transition == Selectable.Transition.ColorTint)
-            {
-                if (primary) button.image.sprite = Q.Sprite(available ? "button_primary" : "button_secondary");
-                var colors = button.colors;
-                colors.disabledColor = new Color32(223, 226, 217, 255);
-                button.colors = colors;
-            }
         }
 
         private void SelectSlot(int index)
         {
             slotSelected = index;
             itemSelected = equipped[index];
+            if (itemSelected >= 0) ShowJadePopup();
             RefreshInventory();
             RefreshSlots();
             RefreshDetail();
@@ -221,7 +208,10 @@ namespace XiuXian.Core
         private void SelectLibraryJade(int index)
         {
             if (index < 0 || index >= ownedJades.Count) return;
+            int mountedSlot = Array.IndexOf(equipped, index);
+            if (mountedSlot >= 0) slotSelected = mountedSlot;
             itemSelected = index;
+            ShowJadePopup();
             RefreshSlots();
             RefreshInventory();
             RefreshDetail();
@@ -237,13 +227,11 @@ namespace XiuXian.Core
 
         private void ShowUpgradeView()
         {
-            if (GetSelectedOwned() == null) { Toast("请先选择一枚魂玉"); return; }
             BuildOperationView(true);
         }
 
         private void ShowRefineView()
         {
-            if (GetSelectedOwned() == null) { Toast("请先选择一枚魂玉"); return; }
             BuildOperationView(false);
         }
         private OwnedJade GetSelectedOwned()
@@ -268,7 +256,6 @@ namespace XiuXian.Core
                 new Vector2(760f, 122f), new Vector2(0.5f, 0.5f),
                 Q.Paper);
             toast = panel.gameObject;
-            AddOutline(toast, new Color(Jade.r, Jade.g, Jade.b, 0.72f));
             Text(toast.transform, "Message", message, 34,
                 Vector2.zero, new Vector2(720f, 110f), new Vector2(0.5f, 0.5f),
                 Ivory, TextAlignmentOptions.Center, true);
@@ -289,31 +276,7 @@ namespace XiuXian.Core
                 : rarity == "极品" ? new Color32(42, 90, 118, 255) : Q.Jade;
         }
 
-        private static Sprite LoadIcon(string name)
-        {
-            int jadeIndex = Array.IndexOf(JadeIconAliases, name);
-            if (jadeIndex >= 0)
-            {
-                string spriteName = "soul_jade_" + jadeIndex.ToString("00");
-                if (SoulJadeIcons.TryGetValue(spriteName, out var cached) && cached != null) return cached;
-                foreach (var sprite in Resources.LoadAll<Sprite>(SoulJadeIconAtlas))
-                    SoulJadeIcons[sprite.name] = sprite;
-                if (SoulJadeIcons.TryGetValue(spriteName, out var updated) && updated != null) return updated;
-            }
-
-            string icon;
-            switch (name)
-            {
-                case "21_Lieyang": case "30_Jinwu": icon = "jade_flame"; break;
-                case "22_Guanri": case "28_Qinglian": icon = "jade_leaf"; break;
-                case "23_Xuanwu": case "27_Hanxue": icon = "jade_disk"; break;
-                case "24_Canglang": icon = "jade_cloud"; break;
-                case "25_Chixiao": case "29_Zixiao": icon = "jade_spiral"; break;
-                case "26_Fulong": icon = "jade_comma"; break;
-                default: return Resources.Load<Sprite>(ArtRoot + name);
-            }
-            return Q.Sprite(icon);
-        }
+        private static Sprite LoadIcon(string name) => Resources.Load<Sprite>(ArtRoot + name);
 
         private static void SetJadeIcon(Image image, Sprite sprite)
         {
@@ -486,14 +449,6 @@ namespace XiuXian.Core
             text.overflowMode = TextOverflowModes.Ellipsis;
             text.raycastTarget = false;
             return text;
-        }
-
-        private static void AddOutline(GameObject target, Color color)
-        {
-            var outline = target.GetComponent<Outline>();
-            if (outline == null) outline = target.AddComponent<Outline>();
-            outline.effectColor = color;
-            outline.effectDistance = new Vector2(2f, -2f);
         }
 
         private static void Stretch(RectTransform rect)
