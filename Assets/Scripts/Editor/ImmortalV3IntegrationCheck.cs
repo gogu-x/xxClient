@@ -18,7 +18,8 @@ namespace XiuXian.Editor
             public event Action OnOpen;public event Action<string> OnClose;public event Action<string> OnError;public event Action<byte[]> OnMessage;
             public readonly List<string> Sent=new List<string>();
             public void Connect(){IsOpen=true;OnOpen?.Invoke();}
-            public void Send(byte[] bytes){string type;byte[] body;if(!FrameCodec.TryDecode(bytes,out type,out body))throw new Exception("Invalid outgoing frame");Sent.Add(type);}
+            public byte[] LastBody;
+            public void Send(byte[] bytes){string type;byte[] body;if(!FrameCodec.TryDecode(bytes,out type,out body))throw new Exception("Invalid outgoing frame");Sent.Add(type);LastBody=body;}
             public void Close(){IsOpen=false;OnClose?.Invoke("test closed");}
             public void DispatchMessageQueue(){}
         }
@@ -77,15 +78,39 @@ namespace XiuXian.Editor
                 service.QueryServers("ui_integration_fixture");Reply(new ServerListAck{Code=ErrCode.Ok,Accounts={new ServerAccount{ServerId=1,Uid=99}}});Check(service.Accounts.Count==1,"Server list");
                 service.Login("ui_integration_fixture","test-only",false);Reply(new LoginAck{Code=ErrCode.Ok});Check(service.Authenticated,"Login failed");
                 var data=new RoleEquipmentData{RoleId="fixture",RoleLevel=30,MaxHp=1200,Attack=280,Defense=96,Speed=12};
-                for(int i=1;i<=6;i++)data.Items.Add(new EquipmentItem{InstanceId="fixture-"+i,ConfigId=100+i,Slot=(EquipSlot)i,Level=30,MaxHp=200,Attack=40,Defense=16,Equipped=true});
-                Reply(new GetRoleEquipmentAck{Code=ErrCode.Ok,Data=data});Check(service.Equipment.Items.Count==6,"Equipment load");
-                service.Equip(data.Items[0],false);int before=socket.Sent.Count;service.Equip(data.Items[0],false);Check(socket.Sent.Count==before,"Duplicate mutation sent while pending");
-                Reply(new ChangeRoleEquipmentAck{Code=ErrCode.InvalidEquipment});Check(!service.Busy&&service.Status==LoadoutErrors.ToUserMessage(ErrCode.InvalidEquipment),"Error response");
-                service.Equip(data.Items[0],false);Reply(new ChangeRoleEquipmentAck{Code=ErrCode.Ok,Data=data});Check(!service.Busy,"Equipment mutation completion");
-                service.LoadActivities();Reply(new GetActivityListAck{Code=ErrCode.Ok,Activities={new ActivityInfo{Id=101,Name="云海问剑 · 测试数据"},new ActivityInfo{Id=102,Name="七日修行 · 测试数据"}}});Check(service.Activities.Count==2,"Activity list");
-                service.JoinActivity(101);Reply(new JoinActivityAck{Code=ErrCode.Ok});Reply(new GetProgressAck{Code=ErrCode.Ok,Progress=new ActivityProgress{ActivityId=101,Progress=3,Target=3}});
-                service.Claim(101);Reply(new ClaimRewardAck{Code=ErrCode.Ok});Reply(new GetProgressAck{Code=ErrCode.Ok,Progress=new ActivityProgress{ActivityId=101,Progress=3,Target=3,Rewarded=true}});
-                before=socket.Sent.Count;service.Claim(101);Check(socket.Sent.Count==before,"Duplicate reward claim");
+                foreach (var row in XiuXian.Config.GameConfig.BattleEquipCfg.Rows)
+                    data.Items.Add(new EquipmentItem { InstanceId = "fixture-" + row.CfgID, ConfigId = row.CfgID, Level = 30 });
+                void EquipmentReply() => Reply(new GetRoleEquipmentAck { Code = ErrCode.Ok, Data = data,
+                    RequestId = GetRoleEquipmentReq.Parser.ParseFrom(socket.LastBody).RequestId });
+                EquipmentReply();
+                Check(service.Equipment.Items.Count == data.Items.Count && data.Items.Count > 0, "Equipment load");
+                service.Equip(data.Items[0], false);
+                int before = socket.Sent.Count;
+                service.Equip(data.Items[0], false);
+                Check(socket.Sent.Count == before, "Duplicate mutation sent while pending");
+                Reply(new ChangeRoleEquipmentAck { Code = ErrCode.InvalidEquipment,
+                    RequestId = ChangeRoleEquipmentReq.Parser.ParseFrom(socket.LastBody).RequestId });
+                Check(!service.Busy && service.Status == LoadoutErrors.ToUserMessage(ErrCode.InvalidEquipment), "Error response");
+                service.LoadEquipment();
+                EquipmentReply();
+                service.Equip(data.Items[0], false);
+                Reply(new ChangeRoleEquipmentAck { Code = ErrCode.Ok, Data = data,
+                    RequestId = ChangeRoleEquipmentReq.Parser.ParseFrom(socket.LastBody).RequestId });
+                Check(!service.Busy, "Equipment mutation completion");
+                var activities = ActivityService.Instance;
+                var lottery = System.Linq.Enumerable.First(XiuXian.Config.GameConfig.ActvOnlineCfg.Rows, row => row.Type == 7002);
+                var info = new XiuXian.Actv.ActvInfo { Id = 101, CfgId = lottery.ID };
+                activities.Reload();
+                Reply(new XiuXian.Actv.GetActvListAck { Actvs = { info } });
+                Check(activities.Loaded && activities.Activities.Count == 1, "Activity list");
+                activities.Select(info);
+                Reply(new XiuXian.Actv.GetTaskLotteryAck { Data = new XiuXian.Actv.TaskLotteryState { ActvId = info.Id, NextSequence = 1 } });
+                Check(activities.Lottery != null && activities.Lottery.ActvId == info.Id, "Activity progress");
+                activities.Claim(1);
+                before = socket.Sent.Count;
+                activities.Claim(1);
+                Check(activities.Busy && before == socket.Sent.Count, "Duplicate reward claim");
+                Reply(new XiuXian.Actv.ActvOperationAck { Sequence = 1, Data = activities.Lottery });
                 var guild=new GuildInfo{GuildId=77,Name="青云仙宗 · 测试数据",Notice="此处为隔离集成测试回包",Members={new GuildMember{Uid=99,Name="测试角色",Level=30}}};
                 service.LoadGuild(77);Reply(new GetGuildAck{Code=ErrCode.Ok,Guild=guild});Check(service.Guild.GuildId==77,"Guild load");
                 service.JoinGuild(77);Reply(new JoinGuildAck{Code=ErrCode.Ok});Reply(new GetGuildAck{Code=ErrCode.Ok,Guild=guild});

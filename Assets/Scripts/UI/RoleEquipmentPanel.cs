@@ -1,3 +1,5 @@
+using XiuXian.Config;
+using XiuXian.Config.Rows;
 using System;
 using System.Collections.Generic;
 using TMPro;
@@ -22,10 +24,10 @@ namespace XiuXian.Core
         private TMP_Text _detailName;
         private TMP_Text _detailLevel;
         private Image _detailIcon;
-        private readonly int[] _displayedSlotIds = { -1, -1, -1, -1, -1, -1 };
+        private int[] _displayedSlotIds = Array.Empty<int>();
 
-        private static readonly Color Gold = Q.Gold;
-        private static readonly Color Ice = Q.Blue;
+        private static Color Gold => Q.Gold;
+        private static Color Ice => Q.Blue;
         private static readonly Color Panel = new(0.018f, 0.065f, 0.09f, 0.96f);
 
         private TMP_FontAsset _font;
@@ -39,21 +41,21 @@ namespace XiuXian.Core
         private Button _unequipButton;
         private Button _changeButton;
         private Button _resyncButton;
-        private readonly Button[] _slotButtons = new Button[6];
-        private readonly TMP_Text[] _slotLabels = new TMP_Text[6];
-        private readonly Image[] _slotIcons = new Image[6];
-        private readonly Image[] _slotFrames = new Image[6];
+        private Button[] _slotButtons = Array.Empty<Button>();
+        private TMP_Text[] _slotLabels;
+        private Image[] _slotIcons;
+        private Image[] _slotFrames;
         private readonly List<Button> _itemButtons = new();
         private RoleEquipmentData _data;
         private NetworkManager _handlerConnection;
-        private int _selectedSlot = 1;
+        private int _selectedSlot;
         private bool _requestPending;
         private bool _isSynchronized;
         private bool _pendingIsChange;
         private ulong _pendingRequestId;
         private float _requestDeadline;
         private static ulong _nextRequestId = (ulong)DateTime.UtcNow.Ticks;
-        private const float RequestTimeoutSeconds = 12f;
+        private static float RequestTimeoutSeconds => GameConfig.ClientRuntimeCfg.Get(1).RequestTimeout;
 
         /// <summary>登录会话切换时清除装备快照，不创建新的网络或页面对象。</summary>
         public static void ClearSession()
@@ -213,7 +215,7 @@ namespace XiuXian.Core
             RefreshView();
             SetControlsInteractable(true);
             if (_resyncButton != null) _resyncButton.gameObject.SetActive(false);
-            SetStatus(data.Slots.Count > 0 || data.Items.Count > 0 ? status : "", Q.Jade);
+            SetStatus(GameConfig.EquipmentSlotCfg.Rows.Count > 0 || data.Items.Count > 0 ? status : "", Q.Jade);
         }
 
         private void ShowUnavailableView()
@@ -294,7 +296,7 @@ private void SelectSlot(int slot)
             if (_data == null)
                 return;
             RefreshSlotDirectory();
-            bool hasSlots = _data.Slots.Count > 0;
+            bool hasSlots = GameConfig.EquipmentSlotCfg.Rows.Count > 0;
             _loadoutHeading.gameObject.SetActive(hasSlots);
             _attributeText.gameObject.SetActive(_data.Items.Count > 0);
             _changeButton.gameObject.SetActive(hasSlots);
@@ -344,16 +346,11 @@ private void SelectSlot(int slot)
         {
             for (int i = 0; i < _displayedSlotIds.Length; i++) _displayedSlotIds[i] = -1;
             if (_data == null) return;
-            var slots = new List<EquipmentSlotDefinition>(_data.Slots);
-            slots.Sort((a, b) => ((int)a.Slot).CompareTo((int)b.Slot));
-            for (int i = 0; i < slots.Count && i < _displayedSlotIds.Length; i++) _displayedSlotIds[i] = (int)slots[i].Slot;
+            var slots = GameConfig.EquipmentSlotCfg.Rows;
+            for (int i = 0; i < slots.Count; i++) _displayedSlotIds[i] = slots[i].CfgID;
         }
 
-        private EquipmentSlotDefinition FindSlotDefinition(int slot)
-        {
-            if (_data != null) foreach (var definition in _data.Slots) if ((int)definition.Slot == slot) return definition;
-            return null;
-        }
+        private EquipmentSlotCfgRow FindSlotDefinition(int slot) => GameConfig.EquipmentSlotCfg.Find(slot);
 
         private string SlotName(int slot)
         {
@@ -362,11 +359,12 @@ private void SelectSlot(int slot)
             return slot > 0 ? "槽位 " + slot : "未开放";
         }
 
-        private static Sprite EquipmentIcon(EquipmentItem item, EquipmentSlotDefinition slot)
+        private static Sprite EquipmentIcon(EquipmentItem item, EquipmentSlotCfgRow slot)
         {
-            if (item != null && !string.IsNullOrEmpty(item.IconKey))
+            var definition = item == null ? null : GameConfig.BattleEquipCfg.Get(item.ConfigId);
+            if (definition != null && !string.IsNullOrEmpty(definition.IconKey))
             {
-                var icon = Q.Sprite(item.IconKey);
+                var icon = Q.Sprite(definition.IconKey);
                 if (icon != null) return icon;
             }
             return slot == null || string.IsNullOrEmpty(slot.IconKey) ? null : Q.Sprite(slot.IconKey);
@@ -378,7 +376,7 @@ private void SelectSlot(int slot)
                 return null;
             foreach (var item in _data.Items)
             {
-                if ((int)item.Slot == slot && item.Equipped)
+                if (GameConfig.BattleEquipCfg.Get(item.ConfigId).Slot == slot && item.Equipped)
                     return item;
             }
             return null;
@@ -399,7 +397,7 @@ private void RebuildItemList()
             int count = 0;
             foreach (var item in _data.Items)
             {
-                if ((int)item.Slot != _selectedSlot)
+                if (GameConfig.BattleEquipCfg.Get(item.ConfigId).Slot != _selectedSlot)
                     continue;
                 count++;
                 var button = CreateItemButton(item);
@@ -438,8 +436,8 @@ private void RebuildItemList()
 
         private string DisplayName(EquipmentItem item)
         {
-            string name = string.IsNullOrEmpty(item.DisplayName) ? "未命名装备" : item.DisplayName;
-            return string.IsNullOrEmpty(item.Rarity) ? name : item.Rarity + "·" + name;
+            var definition = GameConfig.BattleEquipCfg.Get(item.ConfigId);
+            return string.IsNullOrEmpty(definition.Rarity) ? definition.Name : definition.Rarity + "·" + definition.Name;
         }
 
         private static string AttributeLine(EquipmentItem item) =>
@@ -475,7 +473,13 @@ private void BuildPage()
         {
             var d = Q.Page(transform, PageName, null, Close, out _page, Q.MistBackground);
             const float detailsHeight = 480f;
-            const float detailsBottom = Q.BackFooterHeight + 16f;
+            float detailsBottom = Q.BackFooterHeight + 16f;
+            int slotCount = GameConfig.EquipmentSlotCfg.Rows.Count;
+            _displayedSlotIds = new int[slotCount];
+            _slotButtons = new Button[slotCount];
+            _slotLabels = new TMP_Text[slotCount];
+            _slotIcons = new Image[slotCount];
+            _slotFrames = new Image[slotCount];
             var slots = Q.Rect(d, "EquipmentSlots", 0, 84, 941, 572);
             Q.StretchHeight(slots, 84, detailsBottom + detailsHeight + 102);
             for (int i = 0; i < _slotButtons.Length; i++)
@@ -485,7 +489,7 @@ private void BuildPage()
                 float x = 74 + (i % 3) * 288;
                 var button = Q.Button(slots, "Slot_" + slot, "", x, 0, 216, 226, () => SelectSlot(_displayedSlotIds[visualIndex]), "equipment_slot");
                 var slotRect = (RectTransform)button.transform;
-                float rowAnchor = 1 - i / 3;
+                float rowAnchor = 1f - (i / 3) / (float)Mathf.Max(1, (slotCount + 2) / 3 - 1);
                 slotRect.anchorMin = slotRect.anchorMax = slotRect.pivot = new Vector2(0, rowAnchor);
                 slotRect.anchoredPosition = new Vector2(x, 0);
                 _slotButtons[i] = button;

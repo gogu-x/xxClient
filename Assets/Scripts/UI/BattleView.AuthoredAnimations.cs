@@ -1,3 +1,4 @@
+using XiuXian.Config;
 using UnityEngine;
 using UnityEngine.Animations;
 using UnityEngine.Playables;
@@ -7,10 +8,9 @@ namespace XiuXian.Core
 {
     public sealed partial class BattleView
     {
-        internal const string HeroModelPath = "Characters/DreyarHero/Dreyar";
-        private const string StoneKingModelPath = "Characters/MixamoMonsters/StoneKing/StoneKing";
-        private static readonly string[] MonsterModels =
-            { "Goblin", "Parasite", "Brute", "Nightshade", "Zombiegirl", "Copzombie", "Maw", "Vampire" };
+        internal static string HeroModelPath => GameConfig.BattleVisualRuleCfg.Get(1).HeroModel;
+        private static string StoneKingModelPath => GameConfig.BattleVisualRuleCfg.Get(1).StoneModel;
+        private static string[] MonsterModels => GameConfig.BattleVisualRuleCfg.Get(1).MonsterModels;
 
         private static float SoloMonsterScale(string unitId)
         {
@@ -20,14 +20,17 @@ namespace XiuXian.Core
             if (!unitId.StartsWith(prefix, System.StringComparison.Ordinal) ||
                 !unitId.EndsWith("-1", System.StringComparison.Ordinal)) return 1f;
             int length = unitId.Length - prefix.Length - 2;
-            return length > 0 && int.TryParse(unitId.Substring(prefix.Length, length), out int id) &&
-                id >= 1 && id <= 20 ? 1.2f : 1f;
+            return length > 0 && int.TryParse(unitId.Substring(prefix.Length, length), out int id) ? GameConfig.BattleMonsterCfg.Find(id)?.SoloScale ?? 1f : 1f;
         }
 
         private static string MonsterModelPath(string unitId, int boss)
         {
             // On the trail the site owns the appearance; a direct tower battle uses its server unit ID.
-            if (boss == 0 || (boss < 0 && unitId == "monster-1-1")) return StoneKingModelPath;
+            if (boss >= 0)
+            {
+                string named = Bosses[boss].MainModel;
+                return "Characters/MixamoMonsters/" + named + "/" + named;
+            }
             int index = boss;
             if (index < 0)
             {
@@ -35,7 +38,11 @@ namespace XiuXian.Core
                 var parts = unitId.Split('-');
                 if (parts.Length >= 3 && int.TryParse(parts[parts.Length - 2], out int floor) &&
                     int.TryParse(parts[parts.Length - 1], out int slot))
+                {
+                    var named = slot == 1 ? GameConfig.BattleMonsterCfg.Find(floor)?.SoloModel : null;
+                    if (!string.IsNullOrEmpty(named)) return "Characters/MixamoMonsters/" + named + "/" + named;
                     index = (int)(((long)floor + slot) % MonsterModels.Length);
+                }
                 else
                 {
                     uint hash = 0;
@@ -65,21 +72,22 @@ namespace XiuXian.Core
             }
 
             bool hero = !unit.IsDefender;
+            var clipsConfig = GameConfig.BattleRigCfg.Get(hero ? 1 : 2);
             unit.HasAuthoredAttacks = hero;
             unit.HasAuthoredIdle = true;
-            unit.BasicMotion = Motion(hero ? "BasicAttack" : "Strike");
-            unit.SkillMotion = Motion(hero ? "OffensiveSkill" : "Heavy");
-            unit.SupportMotion = hero ? Motion("CastBless") : unit.SkillMotion;
+            unit.BasicMotion = Motion(clipsConfig.Basic);
+            unit.SkillMotion = Motion(clipsConfig.Skill);
+            unit.SupportMotion = hero ? Motion(clipsConfig.Bless) : unit.SkillMotion;
             unit.FollowUpMotion = hero ? CreateMotion(unit.AttackGraph,
-                Resources.Load<AnimationClip>("BattleAnimations/RightHandAxeDrive")) : unit.BasicMotion;
-            if (hero) unit.SweepMotion = Motion("SpinSweep");
-            unit.IdleClip = Motion(hero ? "CastIdle" : "Idle");
-            unit.GuardMotion = Motion(hero ? "AxeGuard" : "Idle");
-            unit.DeathMotion = Motion(hero ? "DeathForward" : "Death");
-            unit.Locomotion = Motion(hero ? (walking ? "HeroWalk" : "HeroRun") : "Move");
+                Resources.Load<AnimationClip>(clipsConfig.Followup)) : unit.BasicMotion;
+            if (hero) unit.SweepMotion = Motion(clipsConfig.Sweep);
+            unit.IdleClip = Motion(clipsConfig.Idle);
+            unit.GuardMotion = Motion(clipsConfig.Guard);
+            unit.DeathMotion = Motion(clipsConfig.Death);
+            unit.Locomotion = Motion(walking ? clipsConfig.Walk : clipsConfig.Run);
             unit.AttackClip = unit.BasicMotion;
             unit.AttackClipDuration = unit.AttackClip.GetAnimationClip().length;
-            unit.AttackClipReleaseNormalized = hero ? 26f / 56f : .42f;
+            unit.AttackClipReleaseNormalized = clipsConfig.BasicRelease;
         }
 
         private static void ConnectActionMotion(UnitVisual unit, AnimationClipPlayable clip)
@@ -121,11 +129,12 @@ namespace XiuXian.Core
             unit.EdgeRoll = 0f;
             unit.SpellGesture = support && unit.HasAuthoredAttacks;
             unit.HasAuthoredAction = true;
+            var timing = GameConfig.BattleRigCfg.Get(unit.HasAuthoredAttacks ? 1 : 2);
             if (support)
             {
                 unit.AttackClip = unit.SupportMotion;
                 unit.AttackClipReleaseNormalized = unit.SpellGesture
-                    ? .78f / unit.SupportMotion.GetAnimationClip().length : .40f;
+                    ? timing.BlessSeconds / unit.SupportMotion.GetAnimationClip().length : timing.SupportRelease;
             }
             else if (unit.HasAuthoredAttacks)
             {
@@ -134,16 +143,16 @@ namespace XiuXian.Core
                 bool spin = sweep && !unit.IsBasicAttack;
                 unit.AttackClip = spin ? unit.SweepMotion : sweep ? unit.BasicMotion : thrust ? unit.FollowUpMotion : unit.SkillMotion;
                 // Contact frames of the retargeted axe sweep, thrust and leaping chop.
-                unit.AttackClipReleaseNormalized = spin ? 42f / 86f : sweep ? 26f / 56f : thrust ? 24f / 80f : 59f / 128f;
+                unit.AttackClipReleaseNormalized = spin ? timing.SweepRelease : sweep ? timing.BasicRelease : thrust ? timing.FollowRelease : timing.SkillRelease;
             }
             else
             {
                 unit.AttackClip = unit.IsBasicAttack ? unit.BasicMotion : unit.SkillMotion;
                 // The hammer makes contact on frames 13/32 (strike) and 31/65 (heavy), counting from 1.
                 if (unit.UsesStoneHammer)
-                    unit.AttackClipReleaseNormalized = unit.IsBasicAttack ? 12f / 31f : 30f / 64f;
+                    unit.AttackClipReleaseNormalized = unit.IsBasicAttack ? timing.HammerStrike : timing.HammerHeavy;
                 else
-                    unit.AttackClipReleaseNormalized = unit.IsDefender ? .42f : .40f;
+                    unit.AttackClipReleaseNormalized = unit.IsDefender ? timing.BasicRelease : timing.SupportRelease;
             }
             ConnectActionMotion(unit, unit.AttackClip);
             unit.AttackClipDuration = unit.AttackClip.GetAnimationClip().length;

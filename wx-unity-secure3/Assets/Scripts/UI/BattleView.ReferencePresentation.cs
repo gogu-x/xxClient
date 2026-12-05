@@ -123,7 +123,7 @@ namespace XiuXian.Core
             {
                 var team = unit.IsDefender ? _defenders : _attackers;
                 if (_onTrail && _trailSite >= 0 && unit.IsDefender && team.Count > 0 && team[0] == unit)
-                    return TrailBossNames[_trailSite];
+                    return Bosses[_trailSite].Name;
                 return (unit.IsDefender ? "敌方" : "我方") + (team.IndexOf(unit) + 1);
             }
             return EscapeUi(id);
@@ -275,7 +275,7 @@ namespace XiuXian.Core
             Vector3 forward = ReferenceWorld(centerX, _wideBattleLayout ? 558f : 1132f) - origin;
             if (_onTrail && _trailSite >= 0)
             {
-                origin = TrailNodeWorld(BossNodes[_trailSite]);
+                origin = TrailNodeWorld(Bosses[_trailSite].Node);
                 right = ProjectToArenaFloor(DuelViewAngle * Vector3.right);
                 forward = ProjectToArenaFloor(DuelViewAngle * Vector3.up);
             }
@@ -331,9 +331,9 @@ namespace XiuXian.Core
                     Vector3.Dot(_battleCamera.transform.up, Vector3.up);
                 if (_onTrail && _trailSite >= 0)
                 {
-                    home = enemy ? TrailNodeWorld(BossNodes[_trailSite]) : TrailPlayerWorld();
+                    home = enemy ? TrailNodeWorld(Bosses[_trailSite].Node) : TrailPlayerWorld();
                     home += ProjectToArenaFloor(DuelViewAngle * new Vector3(lateral * .48f, row * .38f, 0));
-                    height = enemy && i == 0 ? BossHeights[_trailSite] : TrailHeroHeight;
+                    height = enemy && i == 0 ? Bosses[_trailSite].Height : XiuXian.Config.GameConfig.BattleVisualRuleCfg.Get(1).TrailHeroHeight;
                 }
                 unit.Home = home;
                 unit.FormationOrder = i * 2 + (enemy ? 1 : 0);

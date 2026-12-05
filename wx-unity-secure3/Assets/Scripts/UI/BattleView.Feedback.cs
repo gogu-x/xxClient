@@ -1,3 +1,4 @@
+using XiuXian.Config;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
@@ -179,10 +180,8 @@ namespace XiuXian.Core
                     PlayBattleSound(target.HeavyRecoil ? BattleSound.Critical : BattleSound.Hit);
                 }
             }
-            if (hit.EffectType == global::EffectType.IceBurst)
-                StartTracked(AnimateChargedEffect(target, true));
-            else if (hit.EffectType == global::EffectType.Thunder)
-                StartTracked(AnimateChargedEffect(target, false));
+            var proc = GameConfig.BattleProcDisplayCfg.Find((int)hit.EffectType);
+            if (proc != null) StartTracked(AnimateChargedEffect(target, proc));
             if (hit.HpAfter <= 0 && hit.Action != 0 && target.DeferredDeathAction == hit.Action)
             {
                 target.DeferredDeathAction = 0;

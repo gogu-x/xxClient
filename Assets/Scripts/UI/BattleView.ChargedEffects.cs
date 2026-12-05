@@ -1,3 +1,4 @@
+using XiuXian.Config;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
@@ -30,9 +31,9 @@ namespace XiuXian.Core
             }
         }
 
-        private IEnumerator AnimateChargedEffect(UnitVisual visual, bool ice) =>
-            AnimatePaintedImpact(visual, ice ? "IceBurst" : "ThunderProc",
-                ice ? "IceBurstEffect" : "ThunderEffect", .48f, true);
+        private IEnumerator AnimateChargedEffect(UnitVisual visual, XiuXian.Config.Rows.BattleProcDisplayCfgRow proc) =>
+            AnimatePaintedImpact(visual, proc.Art,
+                proc.Name, proc.Duration, true);
 
         private IEnumerator AnimateSwingCharge(UnitVisual unit, float impact)
         {

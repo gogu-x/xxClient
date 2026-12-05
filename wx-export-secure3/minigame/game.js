@@ -10,13 +10,13 @@ import checkVersion from './check-version';
 import { launchEventType, scaleMode } from './plugin-config';
 import { preloadWxCommonFont } from './unity-sdk/font';
 const managerConfig = {
-    DATA_FILE_MD5: '989f8e70d03422fd',
-    CODE_FILE_MD5: '74ad9b17445cb120',
+    DATA_FILE_MD5: '27018ebc492f5e5f',
+    CODE_FILE_MD5: '5085550d850888bb',
     GAME_NAME: 'webgl',
     APPID: 'wxd4bd10da742189c8',
-    DATA_FILE_SIZE: '6541059',
+    DATA_FILE_SIZE: '6546564',
     OPT_DATA_FILE_SIZE: '$OPT_DATA_FILE_SIZE',
-    DATA_CDN: 'https://game.secure3.cn/cdn',
+    DATA_CDN: 'https://game-1300190605.cos.ap-chengdu.myqcloud.com/game/webgl',
     // 资源包是否作为小游戏分包加载
     loadDataPackageFromSubpackage: false,
     // 资源包放小游戏分包加载时，是否br压缩

@@ -1,3 +1,5 @@
+using XiuXian.Config;
+using XiuXian.Config;
 using UnityEngine;
 
 namespace XiuXian.Core
@@ -9,10 +11,10 @@ namespace XiuXian.Core
         private Vector2 _framingOffset, _contactKick;
         private float _contactKickAt;
         private ulong _contactKickAction;
-        private static readonly string[] PortraitStages = { "BambooGate", "EmberForge", "FrostCircle", "TidePalace", "StormTerrace" };
+        private static System.Collections.Generic.IReadOnlyList<XiuXian.Config.Rows.BattleStageDisplayCfgRow> PortraitStages => GameConfig.BattleStageDisplayCfg.Rows;
         private static int _nextArenaStage;
         private int _stageIndex;
-        private readonly Sprite[] _stageSprites = new Sprite[PortraitStages.Length];
+        private Sprite[] _stageSprites;
         private bool IsPortraitStage => _backgroundIsPortrait && !(_onTrail && _trailSite < 0);
 
         private Sprite _sanctum, _groundShadow, _trailPortrait, _trailLandscape;
@@ -37,8 +39,8 @@ namespace XiuXian.Core
         {
             if (_sanctum == null)
             {
-                var texture = Resources.Load<Texture2D>("BattleScenes/SunkenSanctum");
-                if (texture == null) texture = Resources.Load<Texture2D>("BattleScenes/MoonArena");
+                var texture = Resources.Load<Texture2D>("BattleScenes/" + GameConfig.BattleVisualRuleCfg.Get(1).Sanctum);
+                if (texture == null) texture = Resources.Load<Texture2D>("BattleScenes/" + GameConfig.BattleVisualRuleCfg.Get(1).Alternate);
                 if (texture != null)
                     _sanctum = Sprite.Create(texture, new Rect(0, 0, texture.width, texture.height),
                         new Vector2(.5f, .5f), 100f);
@@ -46,15 +48,16 @@ namespace XiuXian.Core
             _landscapeBackgroundSprite = _portraitBackgroundSprite = _sanctum;
             if (_onTrail && _trailSite < 0)
             {
-                if (_trailPortrait == null) _trailPortrait = LoadTrailBackdrop("ValleyTrail");
-                if (_trailLandscape == null) _trailLandscape = LoadTrailBackdrop("ValleyTrailWide");
+                if (_trailPortrait == null) _trailPortrait = LoadTrailBackdrop(GameConfig.BattleVisualRuleCfg.Get(1).Trail);
+                if (_trailLandscape == null) _trailLandscape = LoadTrailBackdrop(GameConfig.BattleVisualRuleCfg.Get(1).WideTrail);
                 _portraitBackgroundSprite = _trailPortrait;
                 _landscapeBackgroundSprite = _trailLandscape;
             }
             else
             {
+                _stageSprites ??= new Sprite[PortraitStages.Count];
                 if (_stageSprites[_stageIndex] == null)
-                    _stageSprites[_stageIndex] = LoadTrailBackdrop(PortraitStages[_stageIndex]);
+                    _stageSprites[_stageIndex] = LoadTrailBackdrop(PortraitStages[_stageIndex].Scene);
                 _portraitBackgroundSprite = _stageSprites[_stageIndex];
             }
             if (_battleCamera != null)

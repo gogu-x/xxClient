@@ -4,6 +4,7 @@
     "references": [
         "colyseus.nativewebsocket",
         "Unity.TextMeshPro",
+        "XiuXian.Config",
         "RealmMapV1.Runtime"
     ],
     "includePlatforms": [],

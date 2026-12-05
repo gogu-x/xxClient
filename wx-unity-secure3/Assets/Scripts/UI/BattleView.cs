@@ -547,7 +547,7 @@ private void Awake()
             if (entering)
                 AppendReferenceLog(message.CurrentMs > 0 && !string.IsNullOrEmpty(_joinBattleId)
                     ? "已加入进行中的战斗" : _onTrail && _trailSite >= 0
-                        ? TrailBossNames[_trailSite] + " · 战斗开始" : "天道演武 · 战斗开始");
+                        ? Bosses[_trailSite].Name + " · 战斗开始" : "天道演武 · 战斗开始");
             _canBeginBattle = false;
             ClearBattleRecoveryControl();
 
@@ -2337,7 +2337,7 @@ private void Awake()
             visual.UnitId = unitId;
             visual.SoloScale = SoloMonsterScale(unitId);
             visual.IsDefender = isDefender;
-            visual.BaseColor = trailBoss >= 0 ? BossColors[trailBoss] : Color.white;
+            visual.BaseColor = trailBoss >= 0 ? BossTint(trailBoss) : Color.white;
             var control = new GameObject("ControlPoseRoot").transform;
             control.SetParent(visual.Sphere, false);
             visual.ControlRoot = control;

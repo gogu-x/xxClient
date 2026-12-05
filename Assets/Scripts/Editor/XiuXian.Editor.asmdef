@@ -3,6 +3,7 @@
     "rootNamespace": "",
     "references": [
         "XiuXian.Scripts",
+        "XiuXian.Config",
         "RealmMapV1.Runtime",
         "Unity.TextMeshPro"
     ],

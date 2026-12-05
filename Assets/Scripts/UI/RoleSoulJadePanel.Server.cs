@@ -1,3 +1,5 @@
+using XiuXian.Config;
+using XiuXian.Config.Rows;
 using UnityEngine;
 using XiuXian.Network;
 using Q = XiuXian.Core.QuietInkUI;
@@ -34,30 +36,27 @@ namespace XiuXian.Core
             var data = soulService != null ? soulService.Data : null;
             if (data != null)
             {
+                int maxLevel = System.Linq.Enumerable.Max(GameConfig.SoulJadeLevelCfg.Rows, row => row.CfgID);
                 foreach (var serverItem in data.Items)
                 {
                     if (string.IsNullOrEmpty(serverItem.InstanceId)) continue;
-                    int iconIndex;
-                    string iconSuffix = serverItem.IconKey.StartsWith("soul_jade_") ? serverItem.IconKey.Substring(10) : "";
-                    if (!int.TryParse(iconSuffix, out iconIndex)) iconIndex = 0;
+                    var definition = GameConfig.SoulJadeCfg.Get(serverItem.ConfigId);
+                    var level = GameConfig.SoulJadeLevelCfg.Get(serverItem.Level);
                     var item = new OwnedJade
                     {
                         InstanceId = serverItem.InstanceId,
                         ConfigId = serverItem.ConfigId,
-                        JadeIndex = iconIndex,
-                        Name = string.IsNullOrEmpty(serverItem.Name) ? "未命名魂玉" : serverItem.Name,
-                        Rarity = serverItem.Rarity,
-                        IconKey = serverItem.IconKey,
+                        Name = definition.Name,
+                        Rarity = definition.Rarity,
+                        IconKey = definition.IconKey,
                         Level = serverItem.Level,
-                        MaxLevel = serverItem.MaxLevel,
-                        UpgradeCost = serverItem.UpgradeCost,
-                        RefineCost = serverItem.RefineCost
+                        MaxLevel = maxLevel,
+                        UpgradeCost = level.UpgradeCost,
+                        RefineCost = level.RefineCost
                     };
                     foreach (var affix in serverItem.Affixes)
                     {
-                        int key = affix.Attribute == 1001 ? 4 : affix.Attribute == 1002 ? 5 : affix.Attribute - 1;
-                        if (key < 0 || key >= AffixNames.Length) continue;
-                        item.Affixes.Add(new JadeAffix { Key = key, Value = affix.Permille / 10f });
+                        item.Affixes.Add(new JadeAffix { Key = affix.Attribute, Value = affix.Permille / 10f });
                     }
                     ownedJades.Add(item);
                 }

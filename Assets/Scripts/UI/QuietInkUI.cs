@@ -9,9 +9,11 @@ namespace XiuXian.Core
     /// <summary>Composable portrait UI for the approved colored ink artwork.</summary>
     public static class QuietInkUI
     {
+        public static XiuXian.Config.Rows.GameTextCfgRow Labels => XiuXian.Config.GameConfig.GameTextCfg.Get(1);
+        private static XiuXian.Config.Rows.UiMetricsCfgRow Metrics => XiuXian.Config.GameConfig.UiMetricsCfg.Get(1);
         public const float Width = 941, Height = 1672;
-        public const float PageTopPadding = 48f;
-        public const float BackFooterHeight = 136f;
+        public static float PageTopPadding => Metrics.TopPadding;
+        public static float BackFooterHeight => Metrics.FooterHeight;
         public const string ResourceRoot = "UI/QuietInkV2/";
         public const string ValleyBackground = "page-valley";
         public const string WorkshopBackground = "page-atelier";
@@ -19,14 +21,20 @@ namespace XiuXian.Core
         public const string MeditationBackground = "page-meditation";
         public const string JourneyBackground = "page-journey";
         public const string MistBackground = "page-mist";
-        public static readonly Color Paper = new Color32(248,244,232,255);
-        public static readonly Color Ink = new Color32(16,47,61,255);
-        public static readonly Color Muted = new Color32(85,104,103,255);
-        public static readonly Color Jade = new Color32(38,105,96,255);
-        public static readonly Color Blue = new Color32(64,126,164,255);
-        public static readonly Color Gold = new Color32(189,148,81,255);
-        public static readonly Color Cinnabar = new Color32(186,99,77,255);
-        public static readonly Color LineColor = new Color32(207,199,180,255);
+        public static Color Paper => ThemeColor(Theme.Paper);
+        public static Color Ink => ThemeColor(Theme.Ink);
+        public static Color Muted => ThemeColor(Theme.Muted);
+        public static Color Jade => ThemeColor(Theme.Jade);
+        public static Color Blue => ThemeColor(Theme.Blue);
+        public static Color Gold => ThemeColor(Theme.Gold);
+        public static Color Cinnabar => ThemeColor(Theme.Cinnabar);
+        public static Color LineColor => ThemeColor(Theme.LineColor);
+        private static XiuXian.Config.Rows.UiPaletteCfgRow Theme => XiuXian.Config.GameConfig.UiPaletteCfg.Get(0);
+        private static Color ThemeColor(string value)
+        {
+            if (ColorUtility.TryParseHtmlString(value, out var color)) return color;
+            throw new System.FormatException("无效的主题色 " + value);
+        }
         private static readonly Dictionary<string, Sprite> Cache = new Dictionary<string, Sprite>();
 
         public static void ClearCache() { Cache.Clear(); }
@@ -167,7 +175,7 @@ namespace XiuXian.Core
         {
             var text=Rect(p,name,x,y,w,h).gameObject.AddComponent<TextMeshProUGUI>();
             text.font = TMP_Settings.defaultFontAsset;
-            text.text=value;text.fontSize=size;text.color=color??Ink;text.alignment=alignment;text.raycastTarget=false;
+            text.text=value;text.fontSize=size*Metrics.TextScale;text.color=color??Ink;text.alignment=alignment;text.raycastTarget=false;
             text.enableWordWrapping=true;text.overflowMode=TextOverflowModes.Ellipsis;return text;
         }
         public static Button Button(Transform p,string name,string label,float x,float y,float w,float h,UnityAction action,string style="button_primary",int size=30)
@@ -189,13 +197,17 @@ namespace XiuXian.Core
                     disabledSprite=Sprite(style=="button_primary" ? "button_disabled" : "button_secondary_disabled") };
             }
             var t=Text(image.transform,"Label",label,14,4,w-28,h-8,size,style=="button_primary"?Paper:Ink);
-            t.enableWordWrapping=false;t.enableAutoSizing=true;t.fontSizeMin=Mathf.Min(size,22);t.fontSizeMax=size;
+            t.enableWordWrapping=false;t.enableAutoSizing=true;t.fontSizeMin=Mathf.Min(size,Metrics.MinButtonSize)*Metrics.TextScale;t.fontSizeMax=size*Metrics.TextScale;
             if(action!=null)b.onClick.AddListener(action);else b.interactable=false;return b;
         }
         public static Button BackButton(Transform parent,string name,float x,float y,UnityAction action)
         {
-            var button=Button(parent,name,"",x,y,160,104,action,null);
+            var rect = Rect(parent, name, x, y, 160, 104);
+            rect.gameObject.AddComponent<Image>();
+            var button = rect.gameObject.AddComponent<Button>();
             StyleBackButton(button);
+            if (action != null) button.onClick.AddListener(action);
+            else button.interactable = false;
             return button;
         }
         private static Sprite backArt;
@@ -206,11 +218,10 @@ namespace XiuXian.Core
             var rect=(RectTransform)button.transform;
             rect.sizeDelta=new Vector2(160,104);
             var plate=rect.Find("BackArt")?.GetComponent<Image>();
-            var previousChildren=new List<Transform>();
-            foreach(Transform child in rect)
-                if(plate==null||child!=plate.transform)previousChildren.Add(child);
-            foreach(var child in previousChildren)
+            for (int i = rect.childCount - 1; i >= 0; i--)
             {
+                var child = rect.GetChild(i);
+                if (plate != null && child == plate.transform) continue;
                 child.gameObject.SetActive(false);
                 child.name+="-Replaced";
                 if(Application.isPlaying)Object.Destroy(child.gameObject);

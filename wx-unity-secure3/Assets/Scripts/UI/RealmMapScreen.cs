@@ -1,3 +1,4 @@
+using XiuXian.Config;
 using UnityEngine;
 using XiuXian.RealmMap;
 
@@ -7,7 +8,7 @@ namespace XiuXian.Core
     [RequireComponent(typeof(RealmMapPanel))]
     public sealed class RealmMapScreen : MonoBehaviour
     {
-        private const string CurrentTrialEntrance = "qingyun";
+
         [SerializeField] private RealmMapPanel panel;
         public RealmMapPanel Panel => panel;
 
@@ -53,7 +54,8 @@ namespace XiuXian.Core
             panel.Closed += ReturnToLobby;
             // Qingyun is the visual entrance to the existing current-trial action.
             // The server still chooses the player's tower layer; no 24-level mapping is implied.
-            panel.SetEntryAvailability(CurrentTrialEntrance, true, "当前试炼已开放");
+            foreach (var row in GameConfig.RealmEntranceCfg.Rows)
+                panel.SetEntryAvailability(row.Node, row.Enabled != 0, row.Hint);
             var design = transform.Find("RealmMapDesign");
             var back = design == null ? null : design.Find("Back");
             if (back != null)
@@ -78,7 +80,7 @@ namespace XiuXian.Core
 
         private void EnterRealm(RealmMapNode node)
         {
-            if (node != null && node.id == CurrentTrialEntrance && panel.IsEntryAvailable(node.id))
+            if (node != null && System.Linq.Enumerable.Any(GameConfig.RealmEntranceCfg.Rows, row => row.Node == node.id && row.Enabled != 0) && panel.IsEntryAvailable(node.id))
                 BattleView.Show(transform);
         }
 

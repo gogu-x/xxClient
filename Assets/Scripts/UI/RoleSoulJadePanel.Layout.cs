@@ -209,7 +209,7 @@ namespace XiuXian.Core
                 operationDesign = null;
             }
             pageBound = false;
-            int count = SocketCenters.Length;
+            int count = XiuXian.Config.GameConfig.LoadoutInitCfg.Get(1).SoulJadeSlotCount;
             equipped = new int[count];
             visibleSlotIds = new int[count];
             System.Array.Fill(equipped, -1);

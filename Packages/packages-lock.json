@@ -1,5 +1,11 @@
 {
   "dependencies": {
+    "com.xiuxian.config": {
+      "version": "file:com.xiuxian.config",
+      "depth": 0,
+      "source": "embedded",
+      "dependencies": {}
+    },
     "com.coplaydev.unity-mcp": {
       "version": "file:com.coplaydev.unity-mcp",
       "depth": 0,

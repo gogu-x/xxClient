@@ -80,12 +80,6 @@ namespace XiuXian.Core
             if (jadePopup != null) jadePopup.SetActive(false);
         }
 
-        private static readonly Vector2[] SocketCenters =
-        {
-            new Vector2(374, 270), new Vector2(877, 270), new Vector2(187, 625),
-            new Vector2(1065, 625), new Vector2(374, 969), new Vector2(877, 969)
-        };
-
         private void BuildSocketPlate(RectTransform alcove)
         {
             const float size = 668f;
@@ -98,8 +92,8 @@ namespace XiuXian.Core
             for (int i = 0; i < sockets.Length; i++)
             {
                 int index = i;
-                var position = SocketCenters[i];
-                var anchor = new Vector2(position.x / 1254f, 1f - position.y / 1254f);
+                var position = XiuXian.Config.GameConfig.SoulJadeSocketCfg.Get(i + 1);
+                var anchor = new Vector2(position.X / 1254f, 1f - position.Y / 1254f);
                 var socket = HitTarget(center, "JadeSocket_" + i, anchor, Vector2.zero,
                     new Vector2(128, 128), () => SelectSlot(index));
                 sockets[i] = socket;

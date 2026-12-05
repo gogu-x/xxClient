@@ -1,3 +1,4 @@
+using XiuXian.Config;
 using TMPro;
 using UnityEngine;
 using UnityEngine.Events;
@@ -26,24 +27,10 @@ namespace XiuXian.Core
             var gold = new Color32(218, 183, 115, 255);
             var pale = new Color32(238, 233, 212, 255);
             var muted = new Color32(173, 189, 177, 255);
-            string title = result?.Outcome switch
-            {
-                global::BattleOutcome.AttackerWin => "试炼胜利",
-                global::BattleOutcome.DefenderWin => "试炼未成",
-                global::BattleOutcome.Draw => "势均力敌",
-                _ => "战斗结束"
-            };
-            var accent = result?.Outcome switch {
-                global::BattleOutcome.DefenderWin => new Color32(222, 155, 128, 255),
-                global::BattleOutcome.Draw => new Color32(148, 202, 183, 255),
-                _ => gold
-            };
-            string scene = result?.Outcome switch
-            {
-                global::BattleOutcome.AttackerWin => "Victory",
-                global::BattleOutcome.DefenderWin => "Defeat",
-                _ => "Draw"
-            };
+            var outcome = GameConfig.BattleOutcomeDisplayCfg.Get((int)(result?.Outcome ?? BattleOutcome.Unspecified));
+            string title = outcome.Title;
+            string scene = outcome.Scene;
+            ColorUtility.TryParseHtmlString(outcome.Tint, out Color accent);
             var banner = Q.Rect(card, "ResultLandscape", 0, 0, 720, 240).gameObject.AddComponent<Image>();
             banner.sprite = Resources.Load<Sprite>("UI/Battle/Celadon/CloudGate/Results/" + scene);
             banner.raycastTarget = false;
@@ -76,8 +63,7 @@ namespace XiuXian.Core
                 next?.Invoke();
             }
             var navigation = Q.Design(overlay, "ResultNavigation", fullHeight: true);
-            var leave = Q.Button(navigation, "BackToLobby", "返回大厅", 0, 0, 160, 104, () => Close(back), null, 30);
-            Q.StyleBackButton(leave);
+            Q.BackButton(navigation, "BackToLobby", 0, 0, () => Close(back));
             var challenge = Q.Button(card, "Retry", actionLabel, 354, 322, 322, 70, () => Close(retry), null, 30);
             challenge.image.color = accent;
             challenge.GetComponentInChildren<TMP_Text>().color = new Color32(23, 37, 37, 255);

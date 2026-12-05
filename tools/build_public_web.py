@@ -16,10 +16,6 @@ def prepare(project, gate):
     (project / "Library").mkdir(exist_ok=True)
     workspace = Path(tempfile.mkdtemp(prefix="PublicWeb-", dir=project / "Library"))
     stage = workspace / "g1Client"
-    config_tables = workspace / "glconf"
-    config_tables.mkdir()
-    for name in ("BattleStatusCfg.tsv", "BattleSkillCfg.tsv"):
-        shutil.copy2(project.parent / "glconf" / name, config_tables / name)
     for folder in ("Assets", "Packages", "ProjectSettings"):
         shutil.copytree(project / folder, stage / folder)
     resources = stage / "Assets/Resources"

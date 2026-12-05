@@ -1,3 +1,4 @@
+using XiuXian.Config;
 using TMPro;
 using UnityEngine;
 using UnityEngine.Events;
@@ -61,8 +62,7 @@ namespace XiuXian.Core
                 next?.Invoke();
             }
             var navigation = Q.Design(overlay, "ResultNavigation", fullHeight: true);
-            var leave = Q.Button(navigation, "BackToLobby", "返回大厅", 0, 0, 160, 104, () => Close(back), null, 30);
-            Q.StyleBackButton(leave);
+            Q.BackButton(navigation, "BackToLobby", 0, 0, () => Close(back));
             var challenge = Q.Button(card, "Retry", actionLabel, 354, 322, 322, 70, () => Close(retry), null, 30);
             challenge.image.color = gold;
             challenge.GetComponentInChildren<TMP_Text>().color = new Color32(23, 37, 37, 255);

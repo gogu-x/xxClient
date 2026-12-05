@@ -108,14 +108,24 @@ namespace XiuXian.Core
             var skills = _control.ActiveSkills;
             int start = skills.IndexOf(_rotationStart ?? "");
             if (start < 0) start = skills.IndexOf(_lastCastSkill ?? "") + 1;
+            string selected = _control.BasicSkill;
+            int best = int.MinValue;
             for (int offset = 0; offset < skills.Count; offset++)
             {
                 string skill = skills[(start + offset) % skills.Count];
                 if (skill != _control.BasicSkill && !_rejectedSkills.Contains(skill) &&
                     (!_skillReadyOnAction.TryGetValue(skill, out var ready) || _ownActions + 1 >= ready))
-                    return skill;
+                {
+                    if (skill == _rotationStart) return skill;
+                    int priority = int.TryParse(skill, out int id) ? XiuXian.Config.GameConfig.BattleSkillCfg.Find(id)?.AutoPriority ?? 0 : 0;
+                    if (selected == _control.BasicSkill || priority > best)
+                    {
+                        selected = skill;
+                        best = priority;
+                    }
+                }
             }
-            return _control.BasicSkill;
+            return selected;
         }
 
         private void RestoreSnapshotStatuses(global::BattleCreatedNtf msg)

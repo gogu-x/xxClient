@@ -1,3 +1,4 @@
+using XiuXian.Config;
 using System.Collections;
 using UnityEngine;
 
@@ -5,18 +6,19 @@ namespace XiuXian.Core
 {
     public sealed partial class BattleView
     {
-        private IEnumerator AnimateChargedEffect(UnitVisual visual, bool ice)
+        private IEnumerator AnimateChargedEffect(UnitVisual visual, XiuXian.Config.Rows.BattleProcDisplayCfgRow proc)
         {
             if (!CanShowTransientFeedback || visual?.Sphere == null || _worldRoot == null)
                 yield break;
 
-            var root = new GameObject(ice ? "IceBurstEffect" : "ThunderEffect");
+            bool ice = proc.CfgID == (int)global::EffectType.IceBurst;
+            var root = new GameObject(proc.Name);
             root.transform.SetParent(_worldRoot.transform, false);
             _transientEffects.Add(root);
             var ring = CreateFxRenderer(root.transform, "ElementRing", 0, 1, 0.1f, 94);
             var impact = CreateFxRenderer(root.transform, "ElementImpact", ice ? 2 : 1, 0, 0.1f, 98);
-            Color tint = ice ? new Color(0.36f, 0.86f, 1f) : new Color(1f, 0.82f, 0.24f);
-            const float duration = 0.48f;
+            ColorUtility.TryParseHtmlString(proc.Tint, out Color tint);
+            float duration = proc.Duration;
             float elapsed = 0f;
             while (elapsed < duration && CanShowTransientFeedback)
             {

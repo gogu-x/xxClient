@@ -35,12 +35,12 @@ def prepare_sdk(local_sdk, destination):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("destination", type=Path, help="New Unity project alongside g1Client and glconf")
+    parser.add_argument("destination", type=Path, help="Path for the new Unity project")
     parser.add_argument("--sdk", type=Path, help="Local Git checkout of the official SDK for offline setup")
     args = parser.parse_args()
     destination = args.destination.resolve()
-    if destination.parent != CLIENT.parent or destination.exists():
-        parser.error("Choose a new directory alongside g1Client so the game can find its sibling config tables.")
+    if destination.exists() or destination.is_relative_to(CLIENT) or not destination.parent.is_dir():
+        parser.error("Choose a new project outside the source tree in an existing directory.")
 
     # Publish the project only after all source files and the patched package are ready.
     with tempfile.TemporaryDirectory(dir=destination.parent, prefix=".wechat-prepare-") as scratch:

@@ -1,3 +1,6 @@
-wx-export-secure3/webgl/73b670e69e829c37.webgl.data.unityweb.bin.txt filter=lfs diff=lfs merge=lfs -text
+wx-export-secure3/webgl/5d8deb77161eb849.webgl.data.unityweb.bin.txt filter=lfs diff=lfs merge=lfs -text
 wx-export-secure3/webgl/Build/webgl.data filter=lfs diff=lfs merge=lfs -text
 wx-unity-secure3/TextToolDatas/slim/backup.txt filter=lfs diff=lfs merge=lfs -text
+Packages/com.xiuxian.config/Runtime/GameConfig.Generated.cs text eol=lf
+Packages/com.xiuxian.config/Runtime/Resources/GameConfig/*.bytes -text
+Packages/com.xiuxian.config/Runtime/Resources/GameConfig/*.bytes.meta text eol=lf

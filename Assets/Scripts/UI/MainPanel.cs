@@ -1,3 +1,6 @@
+using System.Linq;
+using XiuXian.Config;
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -41,6 +44,15 @@ private void OnEnable()
             EnsureReferenceLobby();
             var lobbyRoot = (RectTransform)transform.Find(LobbyReferenceView.MarkerName);
             LobbyReferenceView.RefreshCharacterSelection(lobbyRoot);
+            CultivationProgress.Changed += RefreshRealm;
+            RefreshRealm();
+            CultivationProgress.Request(JourneyAction.JourneyQuery);
+            var title = lobbyRoot.Find("QuestTitle")?.GetComponent<TMP_Text>();
+            var hint = lobbyRoot.Find("QuestHint")?.GetComponent<TMP_Text>();
+            var guide = GameConfig.JourneyTaskCfg.Rows.FirstOrDefault(row => row.Category == 0);
+            if (title != null) title.text = GameConfig.FeatureMenuCfg.Get((int)LobbyFeaturePanel.Feature.Task).Name;
+            if (hint != null) hint.text = guide?.Name ?? "";
+
             var battleBubble = GetComponent<LobbyBattleBubble>();
             if (battleBubble == null) battleBubble = gameObject.AddComponent<LobbyBattleBubble>();
             battleBubble.Attach(lobbyRoot);
@@ -62,10 +74,19 @@ private void OnEnable()
             BindButton(activitySideButton, OnActivityClicked);
             BindButton(welfareSideButton, OnWelfareClicked);
             BindButton(questGuideButton, OnTaskClicked);
-            BindButton(questBannerButton, OnSecretClicked);
+            BindButton(questBannerButton, () => featurePanel.ActionForRoute(guide?.Route)?.Invoke());
 
             soulJadePanel = GetComponent<RoleSoulJadePanel>() ?? gameObject.AddComponent<RoleSoulJadePanel>();
             featurePanel = GetComponent<LobbyFeaturePanel>() ?? gameObject.AddComponent<LobbyFeaturePanel>();
+        }
+
+        private void OnDisable() => CultivationProgress.Changed -= RefreshRealm;
+
+        private void RefreshRealm()
+        {
+            var text = transform.Find(LobbyReferenceView.MarkerName + "/ProfileArtwork/RealmValue")?.GetComponent<TMP_Text>();
+            var state = CultivationProgress.State;
+            if (text != null) text.text = state == null ? "—" : GameConfig.CultivationRealmCfg.Get(state.RealmId).Name;
         }
 
         private void EnsureReferenceLobby()

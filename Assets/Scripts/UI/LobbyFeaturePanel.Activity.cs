@@ -1,3 +1,4 @@
+using XiuXian.Config;
 using System;
 using System.Linq;
 using System.Collections;
@@ -13,71 +14,6 @@ namespace XiuXian.Core
 {
     public sealed partial class LobbyFeaturePanel
     {
-        [Serializable]
-        private sealed class ActivityCatalog
-        {
-            public OnlineRow[] ActvOnlineCfg;
-            public ShopRow[] ActvShopCfg;
-            public GoodsRow[] ActvShopGoodsCfg;
-            public TaskRow[] ActvTaskCfg;
-            public ItemRow[] ActvItemCfg;
-            public RewardRow[] ActvRewardCfg;
-            public LotteryRow[] ActvTaskLotteryCfg;
-            public PoolRow[] ActvLotteryPoolCfg;
-            public PoolRewardRow[] ActvLotteryRewardCfg;
-            public EquipmentRow[] BattleEquipCfg;
-        }
-        [Serializable]
-        private sealed class OnlineRow
-        {
-            public string ID, ContentID, CardResource;
-        }
-        [Serializable]
-        private sealed class ShopRow
-        {
-            public string CfgID, GoodsGroupID;
-        }
-        [Serializable]
-        private sealed class GoodsRow
-        {
-            public string CfgID, GroupID, Name, CostItemID, CostCount, RewardGroupID, Limit, LimitResetType, Sort;
-        }
-        [Serializable]
-        private sealed class TaskRow
-        {
-            public string CfgID, Name, RewardGroupID;
-        }
-        [Serializable]
-        private sealed class ItemRow
-        {
-            public string CfgID, Name;
-        }
-        [Serializable]
-        private sealed class RewardRow
-        {
-            public string GroupID, RewardType, RewardID, Count;
-        }
-        [Serializable]
-        private sealed class LotteryRow
-        {
-            public string CfgID, LotteryPoolID;
-        }
-        [Serializable]
-        private sealed class PoolRow
-        {
-            public string CfgID, CostItemID, CostCount, DrawCounts, RewardGroupID;
-        }
-        [Serializable]
-        private sealed class PoolRewardRow
-        {
-            public string GroupID, RewardGroupID;
-        }
-        [Serializable]
-        private sealed class EquipmentRow
-        {
-            public string CfgID, Name, IconKey;
-        }
-        private ActivityCatalog activityCatalog;
         private ActivityService activityService;
         private ulong selectedActivity;
         private NetworkManager activityClock;
@@ -135,17 +71,11 @@ namespace XiuXian.Core
 
         private void BuildActivities(Transform d, List<ActivityProtocol.ActvInfo> ongoing, ActivityProtocol.ActvInfo chosen)
         {
-            if (activityCatalog == null)
-            {
-                var asset = Resources.Load<TextAsset>("ActivityCatalog");
-                if (asset != null)
-                    activityCatalog = JsonUtility.FromJson<ActivityCatalog>(asset.text);
-            }
             var now = NetworkManager.Instance.ServerNow;
             displayedServerDay = now?.Date;
             displayedOffset = now?.Offset;
             var service = activityService;
-            bool lotteryPage = chosen?.TemplateType == 7002;
+            bool lotteryPage = ActivityService.TemplateOf(chosen) == 7002;
             if (!string.IsNullOrEmpty(service.Status))
             {
                 var feedback = Q.Text(d, "ActivityFeedback", service.Status, 200, 0, 675, 40, 22, Q.Ink);
@@ -163,16 +93,16 @@ namespace XiuXian.Core
             {
                 LotteryDetails(d, service, chosen);
             }
-            else if (chosen.TemplateType == 7003)
+            else if (ActivityService.TemplateOf(chosen) == 7003)
             {
                 ShopDetails(d, service, chosen);
             }
-            else if (chosen.TemplateType == 7001 && service.SevenDay != null)
+            else if (ActivityService.TemplateOf(chosen) == 7001 && service.SevenDay != null)
             {
                 const float contentTop = 24f;
                 var content = Q.Scroll(d, "ActivityDetails", 0, contentTop, 941, 690, 858);
                 Q.StretchHeight((RectTransform)content.parent, contentTop, 192);
-                SevenDayDetails(content, service.SevenDay);
+                SevenDayDetails(content, service.SevenDay, chosen.CfgId);
             }
         }
         private void SelectCalendarDay(DateTime day)
@@ -230,7 +160,7 @@ namespace XiuXian.Core
                 maskImage.type = Image.Type.Sliced;
                 maskImage.color = Color.white;
                 row.gameObject.AddComponent<Mask>().showMaskGraphic = false;
-                var config = activityCatalog?.ActvOnlineCfg?.FirstOrDefault(entry => entry.ID == info.CfgId.ToString());
+                var config = GameConfig.ActvOnlineCfg.Find(info.CfgId);
                 var art = Q.Rect(row.transform, "CardArt", 0, 0, 857, height).gameObject.AddComponent<Image>();
                 if (!string.IsNullOrWhiteSpace(config?.CardResource))
                     art.sprite = Resources.Load<Sprite>(config.CardResource.Trim());
@@ -298,10 +228,7 @@ namespace XiuXian.Core
             }
         }
 
-        private static string Name(ActivityProtocol.ActvInfo a) => a.TemplateType == 7001   ? "七日登录"
-                                                                   : a.TemplateType == 7002 ? "任务与寻宝"
-                                                                   : a.TemplateType == 7003 ? "限时商店"
-                                                                                            : "活动 #" + a.CfgId;
+        private static string Name(ActivityProtocol.ActvInfo a) => GameConfig.ActvOnlineCfg.Get(a.CfgId).DisplayName;
         private static Image ActivityResource(Transform parent, string name, string file, float x, float y, float w, float h)
         {
             var sprite = Resources.Load<Sprite>("UI/ActivityReferenceV2/" + file);
@@ -340,36 +267,34 @@ namespace XiuXian.Core
             else if (Q.Sprite(key) != null)
                 Q.Icon(parent, key, x, y, size, size);
         }
-        private string RewardIcon(string group)
+        private string RewardIcon(int? group)
         {
-            var reward = activityCatalog?.ActvRewardCfg?.FirstOrDefault(x => x.GroupID == group);
+            var reward = GameConfig.ActvRewardCfg.Rows.FirstOrDefault(row => row.GroupID == group);
             if (reward == null) return null;
-            if (reward.RewardType == "1")
-                return reward.RewardID == "1000301" ? "item_summon_ticket" : reward.RewardID;
-            if (reward.RewardType != "2") return null;
-            var key = activityCatalog.BattleEquipCfg?.FirstOrDefault(e => e.CfgID == reward.RewardID)?.IconKey;
-            return key == "sword" || key == "crown" ? "item_" + key : key;
+            if (reward.RewardType == 1) return GameConfig.ActvItemCfg.Get(reward.RewardID).IconKey;
+            return reward.RewardType == 2 ? GameConfig.BattleEquipCfg.Get(reward.RewardID).ActivityIcon : null;
         }
-        private void SevenDayDetails(Transform d, ActivityProtocol.SevenDayLoginData state)
+        private void SevenDayDetails(Transform d, ActivityProtocol.SevenDayLoginData state, int configId)
         {
             if (state == null)
                 return;
-            Q.Text(d, "LoginDescription", "累计登录七日 · 获得珍稀奖励", 55, 15, 831, 45, 26, Q.Ink);
-            for (int i = 0; i < 7; i++)
+            int days = GameConfig.ActvOnlineCfg.Get(configId).SignDays;
+            Q.Text(d, "LoginDescription", "累计登录 " + days + " 天", 55, 15, 831, 45, 26, Q.Ink);
+            for (int i = 0; i < days; i++)
             {
                 float y = 82 + i * 86;
                 var row = Q.Rect(d, "DayRow" + i, 55, y, 831, 86);
                 Q.Text(row, "Day", "第 " + (i + 1) + " 天", 0, 12, 152, 58, 28, Q.Jade, TextAlignmentOptions.MidlineLeft);
-                Q.Text(row, "State", i < state.LoginDays ? "已达成" : "待解锁", 620, 12, 211, 58, 24, i < state.LoginDays ? Q.Jade : Q.Muted, TextAlignmentOptions.MidlineRight);
+                Q.Text(row, "State", i < state.LoginDays ? Q.Labels.LoginReached : Q.Labels.Locked, 620, 12, 211, 58, 24, i < state.LoginDays ? Q.Jade : Q.Muted, TextAlignmentOptions.MidlineRight);
             }
-            Q.Text(d, "LoginProgress", "登录进度  " + state.LoginDays + " / 7", 55, 708, 400, 55, 27, Q.Ink, TextAlignmentOptions.MidlineLeft);
-            Q.Text(d, "LoginReset", "下次刷新  " + TimeText(state.NextResetTime), 455, 708, 431, 55, 22, Q.Muted, TextAlignmentOptions.MidlineRight);
-            var progressLine = Q.Rect(d, "ProgressLine", 305, 803, 324, 3).gameObject.AddComponent<Image>();
+            Q.Text(d, "LoginProgress", "登录进度  " + state.LoginDays + " / " + days, 55, 106 + 86 * days, 400, 55, 27, Q.Ink, TextAlignmentOptions.MidlineLeft);
+            Q.Text(d, "LoginReset", "下次刷新  " + TimeText(state.NextResetTime), 455, 106 + 86 * days, 431, 55, 22, Q.Muted, TextAlignmentOptions.MidlineRight);
+            var progressLine = Q.Rect(d, "ProgressLine", 305, 201 + 86 * days, 324, 3).gameObject.AddComponent<Image>();
             progressLine.color = Q.LineColor;
             progressLine.raycastTarget = false;
-            for (int i = 0; i < 7; i++)
+            for (int i = 0; i < days; i++)
             {
-                Q.Text(d, "Progress" + i, "●", 285 + i * 54, 782, 46, 46, 24, i < state.LoginDays ? Q.Jade : Q.Muted);
+                Q.Text(d, "Progress" + i, "●", 285 + i * 324f / Mathf.Max(1, days - 1), 180 + 86 * days, 46, 46, 24, i < state.LoginDays ? Q.Jade : Q.Muted);
             }
         }
         private void LotteryDetails(Transform d, ActivityService service, ActivityProtocol.ActvInfo chosen)
@@ -378,13 +303,13 @@ namespace XiuXian.Core
             if (state == null)
                 return;
             if (state.ActvId != chosen.Id) return;
-            var online = activityCatalog?.ActvOnlineCfg?.FirstOrDefault(x => x.ID == chosen?.CfgId.ToString());
-            var lottery = activityCatalog?.ActvTaskLotteryCfg?.FirstOrDefault(x => x.CfgID == online?.ContentID);
-            var pool = activityCatalog?.ActvLotteryPoolCfg?.FirstOrDefault(x => x.CfgID == lottery?.LotteryPoolID);
+            var online = chosen == null ? null : GameConfig.ActvOnlineCfg.Find(chosen.CfgId);
+            var lottery = online == null ? null : GameConfig.ActvTaskLotteryCfg.Find(online.ContentID);
+            var pool = lottery == null ? null : GameConfig.ActvLotteryPoolCfg.Find(lottery.LotteryPoolID);
             const float tabY = 24f;
             Q.Tab(d, "PrizesTab", "奖励预览", 55, tabY, 415, !showActivityTasks, () => { showActivityTasks = false; Rebuild(); });
             Q.Tab(d, "ToggleTasks", "修行任务", 470, tabY, 416, showActivityTasks, () => { showActivityTasks = true; Rebuild(); });
-            var prizes = activityCatalog?.ActvLotteryRewardCfg?.Where(x => x.GroupID == pool?.RewardGroupID).ToArray();
+            var prizes = GameConfig.ActvLotteryRewardCfg.Rows.Where(x => x.GroupID == pool?.RewardGroupID).ToArray();
             bool open = chosen.Status == ActivityProtocol.ActvStatus.Ongoing && !service.Busy && state.PendingRewards == 0 && pool != null;
             float listTop = tabY + 99;
             int rows = showActivityTasks ? state.Tasks.Count : Mathf.CeilToInt((prizes?.Length ?? 0) / 4f);
@@ -403,12 +328,9 @@ namespace XiuXian.Core
             {
                 float costTop = listTop + listHeight + 26;
                 Q.Divider(d, 55, costTop, 831);
-                ActivityItemIcon(d, pool.CostItemID, 65, costTop + 20, 54);
+                ActivityItemIcon(d, GameConfig.ActvItemCfg.Get(pool.CostItemID).IconKey, 65, costTop + 20, 54);
                 Q.Text(d, "DrawCost", ItemName(pool.CostItemID), 135, costTop + 17, 470, 56, 27, Q.Ink, TextAlignmentOptions.MidlineLeft);
-                ActivityButton(d, "DrawOne", "单次寻宝", 55, costTop + 107, 398, 90,
-                               open && AllowsDraw(pool.DrawCounts, 1) ? (UnityEngine.Events.UnityAction)(() => service.Draw(1)) : null, false, 30);
-                ActivityButton(d, "DrawTen", "十次寻宝", 487, costTop + 107, 398, 90,
-                               open && AllowsDraw(pool.DrawCounts, 10) ? (UnityEngine.Events.UnityAction)(() => service.Draw(10)) : null, true, 30);
+                DrawButtons(d, service, pool, open, costTop + 107);
             }
             if (!showActivityTasks)
                 return;
@@ -416,17 +338,17 @@ namespace XiuXian.Core
             for (int i = 0; i < state.Tasks.Count; i++)
             {
                 var task = state.Tasks[i];
-                var cfg = activityCatalog?.ActvTaskCfg?.FirstOrDefault(x => x.CfgID == task.TaskId.ToString());
+                var cfg = GameConfig.ActvTaskCfg.Find(task.TaskId);
                 float y = i * 140;
                 Q.Text(list, "TaskName" + i,
-                       (cfg?.Name ?? "任务 #" + task.TaskId) + "  " + task.Progress + "/" + task.Target, 0, y + 6,
+                       (cfg?.Name ?? "任务 #" + task.TaskId) + "  " + task.Progress + "/" + cfg?.Target, 0, y + 6,
                        525, 53, 28, Q.Ink, TextAlignmentOptions.MidlineLeft);
-                Q.Text(list, "TaskReward" + i, Rewards(cfg?.RewardGroupID), 0, y + 60, 525, 59, 23, Q.Muted, TextAlignmentOptions.MidlineLeft);
+                Q.Text(list, "TaskReward" + i, cfg?.Description + " · " + Rewards(cfg?.RewardGroupID), 0, y + 60, 525, 59, 23, Q.Muted, TextAlignmentOptions.MidlineLeft);
                 if (task.Status == 1 || task.Status == 2)
                     Q.Icon(list, task.Status == 2 ? "claim-done" : "claim-ready", 540, y + 36, 56, 56);
                 ActivityButton(list, "Claim" + i,
-                               task.Status == 2   ? "已领取"
-                               : task.Status == 1 ? "领取"
+                               task.Status == 2   ? Q.Labels.Claimed
+                               : task.Status == 1 ? Q.Labels.Claim
                                                   : "进行中",
                                610, y + 25, 170, 76, open && task.Status == 1 ? (UnityEngine.Events.UnityAction)(() => service.Claim(task.TaskId)) : null,
                                true, 24);
@@ -437,29 +359,27 @@ namespace XiuXian.Core
             var state = service.Shop;
             if (state == null)
                 return;
-            var online = activityCatalog?.ActvOnlineCfg?.FirstOrDefault(x => x.ID == chosen.CfgId.ToString());
-            var shop = activityCatalog?.ActvShopCfg?.FirstOrDefault(x => x.CfgID == online?.ContentID);
-            string[] categories = { "珍稀装备", "养成材料", "道具礼包", "其他兑换" };
-            for (int c = 0; c < categories.Length; c++)
+            var online = GameConfig.ActvOnlineCfg.Find(chosen.CfgId);
+            var shop = online == null ? null : GameConfig.ActvShopCfg.Find(online.ContentID);
+            var categories = GameConfig.ShopCategoryCfg.Rows;
+            if (categories.Count > 0 && !GameConfig.ShopCategoryCfg.TryGet(activityShopCategory, out _)) activityShopCategory = categories[0].CfgID;
+            float categoryWidth = 831f / Mathf.Max(1, categories.Count);
+            for (int c = 0; c < categories.Count; c++)
             {
-                int selectedCategory = c;
-                ActivityButton(d, "ShopCategory" + c, categories[c], 55 + c * 209, 24, 200, 65,
+                int selectedCategory = categories[c].CfgID;
+                ActivityButton(d, "ShopCategory" + c, categories[c].Name, 55 + c * categoryWidth, 24, categoryWidth - 6, 65,
                                () =>
                                {
                                    activityShopCategory = selectedCategory;
                                    Rebuild();
                                },
-                               activityShopCategory == c, 24);
+                               activityShopCategory == selectedCategory, 24);
             }
             var displayedGoods = state.Goods
                                      .Where(g =>
                                             {
-                                                var definition = activityCatalog?.ActvShopGoodsCfg?.FirstOrDefault(x => x.CfgID == g.GoodsId.ToString() &&
-                                                                                                                        x.GroupID == shop?.GoodsGroupID);
-                                                var reward = activityCatalog?.ActvRewardCfg?.FirstOrDefault(x => x.GroupID == definition?.RewardGroupID);
-                                                return activityShopCategory == 0   ? reward?.RewardType == "2"
-                                                       : activityShopCategory == 2 ? reward?.RewardType == "1"
-                                                                                   : false;
+                                                var definition = GameConfig.ActvShopGoodsCfg.Find(g.GoodsId);
+                    return definition != null && definition.GroupID == shop?.GoodsGroupID && definition.CategoryID == activityShopCategory;
                                             })
                                      .ToArray();
             if (displayedGoods.Length == 0) return;
@@ -468,39 +388,49 @@ namespace XiuXian.Core
             for (int i = 0; i < displayedGoods.Length; i++)
             {
                 var item = displayedGoods[i];
-                var cfg = activityCatalog?.ActvShopGoodsCfg?.FirstOrDefault(x => x.CfgID == item.GoodsId.ToString() && x.GroupID == shop?.GoodsGroupID);
+                var cfg = GameConfig.ActvShopGoodsCfg.Get(item.GoodsId);
                 float y = i * 180;
                 if (cfg != null)
                     ActivityItemIcon(list, RewardIcon(cfg.RewardGroupID), 0, y + 20, 116);
-                int limit;
-                int.TryParse(cfg?.Limit, out limit);
+                int limit = cfg?.Limit ?? 0;
                 Q.Text(list, "GoodsName" + i, cfg?.Name ?? "商品配置不可用", 140, y + 17, 461, 45, 30, Q.Ink, TextAlignmentOptions.MidlineLeft);
                 string description =
                     cfg == null ? ""
                                 : Rewards(cfg.RewardGroupID) + "\n" +
-                                      (limit == 0 ? "不限购" : "限购  " + item.Bought + "/" + limit + (cfg.LimitResetType == "1" ? " · 每日" : " · 本期"));
+                                      (limit == 0 ? "不限购" : "限购  " + item.Bought + "/" + limit + (cfg.LimitResetType == 1 ? " · 每日" : " · 本期"));
                 Q.Text(list, "GoodsText" + i, description, 140, y + 65, 461, 80, 22, Q.Ink, TextAlignmentOptions.MidlineLeft);
                 if (cfg != null)
                 {
-                    ActivityItemIcon(list, cfg.CostItemID, 643, y + 13, 42);
-                    Q.Text(list, "Price" + i, cfg.CostCount, 691, y + 15, 140, 42, 27, Q.Cinnabar);
+                    ActivityItemIcon(list, GameConfig.ActvItemCfg.Get(cfg.CostItemID).IconKey, 643, y + 13, 42);
+                    Q.Text(list, "Price" + i, (cfg.CostCount * cfg.PurchaseCount).ToString(), 691, y + 15, 140, 42, 27, Q.Cinnabar);
                 }
-                bool buy = cfg != null && chosen.Status == ActivityProtocol.ActvStatus.Ongoing && !service.Busy && !state.Pending &&
-                           (limit == 0 || item.Bought < limit);
-                ActivityButton(list, "Buy" + i, "兑换", 646, y + 78, 185, 65,
-                               buy ? (UnityEngine.Events.UnityAction)(() => service.Buy(item.GoodsId)) : null, true, 26);
+                bool buy = cfg != null && cfg.PurchaseCount > 0 && chosen.Status == ActivityProtocol.ActvStatus.Ongoing && !service.Busy && !state.Pending &&
+                           (limit == 0 || item.Bought <= limit - cfg.PurchaseCount);
+                ActivityButton(list, "Buy" + i, cfg == null || cfg.PurchaseCount == 1 ? Q.Labels.ShopBuy : "兑换 ×" + cfg.PurchaseCount, 646, y + 78, 185, 65,
+                               buy ? (UnityEngine.Events.UnityAction)(() => service.Buy(item.GoodsId, cfg.PurchaseCount)) : null, true, 26);
             }
         }
-        private string ItemName(string id) => activityCatalog?.ActvItemCfg?.FirstOrDefault(x => x.CfgID == id)?.Name ?? "道具 #" + id;
-        private static bool AllowsDraw(string counts, int count) => (counts ?? "").Trim('[', ']').Split(',').Any(x => x.Trim() == count.ToString());
-        private string Rewards(string group)
+        private static void DrawButtons(Transform d, ActivityService service, XiuXian.Config.Rows.ActvLotteryPoolCfgRow pool, bool open, float y)
         {
-            var rows = activityCatalog?.ActvRewardCfg?.Where(x => x.GroupID == group).ToArray();
+            float width = 831f / Mathf.Max(1, pool.DrawCounts.Length);
+            for (int i = 0; i < pool.DrawCounts.Length; i++)
+            {
+                int count = pool.DrawCounts[i];
+                string label = count + "次寻宝 · " + ((long)pool.CostCount * count);
+                ActivityButton(d, "Draw" + count, label, 55 + width * i, y, width - 8, 90,
+                    open ? (UnityEngine.Events.UnityAction)(() => service.Draw(count)) : null, i > 0, 30);
+            }
+        }
+
+        private string ItemName(int id) => GameConfig.ActvItemCfg.Find(id)?.Name ?? "道具 #" + id;
+        private string Rewards(int? group)
+        {
+            var rows = GameConfig.ActvRewardCfg.Rows.Where(x => x.GroupID == group).ToArray();
             return rows == null || rows.Length == 0
                        ? "奖励配置不可用"
-                       : string.Join("、", rows.Select(x => (x.RewardType == "1"
+                       : string.Join("、", rows.Select(x => (x.RewardType == 1
                                                                  ? ItemName(x.RewardID)
-                                                                 : activityCatalog?.BattleEquipCfg?.FirstOrDefault(e => e.CfgID == x.RewardID)?.Name ??
+                                                                 : GameConfig.BattleEquipCfg.Find(x.RewardID)?.Name ??
                                                                        "装备 #" + x.RewardID) +
                                                             " ×" + x.Count));
         }

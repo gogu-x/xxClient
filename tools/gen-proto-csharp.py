@@ -66,6 +66,7 @@ def parse_args() -> argparse.Namespace:
         action="store_true",
         help="do not remove earlier protobuf compiler output before generating",
     )
+    scoped.add_argument("--journey-only", action="store_true", help="regenerate cultivation and journey messages")
     return parser.parse_args()
 
 
@@ -153,7 +154,7 @@ def main() -> None:
         sys.exit(f"client protocol directory does not exist: {proto_root}")
 
     output.parent.mkdir(parents=True, exist_ok=True)
-    if not args.no_clean and not (args.battle_struct_only or args.gateway_heartbeat_only):
+    if not args.no_clean and not (args.battle_struct_only or args.gateway_heartbeat_only or args.journey_only):
         removed = remove_generated_files(output.parent)
         if removed:
             print(f"removed {removed} earlier generated C# file(s)")
@@ -176,7 +177,7 @@ def main() -> None:
                 encoding="utf-8",
             )
             staged_files = [battle]
-        elif args.gateway_heartbeat_only:
+        elif args.gateway_heartbeat_only or args.journey_only:
             # gen-activity-proto.py emits the shared ErrCode in XiuXian.Actv.
             common = staging_root / "cspb_common_error.proto"
             source = common.read_text(encoding="utf-8")
@@ -187,6 +188,8 @@ def main() -> None:
                 "cspb_common_server_time.proto", "cspb_auth_ack.proto",
                 "cspb_gateway_ack.proto", "cspb_gateway_heartbeat.proto",
             )]
+            if args.journey_only:
+                staged_files = [staging_root / "cspb_journey_journey.proto"]
         command = [
             "protoc",
             f"--proto_path={staging_root}",

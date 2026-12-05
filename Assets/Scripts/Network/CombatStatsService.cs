@@ -6,7 +6,7 @@ namespace XiuXian.Network
     /// <summary>Displays the server's next-battle attributes without calculating them locally.</summary>
     public sealed class CombatStatsService : MonoBehaviour
     {
-        private const float RequestTimeout = 12f;
+        private static float RequestTimeout => XiuXian.Config.GameConfig.ClientRuntimeCfg.Get(1).RequestTimeout;
         private static CombatStatsService instance;
         private static RoleCombatStatsData data;
         private static string roleId;

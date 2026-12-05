@@ -574,6 +574,7 @@ namespace XiuXian.Core
             RoleEquipmentPanel.ClearSession();
             SoulJadeService.ClearSession();
             TalentService.ClearSession();
+            CultivationProgress.ClearSession();
             CombatStatsService.ClearSession();
             ActivityService.ClearSession();
         }

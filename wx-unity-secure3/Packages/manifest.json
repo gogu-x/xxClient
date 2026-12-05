@@ -1,5 +1,6 @@
 {
   "dependencies": {
+    "com.xiuxian.config": "file:../../Packages/com.xiuxian.config",
     "com.coplaydev.unity-mcp": "https://github.com/CoplayDev/unity-mcp.git?path=/MCPForUnity#v10.0.0",
     "com.endel.nativewebsocket": "https://github.com/endel/NativeWebSocket.git#upm-2",
     "com.unity.device-simulator.devices": "1.0.1",

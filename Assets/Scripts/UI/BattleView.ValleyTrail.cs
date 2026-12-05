@@ -1,3 +1,4 @@
+using XiuXian.Config;
 using TMPro;
 using UnityEngine;
 using UnityEngine.Playables;
@@ -8,42 +9,16 @@ namespace XiuXian.Core
 {
     public sealed partial class BattleView
     {
-        // Each row is a junction or bend on the same road in the two painted maps.
-        private readonly struct TrailNode
-        {
-            public readonly int Parent;
-            public readonly Vector2 Tall, Wide;
-            public TrailNode(int parent, float x, float y, float wideX, float wideY)
-            { Parent = parent; Tall = new Vector2(x, y); Wide = new Vector2(wideX, wideY); }
-        }
-
-        private static readonly TrailNode[] TrailRoad =
-        {
-            new(-1, .46f,.695f, .47f,.84f), new(0, .38f,.65f, .46f,.78f),
-            new(1, .425f,.607f, .47f,.725f), new(2, .425f,.575f, .465f,.70f),
-            new(3, .238f,.501f, .35f,.665f), new(16, .151f,.406f, .177f,.562f),
-            new(18, .199f,.286f, .186f,.395f), new(3, .530f,.543f, .568f,.649f),
-            new(7, .548f,.521f, .593f,.626f), new(8, .638f,.471f, .675f,.604f),
-            new(23, .787f,.212f, .835f,.277f), new(9, .674f,.460f, .726f,.621f),
-            new(11, .712f,.451f, .760f,.627f), new(12, .754f,.436f, .793f,.595f),
-            new(13, .759f,.411f, .830f,.555f),
-            new(4, .22f,.483f, .326f,.638f), new(15, .254f,.462f, .287f,.617f),
-            new(5, .259f,.348f, .202f,.515f), new(17, .186f,.316f, .150f,.46f),
-            new(9, .495f,.394f, .635f,.534f), new(19, .566f,.350f, .67f,.481f),
-            new(20, .713f,.304f, .638f,.420f), new(21, .723f,.287f, .739f,.360f),
-            new(22, .701f,.255f, .732f,.324f)
-        };
-        private static readonly int[] BossNodes = { 6, 10, 14 };
-        private static readonly string[] TrailBossNames = { "竹林地精", "寄生魔", "石阵蛮王" };
-        private static readonly float[] BossHeights = { .75f, .85f, .96f };
-        private static readonly Color[] BossColors = { Color.white,
-            new Color32(255, 192, 134, 255), new Color32(173, 212, 255, 255) };
-        private const float TrailHeroHeight = .68f;
-        private const float TrailEngageDistance = .39f;
-        private readonly bool[] _trailCleared = new bool[3];
-        private readonly UnitVisual[] _trailActors = new UnitVisual[4];
-        private readonly RectTransform[] _trailLabels = new RectTransform[3];
         private readonly System.Collections.Generic.List<Material> _trailMaterials = new();
+        private static System.Collections.Generic.IReadOnlyList<XiuXian.Config.Rows.TrailBossCfgRow> Bosses => GameConfig.TrailBossCfg.Rows;
+        private bool[] _trailCleared = System.Array.Empty<bool>();
+        private UnitVisual[] _trailActors = System.Array.Empty<UnitVisual>();
+        private RectTransform[] _trailLabels = System.Array.Empty<RectTransform>();
+        private static Color BossTint(int i)
+        {
+            ColorUtility.TryParseHtmlString(Bosses[i].Tint, out Color color);
+            return color;
+        }
         private bool _onTrail;
         private int _trailSite = -1, _trailFrom, _trailTo, _trailGoal;
         private float _trailFraction;
@@ -58,6 +33,9 @@ namespace XiuXian.Core
         private void OpenValleyTrail()
         {
             _onTrail = true;
+            _trailCleared = new bool[Bosses.Count];
+            _trailActors = new UnitVisual[Bosses.Count + 1];
+            _trailLabels = new RectTransform[Bosses.Count];
             System.Array.Clear(_trailCleared, 0, _trailCleared.Length);
             StopAtTrailNode(0);
             ContinueValleyTrail();
@@ -78,8 +56,8 @@ namespace XiuXian.Core
             }
             else if (_trailSite >= 0)
             {
-                int site = BossNodes[_trailSite];
-                StopAtTrailNode(_trailCleared[_trailSite] ? site : TrailRoad[site].Parent);
+                int site = Bosses[_trailSite].Node;
+                StopAtTrailNode(_trailCleared[_trailSite] ? site : GameConfig.TrailNodeCfg.Get(site).Parent);
             }
             _trailSite = -1;
             DismissBattleResult();
@@ -99,7 +77,8 @@ namespace XiuXian.Core
 
         private Vector3 TrailNodeWorld(int node)
         {
-            var uv = _backgroundIsPortrait ? TrailRoad[node].Tall : TrailRoad[node].Wide;
+            var row = GameConfig.TrailNodeCfg.Get(node);
+            var uv = _backgroundIsPortrait ? new Vector2(row.X, row.Y) : new Vector2(row.WideX, row.WideY);
             var size = Vector3.Scale(_battleBackground.sprite.bounds.size, _battleBackground.transform.localScale);
             return ProjectToArenaFloor(DuelViewAngle * new Vector3((uv.x - .5f) * size.x, (.5f - uv.y) * size.y));
         }
@@ -111,8 +90,9 @@ namespace XiuXian.Core
             if (!_onTrail || _trailSite >= 0 || _isBattleMinimized) return;
             int closest = 0;
             float best = float.PositiveInfinity;
-            for (int i = 0; i < TrailRoad.Length; i++)
+            foreach (var row in GameConfig.TrailNodeCfg.Rows)
             {
+                int i = row.CfgID;
                 Vector2 foot = _battleCamera.WorldToScreenPoint(TrailNodeWorld(i));
                 float distance = (foot - screenPoint).sqrMagnitude;
                 if (distance < best) { best = distance; closest = i; }
@@ -123,9 +103,9 @@ namespace XiuXian.Core
         private static int NextTrailNode(int from, int goal)
         {
             if (from == goal) return from;
-            for (int child = goal; TrailRoad[child].Parent >= 0; child = TrailRoad[child].Parent)
-                if (TrailRoad[child].Parent == from) return child;
-            return TrailRoad[from].Parent;
+            for (int child = goal; GameConfig.TrailNodeCfg.Get(child).Parent >= 0; child = GameConfig.TrailNodeCfg.Get(child).Parent)
+                if (GameConfig.TrailNodeCfg.Get(child).Parent == from) return child;
+            return GameConfig.TrailNodeCfg.Get(from).Parent;
         }
 
         private void WalkTrailTo(int goal)
@@ -143,23 +123,23 @@ namespace XiuXian.Core
         {
             for (int i = 0; i < _trailActors.Length; i++)
             {
-                bool boss = i < BossNodes.Length;
+                bool boss = i < Bosses.Count;
                 if (_trailActors[i] != null || (boss && _trailCleared[i])) continue;
                 int materialStart = _battleModelMaterials.Count;
-                var actor = CreateInkCharacterVisual(boss ? TrailBossNames[i] : "探索角色", boss, boss ? i : -1, !boss);
+                var actor = CreateInkCharacterVisual(boss ? Bosses[i].Name : "探索角色", boss, boss ? i : -1, !boss);
                 // Map residents survive individual battle resets. Their materials have the same lifetime.
                 actor.Sphere.name = boss ? "ValleyBoss-" + i : "ValleyExplorer";
                 for (int m = materialStart; m < _battleModelMaterials.Count; m++)
                     _trailMaterials.Add(_battleModelMaterials[m]);
                 _battleModelMaterials.RemoveRange(materialStart, _battleModelMaterials.Count - materialStart);
                 _trailActors[i] = actor;
-                actor.BaseScale = Vector3.one * ((boss ? BossHeights[i] : TrailHeroHeight) / CharacterNormalizedHeight);
+                actor.BaseScale = Vector3.one * ((boss ? Bosses[i].Height : GameConfig.BattleVisualRuleCfg.Get(1).TrailHeroHeight) / CharacterNormalizedHeight);
                 actor.Sphere.localScale = actor.BaseScale;
-                actor.Sphere.position = boss ? TrailNodeWorld(BossNodes[i]) : TrailPlayerWorld();
+                actor.Sphere.position = boss ? TrailNodeWorld(Bosses[i].Node) : TrailPlayerWorld();
                 CreateGroundShadow(actor);
                 if (!boss) continue;
-                int node = BossNodes[i];
-                var plate = Q.Button(_referenceDesign, "TrailBoss-" + i, TrailBossNames[i], 0, 0, 152, 42,
+                int node = Bosses[i].Node;
+                var plate = Q.Button(_referenceDesign, "TrailBoss-" + i, Bosses[i].Name, 0, 0, 152, 42,
                     () => WalkTrailTo(node), null, 25);
                 plate.image.color = new Color32(48, 48, 40, 244);
                 plate.GetComponentInChildren<TMP_Text>().color = Ivory;
@@ -208,11 +188,11 @@ namespace XiuXian.Core
 
         private int AdvanceTrail(float seconds)
         {
-            var hero = _trailActors[BossNodes.Length];
+            var hero = _trailActors[Bosses.Count];
             float delta = Mathf.Clamp(seconds, 0f, .1f);
             if (_trailFrom == _trailTo && _trailTo == _trailGoal)
             {
-                if (hero != null) AdvanceStride(hero, 0, TrailHeroHeight, 0, delta);
+                if (hero != null) AdvanceStride(hero, 0, GameConfig.BattleVisualRuleCfg.Get(1).TrailHeroHeight, 0, delta);
                 return -1;
             }
             if (_trailFrom == _trailTo) _trailTo = NextTrailNode(_trailFrom, _trailGoal);
@@ -226,13 +206,13 @@ namespace XiuXian.Core
                 alignment = Mathf.Clamp01(Mathf.Cos(Mathf.DeltaAngle(hero.FacingYaw, heading) * Mathf.Deg2Rad));
             }
             float previous = _trailFraction;
-            _trailFraction = Mathf.Min(1f, previous + delta * (TrailHeroHeight * 1.08f) * alignment / Mathf.Max(.001f, length));
+            _trailFraction = Mathf.Min(1f, previous + delta * (GameConfig.BattleVisualRuleCfg.Get(1).TrailHeroHeight * 1.08f) * alignment / Mathf.Max(.001f, length));
             if (hero != null)
-                AdvanceStride(hero, length * (_trailFraction - previous), TrailHeroHeight, alignment, delta);
+                AdvanceStride(hero, length * (_trailFraction - previous), GameConfig.BattleVisualRuleCfg.Get(1).TrailHeroHeight, alignment, delta);
             if (_trailFraction >= 1f) { _trailFrom = _trailTo; _trailFraction = 0f; }
             Vector3 here = TrailPlayerWorld();
-            for (int i = 0; i < BossNodes.Length; i++)
-                if (!_trailCleared[i] && Vector3.Distance(here, TrailNodeWorld(BossNodes[i])) <= TrailEngageDistance) return i;
+            for (int i = 0; i < Bosses.Count; i++)
+                if (!_trailCleared[i] && Vector3.Distance(here, TrailNodeWorld(Bosses[i].Node)) <= GameConfig.BattleVisualRuleCfg.Get(1).EngageDistance) return i;
             return -1;
         }
 
@@ -242,13 +222,13 @@ namespace XiuXian.Core
             {
                 var actor = _trailActors[i];
                 if (actor == null) continue;
-                bool boss = i < BossNodes.Length;
+                bool boss = i < Bosses.Count;
                 bool visible = boss ? !_trailCleared[i] && (i != _trailSite || _defenders.Count == 0)
                     : _trailSite < 0 || _attackers.Count == 0;
                 if (actor.Sphere.gameObject.activeSelf != visible) actor.Sphere.gameObject.SetActive(visible);
                 if (boss) _trailLabels[i].gameObject.SetActive(visible && _trailSite < 0);
                 if (!visible) continue;
-                actor.Sphere.position = boss ? TrailNodeWorld(BossNodes[i]) : TrailPlayerWorld();
+                actor.Sphere.position = boss ? TrailNodeWorld(Bosses[i].Node) : TrailPlayerWorld();
                 if (actor.AttackGraph.IsValid())
                 {
                     float time = Mathf.Repeat(PresentationTime + i * .17f, actor.IdleClip.GetAnimationClip().length);
@@ -269,7 +249,7 @@ namespace XiuXian.Core
                 PlaceGroundShadow(actor);
                 if (!boss || _trailSite >= 0) continue;
                 var label = _trailLabels[i];
-                var screen = _battleCamera.WorldToScreenPoint(actor.Sphere.position + Vector3.up * BossHeights[i] * 1.12f);
+                var screen = _battleCamera.WorldToScreenPoint(actor.Sphere.position + Vector3.up * Bosses[i].Height * 1.12f);
                 RectTransformUtility.ScreenPointToLocalPointInRectangle(_referenceDesign, screen, null, out var local);
                 label.anchoredPosition = local - new Vector2(_referenceDesign.rect.xMin + label.rect.width * .5f,
                     _referenceDesign.rect.yMax - label.rect.height);

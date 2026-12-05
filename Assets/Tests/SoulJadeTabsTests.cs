@@ -59,7 +59,7 @@ namespace XiuXian.Tests
                 Assert.IsFalse(Visible("SoulJadeUpgradePage"));
 
                 var snapshot = new RoleSoulJadeData();
-                snapshot.Items.Add(new SoulJadeItem { InstanceId = "test-jade", Name = "测试魂玉", Level = 1, MaxLevel = 5 });
+                snapshot.Items.Add(new SoulJadeItem { InstanceId = "test-jade", ConfigId = 1, Level = 1 });
                 snapshot.Slots.Add(new SoulJadeSlot { Slot = 1 });
                 typeof(SoulJadeService).GetProperty("Data").SetValue(SoulJadeService.Instance, snapshot);
                 type.GetMethod("ApplyServerState", fields).Invoke(panel, null);

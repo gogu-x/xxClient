@@ -156,7 +156,7 @@ namespace XiuXian.Core
                     if (!defender) EquipMeleeWeapon(unit);
                     if (trailBoss >= 0)
                     {
-                        unit.BaseColor = BossColors[trailBoss];
+                        unit.BaseColor = BossTint(trailBoss);
                         SetUnitColor(unit, unit.BaseColor);
                     }
                     return unit;

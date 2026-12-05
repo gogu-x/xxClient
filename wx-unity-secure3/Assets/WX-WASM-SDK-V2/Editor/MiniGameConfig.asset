@@ -13,14 +13,14 @@ MonoBehaviour:
   m_Name: MiniGameConfig
   m_EditorClassIdentifier: wx-editor.dll::WeChatWASM.WXEditorScriptObject
   ProjectConf:
-    projectName: XiuXianGame
+    projectName: "\u4E00\u5FF5\u95EE\u9053"
     Appid: wxd4bd10da742189c8
     CDN: https://game-1300190605.cos.ap-chengdu.myqcloud.com/game/webgl
     assetLoadType: 0
     compressDataPackage: 0
     VideoUrl: 
-    relativeDST: ../wx-export
-    DST: /data/g1/wx-export
+    relativeDST: /data/g1/xxClient/wx-export-secure3
+    DST: /data/g1/xxClient/wx-export-secure3
     StreamCDN: 
     bundleHashLength: 32
     bundlePathIdentifier: StreamingAssets;

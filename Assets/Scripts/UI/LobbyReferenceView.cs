@@ -1,3 +1,4 @@
+using XiuXian.Config;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -58,7 +59,7 @@ namespace XiuXian.Core
             portrait.name = "portrait";
             portrait.raycastTarget = false;
             Q.Text(profile, "PlayerName", "", 118, 34, 129, 41, 26, Ivory, TextAlignmentOptions.Left);
-            Q.Text(profile, "RealmValue", "境界待同步", 119, 70, 119, 25, 16,
+            Q.Text(profile, "RealmValue", "", 119, 70, 119, 25, 16,
                 new Color32(171, 208, 195, 255), TextAlignmentOptions.Left);
             ButtonAt(page, "AvatarGroup", 20, 24, 247, 84);
             var more = ButtonAt(page, "More", 835, 10, 105, 84);
@@ -66,24 +67,23 @@ namespace XiuXian.Core
             more.targetGraphic = RealmArt.Art(more.transform, "gate-menu", 37, 24, 37, 28);
             more.transition = Selectable.Transition.ColorTint;
 
-            string[] sideIcons = { "activity", "welfare" };
             string[] sideNames = { "ActivitySide", "WelfareSide" };
-            string[] sideLabels = { "活动", "福利" };
+            var sideFeatures = new[] { LobbyFeaturePanel.Feature.Activity, LobbyFeaturePanel.Feature.Welfare };
             for (int i = 0; i < sideNames.Length; i++)
             {
                 var button = ButtonAt(page, sideNames[i], 830, 125 + i * 120, 97, 106);
                 RealmArt.Art(button.transform, "gate-side", 0, 0, 97, 106, false);
-                button.targetGraphic = RealmArt.Art(button.transform, "gate-" + sideIcons[i], 19, 8, 58, 52);
+                button.targetGraphic = RealmArt.Art(button.transform, "gate-" + GameConfig.FeatureMenuCfg.Get((int)sideFeatures[i]).Art, 19, 8, 58, 52);
                 button.transition = Selectable.Transition.ColorTint;
-                Q.Text(button.transform, "Caption", sideLabels[i], 5, 58, 90, 40, 26, Ivory);
+                Q.Text(button.transform, "Caption", GameConfig.FeatureMenuCfg.Get((int)sideFeatures[i]).Name, 5, 58, 90, 40, 26, Ivory);
             }
 
             var questCard = RealmArt.Art(page, "gate-quest", 33, 1395, 872, 88, false);
             questCard.name = "QuestCard";
             Q.PinBottom(questCard.rectTransform, 189);
-            Q.PinBottom(Q.Text(page, "QuestTitle", "仙途指引", 103, 0, 166, 48, 32, Ivory, TextAlignmentOptions.Left).rectTransform, 211);
+            Q.PinBottom(Q.Text(page, "QuestTitle", "", 103, 0, 166, 48, 32, Ivory, TextAlignmentOptions.Left).rectTransform, 211);
             Q.PinBottom(RealmArt.Art(page, "gate-quest-rule", 287, 0, 320, 14, false).rectTransform, 228);
-            Q.PinBottom(Q.Text(page, "QuestHint", "前往秘境", 669, 0, 146, 48, 29, new Color32(16, 46, 49, 255),
+            Q.PinBottom(Q.Text(page, "QuestHint", "", 669, 0, 146, 48, 29, new Color32(16, 46, 49, 255),
                 TextAlignmentOptions.Left).rectTransform, 211);
             Q.PinBottom(RealmArt.Art(page, "gate-arrow", 820, 0, 17, 21).rectTransform, 224);
             var guide = ButtonAt(page, "QuestGuide", 33, 0, 597, 88);
@@ -97,19 +97,16 @@ namespace XiuXian.Core
                     disabledSprite = RealmArt.Sprite("gate-quest-disabled") };
             }
 
-            string[] icons = { "nav_character", "nav_cultivation", "nav_realm", "nav_sect", "nav_inventory", "nav_souljade" };
-            string[] names = { "CharacterSide", "Cultivation", "Secret", "Sect", "Inventory", "MagicArtifact" };
-            string[] labels = { "角色", "修炼", "秘境", "宗门", "背包", "魂玉" };
-            float[] centers = { 92, 245, 400, 554, 708, 858 }, sizes = { 90, 83, 90, 101, 84, 81 };
-            for (int i = 0; i < names.Length; i++)
+            var entries = GameConfig.LobbyNavigationCfg.Rows;
+            for (int i = 0; i < entries.Count; i++)
             {
-                var button = ButtonAt(page, names[i], i * 941f / 6, 1511, 941f / 6, 161);
+                var button = ButtonAt(page, entries[i].Control, i * 941f / entries.Count, 1511, 941f / entries.Count, 161);
                 Q.PinBottom((RectTransform)button.transform, 0);
-                float cx = centers[i] - i * 941f / 6;
-                var icon = RealmArt.Art(button.transform, "gate-" + icons[i], cx - sizes[i] / 2,
-                    46 - sizes[i] / 2, sizes[i], sizes[i]);
-                icon.name = icons[i];
-                Q.Text(button.transform, "Caption", labels[i], cx - 61, 81, 122, 46, 30, Ivory);
+                float cx = 941f / (2 * entries.Count) + entries[i].Offset;
+                var icon = RealmArt.Art(button.transform, "gate-" + entries[i].Icon, cx - entries[i].Size / 2,
+                    46 - entries[i].Size / 2, entries[i].Size, entries[i].Size);
+                icon.name = entries[i].Icon;
+                Q.Text(button.transform, "Caption", entries[i].Name, cx - 61, 81, 122, 46, 30, Ivory);
                 var focus = RealmArt.Art(button.transform, "gate-nav-focus", cx - 52, 129, 104, 12, false);
                 var colors = button.colors;
                 colors.normalColor = colors.disabledColor = Color.clear;
@@ -125,6 +122,16 @@ namespace XiuXian.Core
 
         public static Bindings GetBindings(RectTransform page)
         {
+            foreach (var entry in GameConfig.LobbyNavigationCfg.Rows)
+            {
+                var button = Find(page, entry.Control);
+                if (button == null) continue;
+                var caption = button.transform.Find("Caption")?.GetComponent<TMP_Text>();
+                if (caption != null) caption.text = entry.Name;
+                foreach (var picture in button.GetComponentsInChildren<Image>(true))
+                    if (picture.name.StartsWith("nav_", System.StringComparison.Ordinal))
+                        picture.sprite = RealmArt.Sprite("gate-" + entry.Icon);
+            }
             // 编辑器中已打开的旧场景可能仍保存着整条导航底板。
             page.Find("NavigationBackground")?.gameObject.SetActive(false);
             page.Find("NavigationDivider")?.gameObject.SetActive(false);
@@ -159,14 +166,14 @@ namespace XiuXian.Core
         public static void RefreshCharacterSelection(RectTransform root)
         {
             if (root == null) return;
-            bool female = PlayerPrefs.GetInt(CharacterPanel.SelectedCharacterKey, 0) == 1;
+            var appearance = GameConfig.CharacterAppearanceCfg.Get(PlayerPrefs.GetInt(CharacterPanel.SelectedCharacterKey, 0));
             var displayName = root.Find("ProfileArtwork/PlayerName")?.GetComponent<TMP_Text>();
-            if (displayName != null) displayName.text = female ? "云梦仙子" : "清风道人";
+            if (displayName != null) displayName.text = appearance.Name;
 
             var clip = root.Find("ProfileArtwork/PortraitClip");
             string selected = PlayerPrefs.GetString(SelectedAvatarKey, "");
             if (string.IsNullOrEmpty(selected) && PlayerPrefs.HasKey(CharacterPanel.SelectedCharacterKey))
-                selected = female ? "avatar-female" : "avatar";
+                selected = appearance.Avatar;
             var avatar = ResolveAvatar(selected);
             if (clip != null) clip.gameObject.SetActive(avatar != null);
             if (avatar != null) ApplyAvatar(root, avatar);
@@ -174,17 +181,14 @@ namespace XiuXian.Core
 
         private static Sprite ResolveAvatar(string name)
         {
-            switch (name)
-            {
-                case null: case "": return null;
-                case "lobby-avatar-male": case "avatar": return Q.Sprite("portrait-sage");
-                case "lobby-avatar-female": case "avatar-female": return Q.Sprite("portrait-fairy");
-                default: return RealmArt.Sprite(name);
-            }
+            if (string.IsNullOrEmpty(name)) return null;
+            foreach (var appearance in GameConfig.CharacterAppearanceCfg.Rows)
+                if (name == appearance.Avatar) return Q.Sprite(appearance.Portrait);
+            return RealmArt.Sprite(name);
         }
 
-        internal static void SetAppearanceAvatar(bool female) =>
-            PlayerPrefs.SetString(SelectedAvatarKey, female ? "avatar-female" : "avatar");
+        internal static void SetAppearanceAvatar(int appearanceId) =>
+            PlayerPrefs.SetString(SelectedAvatarKey, GameConfig.CharacterAppearanceCfg.Get(appearanceId).Avatar);
 
         public static bool SetAvatar(RectTransform root, string resourceName)
         {

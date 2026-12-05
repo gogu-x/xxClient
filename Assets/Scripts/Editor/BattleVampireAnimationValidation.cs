@@ -176,14 +176,11 @@ namespace XiuXian.EditorTools
                     Write(view, "_presentationTime", time);
                 }
                 Read<System.Collections.Generic.HashSet<string>>(unit, "AlternateGestures").Clear();
-                var catalog = JsonUtility.FromJson<BattleStatusPresentationCatalog.CatalogData>(
-                    Resources.Load<TextAsset>(BattleStatusPresentationCatalog.ResourcePath).text);
-                foreach (var entry in catalog.skills.Where(s =>
-                    (s.effects & (int)BattleStatusPresentationCatalog.SkillEffects.Damage) != 0))
+                foreach (int skillId in BattleStatusPresentationCatalog.DamageSkillIds)
                 for (int use = 0; use < 2; use++)
                 {
-                    string skill = entry.id.ToString();
-                    bool sweep = entry.targetRule == (int)TargetRule.EnemyAll;
+                    string skill = skillId.ToString();
+                    bool sweep = BattleStatusPresentationCatalog.GetSkillTargetRule(skill) == (int)TargetRule.EnemyAll;
                     string expectedClip = sweep ? "SpinSweep" : use == 0 ? "OffensiveSkill" : "RightHandAxeDrive";
                     var action = new BattleEvent { ActorId = actor, TargetId = "monster-validation-first", SkillId = skill };
                     Invoke(view, "ConfigureSkillMotion", unit, action, Invoke(view, "CollectActionTargets", action));

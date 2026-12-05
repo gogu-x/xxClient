@@ -15,8 +15,6 @@ System.Func<bool> ready = () => (bool)type.GetField("_isSynchronized", flags).Ge
 System.Action<global::GetRoleEquipmentAck> get = ack => type.GetMethod("OnLoadoutReceived", flags).Invoke(panel, new object[] {ack});
 System.Action<global::ChangeRoleEquipmentAck> changeAck = ack => type.GetMethod("OnChangeReceived", flags).Invoke(panel, new object[] {ack});
 var snapshot = new global::RoleEquipmentData {RoleId="__EQUIPMENT_CLIENT_TEST_ONLY__", Attack=14};
-snapshot.Slots.Add(new global::EquipmentSlotDefinition {Slot=(global::EquipSlot)17, Name="配置槽位", IconKey="robe"});
-snapshot.Slots.Add(new global::EquipmentSlotDefinition {Slot=(global::EquipSlot)42, Name="配置副槽", IconKey="sword"});
 try
 {
     XiuXian.Core.RoleEquipmentPanel.ClearSession();
@@ -25,7 +23,7 @@ try
     check("Wrong request ID cannot finish pending GET", pending() && !ready());
     get(new global::GetRoleEquipmentAck {Code=global::ErrCode.Ok, RequestId=id(), Data=snapshot});
     check("Matching GET applies authoritative snapshot", !pending() && ready());
-    check("Equipment selection follows configured slot IDs", (int)type.GetField("_selectedSlot", flags).GetValue(panel)==17);
+    check("Equipment selection follows configured slot IDs", (int)type.GetField("_selectedSlot", flags).GetValue(panel)==XiuXian.Config.GameConfig.EquipmentSlotCfg.Rows[0].CfgID);
     arm(true);
     get(new global::GetRoleEquipmentAck {Code=global::ErrCode.Ok, RequestId=id(), Data=snapshot});
     check("GET ACK cannot complete an equipment mutation", pending() && !ready());

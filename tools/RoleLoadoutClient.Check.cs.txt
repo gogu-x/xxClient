@@ -216,21 +216,19 @@ try
 
     XiuXian.Network.TalentService.ClearSession();
     var configured = new global::RoleTalentData { Revision = 21, RoleId = roleA, EarnedPoints = 3, AvailablePoints = 1 };
-    configured.Branches.Add(new global::TalentBranchDefinition { BranchId = 7, Name = "测试配置流派", IconKey = "talent" });
-    configured.LearnedNodeIds.Add(1001);
-    configured.Nodes.Add(new global::TalentNodeDefinition { NodeId = 1001, ParentId = -1, BranchId = 7, UiIndex = 12, IsRoot = true, PointCost = 0, Name = "测试配置根", Effect = "测试根", IconKey = "talent" });
-    var paidNode = new global::TalentNodeDefinition { NodeId = 5001, ParentId = 1001, BranchId = 7, UiIndex = 90, PointCost = 3, Name = "测试配置子", Effect = "测试消耗三点", IconKey = "talent" };
-    configured.Nodes.Add(paidNode);
+    var paidNode = XiuXian.Config.GameConfig.TalentNodeCfg.Get(1);
+    configured.AvailablePoints = paidNode.PointCost - 1;
+    configured.LearnedNodeIds.Add(paidNode.ParentID);
     armTalent(2012, "GetRoleTalentAck");
     receiveTalent(2012, "GetRoleTalentAck", configured, global::ErrCode.Ok);
-    check("Talent: node lookup accepts configured IDs outside 0..95", XiuXian.Network.TalentService.FindNode(5001) == paidNode);
-    check("Talent: branch/UI order resolves configuration names instead of branch*24", XiuXian.Core.RoleTalentPanel.ArtTalentName(0, 1) == "测试配置子" && XiuXian.Core.RoleTalentPanel.ArtTalentLit(0, 0));
+    check("Talent: node lookup uses local configuration without snapshot definitions", XiuXian.Network.TalentService.FindNode(paidNode.CfgID) == paidNode);
+    check("Talent: branch/UI order resolves local configuration", XiuXian.Core.RoleTalentPanel.ArtTalentName(0, 1) == paidNode.Name && XiuXian.Core.RoleTalentPanel.ArtTalentLit(0, 0));
     if (connected && XiuXian.Network.NetworkManager.Instance.IsConnected)
     {
         var canLearn = typeof(XiuXian.Core.RoleTalentPanel).GetMethod("CanLearn", staticFlags);
-        check("Talent: configured cost 3 prevents learning with 1 point", !(bool)canLearn.Invoke(null, new object[] { paidNode }));
-        configured.AvailablePoints = 3;
-        check("Talent: configured cost 3 enables UI exactly when affordable; no write sent", (bool)canLearn.Invoke(null, new object[] { paidNode }) && !XiuXian.Network.TalentService.IsPending);
+        check("Talent: configured cost prevents learning with insufficient points", !(bool)canLearn.Invoke(null, new object[] { paidNode }));
+        configured.AvailablePoints = paidNode.PointCost;
+        check("Talent: configured cost enables UI exactly when affordable; no write sent", (bool)canLearn.Invoke(null, new object[] { paidNode }) && !XiuXian.Network.TalentService.IsPending);
     }
     else
     {

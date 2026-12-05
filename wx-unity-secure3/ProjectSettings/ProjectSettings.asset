@@ -803,7 +803,7 @@ PlayerSettings:
   webGLDebugSymbols: 1
   webGLEmscriptenArgs: ' -s EXPORTED_FUNCTIONS=_sbrk,_emscripten_stack_get_base,_emscripten_stack_get_end,_main
     -s ERROR_ON_UNDEFINED_SYMBOLS=0 -s TOTAL_MEMORY=256MB -sSTACK_OVERFLOW_CHECK=1
-    --post-js "/data/g1/wx-unity-secure3/Packages/com.qq.weixin.minigame/Editor/StackExports.txt"
+    --post-js "/data/g1/xxClient/wx-unity-secure3/Packages/com.qq.weixin.minigame/Editor/StackExports.txt"
     -s EXPORTED_RUNTIME_METHODS=''["ccall","cwrap","stackTrace","addRunDependency","removeRunDependency","FS_createPath","FS_createDataFile","HEAPU8","HEAPF32","lengthBytesUTF8","stringToUTF8"]''
     --profiling-funcs '
   webGLModulesDirectory: 

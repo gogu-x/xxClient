@@ -1,3 +1,5 @@
+using XiuXian.Config;
+using System.Linq;
 using TMPro;
 using UnityEngine;
 using UnityEngine.Events;
@@ -18,47 +20,41 @@ namespace XiuXian.Core
 
         private void Awake()
         {
-            AudioListener.volume = PlayerPrefs.GetFloat("UI.MasterVolume", 1f);
+            AudioListener.volume = PlayerPrefs.GetFloat("UI.MasterVolume", GameConfig.ClientRuntimeCfg.Get(1).Volume);
             if (PlayerPrefs.HasKey("UI.Quality") && QualitySettings.names.Length > 0)
                 QualitySettings.SetQualityLevel(Mathf.Clamp(PlayerPrefs.GetInt("UI.Quality"), 0, QualitySettings.names.Length - 1));
         }
         public void Open(Feature feature) => OpenWithClose(feature, null);
         public void OpenWithClose(Feature feature, UnityAction closed)
         {
-            current = feature; category = 0; onClose = closed; Rebuild();
+            current = feature; OpenJourney(feature); category = 0; onClose = closed; Rebuild();
             if (feature == Feature.Activity || feature == Feature.Welfare) OpenActivities();
         }
         public void Close()
         {
             StopActivities();
-            SaveCultivation();
+            CultivationProgress.Changed -= JourneyChanged;
             if (page != null) page.SetActive(false);
             var callback = onClose; onClose = null; callback?.Invoke();
         }
         private void OnDisable()
         {
             StopActivities();
-            SaveCultivation();
+            CultivationProgress.Changed -= JourneyChanged;
             // A top-level screen change must not reopen the previous service overlay.
             if (page != null) page.SetActive(false);
             onClose = null;
         }
-        private void ChangeFeature(Feature feature) { StopActivities(); current = feature; category = 0; Rebuild(); if (feature == Feature.Activity || feature == Feature.Welfare) OpenActivities(); }
+        private void ChangeFeature(Feature feature) { StopActivities(); current = feature; OpenJourney(feature); category = 0; Rebuild(); if (feature == Feature.Activity || feature == Feature.Welfare) OpenActivities(); }
         private void Rebuild()
         {
             if (page != null) { page.SetActive(false); Destroy(page); }
-            string[] titles = { "修炼", "背包", "仙途指引", "宗门", "活动", "福利", "更多", "道侣", "排行", "洞府", "设置" };
-            string title = titles[(int)current];
+            var featureConfig = GameConfig.FeatureMenuCfg.Get((int)current);
+            string title = featureConfig.Name;
             bool activityPage = current == Feature.Activity || current == Feature.Welfare;
             var ongoing = activityPage ? activityService?.Activities.FindAll(IsOngoing) : null;
             bool emptyActivity = activityPage && (ongoing == null || ongoing.Count == 0);
-            string background = current switch {
-                Feature.Activity or Feature.Welfare => Q.LanternBackground,
-                Feature.Inventory => "page-jade-coffer",
-                Feature.Sect => "page-sect-gate",
-                Feature.Task => "page-route-scroll",
-                Feature.Estate or Feature.Partner => Q.ValleyBackground,
-                _ => Q.MistBackground };
+            string background = featureConfig.Background;
             var chosen = ongoing?.Find(info => info.Id == selectedActivity);
             if (chosen == null) selectedActivity = 0;
             if (current is Feature.Inventory or Feature.Rank or Feature.Estate or Feature.Partner or Feature.Sect or Feature.Task
@@ -67,8 +63,20 @@ namespace XiuXian.Core
                 var body = Q.Page(transform, "FeatureV4_" + current, null, Close, out page, background);
                 if (current == Feature.Sect) Sect(body);
                 if (current == Feature.Inventory) Inventory(body);
-                if (current == Feature.Rank) Tabs(body, new[] { "战力榜", "秘境榜", "宗门榜" }, 32);
+                if (current == Feature.Rank) Tabs(body, TabNames(Feature.Rank), 32);
                 if (current == Feature.Task) Tasks(body);
+                if (emptyActivity || current is Feature.Rank or Feature.Estate or Feature.Partner)
+                    Q.Text(body, "EmptyState", featureConfig.EmptyText, 55, 220, 831, 90, 30, Q.Muted);
+                if (current == Feature.Estate)
+                {
+                    var buildings = GameConfig.FeatureTabCfg.Rows.Where(row => row.Page == nameof(Feature.Estate)).OrderBy(row => row.TabID);
+                    int index = 0;
+                    foreach (var building in buildings)
+                    {
+                        EntryCard(body, "Estate" + building.CfgID, building.Name, "", building.Icon, 55 + index % 2 * 421, 400 + index / 2 * 174, null);
+                        index++;
+                    }
+                }
                 page.transform.SetAsLastSibling();
                 return;
             }
@@ -79,13 +87,11 @@ namespace XiuXian.Core
                 page.transform.SetAsLastSibling();
                 return;
             }
-            string scene = current switch {
-                Feature.Cultivation => "scene-cultivation",
-                Feature.Activity or Feature.Welfare => "scene-chest", _ => "scene-study" };
+            string scene = featureConfig.Scene;
             float header = activityPage ? 228 : current == Feature.Cultivation ? 428 : 690;
             float start = activityPage ? 0 : current == Feature.Cultivation ? 150 : 145;
             float end = current switch {
-                Feature.Cultivation => 1250, Feature.Settings => 1580,
+                Feature.Cultivation => 926 + GameConfig.CultivationPillCfg.Rows.Count * 108, Feature.Settings => 1580,
                 Feature.More => 1020, _ => 1150 };
             var d = Q.ScenicPage(transform, "FeatureV4_" + current, title, Close, out page,
                 scene, header, start, end, activityPage, background);
@@ -99,6 +105,9 @@ namespace XiuXian.Core
             }
             page.transform.SetAsLastSibling();
         }
+        private static string[] TabNames(Feature feature) => GameConfig.FeatureTabCfg.Rows
+            .Where(row => row.Page == feature.ToString()).OrderBy(row => row.TabID).Select(row => row.Name).ToArray();
+
         private void Tabs(Transform d, string[] names, float y)
         {
             float w = 821f / names.Length;
@@ -142,44 +151,82 @@ namespace XiuXian.Core
         }
         private void Inventory(Transform d)
         {
-            Tabs(d, new[] { "全部", "装备", "材料", "消耗品" }, 32);
+            Tabs(d, TabNames(Feature.Inventory), 32);
             if (category == 0 || category == 1)
-                DestinationRow(CenteredPageContent(d, 152), "EquipmentStorage", "灵器仓库", "查看已同步的装备",
-                    "task_furnace", 0, "查看", OpenEquipment);
+                DestinationRow(CenteredPageContent(d, 152), "EquipmentStorage", Q.Labels.EquipStorage, Q.Labels.EquipHint,
+                    "task_furnace", 0, Q.Labels.View, OpenEquipment);
         }
+        internal UnityAction ActionForRoute(string route) => route switch
+        {
+            "Realm" => OpenRealm, "Equipment" => OpenEquipment, "Talent" => OpenTalent,
+            "Cultivation" => () => ChangeFeature(Feature.Cultivation), _ => null
+        };
+
+        private void OpenJourney(Feature feature)
+        {
+            CultivationProgress.Changed -= JourneyChanged;
+            if (feature != Feature.Cultivation && feature != Feature.Task) return;
+            CultivationProgress.Changed += JourneyChanged;
+            CultivationProgress.Request(feature == Feature.Cultivation ? JourneyAction.JourneyVisitCultivation : JourneyAction.JourneyQuery);
+        }
+
+        private void JourneyChanged()
+        {
+            if (page == null || !page.activeInHierarchy) return;
+            if (current == Feature.Task) Rebuild();
+            if (current == Feature.Cultivation) RefreshCultivation();
+        }
+
         private void Tasks(Transform d)
         {
-            Tabs(d, new[] { "主线", "每日", "成就" }, 32);
-            if (category != 0) return;
-            var entries = CenteredPageContent(d, 500);
-            DestinationRow(entries, "BattleGuide", "秘境探索", "在地图中查看各处秘境入口", "task_gate", 0, "前往", OpenRealm);
-            DestinationRow(entries, "EquipmentGuide", "灵器养成", "查看灵器，更换身上装备", "task_furnace", 174, "前往", OpenEquipment);
-            DestinationRow(entries, "TalentGuide", "天赋修习", "规划修习，天赋配置保存在本机", "task_scripture", 348, "前往", OpenTalent);
+            Tabs(d, TabNames(Feature.Task), 32);
+            var tasks = GameConfig.JourneyTaskCfg.Rows.Where(row => row.Category == category).ToArray();
+            var entries = Q.Scroll(d, "JourneyTasks", 0, 142, 941, 860, Mathf.Max(860, tasks.Length * 210));
+            for (int i = 0; i < tasks.Length; i++)
+            {
+                var row = tasks[i];
+                var state = CultivationProgress.State?.Tasks.FirstOrDefault(item => item.Id == row.CfgID);
+                string text = row.Description;
+                string button = Q.Labels.Go;
+                UnityAction action = ActionForRoute(row.Route);
+                if (row.Category != 0)
+                {
+                    var reward = GameConfig.CultivationPillCfg.Get(row.PillID);
+                    text += " · " + reward.Name + " ×" + row.RewardCount;
+                    if (state == null) { button = Q.Labels.Sync; action = null; }
+                    else if (state.Claimed) { button = Q.Labels.Claimed; action = null; }
+                    else if (state.Progress >= row.Target)
+                    {
+                        button = Q.Labels.Claim;
+                        action = () => CultivationProgress.Request(JourneyAction.JourneyClaimTask, row.CfgID);
+                    }
+                    else text += "  " + state.Progress + "/" + row.Target;
+                }
+                DestinationRow(entries, "Journey" + row.CfgID, row.Name, text, row.IconKey, i * 210, button, action);
+            }
+            if (!string.IsNullOrEmpty(CultivationProgress.Status))
+                Q.Text(d, "JourneyStatus", CultivationProgress.Status, 55, 1090, 831, 55, 26, Q.Ink);
         }
         private void Sect(Transform d)
         {
             Q.Text(d, "Title", "宗门", 55, 35, 831, 86, 52, Q.Ink);
             var entries = CenteredPageContent(d, 430);
-            string[] labels = { "宗门试炼", "藏经阁", "贡献商店", "成员名册" };
-            string[] icons = { "sect", "talent", "welfare", "character" };
-            for (int i = 0; i < labels.Length; i++)
+            var sectEntries = GameConfig.SectMenuCfg.Rows;
+            for (int i = 0; i < sectEntries.Count; i++)
             {
                 var entry = Q.Button(entries, "SectEntry" + i, "", 55 + i % 2 * 430, i / 2 * 164, 401, 144, null, null);
-                entry.targetGraphic = Q.Icon(entry.transform, icons[i], 162.5f, 0, 76, 76);
-                Q.Text(entry.transform, "Name", labels[i], 0, 85, 401, 48, 30, Q.Ink);
+                entry.targetGraphic = Q.Icon(entry.transform, sectEntries[i].Icon, 162.5f, 0, 76, 76);
+                Q.Text(entry.transform, "Name", sectEntries[i].Name, 0, 85, 401, 48, 30, Q.Ink);
             }
-            Q.Button(entries, "Donate", "宗门捐献", (Q.Width - 401) / 2, 344, 401, 86, null, "button_disabled", 28);
+            Q.Button(entries, "Donate", Q.Labels.Donate, (Q.Width - 401) / 2, 344, 401, 86, null, "button_disabled", 28);
         }
         private void More(Transform d)
         {
-            string[] names = { "修炼", "背包", "任务", "宗门", "活动", "福利", "道侣", "排行", "洞府", "设置" };
-            Feature[] targets = { Feature.Cultivation, Feature.Inventory, Feature.Task, Feature.Sect, Feature.Activity, Feature.Welfare, Feature.Partner, Feature.Rank, Feature.Estate, Feature.Settings };
-            string[] icons = { "cultivation", "inventory", "quest", "sect", "activity", "welfare", "character", "rank", "sect", "settings" };
-            string[] descriptions = { "灵根与天赋", "查看背包", "玩法指引", null, null, null, null, null, null, "声音与画面" };
-            for (int i = 0; i < names.Length; i++)
+            var destinations = GameConfig.FeatureMenuCfg.Rows.Where(row => row.MenuOrder >= 0).OrderBy(row => row.MenuOrder).ToArray();
+            for (int i = 0; i < destinations.Length; i++)
             {
-                Feature target = targets[i];
-                EntryCard(d, "Destination" + i, names[i], descriptions[i], icons[i], 55 + i % 2 * 430, 180 + i / 2 * 142, () => ChangeFeature(target));
+                Feature target = (Feature)destinations[i].CfgID;
+                EntryCard(d, "Destination" + i, destinations[i].Name, destinations[i].Description, destinations[i].Art, 55 + i % 2 * 430, 180 + i / 2 * 142, () => ChangeFeature(target));
             }
         }
         private static void EntryCard(Transform d, string name, string title, string state, string icon, float x, float y, UnityAction action)
@@ -187,15 +234,15 @@ namespace XiuXian.Core
             var button = Q.Button(d, name, "", x, y, 401, 116, action, null);
             button.targetGraphic = Q.Icon(button.transform, icon, 0, 20, 76, 76);
             var colors = button.colors; colors.disabledColor = new Color(.91f, .92f, .90f, 1); button.colors = colors;
-            Q.Text(button.transform, "Name", title, 96, state == null ? 34 : 8, 305, 48, 30, Q.Ink, TextAlignmentOptions.MidlineLeft);
-            if (state != null) Q.Text(button.transform, "State", state, 96, 60, 305, 40, 24, Q.Muted, TextAlignmentOptions.MidlineLeft);
+            Q.Text(button.transform, "Name", title, 96, string.IsNullOrEmpty(state) ? 34 : 8, 305, 48, 30, Q.Ink, TextAlignmentOptions.MidlineLeft);
+            if (!string.IsNullOrEmpty(state)) Q.Text(button.transform, "State", state, 96, 60, 305, 40, 24, Q.Muted, TextAlignmentOptions.MidlineLeft);
         }
         private void Settings(Transform d)
         {
             var sound = Q.Rect(d, "VolumeSection", 55, 176, 831, 178);
-            SettingsIcon(sound.transform, "audio_volume", "settings", 0, 22, 60);
-            Q.Text(sound.transform, "VolumeTitle", "主音量", 84, 24, 360, 52, 34, Q.Ink, TextAlignmentOptions.MidlineLeft);
-            float volume = Mathf.Clamp01(PlayerPrefs.GetFloat("UI.MasterVolume", 1f));
+            SettingsIcon(sound.transform, GameConfig.SettingsDisplayCfg.Get(1).Icon, GameConfig.SettingsDisplayCfg.Get(1).AlternateIcon, 0, 22, 60);
+            Q.Text(sound.transform, "VolumeTitle", GameConfig.SettingsDisplayCfg.Get(1).Name, 84, 24, 360, 52, 34, Q.Ink, TextAlignmentOptions.MidlineLeft);
+            float volume = Mathf.Clamp01(PlayerPrefs.GetFloat("UI.MasterVolume", GameConfig.ClientRuntimeCfg.Get(1).Volume));
             var value = Q.Text(sound.transform, "VolumeValue", Mathf.RoundToInt(volume * 100) + "%", 691, 24, 140, 52, 28, Q.Muted, TextAlignmentOptions.MidlineRight);
             BuildVolumeSlider(sound.transform, volume, v =>
             {
@@ -203,8 +250,8 @@ namespace XiuXian.Core
                 value.text = Mathf.RoundToInt(v * 100) + "%";
             });
             var mute = Q.Rect(d, "MuteSection", 55, 364, 831, 100);
-            SettingsIcon(mute.transform, "audio_mute", "settings", 0, 17, 60);
-            Q.Text(mute.transform, "MuteTitle", "静音", 84, 20, 360, 55, 34, Q.Ink, TextAlignmentOptions.MidlineLeft);
+            SettingsIcon(mute.transform, GameConfig.SettingsDisplayCfg.Get(2).Icon, GameConfig.SettingsDisplayCfg.Get(2).AlternateIcon, 0, 17, 60);
+            Q.Text(mute.transform, "MuteTitle", GameConfig.SettingsDisplayCfg.Get(2).Name, 84, 20, 360, 55, 34, Q.Ink, TextAlignmentOptions.MidlineLeft);
             var muteButton = Q.Button(mute.transform, "Mute", "", 671, 9, 160, 77, null, null);
             muteButton.interactable = true;
             var toggle = Q.Art(muteButton.transform, AudioListener.pause ? "switch-on" : "switch-off", 10, 12, 140, 53, true);
@@ -215,8 +262,8 @@ namespace XiuXian.Core
             int rows = Mathf.Max(1, Mathf.CeilToInt(qualities.Length / 3f));
             float qualityHeight = Mathf.Clamp(112 + rows * 76, 188, 340);
             var quality = Q.Rect(d, "QualitySection", 55, 491, 831, qualityHeight);
-            SettingsIcon(quality.transform, "quality_landscape", "sect", 0, 22, 60);
-            Q.Text(quality.transform, "QualityTitle", "画面质量", 84, 25, 600, 52, 34, Q.Ink, TextAlignmentOptions.MidlineLeft);
+            SettingsIcon(quality.transform, GameConfig.SettingsDisplayCfg.Get(3).Icon, GameConfig.SettingsDisplayCfg.Get(3).AlternateIcon, 0, 22, 60);
+            Q.Text(quality.transform, "QualityTitle", GameConfig.SettingsDisplayCfg.Get(3).Name, 84, 25, 600, 52, 34, Q.Ink, TextAlignmentOptions.MidlineLeft);
             var qualityContent = Q.Scroll(quality.transform, "QualityChoices", 84, 96, 747, qualityHeight - 112, rows * 76);
             for (int i = 0; i < qualities.Length; i++)
             {
@@ -236,19 +283,7 @@ namespace XiuXian.Core
                 PlayerPrefs.SetFloat("UI.MasterVolume", 1f); PlayerPrefs.Save(); AudioListener.volume = 1; AudioListener.pause = false; Rebuild();
             }, "button_secondary", 28);
         }
-        private static string QualityLabel(string value)
-        {
-            switch (value)
-            {
-                case "Very Low": return "极低";
-                case "Low": return "低";
-                case "Medium": return "中";
-                case "High": return "高";
-                case "Very High": return "极高";
-                case "Ultra": return "超高";
-                default: return value;
-            }
-        }
+        private static string QualityLabel(string value) => GameConfig.QualityDisplayCfg.Rows.FirstOrDefault(row => row.Key == value)?.Name ?? value;
         private static void BuildVolumeSlider(Transform parent, float value, UnityAction<float> changed)
         {
             var r = Q.Rect(parent, "MasterVolume", 84, 88, 747, 80);

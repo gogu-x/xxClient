@@ -124,7 +124,7 @@ namespace XiuXian.Core
             {
                 var team = unit.IsDefender ? _defenders : _attackers;
                 if (_onTrail && _trailSite >= 0 && unit.IsDefender && team.Count > 0 && team[0] == unit)
-                    return TrailBossNames[_trailSite];
+                    return Bosses[_trailSite].Name;
                 return (unit.IsDefender ? "敌方" : "我方") + (team.IndexOf(unit) + 1);
             }
             return EscapeUi(id);

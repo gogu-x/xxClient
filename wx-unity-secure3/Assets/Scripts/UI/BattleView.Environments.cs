@@ -1,3 +1,5 @@
+using XiuXian.Config;
+using XiuXian.Config;
 using UnityEngine;
 
 namespace XiuXian.Core
@@ -32,7 +34,7 @@ namespace XiuXian.Core
             if (_courtyard == null)
             {
                 var texture = Resources.Load<Texture2D>("BattleScenes/DawnPass");
-                if (texture == null) texture = Resources.Load<Texture2D>("BattleScenes/MoonArena");
+                if (texture == null) texture = Resources.Load<Texture2D>("BattleScenes/" + GameConfig.BattleVisualRuleCfg.Get(1).Alternate);
                 if (texture != null)
                     _courtyard = Sprite.Create(texture, new Rect(0, 0, texture.width, texture.height),
                         new Vector2(.5f, .5f), 100f);
@@ -40,8 +42,8 @@ namespace XiuXian.Core
             _landscapeBackgroundSprite = _portraitBackgroundSprite = _courtyard;
             if (_onTrail)
             {
-                if (_trailPortrait == null) _trailPortrait = LoadTrailBackdrop("ValleyTrail");
-                if (_trailLandscape == null) _trailLandscape = LoadTrailBackdrop("ValleyTrailWide");
+                if (_trailPortrait == null) _trailPortrait = LoadTrailBackdrop(GameConfig.BattleVisualRuleCfg.Get(1).Trail);
+                if (_trailLandscape == null) _trailLandscape = LoadTrailBackdrop(GameConfig.BattleVisualRuleCfg.Get(1).WideTrail);
                 _portraitBackgroundSprite = _trailPortrait;
                 _landscapeBackgroundSprite = _trailLandscape;
             }

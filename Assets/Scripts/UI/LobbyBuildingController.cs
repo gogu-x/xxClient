@@ -16,8 +16,7 @@ namespace XiuXian.Core
         [SerializeField] private BuildingHotspot hotspotPrefab;
         [SerializeField] private RectTransform container;
 
-        /// <summary>当前玩家等级，用于解锁判断。尚无角色系统前先留空占位，默认视为已解锁。</summary>
-        [SerializeField] private int playerLevel = 999;
+        private int playerLevel;
 
         private readonly List<BuildingHotspot> _spawned = new();
 
@@ -27,8 +26,12 @@ namespace XiuXian.Core
             {
                 SpawnAll();
             }
-            RefreshUnlockStates(playerLevel);
+            CultivationProgress.Changed += RefreshPlayerLevel;
+            RefreshPlayerLevel();
+            CultivationProgress.Request(JourneyAction.JourneyQuery);
         }
+
+        private void RefreshPlayerLevel() => RefreshUnlockStates(CultivationProgress.State?.RoleLevel ?? 0);
 
         private void SpawnAll()
         {
@@ -84,15 +87,6 @@ namespace XiuXian.Core
             UIManager.Instance.Show(def.targetScreen);
         }
 
-        private void OnDisable()
-        {
-            foreach (var hotspot in _spawned)
-            {
-                if (hotspot != null)
-                {
-                    hotspot.OnBuildingClicked -= HandleBuildingClicked;
-                }
-            }
-        }
+        private void OnDisable() => CultivationProgress.Changed -= RefreshPlayerLevel;
     }
 }

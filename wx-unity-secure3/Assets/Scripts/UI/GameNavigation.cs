@@ -7,11 +7,6 @@ namespace XiuXian.Core
     public static class GameNavigation
     {
         public const int Character = 0, Cultivation = 1, Realm = 2, Sect = 3, Inventory = 4, SoulJade = 5;
-        public static readonly string[] Labels = { "角色", "修炼", "秘境", "宗门", "背包", "魂玉" };
-        public static readonly string[] Icons =
-        {
-            "nav_character", "nav_cultivation", "nav_realm", "nav_sect", "nav_inventory", "nav_souljade"
-        };
 
         public static void Navigate(int destination, UnityAction close = null)
         {

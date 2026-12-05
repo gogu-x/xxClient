@@ -1,3 +1,5 @@
+using XiuXian.Config;
+using XiuXian.Config.Rows;
 using System;
 using System.Collections.Generic;
 using TMPro;
@@ -24,8 +26,8 @@ namespace XiuXian.Core
         private readonly List<Button> _branchButtons = new List<Button>();
         private readonly List<NodeView> _nodeViews = new List<NodeView>();
         private readonly List<EdgeView> _edges = new List<EdgeView>();
-        private List<TalentBranchDefinition> _branches = new List<TalentBranchDefinition>();
-        private List<TalentNodeDefinition> _nodes = new List<TalentNodeDefinition>();
+        private List<TalentBranchCfgRow> _branches = new List<TalentBranchCfgRow>();
+        private List<TalentNodeCfgRow> _nodes = new List<TalentNodeCfgRow>();
         private int _selectedBranch;
         private int _selectedTier = -1;
         private int _lastClickBranch = -1, _lastClickTier = -1;
@@ -41,7 +43,7 @@ namespace XiuXian.Core
         }
         private sealed class EdgeView
         {
-            public TalentNodeDefinition Child;
+            public TalentNodeCfgRow Child;
             public readonly List<Image> Lines = new List<Image>();
         }
         [Serializable]
@@ -97,35 +99,34 @@ namespace XiuXian.Core
             Refresh();
             TalentService.RequestRefresh();
         }
-        private static List<TalentBranchDefinition> BranchDirectory()
+        private static List<TalentBranchCfgRow> BranchDirectory()
         {
-            var result = TalentService.Data == null ? new List<TalentBranchDefinition>()
-                : new List<TalentBranchDefinition>(TalentService.Data.Branches);
-            result.Sort((a, b) => a.BranchId.CompareTo(b.BranchId));
+            var result = new List<TalentBranchCfgRow>(GameConfig.TalentBranchCfg.Rows);
+            result.Sort((a, b) => a.CfgID.CompareTo(b.CfgID));
             return result;
         }
-        private static List<TalentNodeDefinition> NodeDirectory(int branchIndex)
+        private static List<TalentNodeCfgRow> NodeDirectory(int branchIndex)
         {
-            var result = new List<TalentNodeDefinition>();
+            var result = new List<TalentNodeCfgRow>();
             var branches = BranchDirectory();
-            if (TalentService.Data == null || branchIndex < 0 || branchIndex >= branches.Count) return result;
-            int branchId = branches[branchIndex].BranchId;
-            foreach (var node in TalentService.Data.Nodes) if (node.BranchId == branchId) result.Add(node);
-            result.Sort((a, b) => a.UiIndex != b.UiIndex ? a.UiIndex.CompareTo(b.UiIndex) : a.NodeId.CompareTo(b.NodeId));
+            if (branchIndex < 0 || branchIndex >= branches.Count) return result;
+            int branchId = branches[branchIndex].CfgID;
+            foreach (var node in GameConfig.TalentNodeCfg.Rows) if (node.BranchID == branchId) result.Add(node);
+            result.Sort((a, b) => a.UIIndex != b.UIIndex ? a.UIIndex.CompareTo(b.UIIndex) : a.CfgID.CompareTo(b.CfgID));
             return result;
         }
-        private static TalentNodeDefinition DefinitionAt(int branchIndex, int nodeIndex)
+        private static TalentNodeCfgRow DefinitionAt(int branchIndex, int nodeIndex)
         {
             var nodes = NodeDirectory(branchIndex);
             return nodeIndex >= 0 && nodeIndex < nodes.Count ? nodes[nodeIndex] : null;
         }
-        private static bool HasPrerequisites(TalentNodeDefinition node)
+        private static bool HasPrerequisites(TalentNodeCfgRow node)
         {
-            return node != null && (node.ParentId < 0 || TalentService.IsLearned(node.ParentId));
+            return node != null && (node.ParentID < 0 || TalentService.IsLearned(node.ParentID));
         }
-        private static bool CanLearn(TalentNodeDefinition node)
+        private static bool CanLearn(TalentNodeCfgRow node)
         {
-            return node != null && TalentService.CanWrite && !node.IsRoot && !TalentService.IsLearned(node.NodeId)
+            return node != null && TalentService.CanWrite && !node.IsRoot && !TalentService.IsLearned(node.CfgID)
                 && HasPrerequisites(node) && node.PointCost >= 0 && AvailablePoints >= node.PointCost;
         }
         private void SelectBranch(int branchIndex)
@@ -156,7 +157,7 @@ namespace XiuXian.Core
             {
                 var view = _nodeViews[i];
                 var node = _nodes[i];
-                bool lit = TalentService.IsLearned(node.NodeId), ready = CanLearn(node);
+                bool lit = TalentService.IsLearned(node.CfgID), ready = CanLearn(node);
                 view.Frame.color = lit ? new Color(1, .95f, .75f) : ready ? new Color(.86f, .90f, .85f, .85f) : new Color(.70f, .74f, .70f, .58f);
                 view.Icon.color = lit ? Color.white : ready ? new Color(.79f, .84f, .80f, .75f) : new Color(.75f, .78f, .75f, .36f);
                 view.Name.color = lit ? Q.Jade : ready ? Q.Ink : Q.Muted;
@@ -165,7 +166,7 @@ namespace XiuXian.Core
             }
             foreach (var edge in _edges)
             {
-                bool lit = TalentService.IsLearned(edge.Child.NodeId), connected = HasPrerequisites(edge.Child);
+                bool lit = TalentService.IsLearned(edge.Child.CfgID), connected = HasPrerequisites(edge.Child);
                 foreach (var line in edge.Lines)
                 {
                     line.color = lit ? new Color(.79f, .55f, .20f) : connected ? Q.Jade : new Color(.77f, .78f, .73f, .55f);
@@ -186,7 +187,7 @@ namespace XiuXian.Core
             Q.StretchHeight(_treeScroll.viewport, TreeTop, _treeHint.rectTransform.offsetMax.y + 16f);
             if (node == null) return;
 
-            bool lit = TalentService.IsLearned(node.NodeId);
+            bool lit = TalentService.IsLearned(node.CfgID);
             _detailsTitle.text = node.Name;
             _detailsEffect.text = node.Effect;
             _detailsState.text = TalentService.IsPending ? "正在同步，请稍候…"
@@ -203,7 +204,7 @@ namespace XiuXian.Core
         private bool UnlockSelected()
         {
             var node = DefinitionAt(_selectedBranch, _selectedTier);
-            return CanLearn(node) && TalentService.Learn(node.NodeId);
+            return CanLearn(node) && TalentService.Learn(node.CfgID);
         }
         private void AddTalentPointerEvents(GameObject target, int index)
         {
@@ -260,7 +261,7 @@ namespace XiuXian.Core
                 if (character != null) character.ShowAttributes();
             }
         }
-        private static Sprite TalentIcon(TalentNodeDefinition node)
+        private static Sprite TalentIcon(TalentNodeCfgRow node)
         {
             return TalentGlyph(node?.IconKey);
         }

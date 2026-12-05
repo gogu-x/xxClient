@@ -1,3 +1,4 @@
+using XiuXian.Config;
 using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
@@ -26,32 +27,24 @@ namespace XiuXian.Core
         private SkillKind ResolveSkillKind(string skillId, int targets)
         {
             Effects effects = BattleStatusPresentationCatalog.GetSkillEffects(skillId);
-            if ((effects & Effects.Stun) != 0) return SkillKind.Stun;
-            if ((effects & Effects.Silence) != 0) return SkillKind.Silence;
-            if ((effects & Effects.Dot) != 0) return SkillKind.Dot;
-            if ((effects & Effects.Hot) != 0) return SkillKind.Hot;
-            if ((effects & Effects.Heal) != 0) return SkillKind.Heal;
-            if ((effects & Effects.Attribute) != 0) return SkillKind.Attribute;
-            if ((effects & Effects.Damage) != 0) return targets > 1 ? SkillKind.Area : SkillKind.Strike;
-            return SkillKind.Unknown;
+            int best = int.MaxValue;
+            var kind = SkillKind.Unknown;
+            foreach (var row in GameConfig.SkillDisplayCfg.Rows)
+            {
+                if (row.Priority >= best || targets < row.MinTargets || ((int)effects & row.EffectMask) == 0) continue;
+                kind = (SkillKind)row.CfgID;
+                best = row.Priority;
+            }
+            return kind;
         }
 
-        private static string SkillKindLabel(SkillKind kind) => kind switch
-        {
-            SkillKind.Strike => "单体伤害", SkillKind.Area => "群体伤害", SkillKind.Heal => "治疗",
-            SkillKind.Stun => "眩晕", SkillKind.Silence => "沉默", SkillKind.Dot => "持续伤害",
-            SkillKind.Hot => "持续治疗", SkillKind.Attribute => "属性变化", _ => "技能"
-        };
+        private static string SkillKindLabel(SkillKind kind) => GameConfig.SkillDisplayCfg.Get((int)kind).Name;
 
-        private static Color SkillKindColor(SkillKind kind) => kind switch
+        private static Color SkillKindColor(SkillKind kind)
         {
-            SkillKind.Stun => new Color(1f, .70f, .16f),
-            SkillKind.Silence => new Color(.73f, .43f, 1f),
-            SkillKind.Dot => new Color(.92f, .36f, .22f),
-            SkillKind.Heal or SkillKind.Hot => new Color(.18f, .72f, .47f),
-            SkillKind.Attribute => new Color(.35f, .61f, 1f),
-            _ => new Color(.15f, .72f, .94f)
-        };
+            ColorUtility.TryParseHtmlString(GameConfig.SkillDisplayCfg.Get((int)kind).Tint, out Color color);
+            return color;
+        }
 
         private static SkillKind StatusSkillKind(global::StatusType status) => status switch
         {

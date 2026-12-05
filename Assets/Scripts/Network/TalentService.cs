@@ -1,3 +1,5 @@
+using XiuXian.Config;
+using XiuXian.Config.Rows;
 using System;
 using Google.Protobuf;
 using UnityEngine;
@@ -7,7 +9,7 @@ namespace XiuXian.Network
     /// <summary>服务器天赋快照与请求的唯一拥有者，页面关闭后继续接收操作结果。</summary>
     public sealed class TalentService : MonoBehaviour
     {
-        private const float RequestTimeout = 12f;
+        private static float RequestTimeout => XiuXian.Config.GameConfig.ClientRuntimeCfg.Get(1).RequestTimeout;
         private static TalentService instance;
         private static RoleTalentData data;
         private static bool synchronized;
@@ -54,7 +56,7 @@ namespace XiuXian.Network
             var node = FindNode(nodeId);
             if (node == null) { SetStatus(LoadoutErrors.ToUserMessage(ErrCode.InvalidTalentNode)); return false; }
             if (IsLearned(nodeId) || node.IsRoot) { SetStatus(LoadoutErrors.ToUserMessage(ErrCode.TalentAlreadyLearned)); return false; }
-            if (node.ParentId >= 0 && !IsLearned(node.ParentId)) { SetStatus(LoadoutErrors.ToUserMessage(ErrCode.TalentPrerequisiteMissing)); return false; }
+            if (node.ParentID >= 0 && !IsLearned(node.ParentID)) { SetStatus(LoadoutErrors.ToUserMessage(ErrCode.TalentPrerequisiteMissing)); return false; }
             if (data.AvailablePoints < node.PointCost) { SetStatus(LoadoutErrors.ToUserMessage(ErrCode.InsufficientTalentPoints)); return false; }
             ulong requestId = NewRequestId();
             return service.Send(new LearnRoleTalentReq
@@ -68,7 +70,7 @@ namespace XiuXian.Network
             var service = Ensure();
             if (!service.CanSend(true)) return false;
             bool available = branch == -1;
-            foreach (var definition in data.Branches) if (definition.BranchId == branch) { available = true; break; }
+            available |= GameConfig.TalentBranchCfg.Find(branch) != null;
             if (!available) { SetStatus(LoadoutErrors.ToUserMessage(ErrCode.InvalidTalentBranch)); return false; }
             ulong requestId = NewRequestId();
             return service.Send(new ResetRoleTalentReq
@@ -77,12 +79,7 @@ namespace XiuXian.Network
             }, requestId, "ResetRoleTalentAck", "正在重置天赋…");
         }
 
-        public static TalentNodeDefinition FindNode(int id)
-        {
-            if (data != null)
-                foreach (var node in data.Nodes) if (node.NodeId == id) return node;
-            return null;
-        }
+        public static TalentNodeCfgRow FindNode(int id) => GameConfig.TalentNodeCfg.Find(id);
 
         public static bool IsLearned(int id) => data != null && data.LearnedNodeIds.Contains(id);
 

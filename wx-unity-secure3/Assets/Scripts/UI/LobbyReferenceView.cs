@@ -1,3 +1,4 @@
+using XiuXian.Config;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -53,8 +54,8 @@ namespace XiuXian.Core
             portrait.name = "portrait";
             portrait.raycastTarget = false;
             RealmArt.Art(profile, "avatar_frame", 40, 36, 154, 154);
-            Q.Text(profile, "PlayerName", "清风道人", 224, 62, 430, 64, 42, Q.Ink, TextAlignmentOptions.Left);
-            Q.Text(profile, "RealmValue", "境界待同步", 226, 128, 400, 44, 28, Q.Muted, TextAlignmentOptions.Left);
+            Q.Text(profile, "PlayerName", "", 224, 62, 430, 64, 42, Q.Ink, TextAlignmentOptions.Left);
+            Q.Text(profile, "RealmValue", "", 226, 128, 400, 44, 28, Q.Muted, TextAlignmentOptions.Left);
             Q.Divider(profile, 226, 122, 320);
             ButtonAt(page, "AvatarGroup", 32, 32, 640, 165);
             var more = ButtonAt(page, "More", 799, 49, 100, 100);
@@ -65,23 +66,22 @@ namespace XiuXian.Core
                 line.rectTransform.sizeDelta = new Vector2(46, 3);
             }
 
-            string[] sideIcons = { "activity", "welfare" };
             string[] sideNames = { "ActivitySide", "WelfareSide" };
-            string[] sideLabels = { "活动", "福利" };
+            var sideFeatures = new[] { LobbyFeaturePanel.Feature.Activity, LobbyFeaturePanel.Feature.Welfare };
             for (int i = 0; i < sideNames.Length; i++)
             {
                 float y = 240 + i * 158;
                 var button = ButtonAt(page, sideNames[i], 772, y, 140, 145);
-                RealmArt.Art(button.transform, sideIcons[i], 41, 0, 72, 72);
-                Q.Text(button.transform, "Label", sideLabels[i], 10, 85, 130, 47, 29);
+                RealmArt.Art(button.transform, GameConfig.FeatureMenuCfg.Get((int)sideFeatures[i]).Art, 41, 0, 72, 72);
+                Q.Text(button.transform, "Label", GameConfig.FeatureMenuCfg.Get((int)sideFeatures[i]).Name, 10, 85, 130, 47, 29);
             }
 
             var questCard = RealmArt.Art(page, "info_card", 50, 1403, 841, 104, false);
             questCard.name = "QuestCard";
             questCard.color = new Color(1, 1, 1, .92f);
             Q.PinBottom(questCard.rectTransform, 165);
-            Q.PinBottom(Q.Text(page, "QuestTitle", "仙途指引  ›", 77, 1410, 450, 48, 32, Q.Ink, TextAlignmentOptions.Left).rectTransform, 214);
-            Q.PinBottom(Q.Text(page, "QuestHint", "踏入秘境，寻访修行机缘", 77, 1460, 750, 34, 25, Q.Muted, TextAlignmentOptions.Left).rectTransform, 178);
+            Q.PinBottom(Q.Text(page, "QuestTitle", "", 77, 1410, 450, 48, 32, Q.Ink, TextAlignmentOptions.Left).rectTransform, 214);
+            Q.PinBottom(Q.Text(page, "QuestHint", "", 77, 1460, 750, 34, 25, Q.Muted, TextAlignmentOptions.Left).rectTransform, 178);
             Q.PinBottom((RectTransform)ButtonAt(page, "QuestGuide", 50, 1403, 841, 104).transform, 165);
 
             var footer = Q.Rect(page, "NavigationBackground", 0, 1510, 941, 162).gameObject.AddComponent<Image>();
@@ -91,15 +91,13 @@ namespace XiuXian.Core
             var navigationDivider = Q.Divider(page, 0, 1510, 941);
             navigationDivider.name = "NavigationDivider";
             Q.PinBottom(navigationDivider.rectTransform, 162 - navigationDivider.rectTransform.rect.height);
-            string[] icons = { "nav_character", "nav_cultivation", "nav_realm", "nav_sect", "nav_inventory", "nav_souljade" };
-            string[] names = { "CharacterSide", "Cultivation", "Secret", "Sect", "Inventory", "MagicArtifact" };
-            string[] labels = { "角色", "修炼", "秘境", "宗门", "背包", "魂玉" };
-            for (int i = 0; i < names.Length; i++)
+            var entries = GameConfig.LobbyNavigationCfg.Rows;
+            for (int i = 0; i < entries.Count; i++)
             {
-                var button = ButtonAt(page, names[i], i * 941f / 6, 1511, 941f / 6, 161);
+                var button = ButtonAt(page, entries[i].Control, i * 941f / entries.Count, 1511, 941f / entries.Count, 161);
                 Q.PinBottom((RectTransform)button.transform, 0);
-                RealmArt.Art(button.transform, icons[i], 44, 29, 68, 68);
-                Q.Text(button.transform, "Label", labels[i], 4, 99, 941f / 6 - 8, 48, 28, Q.Ink);
+                RealmArt.Art(button.transform, entries[i].Icon, 44, 29, 68, 68);
+                Q.Text(button.transform, "Label", entries[i].Name, 4, 99, 941f / entries.Count - 8, 48, 28, Q.Ink);
             }
 
             RefreshCharacterSelection(page);
@@ -108,6 +106,16 @@ namespace XiuXian.Core
 
         public static Bindings GetBindings(RectTransform page)
         {
+            foreach (var entry in GameConfig.LobbyNavigationCfg.Rows)
+            {
+                var button = Find(page, entry.Control);
+                if (button == null) continue;
+                var caption = button.transform.Find("Label")?.GetComponent<TMP_Text>();
+                if (caption != null) caption.text = entry.Name;
+                foreach (var picture in button.GetComponentsInChildren<Image>(true))
+                    if (picture.name.StartsWith("nav_", System.StringComparison.Ordinal))
+                        picture.sprite = RealmArt.Sprite(entry.Icon);
+            }
             return new Bindings
             {
                 Cultivation = Find(page, "Cultivation"), Inventory = Find(page, "Inventory"),
@@ -126,20 +134,20 @@ namespace XiuXian.Core
         public static void RefreshCharacterSelection(RectTransform root)
         {
             if (root == null) return;
-            bool female = PlayerPrefs.GetInt(CharacterPanel.SelectedCharacterKey, 0) == 1;
+            var appearance = GameConfig.CharacterAppearanceCfg.Get(PlayerPrefs.GetInt(CharacterPanel.SelectedCharacterKey, 0));
             var displayName = root.Find("ProfileArtwork/PlayerName")?.GetComponent<TMP_Text>();
-            if (displayName != null) displayName.text = female ? "云梦仙子" : "清风道人";
+            if (displayName != null) displayName.text = appearance.Name;
 
             var hero = root.Find("LobbyHero")?.GetComponent<Image>();
             if (hero != null)
             {
-                hero.sprite = RealmArt.Sprite(female ? "lobby-hero-female" : "lobby-hero-seated");
+                hero.sprite = RealmArt.Sprite(appearance.LobbyFigure);
                 hero.preserveAspect = true;
             }
 
             var portrait = root.Find("ProfileArtwork/PortraitClip/portrait")?.GetComponent<RawImage>();
             if (portrait == null) return;
-            var avatar = RealmArt.Sprite(female ? "lobby-avatar-female" : "lobby-avatar-male");
+            var avatar = RealmArt.Sprite(appearance.LobbyAvatar);
             if (avatar != null)
             {
                 portrait.texture = avatar.texture;

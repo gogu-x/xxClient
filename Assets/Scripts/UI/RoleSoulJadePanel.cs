@@ -1,3 +1,5 @@
+using XiuXian.Config;
+using XiuXian.Config.Rows;
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -36,7 +38,6 @@ namespace XiuXian.Core
             public string Rarity;
             public string IconKey;
             public int ConfigId;
-            public int JadeIndex;
             public int Level = 1;
             public int MaxLevel;
             public long UpgradeCost;
@@ -44,10 +45,12 @@ namespace XiuXian.Core
             public List<JadeAffix> Affixes = new List<JadeAffix>();
         }
 
-        private static readonly string[] AffixNames = { "生命", "攻击", "防御", "速度", "冰爆", "天雷" };
-        private static string FormatAffix(JadeAffix affix) => affix.Key >= 4
-            ? AffixNames[affix.Key]
-            : AffixNames[affix.Key] + "  +" + affix.Value.ToString("0.#") + "%";
+        private static string FormatAffix(JadeAffix affix)
+        {
+            var effect = GameConfig.SoulJadeEffectAffixCfg.Find(affix.Key);
+            if (effect != null) return effect.Name;
+            return GameConfig.BattleAttributeDisplayCfg.Get(affix.Key).Name + "  +" + affix.Value.ToString("0.#") + "%";
+        }
         private readonly List<OwnedJade> ownedJades = new List<OwnedJade>();
         private int[] equipped;
         private int[] visibleSlotIds;
@@ -272,8 +275,9 @@ namespace XiuXian.Core
 
         private static Color Rarity(string rarity)
         {
-            return rarity == "神品" ? new Color32(116, 77, 27, 255)
-                : rarity == "极品" ? new Color32(42, 90, 118, 255) : Q.Jade;
+            foreach (var row in GameConfig.RarityDisplayCfg.Rows)
+                if (row.Name == rarity && ColorUtility.TryParseHtmlString(row.Tint, out var tint)) return tint;
+            return Q.Jade;
         }
 
         private static Sprite LoadIcon(string name) => Resources.Load<Sprite>(ArtRoot + name);

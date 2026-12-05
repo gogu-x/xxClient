@@ -26,11 +26,14 @@ namespace XiuXian.Network
         private const string PkgCommon = "github.com/gogu-x/gogs/pb/cspb/pb_common";
         private const string PkgEquipment = "github.com/gogu-x/gogs/pb/cspb/pb_equipment";
         private const string PkgSoulJade = "github.com/gogu-x/gogs/pb/cspb/pb_souljade";
+        private const string PkgJourney = "github.com/gogu-x/gogs/pb/cspb/pb_journey";
         private const string PkgTalent = "github.com/gogu-x/gogs/pb/cspb/pb_talent";
 
         // 每个线协议绑定自己的生成描述符和 Go 包名，未注册业务回调时也能解码。
         private static readonly Dictionary<MessageDescriptor, string> Messages = new()
         {
+            { JourneyReq.Descriptor, PkgJourney },
+            { JourneyAck.Descriptor, PkgJourney },
             // gateway
             { global::HeartbeatReq.Descriptor, PkgGateway },
             { global::HeartbeatAck.Descriptor, PkgGateway },

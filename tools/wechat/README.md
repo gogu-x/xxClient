@@ -4,7 +4,7 @@
 
 ## 从主客户端源码生成微信工程
 
-从 `g1Client` 目录执行以下命令。目标目录需要是尚未创建的同级目录，以便 Unity 构建时读取同级的 `glconf`。
+从 `g1Client` 目录执行以下命令。选择源工程以外尚未创建的目录。准备工具会复制已经导出的客户端配置包。
 
 ```powershell
 python tools/wechat/prepare.py ../wx-unity-fresh --sdk ../wx-unity-sdk

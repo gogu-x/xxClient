@@ -1,4 +1,4 @@
-const archive = {"folder": "unity-archive-c88f501f16c8f54c", "length": 238274140, "chunkSize": 2097152};
+const archive = {"folder": "unity-archive-1701b4b419d8ae8a", "length": 245977346, "chunkSize": 2097152};
 const unity = GameGlobal.unityNamespace;
 const createModule = unity.UnityModule;
 

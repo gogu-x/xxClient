@@ -1,3 +1,5 @@
+using XiuXian.Config;
+using XiuXian.Config;
 using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
@@ -9,10 +11,6 @@ namespace XiuXian.Core
     public sealed partial class BattleView
     {
         private const float FanWidth = 426, FanHeight = 430;
-        private static readonly Vector2[] FanPositions =
-        {
-            new(276, 64), new(127, 112), new(12, 235), new(3, 78)
-        };
         private static readonly Dictionary<string, Sprite> CommandArt = new();
         private readonly List<(string skill, Image shade, TMP_Text counter, GameObject selected, GameObject seal)> _roundActions = new();
         private bool _showCombatLog;
@@ -24,14 +22,11 @@ namespace XiuXian.Core
             return art;
         }
 
-        private static (string art, string caption) SkillFace(SkillKind kind) => kind switch
+        private static (string art, string caption) SkillFace(SkillKind kind)
         {
-            SkillKind.Strike => ("Slash", "单攻"), SkillKind.Area => ("Gale", "群攻"),
-            SkillKind.Heal => ("Lotus", "治疗"), SkillKind.Hot => ("Lotus", "回春"),
-            SkillKind.Stun => ("Thunder", "眩晕"), SkillKind.Silence => ("Seal", "沉默"),
-            SkillKind.Dot => ("Flame", "持续伤害"), SkillKind.Attribute => ("Ward", "增益"),
-            _ => ("Seal", "技能")
-        };
+            var row = GameConfig.SkillDisplayCfg.Get((int)kind);
+            return (row.Art, row.Caption);
+        }
 
         private static Sprite CarriedIcon(string key) => key switch
         {
@@ -100,7 +95,8 @@ namespace XiuXian.Core
                 if (skill != _control.BasicSkill && !gearSkills.Contains(skill)) skills.Add(skill);
             ArtLayer(_inputPanel, "CloudCarving", HudArt("Cloud"), width - 344, height - 114, 338, 132);
             var viewport = Q.Rect(_inputPanel, "Skills", width - FanWidth, height - FanHeight, FanWidth, FanHeight);
-            int pages = Mathf.Max(1, Mathf.CeilToInt(skills.Count / 4f));
+            var positions = GameConfig.BattleFanPositionCfg.Rows;
+            int pages = Mathf.Max(1, Mathf.CeilToInt((float)skills.Count / positions.Count));
             _skillList = Q.Rect(viewport, "Content", 0, 0, FanWidth, FanHeight * pages);
             if (pages > 1) MakeScrollable(viewport, _skillList, true, skillOffset);
 
@@ -112,9 +108,9 @@ namespace XiuXian.Core
                 var kind = ResolveSkillKind(skill, (TargetRule)BattleStatusPresentationCatalog.GetSkillTargetRule(skill)
                     == TargetRule.EnemyAll ? 2 : 1);
                 var face = SkillFace(kind);
-                var p = FanPositions[i % 4];
+                var p = positions[i % positions.Count];
                 AddRoundAction(_skillList, skill, face.caption, HudArt(face.art), null,
-                    p.x, p.y + i / 4 * FanHeight, 111, false);
+                    p.X, p.Y + i / positions.Count * FanHeight, 111, false);
             }
 
             if (_control.CarriedItems.Count > 0)
@@ -124,8 +120,8 @@ namespace XiuXian.Core
                 {
                     var item = _control.CarriedItems[i];
                     float x = i * 86;
-                    ArtLayer(row, "Item", CarriedIcon(item.IconKey), x + 13, 0, 60, 57);
-                    Caption(row, "Name", item.Name, x, 54, 86, 30, 21);
+                    ArtLayer(row, "Item", CarriedIcon(GameConfig.BattleEquipCfg.Get(item.ConfigId).IconKey), x + 13, 0, 60, 57);
+                    Caption(row, "Name", GameConfig.BattleEquipCfg.Get(item.ConfigId).Name, x, 54, 86, 30, 21);
                 }
             }
             if (activeGear.Count == 0) return;
@@ -134,7 +130,7 @@ namespace XiuXian.Core
             for (int i = 0; i < activeGear.Count; i++)
             {
                 var item = activeGear[i];
-                AddRoundAction(rack, item.SkillId, item.Name, HudArt("RelicMount"), CarriedIcon(item.IconKey),
+                AddRoundAction(rack, item.SkillId, GameConfig.BattleEquipCfg.Get(item.ConfigId).Name, HudArt("RelicMount"), CarriedIcon(GameConfig.BattleEquipCfg.Get(item.ConfigId).IconKey),
                     i * 147 + 6, 0, 115, false);
             }
         }

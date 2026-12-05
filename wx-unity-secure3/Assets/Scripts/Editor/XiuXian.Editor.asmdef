@@ -3,6 +3,7 @@
     "rootNamespace": "",
     "references": [
         "XiuXian.Scripts",
+        "XiuXian.Config",
         "Unity.TextMeshPro"
     ],
     "includePlatforms": [

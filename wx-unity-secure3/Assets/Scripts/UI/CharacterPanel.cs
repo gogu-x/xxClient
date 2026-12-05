@@ -1,3 +1,5 @@
+using System.Linq;
+using XiuXian.Config;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -19,9 +21,10 @@ namespace XiuXian.Core
         private TMP_Text roleName, roleTitle, confirmText;
         private TMP_Text attributeState;
         private Button refreshAttributesButton;
-        private readonly TMP_Text[] attributeValues = new TMP_Text[4];
-        private readonly TMP_Text[] choices = new TMP_Text[2];
-        private readonly Image[] choiceFrames = new Image[2];
+        private TMP_Text[] attributeValues;
+        private XiuXian.Config.Rows.BattleAttributeDisplayCfgRow[] attributes;
+        private TMP_Text[] choices;
+        private Image[] choiceFrames;
         private int selected;
 
         private void Awake() { BuildPage(); }
@@ -37,7 +40,7 @@ namespace XiuXian.Core
             EnsurePageReferences();
             page.SetActive(true);
             selectionDialog.SetActive(false);
-            Select(Mathf.Clamp(PlayerPrefs.GetInt(SelectedCharacterKey, 0), 0, 1));
+            Select(PlayerPrefs.GetInt(SelectedCharacterKey, 0));
             ShowAttributes();
         }
         private void OnDisable()
@@ -71,6 +74,7 @@ namespace XiuXian.Core
             if (page == null || hero == null || selectionDialog == null || roleName == null ||
                 roleTitle == null || confirmText == null || attributeState == null || refreshAttributesButton == null)
                 return false;
+            if (attributeValues == null || choices == null || choiceFrames == null) return false;
             foreach (var value in attributeValues) if (value == null) return false;
             for (int i = 0; i < choices.Length; i++)
                 if (choices[i] == null || choiceFrames[i] == null) return false;
@@ -89,12 +93,13 @@ namespace XiuXian.Core
         private void RefreshAttributeDisplay()
         {
             var stats = CombatStatsService.Data;
-            long[] values = stats == null ? null : new[] { stats.MaxHp, stats.Attack, stats.Defense, stats.Speed };
             for (int i = 0; i < attributeValues.Length; i++)
             {
                 if (attributeValues[i] == null) continue;
-                attributeValues[i].text = values == null ? "—" : values[i].ToString("N0");
-                attributeValues[i].color = values == null ? Q.Muted : Q.Ink;
+                long? value = attributes[i].CfgID switch {
+                    1 => stats?.MaxHp, 2 => stats?.Attack, 3 => stats?.Defense, 4 => stats?.Speed, _ => null };
+                attributeValues[i].text = value?.ToString("N0") ?? "—";
+                attributeValues[i].color = value == null ? Q.Muted : Q.Ink;
             }
             if (attributeState != null) attributeState.text = CombatStatsService.Status;
             if (refreshAttributesButton != null) refreshAttributesButton.interactable = !CombatStatsService.IsPending;
@@ -114,7 +119,7 @@ namespace XiuXian.Core
             Q.Divider(d, 55, 215, 831);
 
             const float summaryHeight = 487f;
-            const float summaryBottom = Q.BackFooterHeight + 16f;
+            float summaryBottom = Q.BackFooterHeight + 16f;
             var portrait = Q.Rect(d, "CharacterPortraitArea", 0, 215, 941, 802);
             Q.StretchHeight(portrait, 215, summaryBottom + summaryHeight + 16);
             var scene = Q.Art(portrait, "character-scene", 0, 0, 941, 802);
@@ -141,24 +146,24 @@ namespace XiuXian.Core
             Q.PinBottom(summary, summaryBottom);
             roleName = Q.Text(summary, "RoleName", "", 220, 0, 501, 49, 34);
             roleTitle = Q.Text(summary, "RoleTitle", "", 190, 48, 561, 34, 23, Q.Muted);
-            Q.Button(summary, "ChangeAppearance", "切换形象", 716, 2, 170, 55,
+            Q.Button(summary, "ChangeAppearance", Q.Labels.ChangeAppearance, 716, 2, 170, 55,
                 () => selectionDialog.SetActive(true), null, 24);
 
             CompactInfoCard.Create(summary, "AttributeCard", 55, 104, 831, 258);
             Q.Text(summary, "AttributesTitle", "角色属性", 85, 124, 250, 44, 32, Q.Ink, TextAlignmentOptions.Left);
             Q.Divider(summary, 85, 178, 771);
-            string[] attributes = { "气血", "攻击", "防御", "速度" };
-            string[] icons = { "health", "attack", "defense", "speed" };
+            attributes = GameConfig.BattleAttributeDisplayCfg.Rows.OrderBy(row => row.Sort).ToArray();
+            attributeValues = new TMP_Text[attributes.Length];
             for (int i = 0; i < attributes.Length; i++)
             {
                 float x = 90 + (i % 2) * 402;
                 float y = 196 + (i / 2) * 72;
-                Q.Icon(summary, icons[i], x, y + 5, 32, 32);
-                Q.Text(summary, "AttributeName" + i, attributes[i], x + 49, y, 160, 44, 28, Q.Ink, TextAlignmentOptions.Left);
+                Q.Icon(summary, attributes[i].IconKey, x, y + 5, 32, 32);
+                Q.Text(summary, "AttributeName" + i, attributes[i].CharacterLabel, x + 49, y, 160, 44, 28, Q.Ink, TextAlignmentOptions.Left);
                 attributeValues[i] = Q.Text(summary, "AttributeValue" + i, "—", x + 222, y, 140, 44, 29, Q.Muted, TextAlignmentOptions.Right);
             }
             attributeState = Q.Text(summary, "AttributeState", "角色属性待同步", 335, 127, 400, 38, 21, Q.Muted, TextAlignmentOptions.Right);
-            refreshAttributesButton = Q.Button(summary, "RefreshAttributes", "刷新", 750, 124, 105, 44,
+            refreshAttributesButton = Q.Button(summary, "RefreshAttributes", Q.Labels.Refresh, 750, 124, 105, 44,
                 RefreshAttributes, "button_secondary", 23);
             Q.Button(summary, "ViewEquipment", "查看装备", 80, 404, 376, 83, OpenEquipment);
             Q.Button(summary, "ViewTalents", "天赋", 485, 404, 376, 83, OpenTalents, "button_secondary");
@@ -167,6 +172,9 @@ namespace XiuXian.Core
 
         private void BuildSelectionDialog()
         {
+            var appearances = GameConfig.CharacterAppearanceCfg.Rows;
+            choices = new TMP_Text[appearances.Count];
+            choiceFrames = new Image[appearances.Count];
             var r = Q.Rect(page.transform, "AppearanceSelection", 0, 0, 0, 0);
             r.anchorMin = Vector2.zero; r.anchorMax = Vector2.one; r.offsetMin = r.offsetMax = Vector2.zero;
             selectionDialog = r.gameObject;
@@ -175,21 +183,21 @@ namespace XiuXian.Core
             CompactInfoCard.Create(d, "AppearancePanel", 70, 485, 801, 660);
             Q.Text(d, "AppearanceTitle", "选择展示形象", 170, 515, 601, 58, 38);
             Q.Text(d, "AppearanceScope", "仅保存本机展示形象", 170, 582, 601, 38, 25, Q.Muted);
-            for (int i = 0; i < 2; i++)
+            for (int i = 0; i < appearances.Count; i++)
             {
-                int index = i;
+                int index = appearances[i].CfgID;
                 float x = 130 + 365 * i;
                 var card = Q.Button(d, "Choice" + i, "", x, 640, 315, 292, () => Select(index), "equipment_slot");
                 choiceFrames[i] = card.GetComponent<Image>();
-                Q.Icon(card.transform, i == 0 ? "hero-character" : "hero-character-female", 55, 17, 205, 195);
-                Q.Text(card.transform, "Name", i == 0 ? "清风道人" : "云梦仙子", 15, 213, 285, 40, 28);
+                Q.Icon(card.transform, appearances[i].Figure, 55, 17, 205, 195);
+                Q.Text(card.transform, "Name", appearances[i].Name, 15, 213, 285, 40, 28);
                 choices[i] = Q.Text(card.transform, "ChoiceState", "", 15, 254, 285, 32, 23, Q.Jade);
             }
             var confirm = Q.Button(d, "ConfirmAppearance", "选定角色", 130, 1005, 315, 84, Confirm);
             confirmText = confirm.GetComponentInChildren<TMP_Text>();
             Q.Button(d, "CancelAppearance", "取消", 495, 1005, 315, 84, () =>
             {
-                Select(Mathf.Clamp(PlayerPrefs.GetInt(SelectedCharacterKey, 0), 0, 1));
+                Select(PlayerPrefs.GetInt(SelectedCharacterKey, 0));
                 selectionDialog.SetActive(false);
             }, "button_secondary");
             selectionDialog.SetActive(false);
@@ -199,15 +207,15 @@ namespace XiuXian.Core
         {
             EnsurePageReferences();
             selected = index;
-            hero.sprite = Q.Sprite(index == 0 ? "hero-character" : "hero-character-female");
+            hero.sprite = Q.Sprite(GameConfig.CharacterAppearanceCfg.Get(index).Figure);
             hero.color = hero.sprite != null ? Color.white : Color.clear;
-            roleName.text = index == 0 ? "清风道人" : "云梦仙子";
-            roleTitle.text = hero.sprite == null ? "形象资源待载入" : (index == 0 ? "剑修 · 御剑乘风" : "灵修 · 月华灵韵");
-            int saved = Mathf.Clamp(PlayerPrefs.GetInt(SelectedCharacterKey, 0), 0, 1);
+            roleName.text = GameConfig.CharacterAppearanceCfg.Get(index).Name;
+            roleTitle.text = hero.sprite == null ? "形象资源待载入" : (GameConfig.CharacterAppearanceCfg.Get(index).Title);
+            int saved = PlayerPrefs.GetInt(SelectedCharacterKey, 0);
             for (int i = 0; i < choices.Length; i++)
             {
-                choices[i].text = i == index ? (i == saved ? "当前形象" : "预览") : "选择";
-                choiceFrames[i].sprite = Q.Sprite(i == index ? "equipment_slot_selected" : "equipment_slot");
+                choices[i].text = GameConfig.CharacterAppearanceCfg.Rows[i].CfgID == index ? (index == saved ? "当前形象" : "预览") : "选择";
+                choiceFrames[i].sprite = Q.Sprite(GameConfig.CharacterAppearanceCfg.Rows[i].CfgID == index ? "equipment_slot_selected" : "equipment_slot");
             }
             confirmText.text = "选定角色";
         }

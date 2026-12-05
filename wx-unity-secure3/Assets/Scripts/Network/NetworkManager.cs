@@ -80,15 +80,15 @@ namespace XiuXian.Network
                     var socketUri = new UriBuilder(pageUri)
                     {
                         Scheme = pageUri.Scheme == Uri.UriSchemeHttps ? "wss" : "ws",
-                        Port = 8001,
-                        Path = "/ws",
+                        Port = XiuXian.Config.GameConfig.ClientRuntimeCfg.Get(1).GatePort,
+                        Path = XiuXian.Config.GameConfig.ClientRuntimeCfg.Get(1).GatePath,
                         Query = string.Empty,
                         Fragment = string.Empty
                     };
                     return socketUri.Uri.ToString();
                 }
 #endif
-                return "ws://127.0.0.1:8001/ws";
+                return XiuXian.Config.GameConfig.ClientRuntimeCfg.Get(1).LocalGate;
             }
         }
 

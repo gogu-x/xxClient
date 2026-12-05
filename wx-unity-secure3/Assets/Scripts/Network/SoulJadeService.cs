@@ -1,3 +1,5 @@
+using XiuXian.Config;
+using XiuXian.Config.Rows;
 using System;
 using Google.Protobuf;
 using UnityEngine;
@@ -7,7 +9,7 @@ namespace XiuXian.Network
     /// <summary>魂玉网络请求的唯一持有者；库存、词条和镶嵌结果均以服务器快照为准。</summary>
     public sealed class SoulJadeService : MonoBehaviour
     {
-        private const float RequestTimeout = 12f;
+        private static float RequestTimeout => XiuXian.Config.GameConfig.ClientRuntimeCfg.Get(1).RequestTimeout;
         private static SoulJadeService instance;
         private NetworkManager net;
         private ulong nextRequestId = (ulong)DateTime.UtcNow.Ticks;
@@ -113,8 +115,8 @@ namespace XiuXian.Network
             if (!RequireReady()) return false;
             var item = FindItem(instanceId);
             if (item == null) return Reject("请先选择一枚魂玉");
-            if (item.Level >= item.MaxLevel) return Reject(ErrCode.MaxLevelReached);
-            if (Data.Essence < item.UpgradeCost) return Reject(ErrCode.InsufficientEssence);
+            if (!System.Linq.Enumerable.Any(GameConfig.SoulJadeLevelCfg.Rows, row => row.CfgID > item.Level)) return Reject(ErrCode.MaxLevelReached);
+            if (Data.Essence < GameConfig.SoulJadeLevelCfg.Get(item.Level).UpgradeCost) return Reject(ErrCode.InsufficientEssence);
             ulong id = NextId();
             return Send(new UpgradeRoleSoulJadeReq
             {
@@ -127,7 +129,7 @@ namespace XiuXian.Network
             if (!RequireReady()) return false;
             var item = FindItem(instanceId);
             if (item == null) return Reject("请先选择一枚魂玉");
-            if (Data.Essence < item.RefineCost) return Reject(ErrCode.InsufficientEssence);
+            if (Data.Essence < GameConfig.SoulJadeLevelCfg.Get(item.Level).RefineCost) return Reject(ErrCode.InsufficientEssence);
             ulong id = NextId();
             return Send(new RefineRoleSoulJadeReq
             {

@@ -25,9 +25,9 @@ namespace XiuXian.Core
 
         // Hard bounds include active effects. An exceptional burst can omit excess cosmetic
         // feedback, but cannot allocate without limit or evict a still-visible leased effect.
-        private static readonly int[] TransientPoolCapacities = { 32, 16, 16, 12, 12, 16, 12 };
+        private static int[] TransientPoolCapacities => XiuXian.Config.GameConfig.ClientRuntimeCfg.Get(1).PoolLimits;
         private readonly Dictionary<GameObject, PooledTransient> _pooledTransientEffects = new();
-        private readonly Stack<PooledTransient>[] _transientPoolIdle = new Stack<PooledTransient>[TransientPoolCapacities.Length];
+        private readonly Stack<PooledTransient>[] _transientPoolIdle = new Stack<PooledTransient>[System.Enum.GetValues(typeof(TransientPoolKind)).Length];
         [SerializeField, HideInInspector] private GameObject _transientPoolRoot;
         [SerializeField, HideInInspector] private Material[] _transientNumberMaterials = new Material[2];
         [System.NonSerialized] private bool _transientPoolReady, _transientPoolReleased;

@@ -1,3 +1,5 @@
+using XiuXian.Config;
+using XiuXian.Config.Rows;
 using System.Collections.Generic;
 using System.Text;
 using UnityEngine;
@@ -15,12 +17,12 @@ namespace XiuXian.Core
         public static bool ArtTalentLit(int branch, int node)
         {
             var definition = DefinitionAt(branch, node);
-            return definition != null && TalentService.IsLearned(definition.NodeId);
+            return definition != null && TalentService.IsLearned(definition.CfgID);
         }
         public static bool ArtUnlock(int branch, int node)
         {
             var definition = DefinitionAt(branch, node);
-            return CanLearn(definition) && TalentService.Learn(definition.NodeId);
+            return CanLearn(definition) && TalentService.Learn(definition.CfgID);
         }
         public static void ArtReset() { TalentService.Reset(); }
 
@@ -54,7 +56,7 @@ namespace XiuXian.Core
         private void RefreshDirectoryLayout()
         {
             var branchKey = new StringBuilder();
-            foreach (var branch in _branches) branchKey.Append(branch.BranchId).Append(':').Append(branch.Name).Append(':').Append(branch.IconKey).Append(';');
+            foreach (var branch in _branches) branchKey.Append(branch.CfgID).Append(':').Append(branch.Name).Append(':').Append(branch.IconKey).Append(';');
             if (_branchSignature != branchKey.ToString())
             {
                 _branchSignature = branchKey.ToString();
@@ -74,7 +76,7 @@ namespace XiuXian.Core
             }
             var treeKey = new StringBuilder().Append(_selectedBranch).Append('|');
             foreach (var node in _nodes)
-                treeKey.Append(node.NodeId).Append(':').Append(node.ParentId).Append(':').Append(node.UiIndex).Append(':')
+                treeKey.Append(node.CfgID).Append(':').Append(node.ParentID).Append(':').Append(node.UIIndex).Append(':')
                     .Append(node.IsRoot).Append(':').Append(node.Name).Append(':').Append(node.IconKey).Append(';');
             if (_treeSignature == treeKey.ToString()) return;
             _treeSignature = treeKey.ToString();
@@ -84,65 +86,65 @@ namespace XiuXian.Core
         {
             ClearChildren(_treeContent);
             _nodeViews.Clear(); _edges.Clear();
-            var definitions = new Dictionary<int, TalentNodeDefinition>();
+            var definitions = new Dictionary<int, TalentNodeCfgRow>();
             var positions = new Dictionary<int, Vector2>();
-            foreach (var node in _nodes) definitions[node.NodeId] = node;
+            foreach (var node in _nodes) definitions[node.CfgID] = node;
             var firstChildren = new List<int>();
             foreach (var node in _nodes)
             {
-                TalentNodeDefinition parent;
-                if (definitions.TryGetValue(node.ParentId, out parent) && (parent.IsRoot || parent.ParentId < 0))
-                    firstChildren.Add(node.NodeId);
+                TalentNodeCfgRow parent;
+                if (definitions.TryGetValue(node.ParentID, out parent) && (parent.IsRoot || parent.ParentID < 0))
+                    firstChildren.Add(node.CfgID);
             }
-            int[] laneRows = { 0, 0, 0 };
+            int[] laneRows = new int[Mathf.Max(1, firstChildren.Count)];
             float bottom = 650;
-            int rootCount = _nodes.FindAll(n => n.IsRoot || n.ParentId < 0).Count;
+            int rootCount = _nodes.FindAll(n => n.IsRoot || n.ParentID < 0).Count;
             int rootIndex = 0;
             foreach (var node in _nodes)
             {
                 Vector2 position;
-                if (node.IsRoot || node.ParentId < 0)
+                if (node.IsRoot || node.ParentID < 0)
                     position = new Vector2(811f * (++rootIndex) / (rootCount + 1), 90);
                 else
                 {
                     var ancestor = node;
                     var visited = new HashSet<int>();
-                    TalentNodeDefinition parent;
-                    while (visited.Add(ancestor.NodeId) && definitions.TryGetValue(ancestor.ParentId, out parent)
-                        && !parent.IsRoot && parent.ParentId >= 0) ancestor = parent;
-                    int lane = firstChildren.IndexOf(ancestor.NodeId);
-                    lane = lane < 0 ? 1 : lane % laneRows.Length;
-                    position = new Vector2(135 + lane * 270, 310 + laneRows[lane]++ * 220);
+                    TalentNodeCfgRow parent;
+                    while (visited.Add(ancestor.CfgID) && definitions.TryGetValue(ancestor.ParentID, out parent)
+                        && !parent.IsRoot && parent.ParentID >= 0) ancestor = parent;
+                    int lane = firstChildren.IndexOf(ancestor.CfgID);
+                    lane = Mathf.Max(0, lane);
+                    position = new Vector2(811f * (lane + .5f) / laneRows.Length, 310 + laneRows[lane]++ * 220);
                 }
-                positions[node.NodeId] = position;
+                positions[node.CfgID] = position;
                 bottom = Mathf.Max(bottom, position.y + 220);
             }
             _treeContent.sizeDelta = new Vector2(811, Mathf.Max(870, bottom));
             foreach (var node in _nodes)
             {
                 Vector2 start, end;
-                if (!positions.TryGetValue(node.ParentId, out start) || !positions.TryGetValue(node.NodeId, out end)) continue;
+                if (!positions.TryGetValue(node.ParentID, out start) || !positions.TryGetValue(node.CfgID, out end)) continue;
                 var edge = new EdgeView { Child = node };
-                var parent = definitions[node.ParentId];
-                if (parent.IsRoot || parent.ParentId < 0)
+                var parent = definitions[node.ParentID];
+                if (parent.IsRoot || parent.ParentID < 0)
                 {
                     Vector2 direction = (end - start).normalized;
-                    edge.Lines.Add(QuietPath(_treeContent, "TalentPath" + node.NodeId, start + direction * 75, end - direction * 75));
+                    edge.Lines.Add(QuietPath(_treeContent, "TalentPath" + node.CfgID, start + direction * 75, end - direction * 75));
                 }
                 else
                 {
-                    float laneX = end.x + (node.UiIndex % 2 == 0 ? -106 : 106);
+                    float laneX = end.x + (node.UIIndex % 2 == 0 ? -106 : 106);
                     float side = laneX < end.x ? -72 : 72;
-                    edge.Lines.Add(QuietPath(_treeContent, "TalentPath" + node.NodeId + "A", start + new Vector2(side, 0), new Vector2(laneX, start.y)));
-                    edge.Lines.Add(QuietPath(_treeContent, "TalentPath" + node.NodeId + "B", new Vector2(laneX, start.y), new Vector2(laneX, end.y)));
-                    edge.Lines.Add(QuietPath(_treeContent, "TalentPath" + node.NodeId + "C", new Vector2(laneX, end.y), end + new Vector2(side, 0)));
+                    edge.Lines.Add(QuietPath(_treeContent, "TalentPath" + node.CfgID + "A", start + new Vector2(side, 0), new Vector2(laneX, start.y)));
+                    edge.Lines.Add(QuietPath(_treeContent, "TalentPath" + node.CfgID + "B", new Vector2(laneX, start.y), new Vector2(laneX, end.y)));
+                    edge.Lines.Add(QuietPath(_treeContent, "TalentPath" + node.CfgID + "C", new Vector2(laneX, end.y), end + new Vector2(side, 0)));
                 }
                 _edges.Add(edge);
             }
             for (int i = 0; i < _nodes.Count; i++)
             {
                 var node = _nodes[i];
-                var position = positions[node.NodeId];
+                var position = positions[node.CfgID];
                 var button = Q.Button(_treeContent, "TalentNode" + i, "", position.x - 72, position.y - 72, 144, 144, null, "souljade_socket");
                 button.interactable = true;
                 var frame = button.GetComponent<Image>();
