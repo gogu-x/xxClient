@@ -608,9 +608,9 @@ namespace XiuXian.Core
             enterButton = LoginCelestialSkin.HomeAction(ready, "Enter", enterGameLabel, "entry",
                 actionX + (actionWidth - enterWidth) / 2, 98, enterWidth, 80, OnEnterClicked);
             createRoleLabel = enterGameLabel;
-            _announcementButton = LoginCelestialSkin.HomeIcon(root, "Announcement", "notice", 747, 30, 170, 84, OnAnnouncementClicked);
-            _repairButton = LoginCelestialSkin.HomeIcon(root, "Reconnect", "retry", 747, 120, 170, 84, OnRepairClicked);
-            LoginCelestialSkin.HomeIcon(root, "More", "menu", 747, 210, 170, 84, ShowMoreDialog);
+            _announcementButton = LoginCelestialSkin.HomeIcon(root, "Announcement", "notice", 747, 130, 170, 84, OnAnnouncementClicked);
+            _repairButton = LoginCelestialSkin.HomeIcon(root, "Reconnect", "retry", 747, 220, 170, 84, OnRepairClicked);
+            LoginCelestialSkin.HomeIcon(root, "More", "menu", 747, 310, 170, 84, ShowMoreDialog);
             statusText = Q.Text(root, "StartupStatus", "正在连接…", 155, 1268, 631, 116, 30, Color.white);
             Q.PinBottom(statusText.rectTransform, 288);
             var progress = Q.Rect(transform, "StartupProgress", 0, 0, 0, 24);

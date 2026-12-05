@@ -232,7 +232,16 @@ namespace XiuXian.Core
         }
         private void Build()
         {
-            if (page != null) return;
+            if (page != null && pageBound) return;
+            // Play Mode script reload can preserve the hierarchy but discard click listeners and slot arrays.
+            if (page != null)
+            {
+                Close();
+                Destroy(page);
+                operationView = null;
+                operationDesign = null;
+            }
+            pageBound = false;
             // A lobby theme rebuild may destroy this component's old child hierarchy.
             // Rebuild UI handles without retaining destroyed inventory cards.
             itemButtons.Clear(); itemIcons.Clear(); itemSelectionOutlines.Clear();
@@ -242,6 +251,7 @@ namespace XiuXian.Core
             RefreshSlots(); RefreshInventory(); RefreshDetail();
             LateUpdate();
             page.SetActive(false);
+            pageBound = true;
         }
 
         private void BuildHeader()
@@ -296,13 +306,11 @@ namespace XiuXian.Core
             Click(equip,EquipSelected);
             equipLabel=T(equip.transform,"Label","装备",23,0,0,100,40,Ivory,true);
             var upgrade=A(design,"UpgradeSelectedJade","17_Title_Plaque",757,1050,110,48,true);
-            upgradeButton=upgrade.GetComponent<Button>() ?? upgrade.gameObject.AddComponent<Button>();
             Bind(upgrade,ShowUpgradeView);
-            upgradeLabel=T(upgrade.transform,"Label","升级",23,0,0,100,40,Ivory,true);
+            T(upgrade.transform,"Label","升级",23,0,0,100,40,Ivory,true);
             var refine=A(design,"RefineSelectedJade","17_Title_Plaque",876,1050,110,48,true);
-            refineButton=refine.GetComponent<Button>() ?? refine.gameObject.AddComponent<Button>();
             Bind(refine,ShowRefineView);
-            refineLabel=T(refine.transform,"Label","洗练",23,0,0,100,40,Ivory,true);
+            T(refine.transform,"Label","洗练",23,0,0,100,40,Ivory,true);
         }
 
         private void BuildInventory()

@@ -89,7 +89,7 @@ namespace XiuXian.EditorTools
                     foreach (var back in host.GetComponentsInChildren<MobileBackButtonLayout>(true)) back.ApplyLayout();
 
                     VerifyFullHeight(pageDesign, (RectTransform)page.transform, Q.PageTopPadding);
-                    VerifyFullHeight(lobby, lobbyHost);
+                    VerifyFullHeight(lobby, lobbyHost, 150f);
                     VerifyFullHeight(pickerDesign, pickerHost);
                     Near(dialog.rect.height, Q.Height, "Default dialogs must keep the authored height.");
                     var dialogBounds = Bounds(dialog, host);
@@ -289,8 +289,8 @@ namespace XiuXian.EditorTools
                 Check(text.yMin >= quest.yMin && text.yMax <= quest.yMax,
                     "Quest labels must remain inside their docked card.");
             }
-            Near(Bounds((RectTransform)design.Find("ProfileArtwork"), page).yMax, SafeBounds(page).yMax,
-                "The profile must follow the top safe edge rather than the old centered composition.");
+            Near(Bounds((RectTransform)design.Find("ProfileArtwork"), page).yMax,
+                SafeBounds(page).yMax - 150f * design.localScale.y, "The profile must sit 150 units below the safe top edge.");
         }
 
         private static void VerifyServerList(RectTransform design, ScrollRect scroll, RectTransform confirm)

@@ -77,11 +77,7 @@ namespace XiuXian.Core
             RefreshSlots();
             RefreshInventory();
             RefreshDetail();
-            if (rebuildOperation)
-            {
-                if (GetSelectedOwned() == null) CloseOperationView();
-                else BuildQuietInkOperation(operationIsUpgrade);
-            }
+            if (rebuildOperation) BuildQuietInkOperation(operationIsUpgrade);
         }
 
         private void OnOperationCompleted(bool success, string message)

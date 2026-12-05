@@ -76,6 +76,8 @@ private void OnEnable()
             if (lobbyRoot != null && layout != null && layout.FullHeight && background != null &&
                 lobbyRoot.Find("ProfileArtwork/gate-seal") != null)
             {
+                layout.TopPadding = LobbyReferenceView.TopPadding;
+                layout.ApplyLayout();
                 ApplyBindings(LobbyReferenceView.GetBindings(lobbyRoot));
                 return;
             }
