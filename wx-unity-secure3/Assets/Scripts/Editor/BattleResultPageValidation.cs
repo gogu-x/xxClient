@@ -42,6 +42,11 @@ namespace XiuXian.EditorTools
 
             int retries = 0, returns = 0;
             var page = BattleResultPage.Show(parent, result, () => retries++, () => returns++);
+            string landscape = outcome == BattleOutcome.AttackerWin ? "Victory" :
+                outcome == BattleOutcome.DefenderWin ? "Defeat" : "Draw";
+            var banner = page.transform.Find("ResultPanel/ResultLandscape").GetComponent<Image>();
+            Check(banner.sprite != null && banner.sprite.name == landscape && !banner.raycastTarget,
+                "The result must show its matching landscape behind the live text and buttons.");
             RequireText(page, "ResultTitle", title);
             RequireText(page, "OwnLabel", "我方存活");
             RequireText(page, "OwnValue", ownSurvivors.ToString());
@@ -101,13 +106,29 @@ namespace XiuXian.EditorTools
                 var page = (RectTransform)map.transform;
                 var design = (RectTransform)page.Find("RealmMapDesign");
                 var fit = design.GetComponent("RealmMapPortraitFit");
-                var viewport = (RectTransform)design.Find("MapViewport");
+                var viewport = (RectTransform)page.Find("MapViewport");
                 var back = design.Find("Back").GetComponent<Button>();
+                var backArt = back.targetGraphic as Image;
+                var backLabel = back.GetComponentInChildren<TMP_Text>();
+                Check(backArt != null && backArt.sprite != null && backArt.sprite == Resources.Load<Sprite>("UI/JadeBack") &&
+                    back.transition == Selectable.Transition.ColorTint && backLabel == null &&
+                    Vector2.Distance(backArt.rectTransform.TransformPoint(backArt.rectTransform.rect.center),
+                        ((RectTransform)back.transform).TransformPoint(((RectTransform)back.transform).rect.center)) < .1f,
+                    "The map back button must show the shared centered arrow without a label.");
                 var detail = (RectTransform)design.Find("EntranceDetails");
                 var caption = (RectTransform)design.Find("GestureCaption");
-                Check(viewport != null && detail != null, "The map layout fixture needs the imported map resources.");
-                Check(map.GetComponent<Image>() != null, "Map paper must cover the entire host screen, including outside the safe area.");
-                foreach (var size in new[] { new Vector2(900, 1600), new Vector2(1080, 2400), new Vector2(1600, 900) })
+                Check(viewport != null && detail != null && caption != null, "The map layout fixture needs the imported map resources.");
+                Check(viewport.GetComponent<RectMask2D>() != null && viewport.GetComponent("RealmMapGestureSurface") != null &&
+                    viewport.GetSiblingIndex() < design.GetSiblingIndex(), "The interactive map must fill the screen behind the safe-area controls.");
+                var world = (RectTransform)viewport.Find("WorldLayers");
+                var terrain = world.Find("world-map-base").GetComponent<Image>();
+                Check(terrain.sprite != null, "The full-screen world needs its painted map.");
+                Check(design.Find("NavigationFooter") == null && design.Find("Paper") == null && design.Find("GestureCaptionPaper") == null,
+                    "An opaque safe-area or footer must not hide the map.");
+                Check(!caption.GetComponent<TMP_Text>().raycastTarget && !design.Find("GestureCaptionShadow").GetComponent<TMP_Text>().raycastTarget,
+                    "The bottom gesture text must pass input through to the map.");
+                var setZoom = mapType.GetMethod("SetZoom");
+                foreach (var size in new[] { new Vector2(900, 1600), new Vector2(1080, 2400), new Vector2(1600, 900), new Vector2(720, 1920) })
                 {
                     page.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, size.x);
                     page.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, size.y);
@@ -117,16 +138,29 @@ namespace XiuXian.EditorTools
                     Check(Math.Abs(design.rect.height * design.localScale.y - safeHeight) < .1f,
                         "The map design must fill the current safe height on normal, tall and landscape screens.");
                     Check(viewport.anchorMin == Vector2.zero && viewport.anchorMax == Vector2.one &&
-                        Math.Abs(viewport.offsetMin.y - QuietInkUI.BackFooterHeight) < .1f,
-                        "The map viewport must stretch with the phone while reserving the navigation footer.");
+                        viewport.offsetMin == Vector2.zero && viewport.offsetMax == Vector2.zero &&
+                        Vector2.Distance(viewport.rect.size, page.rect.size) < .1f,
+                        "The interactive map viewport must reach all four display edges.");
+                    foreach (float requestedZoom in new[] { 0f, 99f })
+                    {
+                        foreach (float direction in new[] { -1f, 1f })
+                        {
+                            world.anchoredPosition = Vector2.one * (direction * 100000f);
+                            setZoom.Invoke(map, new object[] { requestedZoom });
+                            var bounds = RectTransformUtility.CalculateRelativeRectTransformBounds(page, terrain.rectTransform);
+                            Check(bounds.min.x <= page.rect.xMin + .1f && bounds.min.y <= page.rect.yMin + .1f &&
+                                bounds.max.x >= page.rect.xMax - .1f && bounds.max.y >= page.rect.yMax - .1f,
+                                "The painted map must reach every display edge at the pan and zoom limits for " + size + ".");
+                        }
+                    }
                     var backRect = (RectTransform)back.transform;
                     Check(backRect.anchorMin == Vector2.zero && backRect.pivot == Vector2.zero &&
                         backRect.anchoredPosition == new Vector2(24f, 20f),
-                        "The standalone map's return control must remain in its lower-left footer.");
+                        "The map return control must stay inside the lower-left safe area.");
                     Check(detail.anchorMin.y == 0f && caption.anchorMin.y == 0f &&
-                        detail.anchoredPosition.y >= QuietInkUI.BackFooterHeight &&
-                        caption.anchoredPosition.y >= QuietInkUI.BackFooterHeight,
-                        "Map details and gesture guidance must stay above the return area.");
+                        detail.anchoredPosition.y >= backRect.anchoredPosition.y + backRect.rect.height &&
+                        caption.anchoredPosition.x >= backRect.anchoredPosition.x + backRect.rect.width && caption.anchoredPosition.y >= 0f,
+                        "The detail panel must clear the back button, and the gesture hint must fit beside it.");
                 }
                 int closes = 0;
                 mapType.GetEvent("Closed").AddEventHandler(map, (Action)(() => closes++));

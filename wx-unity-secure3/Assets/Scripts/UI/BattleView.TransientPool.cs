@@ -7,7 +7,7 @@ namespace XiuXian.Core
 {
     public sealed partial class BattleView
     {
-        private enum TransientPoolKind { Number, CriticalNumber, Impact, HeavyImpact, SweepImpact, Blood, HeavyBlood, BladeTrail }
+        private enum TransientPoolKind { Number, CriticalNumber, Impact, HeavyImpact, SweepImpact, Blood, HeavyBlood }
 
         private sealed class PooledTransient
         {
@@ -17,7 +17,6 @@ namespace XiuXian.Core
             public UnitVisual NumberOwner;
             public int NumberRow;
             public SpriteRenderer Flash, Core;
-            public TrailRenderer BladeTrail;
             public SpriteRenderer[] Pieces = System.Array.Empty<SpriteRenderer>();
             public Vector2[] Travel;
             public uint Lease;
@@ -26,7 +25,7 @@ namespace XiuXian.Core
 
         // Hard bounds include active effects. An exceptional burst can omit excess cosmetic
         // feedback, but cannot allocate without limit or evict a still-visible leased effect.
-        private static readonly int[] TransientPoolCapacities = { 32, 16, 16, 12, 12, 16, 12, 12 };
+        private static int[] TransientPoolCapacities => XiuXian.Config.GameConfig.ClientRuntimeCfg.Get(1).PoolLimits;
         private readonly Dictionary<GameObject, PooledTransient> _pooledTransientEffects = new();
         private readonly Stack<PooledTransient>[] _transientPoolIdle = new Stack<PooledTransient>[System.Enum.GetValues(typeof(TransientPoolKind)).Length];
         [SerializeField, HideInInspector] private GameObject _transientPoolRoot;
@@ -85,16 +84,6 @@ namespace XiuXian.Core
                 label.text = "暴击 -1,234,567,890,123,456,789万亿";
                 label.ForceMeshUpdate();
                 label.text = string.Empty;
-            }
-            else if (kind == TransientPoolKind.BladeTrail)
-            {
-                var trail = effect.BladeTrail = root.AddComponent<TrailRenderer>();
-                trail.emitting = false;
-                trail.sharedMaterial = GetOrCreateBeamMaterial();
-                trail.sortingOrder = 90;
-                trail.widthCurve = AnimationCurve.EaseInOut(0f, 1f, 1f, 0f);
-                trail.numCornerVertices = 4;
-                trail.numCapVertices = 2;
             }
             else if (kind == TransientPoolKind.Blood || kind == TransientPoolKind.HeavyBlood)
             {
@@ -193,12 +182,6 @@ namespace XiuXian.Core
             effect.Lease++;
             _transientEffects.Remove(effect.Root);
             effect.Root.SetActive(false);
-            if (effect.BladeTrail != null)
-            {
-                effect.BladeTrail.emitting = false;
-                effect.BladeTrail.Clear();
-                effect.Root.transform.SetParent(_transientPoolRoot.transform, false);
-            }
             _transientPoolIdle[(int)effect.Kind].Push(effect);
         }
 

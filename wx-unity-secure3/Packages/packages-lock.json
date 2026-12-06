@@ -1,11 +1,5 @@
 {
   "dependencies": {
-    "com.xiuxian.config": {
-      "version": "file:../../Packages/com.xiuxian.config",
-      "depth": 0,
-      "source": "local",
-      "dependencies": {}
-    },
     "com.coplaydev.unity-mcp": {
       "version": "file:com.coplaydev.unity-mcp",
       "depth": 0,
@@ -85,6 +79,12 @@
         "com.unity.modules.physics2d": "1.0.0",
         "com.unity.modules.physics": "1.0.0"
       }
+    },
+    "com.xiuxian.config": {
+      "version": "file:com.xiuxian.config",
+      "depth": 0,
+      "source": "embedded",
+      "dependencies": {}
     },
     "com.unity.modules.accessibility": {
       "version": "1.0.0",

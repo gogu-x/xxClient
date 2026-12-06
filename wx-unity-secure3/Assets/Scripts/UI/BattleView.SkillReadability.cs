@@ -15,6 +15,7 @@ namespace XiuXian.Core
             public GameObject Root;
             public TextMeshPro Label;
             public LineRenderer Progress;
+            public SpriteRenderer HandSeal;
             public readonly List<SpriteRenderer> Targets = new();
             public readonly List<UnitVisual> Units = new();
             public ulong Action;
@@ -96,6 +97,8 @@ namespace XiuXian.Core
                 if (_uiFont != null) cue.Label.font = _uiFont;
                 cue.Progress = CreateBeamLine(cue.Root.transform, "CastProgress", .035f, Color.white);
             }
+            if (cue.HandSeal == null && unit.SkillKind is (SkillKind.Strike or SkillKind.Area))
+                cue.HandSeal = CreateControlFx(cue.Root.transform, "OffensiveHandSeal", true, .3f, 110);
             cue.Action = action.Action;
             cue.StartedAt = PresentationTime;
             cue.ReleaseAt = unit.AttackReleaseAt;
@@ -129,8 +132,22 @@ namespace XiuXian.Core
             cue.Label.text = cue.Cancelled ? cue.CancelledText : preparing ? cue.PreparingText : cue.Text;
             cue.Label.color = new Color(cue.Tint.r, cue.Tint.g, cue.Tint.b, fade);
             // 脚下说明与头顶血量/状态分开，三人同时施法时仍能辨认施法者。
-            Vector3 foot = unit.Sphere.position + new Vector3(0f, -.18f, -2.2f);
+            Vector3 foot = unit.Sphere.position - _battleCamera.transform.up * .15f;
             cue.Label.transform.position = foot;
+            cue.Label.transform.rotation = _battleCamera.transform.rotation;
+            if (cue.HandSeal != null)
+            {
+                cue.HandSeal.enabled = preparing && unit.SkillKind is (SkillKind.Strike or SkillKind.Area);
+                if (cue.HandSeal.enabled)
+                {
+                    float charge = Mathf.InverseLerp(cue.StartedAt, cue.ReleaseAt, PresentationTime);
+                    Transform seal = cue.HandSeal.transform;
+                    seal.position = unit.StrikeHand != null ? unit.StrikeHand.position : GetBeamTarget(unit);
+                    seal.rotation = _battleCamera.transform.rotation * Quaternion.Euler(0f, 0f, charge * 160f);
+                    seal.localScale = Vector3.one * (unit.BaseScale.y * Mathf.Lerp(.18f, .55f, charge));
+                    cue.HandSeal.color = Color.Lerp(cue.Tint, Color.white, charge * .45f);
+                }
+            }
             cue.Progress.enabled = preparing;
             if (preparing)
             {

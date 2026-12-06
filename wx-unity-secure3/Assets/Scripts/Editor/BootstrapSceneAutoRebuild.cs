@@ -37,17 +37,6 @@ namespace XiuXian.EditorTools
             "Assets/Scripts/UI/LobbyReferenceView.cs",
             "Assets/Art/Resources/UI/Lobby/Lobby_Background.png",
             "Assets/Art/Resources/UI/Lobby/Lobby_Icons.png",
-            "Assets/Resources/game/Codex 图像 2026年9月22日 20_53_14.png",
-            "Assets/Resources/game/Codex 图像 2026年9月22日 20_53_36.png",
-            "Assets/Resources/game/Codex 图像 2026年9月22日 20_53_40.png",
-            "Assets/Resources/game/Codex 图像 2026年9月22日 20_53_43.png",
-            "Assets/Resources/game/Codex 图像 2026年9月22日 20_53_46.png",
-            "Assets/Resources/game/Codex 图像 2026年9月22日 20_53_50.png",
-            "Assets/Resources/game/Codex 图像 2026年9月22日 20_53_53.png",
-            "Assets/Resources/game/Codex 图像 2026年9月22日 20_53_57.png",
-            "Assets/Resources/game/Codex 图像 2026年9月22日 20_54_11.png",
-            "Assets/Resources/game/Codex 图像 2026年9月22日 20_58_21.png",
-            "Assets/Resources/game/Codex 图像 2026年9月22日 21_22_16.png",
             "Assets/Fonts/V1NEW.ttf",
         };
 

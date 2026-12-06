@@ -4,10 +4,10 @@ import './events';
 import './texture-config';
 import unityNamespace from './unity-namespace';
 import '.$DOTNET_RUNTIME_FOLD/$GAME_NAME.wasm.framework.unityweb';
-import './unity-sdk';
+import './unity-sdk/index';
 import checkVersion from './check-version';
 import { launchEventType, scaleMode } from './plugin-config';
-import { preloadWxCommonFont } from './unity-sdk/font';
+import { preloadWxCommonFont } from './unity-sdk/font/index';
 const managerConfig = {
     DATA_FILE_MD5: '$DATA_MD5',
     CODE_FILE_MD5: '$CODE_MD5',

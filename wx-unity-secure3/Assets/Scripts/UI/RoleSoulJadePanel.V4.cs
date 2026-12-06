@@ -18,14 +18,6 @@ namespace XiuXian.Core
         private const string LakeBackground = "page-jade-lake";
         private static readonly Color CaptionGold = new Color32(232, 211, 164, 255);
 
-        private static RectTransform BuildDetailSurface(RectTransform parent)
-        {
-            var surface = Q.Panel(parent, "DetailSurface", 35, 0, 871, 576, new Color32(51, 92, 87, 146)).rectTransform;
-            Q.PinBottom(surface, 139);
-            Q.Panel(surface, "TopEdge", 0, 0, 871, 2, new Color32(165, 177, 144, 170));
-            return surface;
-        }
-
         private void BuildQuietInkSoulJadePage()
         {
             design = Q.Page(transform, "SoulJadeArtDirectionPage", null, Close, out page, LakeBackground);
@@ -38,7 +30,7 @@ namespace XiuXian.Core
             BuildInventory(shelf);
             inventoryEmpty = Q.Text(shelf, "InventoryEmpty", "", 55, 106, 831, 64, 31, Q.Ink);
             serverStatusLabel = Q.Text(shelf, "ServerState", "", 54, 548, 832, 52, 24, Q.Paper);
-            BuildBottomTabs(design, true);
+            BuildBottomTabs(design, JadePage.Socket);
             BuildJadePopup();
         }
 
@@ -83,9 +75,11 @@ namespace XiuXian.Core
         private void BuildSocketPlate(RectTransform alcove)
         {
             const float size = 668f;
-            var plate = A(alcove, "JadeSocketPlate", "03_Jade_Ring_Mechanism", Q.Width / 2, 438, size, size);
+            var plate = Q.Art(alcove, "jade-hex-board", (Q.Width - size) * .5f, 438 - size * .5f, size, size);
+            plate.name = "JadeSocketPlate";
             var center = plate.rectTransform;
-            A(center, "JadeCore", "04_Central_Jade_Core", size / 2, size / 2, 134, 190);
+            var core = Q.Icon(center, "jade-crimson-core", (size - 132) / 2, (size - 171) / 2, 132, 171);
+            core.name = "JadeCore";
             sockets = new Button[equipped.Length];
             insetIcons = new Image[sockets.Length];
             socketPluses = new GameObject[sockets.Length];
@@ -95,32 +89,37 @@ namespace XiuXian.Core
                 var position = XiuXian.Config.GameConfig.SoulJadeSocketCfg.Get(i + 1);
                 var anchor = new Vector2(position.X / 1254f, 1f - position.Y / 1254f);
                 var socket = HitTarget(center, "JadeSocket_" + i, anchor, Vector2.zero,
-                    new Vector2(128, 128), () => SelectSlot(index));
+                    new Vector2(168, 168), () => SelectSlot(index));
                 sockets[i] = socket;
-                insetIcons[i] = Q.Icon(socket.transform, "jade_comma", 10, 10, 108, 108);
-                var plus = Q.Rect(socket.transform, "EmptySocket", 44, 44, 40, 40);
+                insetIcons[i] = Q.Icon(socket.transform, "jade_comma", 29, 29, 110, 110);
+                var plus = Q.Rect(socket.transform, "EmptySocket", 64, 64, 40, 40);
                 Q.Panel(plus, "Horizontal", 0, 17, 40, 6, Q.Paper);
                 Q.Panel(plus, "Vertical", 17, 0, 6, 40, Q.Paper);
                 socketPluses[i] = plus.gameObject;
             }
         }
 
-        private void BuildBottomTabs(RectTransform parent, bool socket)
+        private enum JadePage { Socket, Upgrade, Refine, Warehouse }
+        private JadePage activeJadePage;
+        private ScrollRect warehouseScroll;
+
+        private void BuildBottomTabs(RectTransform parent, JadePage active)
         {
-            var bar = Q.Rect(parent, "JadeNavigation", 192, 0, 692, 94);
+            var bar = Q.Panel(parent, "JadeNavigation", 184, 0, 714, 94, DeepJade).rectTransform;
             Q.PinBottom(bar, 24);
-            Q.Panel(bar, "NavRule", 0, 0, 692, 2, new Color32(133, 159, 150, 140));
-            BottomTab(bar, "UpgradeTab", "升级", 0, !socket && operationIsUpgrade, ShowUpgradeView);
-            BottomTab(bar, "RefineTab", "洗练", 346, !socket && !operationIsUpgrade, ShowRefineView);
+            Q.Panel(bar, "NavRule", 0, 0, 714, 2, Q.LineColor);
+            BottomTab(bar, "UpgradeTab", "升级", 0, active == JadePage.Upgrade, ShowUpgradeView);
+            BottomTab(bar, "RefineTab", "洗练", 238, active == JadePage.Refine, ShowRefineView);
+            BottomTab(bar, "WarehouseTab", "仓库", 476, active == JadePage.Warehouse, ShowWarehouse);
         }
 
         private static void BottomTab(RectTransform bar, string name, string label, float x,
             bool active, UnityEngine.Events.UnityAction action)
         {
-            var tab = Q.Button(bar, name, label, x, 0, 346, 94, action, null, 35);
+            var tab = Q.Button(bar, name, label, x, 0, 238, 94, action, null, 35);
             tab.interactable = !active;
             tab.GetComponentInChildren<TMP_Text>().color = active ? CaptionGold : Q.Paper;
-            if (active) Q.Panel(tab.transform, "Indicator", 144, 79, 58, 3, CaptionGold);
+            if (active) Q.Panel(tab.transform, "Indicator", 87, 80, 64, 3, CaptionGold);
         }
 
         private void SetAffixText(string value)
@@ -134,47 +133,172 @@ namespace XiuXian.Core
             content.anchoredPosition = Vector2.zero;
         }
 
+        private static readonly Color WorkPaper = new Color32(246, 239, 219, 255);
+        private static readonly Color WorkMuted = new Color32(194, 191, 177, 255);
+        private static readonly Color WorkRule = new Color32(106, 104, 89, 200);
+        private static readonly Color DeepJade = new Color32(25, 62, 58, 241);
+
+        private void OpenJadePage(JadePage active, string name)
+        {
+            if (operationView != null)
+            {
+                operationView.SetActive(false);
+                Destroy(operationView);
+            }
+            activeJadePage = active;
+            operationDesign = Q.Page(page.transform, name, null, CloseOperationView, out operationView, LakeBackground);
+            if (active != JadePage.Refine) ResetReforge();
+            BuildBottomTabs(operationDesign, active);
+        }
+
         private void BuildQuietInkOperation(bool upgrade)
         {
-            if (operationView != null) { operationView.SetActive(false); Destroy(operationView); }
-            var owned = GetSelectedOwned();
             operationIsUpgrade = upgrade;
-            operationDesign = Q.Page(page.transform, upgrade ? "SoulJadeUpgradePage" : "SoulJadeRefinePage",
-                null, CloseOperationView, out operationView, LakeBackground);
-            var details = BuildDetailSurface(operationDesign);
-            BuildBottomTabs(operationDesign, false);
+            OpenJadePage(upgrade ? JadePage.Upgrade : JadePage.Refine, upgrade ? "SoulJadeUpgradePage" : "SoulJadeRefinePage");
+            var owned = GetSelectedOwned();
             if (owned == null)
             {
                 string hint = soulService != null && !soulService.IsSynchronized ? soulService.Status :
-                    ownedJades.Count == 0 ? "尚未获得魂玉" : "请返回选择一枚魂玉";
-                Q.Text(details, "SelectionHint", hint, 42, 90, 786, 125, 34, Q.Paper);
+                    ownedJades.Count == 0 ? "尚未获得魂玉" : "请在仓库选择魂玉";
+                Q.Text(operationDesign, "SelectionHint", hint, 36, 440, 869, 160, 36, Q.Ink);
                 return;
             }
 
-            var summary = Q.Rect(operationDesign, "OperationSummary", 0, 110, Q.Width, 640);
-            var icon = Q.Icon(summary, "jade_comma", 292, 149, 357, 357);
-            SetJadeIcon(icon, OwnedIcon(owned));
-            Q.Text(details, "OperationCurrentLevel", $"等级 {owned.Level} / {owned.MaxLevel}", 42, 24, 786, 48,
-                28, CaptionGold, TextAlignmentOptions.MidlineLeft);
-            Q.Text(details, "OperationJadeName", owned.Name, 42, 76, 786, 74, 50, Q.Paper, TextAlignmentOptions.MidlineLeft);
-            Q.Text(details, "OperationRule", upgrade ? "升级增强当前词条" : "洗练将替换当前词条",
-                44, 160, 783, 52, 29, CaptionGold, TextAlignmentOptions.MidlineLeft);
-            Q.Panel(details, "StatsRule", 44, 228, 782, 2, new Color32(133, 159, 150, 140));
-            var affixes = Q.Scroll(details, "OperationAffixViewport", 44, 246, 783, 149, Mathf.Max(149, owned.Affixes.Count * 50));
-            for (int i = 0; i < owned.Affixes.Count; i++)
-                Q.Text(affixes, "CurrentAffix" + i, FormatAffix(owned.Affixes[i]), 0, i * 50, 780, 48, 31, Q.Paper, TextAlignmentOptions.MidlineLeft);
-            long essence = soulService != null && soulService.Data != null ? soulService.Data.Essence : 0;
-            long cost = upgrade ? owned.UpgradeCost : owned.RefineCost;
-            bool atMax = upgrade && owned.Level >= owned.MaxLevel;
-            Q.Text(details, "OperationCost", atMax ? "已达最高等级" : $"消耗玉髓 {cost:N0}　持有 {essence:N0}",
-                44, 403, 782, 49, 29, CaptionGold, TextAlignmentOptions.MidlineLeft);
-            string actionLabel = soulService != null && soulService.IsBusy ? "处理中…" : atMax ? "已满级" :
-                essence < cost ? "玉髓不足" : upgrade ? "确认升级" : "确认洗练";
-            var confirm = Q.Button(details, "ConfirmSoulJadeOperation", actionLabel, 465, 467, 365, 92,
-                ConfirmSoulJadeOperation, "button_primary", 36);
-            SetActionAvailable(confirm, soulService != null && soulService.CanMutate && !atMax && essence >= cost, true);
-            Q.Text(details, "OperationStatus", soulService?.Status ?? "请先同步魂玉", 44, 467, 392, 108, 25,
-                Q.Paper, TextAlignmentOptions.MidlineLeft);
+            var hero = Q.Rect(operationDesign, "OperationSummary", 0, 63, Q.Width, 490);
+            Q.Text(hero, "OperationJadeName", owned.Name, 46, 0, 849, 84, 55, Q.Ink);
+            DrawJade(hero, owned, (Q.Width-312)/2, 102, 312);
+            Q.Text(hero, "OperationCurrentLevel", $"{owned.Rarity}  ·  {owned.Level} 级", 60, 432, 821, 49, 29, Q.Ink);
+            if (!upgrade)
+            {
+                BuildReforge(owned);
+                return;
+            }
+            var details = Q.Panel(operationDesign, "OperationDetails", 84, 615, 773, 546, DeepJade).rectTransform;
+            XiuXian.Config.Rows.SoulJadeLevelCfgRow next = null;
+            foreach (var level in XiuXian.Config.GameConfig.SoulJadeLevelCfg.Rows)
+                if (level.CfgID > owned.Level && (next == null || level.CfgID < next.CfgID)) next = level;
+            bool atMax = next == null;
+            Color accent = CaptionGold;
+            Q.Text(details, "OperationHeading", "升级预览", 30, 14, 263, 75, 37, WorkPaper, TextAlignmentOptions.MidlineLeft);
+            Q.Text(details, "LevelBefore", $"{owned.Level} 级", 344, 12, 140, 75, 40, WorkPaper);
+            Q.Text(details, "LevelArrow", "→", 484, 12, 52, 75, 35, WorkMuted);
+            Q.Text(details, "LevelAfter", atMax ? "已满级" : $"{next.CfgID} 级", 546, 12, 190, 75, 43, accent);
+            Q.Panel(details, "HeadingRule", 28, 96, 717, 2, CaptionGold);
+            Q.Text(details, "ColumnName", "词条", 34, 102, 260, 61, 24, WorkMuted, TextAlignmentOptions.MidlineLeft);
+            Q.Text(details, "ColumnBefore", "当前", 330, 102, 120, 61, 24, WorkMuted, TextAlignmentOptions.MidlineRight);
+            Q.Text(details, "ColumnAfter", atMax ? "状态" : "升级后", 554, 102, 180, 61, 24, accent, TextAlignmentOptions.MidlineRight);
+            int count = owned.Affixes.Count;
+            int rows = next != null ? Mathf.Max(count, next.AffixCount) : count;
+            var list = Q.Scroll(details, "OperationAffixViewport", 24, 166, 725, 356, rows * 88);
+            foreach (var affix in owned.Affixes)
+            {
+                var effect = XiuXian.Config.GameConfig.SoulJadeEffectAffixCfg.Find(affix.Key);
+                string name = effect?.Name ?? XiuXian.Config.GameConfig.BattleAttributeDisplayCfg.Get(affix.Key).Name;
+                string before = effect == null ? $"+{affix.Value:0.#}%" : "生效中";
+                string after = next == null || effect != null ? "保持" : $"+{affix.Value + next.UpgradePermille / 10f:0.#}%";
+                AddChangeRow(list, list.childCount, name, before, after, accent);
+            }
+            if (next != null && count < next.AffixCount)
+            {
+                var used = new System.Collections.Generic.HashSet<int>();
+                foreach (var affix in owned.Affixes) used.Add(affix.Key);
+                foreach (int key in next.AllowedAttributes)
+                {
+                    if (list.childCount >= next.AffixCount) break;
+                    if (!used.Add(key)) continue;
+                    var effect = XiuXian.Config.GameConfig.SoulJadeEffectAffixCfg.Find(key);
+                    string name = effect?.Name ?? XiuXian.Config.GameConfig.BattleAttributeDisplayCfg.Get(key).Name;
+                    AddChangeRow(list, list.childCount, name, "未解锁", effect == null ? $"+{next.NewAffixPermille / 10f:0.#}%" : "解锁", accent);
+                }
+            }
+
+            long essence = soulService?.Data?.Essence ?? 0;
+            long cost = owned.UpgradeCost;
+            var footer = Q.Panel(operationDesign, "OperationFooter", 36, 0, 869, 164, DeepJade).rectTransform;
+            Q.PinBottom(footer, 139);
+            Q.Panel(footer, "FooterRule", 0, 0, 869, 2, WorkRule);
+            Q.Text(footer, "Cost", atMax ? "已达最高等级" : $"消耗玉髓　{cost:N0}", 22, 12, 422, 72, 35, WorkPaper, TextAlignmentOptions.MidlineLeft);
+            Q.Text(footer, "Balance", $"持有 {essence:N0}", 24, 91, 420, 52, 28, WorkMuted, TextAlignmentOptions.MidlineLeft);
+            string label = soulService != null && soulService.IsBusy ? "处理中…" : atMax ? "已满级" :
+                essence < cost ? "玉髓不足" : "确认升级";
+            var confirm = Q.Button(footer, "ConfirmSoulJadeOperation", label, 454, 25, 392, 111, ConfirmSoulJadeOperation, null, 38);
+            confirm.interactable = soulService != null && soulService.CanMutate && !atMax && essence >= cost;
+            confirm.image.color = CaptionGold;
+            confirm.GetComponentInChildren<TMP_Text>().color = Q.Ink;
+            if (!string.IsNullOrEmpty(serverStatusLabel.text))
+            {
+                var status = Q.Text(operationDesign, "OperationStatus", serverStatusLabel.text, 50, 0, 841, 52, 24, WorkPaper);
+                Q.PinBottom(status.rectTransform, 307);
+            }
+        }
+
+        private static void AddChangeRow(RectTransform parent, int index, string name, string before, string after, Color accent)
+        {
+            var row = Q.Rect(parent, "AffixChange" + index, 0, index * 88, 725, 88);
+            Q.Panel(row, "Rule", 0, 0, 725, 1, WorkRule);
+            Q.Text(row, "Attribute", name, 10, 4, 294, 79, 32, WorkPaper, TextAlignmentOptions.MidlineLeft);
+            Q.Text(row, "Before", before, 295, 4, 131, 79, 32, WorkMuted, TextAlignmentOptions.MidlineRight);
+            Q.Text(row, "Arrow", "→", 437, 4, 72, 79, 28, WorkMuted);
+            Q.Text(row, "After", after, 510, 4, 200, 79, 34, accent, TextAlignmentOptions.MidlineRight);
+        }
+
+        private void ShowWarehouse()
+        {
+            BuildWarehouse(1f);
+        }
+
+        private void BuildWarehouse(float scrollPosition)
+        {
+            OpenJadePage(JadePage.Warehouse, "SoulJadeWarehousePage");
+            var header = Q.Panel(operationDesign, "WarehouseHeading", 42, 24, 857, 100, DeepJade).rectTransform;
+            Q.Text(header, "WarehouseTitle", "魂玉仓库", 24, 5, 460, 90, 44, WorkPaper, TextAlignmentOptions.MidlineLeft);
+            Q.Text(header, "WarehouseCount", $"共 {ownedJades.Count} 枚", 503, 8, 323, 84, 28, CaptionGold, TextAlignmentOptions.MidlineRight);
+
+            const int columns = 3;
+            int rows = (ownedJades.Count + columns - 1) / columns;
+            var grid = Q.Scroll(operationDesign, "WarehouseGrid", 42, 148, 857, 1, rows * 258);
+            warehouseScroll = grid.parent.GetComponent<ScrollRect>();
+            Q.StretchHeight(warehouseScroll.viewport, 148, 144);
+            if (ownedJades.Count == 0)
+            {
+                string hint = soulService != null && !soulService.IsSynchronized ? soulService.Status : "尚未获得魂玉";
+                Q.Text(operationDesign, "WarehouseEmpty", hint, 50, 558, 841, 84, 34, Q.Ink);
+            }
+            for (int i = 0; i < ownedJades.Count; i++)
+            {
+                int index = i;
+                var jade = ownedJades[i];
+                var card = Q.Button(grid, "WarehouseJade_" + i, "", i % columns * 290, i / columns * 258,
+                    276, 244, () => SelectWarehouseJade(index), null);
+                card.image.color = new Color32(228, 236, 219, 247);
+                var selected = Q.Panel(card.transform, "Selected", 0, 0, 276, 5, Q.Gold);
+                selected.gameObject.SetActive(index == itemSelected);
+                DrawJade(card.transform, jade, 68, 18, 140);
+                Q.Text(card.transform, "Name", jade.Name, 7, 158, 262, 46, 31, Q.Ink);
+                Q.Text(card.transform, "Grade", $"{jade.Rarity}  ·  {jade.Level} 级", 8, 207, 260, 30, 22, Q.Jade);
+                if (System.Array.IndexOf(equipped, index) >= 0)
+                {
+                    var badge = Q.Panel(card.transform, "Mounted", 0, 10, 82, 34, DeepJade);
+                    Q.Text(badge.transform, "Label", "已镶嵌", 0, 0, 82, 34, 19, WorkPaper);
+                }
+            }
+            Canvas.ForceUpdateCanvases();
+            warehouseScroll.verticalNormalizedPosition = scrollPosition;
+        }
+
+        private void SelectWarehouseJade(int index)
+        {
+            int previous = itemSelected;
+            if (previous == index) return;
+            var grid = warehouseScroll.content;
+            if (previous >= 0) grid.GetChild(previous).Find("Selected").gameObject.SetActive(false);
+            itemSelected = index;
+            int slot = System.Array.IndexOf(equipped, index);
+            if (slot >= 0) slotSelected = slot;
+            grid.GetChild(index).Find("Selected").gameObject.SetActive(true);
+            RefreshSlots();
+            RefreshInventory();
+            RefreshDetail();
         }
     }
 }

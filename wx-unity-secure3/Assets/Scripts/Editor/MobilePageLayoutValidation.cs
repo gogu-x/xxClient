@@ -43,7 +43,17 @@ namespace XiuXian.EditorTools
                 var lobby = (RectTransform)lobbyHost.Find(LobbyReferenceView.MarkerName);
                 Check(lobbyBindings.QuestGuide != null && lobbyBindings.Cultivation != null,
                     "Lobby bindings must still resolve after docking controls.");
-                var hero = lobby.Find("LobbyHero").GetComponent<Image>();
+                var seal = lobby.Find("ProfileArtwork/gate-seal").GetComponent<Image>();
+                var resolveAvatar = typeof(LobbyReferenceView).GetMethod("ResolveAvatar",
+                    BindingFlags.Static | BindingFlags.NonPublic);
+                Check(resolveAvatar != null && resolveAvatar.Invoke(null, new object[] { "" }) == null,
+                    "A new profile shows the mountain seal until an appearance is selected.");
+                foreach (var pair in new[] { ("lobby-avatar-male", "portrait-sage"), ("lobby-avatar-female", "portrait-fairy") })
+                {
+                    var art = Q.Sprite(pair.Item2);
+                    Check(art != null && (Sprite)resolveAvatar.Invoke(null, new object[] { pair.Item1 }) == art,
+                        "Saved lobby avatars must resolve to the current character portraits.");
+                }
                 var lobbyLabel = lobby.Find("ProfileArtwork/PlayerName").GetComponent<TMP_Text>();
                 float originalFontSize = lobbyLabel.fontSize;
 
@@ -61,8 +71,8 @@ namespace XiuXian.EditorTools
                 pickerHost.gameObject.SetActive(true);
                 if (!pickerHost.gameObject.activeSelf) pickerHost.gameObject.SetActive(true);
                 var pickerDesign = (RectTransform)pickerHost.Find("ServerPickerQuietInkV2");
-                var serverScroll = pickerDesign.Find("Servers").GetComponent<ScrollRect>();
-                var confirm = pickerDesign.Find("Confirm").GetComponent<Button>();
+                var serverScroll = pickerDesign.Find("panel/Servers").GetComponent<ScrollRect>();
+                var confirm = pickerDesign.Find("panel/Confirm").GetComponent<Button>();
                 Check(serverScroll.content.childCount == servers.Length, "The list must contain all isolated server cards.");
                 Check(!confirm.interactable, "The fixture must not implicitly select a live account's server.");
 
@@ -78,8 +88,8 @@ namespace XiuXian.EditorTools
                     foreach (var layout in host.GetComponentsInChildren<LobbyPortraitLayout>(true)) layout.ApplyLayout();
                     foreach (var back in host.GetComponentsInChildren<MobileBackButtonLayout>(true)) back.ApplyLayout();
 
-                    VerifyFullHeight(pageDesign, (RectTransform)page.transform);
-                    VerifyFullHeight(lobby, lobbyHost);
+                    VerifyFullHeight(pageDesign, (RectTransform)page.transform, Q.PageTopPadding);
+                    VerifyFullHeight(lobby, lobbyHost, 150f);
                     VerifyFullHeight(pickerDesign, pickerHost);
                     Near(dialog.rect.height, Q.Height, "Default dialogs must keep the authored height.");
                     var dialogBounds = Bounds(dialog, host);
@@ -89,15 +99,12 @@ namespace XiuXian.EditorTools
                     Near(dialogBounds.center.y, safe.center.y, "A fixed dialog must remain vertically centered.");
                     VerifyCover(page.transform.Find("bg-paper").GetComponent<Image>(), (RectTransform)page.transform);
                     VerifyCover(lobbyHost.Find("lobby-background").GetComponent<Image>(), lobbyHost);
-                    VerifyCover(pickerHost.Find("bg-paper").GetComponent<Image>(), pickerHost);
                     VerifyBack(pageBack, (RectTransform)page.transform, pageDesign.localScale.x);
                     VerifyBack(dialogBack, host, dialog.localScale.x);
-                    VerifyBack(pickerDesign.Find("Close").GetComponent<Button>(), pickerHost, pickerDesign.localScale.x);
                     VerifyLobby(lobby, lobbyHost);
                     VerifyServerList(pickerDesign, serverScroll, (RectTransform)confirm.transform);
-                    Near(hero.rectTransform.rect.width, 475, "Lobby hero width must remain unchanged.");
-                    Near(hero.rectTransform.rect.height, 420, "Lobby hero height must remain unchanged.");
-                    Check(hero.preserveAspect, "Lobby artwork must retain its aspect ratio.");
+                    Near(seal.rectTransform.rect.width, 63, "The mountain seal must keep its authored width.");
+                    Check(seal.preserveAspect && seal.sprite != null, "The mountain seal must remain legible.");
                     Near(lobbyLabel.fontSize, originalFontSize, "Adapting height must not resize text.");
 
                     if (i == 0)
@@ -107,8 +114,7 @@ namespace XiuXian.EditorTools
                     }
                     else if (i == 2)
                     {
-                        Check(serverScroll.viewport.rect.height > originalListHeight + 200,
-                            "A tall phone must expose more server-list content rather than adding outside margins.");
+                        Near(serverScroll.viewport.rect.height, originalListHeight, "A taller screen must keep the picker compact.");
                     }
                     else if (i == sizes.Length - 1)
                     {
@@ -123,7 +129,7 @@ namespace XiuXian.EditorTools
                 pageBack.onClick.Invoke();
                 dialogBack.onClick.Invoke();
                 Check(pageReturns == 1 && dialogReturns == 1, "Navigation callbacks must survive layout/style updates exactly once.");
-                pickerDesign.Find("Close").GetComponent<Button>().onClick.Invoke();
+                pickerDesign.Find("panel/Close").GetComponent<Button>().onClick.Invoke();
                 Check(!pickerHost.gameObject.activeSelf, "The isolated picker return button must still close its own popup.");
                 VerifyLegacyLobbyMigration(host);
                 Check(!canvas.enabled, "Layout validation must never expose its fixture canvas.");
@@ -147,7 +153,7 @@ namespace XiuXian.EditorTools
         private static void VerifyLegacyLobbyMigration(RectTransform host)
         {
             var ensure = typeof(MainPanel).GetMethod("EnsureReferenceLobby", BindingFlags.Instance | BindingFlags.NonPublic);
-            var binding = typeof(MainPanel).GetField("magicArtifactButton", BindingFlags.Instance | BindingFlags.NonPublic);
+            var binding = typeof(MainPanel).GetField("characterSideButton", BindingFlags.Instance | BindingFlags.NonPublic);
             Check(ensure != null && binding != null, "The lobby migration entry point and binding must be available.");
             foreach (bool oldFullHeight in new[] { false, true })
             {
@@ -165,13 +171,13 @@ namespace XiuXian.EditorTools
                         "Saved fixed-height or missing-background lobbies must be rebuilt before reuse.");
                     Check(oldPage.Find("lobby-background")?.GetComponent<Image>() != null,
                         "Migrated lobby background must belong to the full-screen page.");
-                    var soulJade = current.Find("MagicArtifact").GetComponent<Button>();
-                    Check(binding.GetValue(main) == soulJade,
+                    var character = current.Find("CharacterSide").GetComponent<Button>();
+                    Check(binding.GetValue(main) == character,
                         "Migration must immediately replace serialized button references with the rebuilt controls.");
                     Check(oldDesign == null || !oldDesign.gameObject.activeSelf,
                         "The retired saved composition must be hidden while its deferred destruction is pending.");
                     ensure.Invoke(main, null);
-                    Check(oldPage.Find(LobbyReferenceView.MarkerName) == current && binding.GetValue(main) == soulJade,
+                    Check(oldPage.Find(LobbyReferenceView.MarkerName) == current && binding.GetValue(main) == character,
                         "A current full-height lobby must be reused without replacing controls on every activation.");
                     Check(oldPage.GetComponent<LobbyBattleBubble>() == null && oldPage.GetComponent<LobbyFeaturePanel>() == null,
                         "The migration fixture must not run MainPanel's live OnEnable flow.");
@@ -207,12 +213,12 @@ namespace XiuXian.EditorTools
             return Rect.MinMaxRect(min.x, min.y, max.x, max.y);
         }
 
-        private static void VerifyFullHeight(RectTransform design, RectTransform parent)
+        private static void VerifyFullHeight(RectTransform design, RectTransform parent, float topPadding = 0f)
         {
             Check(design.GetComponent<LobbyPortraitLayout>().FullHeight, "Full pages must opt into height adaptation.");
             Rect bounds = Bounds(design, parent), safe = SafeBounds(parent);
             Near(bounds.yMin, safe.yMin, "Full pages must meet the bottom safe edge.");
-            Near(bounds.yMax, safe.yMax, "Full pages must meet the top safe edge.");
+            Near(bounds.yMax, safe.yMax - topPadding * design.localScale.y, "Page content must respect its safe-area top padding.");
             Check(bounds.xMin >= safe.xMin - Tolerance && bounds.xMax <= safe.xMax + Tolerance,
                 "Full pages must fit inside horizontal safe edges.");
             Near(design.localScale.x, design.localScale.y, "Design scaling must remain uniform.", .0001f);
@@ -233,7 +239,7 @@ namespace XiuXian.EditorTools
             Check(!image.raycastTarget, "Decorative backgrounds must not intercept page controls.");
         }
 
-        private static void VerifyBack(Button button, RectTransform page, float scale)
+        private static void VerifyBack(Button button, RectTransform page, float scale, string spritePath = "UI/JadeBack")
         {
             var rect = (RectTransform)button.transform;
             Rect bounds = Bounds(rect, page), safe = SafeBounds(page);
@@ -250,7 +256,7 @@ namespace XiuXian.EditorTools
             Near(plate.rectTransform.rect.height, 72, "Compact return art height.");
             var colors = button.colors;
             Check(button.targetGraphic == plate && plate.sprite != null && plate.color.a == 1f &&
-                plate.sprite == Resources.Load<Sprite>("UI/JadeBack") && plate.preserveAspect &&
+                plate.sprite == Resources.Load<Sprite>(spritePath) && plate.preserveAspect &&
                 colors.normalColor.a == 1f && colors.highlightedColor.a == 1f && colors.pressedColor.a == 1f &&
                 colors.selectedColor.a == 1f && colors.disabledColor.a == 1f,
                 "The return button must keep a solid center in every interaction state.");
@@ -258,40 +264,45 @@ namespace XiuXian.EditorTools
 
         private static void VerifyLobby(RectTransform design, RectTransform page)
         {
-            var footer = Bounds((RectTransform)design.Find("NavigationBackground"), design);
-            Near(footer.yMin, design.rect.yMin, "Lobby navigation must meet the bottom safe edge.");
-            string[] names = { "CharacterSide", "Cultivation", "Secret", "Sect", "Inventory", "MagicArtifact" };
+            Check(design.Find("NavigationBackground") == null && design.Find("NavigationDivider") == null &&
+                design.Find("gate-navigation-shade") == null,
+                "Lobby navigation should overlay the scenery.");
+            var quest = Bounds((RectTransform)design.Find("QuestCard"), design);
+            Check(design.Find("MagicArtifact") == null, "Soul jade belongs on the character page.");
+            string[] names = { "CharacterSide", "Cultivation", "Secret", "Sect", "Inventory" };
             float previousRight = design.rect.xMin;
             foreach (string name in names)
             {
                 var bounds = Bounds((RectTransform)design.Find(name), design);
-                Near(bounds.yMin, footer.yMin, "Each navigation hit target must follow its background.");
-                Check(bounds.yMax <= footer.yMax + Tolerance && bounds.xMin >= previousRight - Tolerance,
-                    "Lobby navigation hit targets must not overlap or escape their footer.");
+                Near(bounds.yMin, design.rect.yMin, "Navigation must meet the bottom safe edge.");
+                Check(bounds.yMax <= quest.yMin + Tolerance && bounds.xMin >= previousRight - Tolerance,
+                    "Lobby navigation hit targets must not overlap each other or the quest card.");
                 previousRight = bounds.xMax;
             }
-            var quest = Bounds((RectTransform)design.Find("QuestCard"), design);
             var hit = Bounds((RectTransform)design.Find("QuestGuide"), design);
+            var gateHit = Bounds((RectTransform)design.Find("QuestBanner"), design);
+            Near(hit.xMax, gateHit.xMin, "The guide and realm entry must have adjacent hit targets.");
+            Near(gateHit.xMax, quest.xMax, "The gate hit target must reach the end of its banner.");
             Near(hit.yMin, quest.yMin, "Quest hit target must move with its card.");
             Near(hit.yMax, quest.yMax, "Quest hit target must retain the card height.");
-            Check(quest.yMin >= footer.yMax, "Quest card must stay above navigation.");
             foreach (string name in new[] { "QuestTitle", "QuestHint" })
             {
                 Rect text = Bounds((RectTransform)design.Find(name), design);
                 Check(text.yMin >= quest.yMin && text.yMax <= quest.yMax,
                     "Quest labels must remain inside their docked card.");
             }
-            Near(Bounds((RectTransform)design.Find("ProfileArtwork"), page).yMax, SafeBounds(page).yMax,
-                "The profile must follow the top safe edge rather than the old centered composition.");
+            Near(Bounds((RectTransform)design.Find("ProfileArtwork"), page).yMax,
+                SafeBounds(page).yMax - 150f * design.localScale.y, "The profile must sit 150 units below the safe top edge.");
         }
 
         private static void VerifyServerList(RectTransform design, ScrollRect scroll, RectTransform confirm)
         {
             Rect viewport = Bounds(scroll.viewport, design), action = Bounds(confirm, design);
-            Near(design.rect.yMax - viewport.yMax, 355, "Server-list top must remain below the filter tabs.");
-            Near(viewport.yMin - action.yMax, 24, "Server list must stop above the confirmation button.");
-            Check(action.yMin >= design.rect.yMin + Q.BackFooterHeight,
-                "Confirmation must not overlap the return footer.");
+            Rect panel = Bounds((RectTransform)confirm.parent, design);
+            Near(panel.center.y, design.rect.center.y, "Server picker must stay centered.");
+            Near(panel.yMax - viewport.yMax, 174, "Server list must start below the filters.");
+            Near(viewport.yMin - action.yMax, 12, "Server list must stop above the confirmation button.");
+            Check(viewport.height <= 6 * ServerListItem.RowStride + Tolerance, "Server picker must cap visible rows.");
             Check(viewport.height > 0 && scroll.viewport.GetComponent<RectMask2D>() != null &&
                 scroll.vertical && !scroll.horizontal, "The expanded list must retain clipping and vertical scrolling.");
         }

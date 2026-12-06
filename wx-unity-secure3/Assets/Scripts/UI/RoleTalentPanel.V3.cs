@@ -26,33 +26,29 @@ namespace XiuXian.Core
         }
         public static void ArtReset() { TalentService.Reset(); }
 
+        private const float TreeTop = 184f;
+
         private void BuildQuietInkTalentPage()
         {
-            var d = Q.Page(transform, PageName, "天赋", Close, out _page);
-            _serverStatus = Q.Text(d, "TalentServerState", TalentService.Status, 100, 126, 636, 38, 24, Q.Muted);
-            _refreshButton = Q.Button(d, "RefreshTalents", Q.Labels.Refresh, 756, 116, 130, 57,
-                () => TalentService.RequestRefresh(), "button_secondary", 24);
-            _branchRoot = Q.Rect(d, "TalentBranches", 70, 175, 800, 70);
-            Q.Divider(d, 55, 247, 831);
-            _pointText = Q.Text(d, "PointSummary", "", 70, 264, 801, 38, 25, Q.Muted);
-            var mountain = Q.Art(d, "character-scene", 30, 630, 881, 435);
-            mountain.color = mountain.sprite != null ? new Color(1, 1, 1, .12f) : Color.clear;
-            _treeContent = Q.Scroll(d, "TalentTreeViewport", 65, 315, 811, 870, 870);
+            var d = Q.Page(transform, PageName, null, Close, out _page, Q.MistBackground);
+            _branchRoot = Q.Rect(d, "TalentBranches", 70, 20, 800, 70);
+
+            _pointText = Q.Text(d, "PointSummary", "", 70, 112, 490, 62, 25, Q.Muted, TextAlignmentOptions.MidlineLeft);
+            _serverStatus = Q.Text(d, "TalentServerState", TalentService.Status, 572, 112, 299, 62, 23, Q.Muted, TextAlignmentOptions.MidlineRight);
+            _treeContent = Q.Scroll(d, "TalentTreeViewport", 65, TreeTop, 811, 870, 870);
             _treeContent.name = "SelectedSchoolTalentTree";
             _treeScroll = _treeContent.GetComponentInParent<ScrollRect>();
-            Q.StretchHeight(_treeScroll.viewport, 315, Q.BackFooterHeight + 347);
             _treeHint = Q.Text(d, "TreeScrollHint", "", 100, 1198, 741, 35, 23, Q.Muted);
-            Q.PinBottom(_treeHint.rectTransform, Q.BackFooterHeight + 296);
-            var details = CompactInfoCard.Create(d, "TalentEffectDetails", 55, 1250, 831, 264);
+            var details = CompactInfoCard.Create(d, "TalentEffectDetails", 55, 1250, 831, 228);
             Q.PinBottom(details.rectTransform, Q.BackFooterHeight + 16);
             _detailsCard = details.gameObject;
-            _detailsIconFrame = Q.Icon(details.transform, "talent_node", 28, 25, 104, 104);
-            _detailsIcon = Q.Icon(details.transform, "talent", 50, 46, 60, 60);
-            _detailsTitle = Q.Text(details.transform, "TalentName", "", 158, 20, 641, 46, 34, Q.Ink, TextAlignmentOptions.Left);
-            _detailsEffect = Q.Text(details.transform, "TalentEffect", "", 158, 71, 641, 52, 28, Q.Ink, TextAlignmentOptions.Left);
-            _detailsState = Q.Text(details.transform, "TalentState", "", 158, 129, 641, 36, 24, Q.Muted, TextAlignmentOptions.Left);
-            _learnButton = Q.Button(details.transform, "LearnSelected", "修习", 28, 178, 372, 72, () => { UnlockSelected(); Refresh(); });
-            _resetButton = Q.Button(details.transform, "ResetSelected", "重置", 431, 178, 372, 72, ShowResetDialog, "button_secondary");
+            _detailsIconFrame = Q.Icon(details.transform, "talent_node", 0, 8, 82, 82);
+            _detailsIcon = Q.Icon(details.transform, "talent", 16, 24, 50, 50);
+            _detailsTitle = Q.Text(details.transform, "TalentName", "", 100, 0, 540, 44, 34, Q.Ink, TextAlignmentOptions.Left);
+            _detailsEffect = Q.Text(details.transform, "TalentEffect", "", 100, 48, 731, 68, 28, Q.Ink, TextAlignmentOptions.Left);
+            _detailsState = Q.Text(details.transform, "TalentState", "", 0, 140, 430, 82, 24, Q.Muted, TextAlignmentOptions.Left);
+            _learnButton = Q.Button(details.transform, "LearnSelected", "修习", 626, 146, 205, 72, () => { UnlockSelected(); Refresh(); });
+            _resetButton = Q.Button(details.transform, "ResetSelected", "重置", 452, 146, 158, 72, ShowResetDialog, "button_secondary");
             BuildQuietResetDialog();
             Refresh();
             _page.SetActive(false);
@@ -73,7 +69,8 @@ namespace XiuXian.Core
                     var branch = _branches[i];
                     var tab = Q.Button(_branchRoot, "SchoolTab" + i, branch.Name, i * width, 0, width, 70,
                         () => SelectBranch(index), null, 30);
-                    if (!string.IsNullOrEmpty(branch.IconKey)) Q.Icon(tab.transform, branch.IconKey, 8, 20, 30, 30);
+                    if (!string.IsNullOrEmpty(branch.IconKey))
+                        Q.Icon(tab.transform, "talent-" + branch.IconKey, 8, 20, 30, 30).sprite = TalentGlyph(branch.IconKey);
                     _branchButtons.Add(tab);
                 }
             }
@@ -183,12 +180,11 @@ namespace XiuXian.Core
             _confirmDialog = r.gameObject;
             r.gameObject.AddComponent<Image>().color = new Color(.12f, .18f, .16f, .58f);
             var d = Q.Design(r);
-            CompactInfoCard.Create(d, "ResetPanel", 80, 575, 781, 450);
-            Q.Text(d, "Title", Q.Labels.TalentReset, 170, 610, 601, 62, 38);
-            Q.Text(d, "Message", "确认重置全部天赋？\n已分配的天赋点将返还。", 140, 695, 661, 88, 29);
-            Q.Text(d, "Notice", "全部流派将重置，已开放核心保留", 140, 800, 661, 40, 25, Q.Muted);
-            Q.Button(d, "CancelReset", "取消", 125, 895, 330, 82, () => _confirmDialog.SetActive(false), "button_secondary");
-            Q.Button(d, "ConfirmReset", "确认", 485, 895, 330, 82, ResetTalents);
+            CompactInfoCard.Create(d, "ResetPanel", 80, 622, 781, 390);
+            Q.Text(d, "Message", "确认重置全部天赋？\n已分配的天赋点将返还。", 140, 663, 661, 88, 29);
+            Q.Text(d, "Notice", "全部流派将重置，已开放核心保留", 140, 770, 661, 40, 25, Q.Muted);
+            Q.Button(d, "CancelReset", "取消", 125, 862, 330, 82, () => _confirmDialog.SetActive(false), "button_secondary");
+            Q.Button(d, "ConfirmReset", "确认", 485, 862, 330, 82, ResetTalents);
             _confirmDialog.SetActive(false);
         }
     }

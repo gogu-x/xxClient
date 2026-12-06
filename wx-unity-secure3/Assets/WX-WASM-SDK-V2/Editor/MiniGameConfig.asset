@@ -19,8 +19,8 @@ MonoBehaviour:
     assetLoadType: 0
     compressDataPackage: 0
     VideoUrl: 
-    relativeDST: /data/g1/xxClient/wx-export-secure3
-    DST: /data/g1/xxClient/wx-export-secure3
+    relativeDST: D:/gosrc/gotree/g1Client/wx-export-secure3
+    DST: D:/gosrc/gotree/g1Client/wx-export-secure3
     StreamCDN: 
     bundleHashLength: 32
     bundlePathIdentifier: StreamingAssets;

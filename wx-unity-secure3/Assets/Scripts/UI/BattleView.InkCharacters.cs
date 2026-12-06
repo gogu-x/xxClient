@@ -18,12 +18,15 @@ namespace XiuXian.Core
             public Vector3 Release;
         }
 
-        private static float RestingCharacterYaw(UnitVisual unit) => unit.IsDefender ? 180f : 0f;
+        // 正交镜头的视线彼此平行，怪物在画面各处都使用同一水平朝向。
+        private static float MonsterScreenYaw => 180f + DuelViewAngle.eulerAngles.y;
+        private static float RestingCharacterYaw(UnitVisual unit) => unit.IsDefender ? MonsterScreenYaw : 0f;
 
         private void ApplyModelTextures(GameObject model, bool defender, string modelPath)
         {
             string directory = modelPath.Substring(0, modelPath.LastIndexOf('/') + 1);
-            var surface = Resources.Load<Shader>("BattleVfx/CombatantSurface");
+            bool atlasMaterial = modelPath == StoneKingModelPath;
+            var surface = atlasMaterial ? null : Resources.Load<Shader>("BattleVfx/CombatantSurface");
             var normal = defender ? null : Resources.Load<Texture2D>("Characters/DreyarHero/Dreyar_normal");
             foreach (var renderer in model.GetComponentsInChildren<Renderer>(true))
             {
@@ -33,7 +36,9 @@ namespace XiuXian.Core
                 {
                     if (source[i] == null) continue;
                     var material = new Material(source[i]);
-                    var diffuse = LoadCharacterAsset<Texture2D>(directory + (defender ? source[i].name : "Dreyar_diffuse"));
+                    // StoneKing's imported material already binds its albedo, normals and metal/smoothness atlas.
+                    var diffuse = atlasMaterial ? null :
+                        LoadCharacterAsset<Texture2D>(directory + (defender ? source[i].name : "Dreyar_diffuse"));
                     if (surface != null && surface.isSupported)
                     {
                         material.shader = surface;
@@ -64,10 +69,7 @@ namespace XiuXian.Core
         private void WarmupInkCharacterAssets()
         {
             WarmupBattleFeedback();
-            // Resolve the three independent foregrounds before combat starts.
             Q.Sprite("battle-player");
-            Q.Sprite("battle-enemy-swordsman");
-            Q.Sprite("battle-enemy-mage");
             GetInkFxSprite("fx-ring", 100);
             GetInkFxSprite("fx-slash", 101);
             GetInkFxSprite("fx-impact", 102);
@@ -87,6 +89,66 @@ namespace XiuXian.Core
             return sprite;
         }
 
+        private Sprite _portraitQuad;
+
+        private UnitVisual CreateDuelPortrait(string unitId, bool defender, int boss)
+        {
+            var motion = new GameObject("BattleUnit-" + unitId).transform;
+            motion.SetParent(_worldRoot.transform, false);
+            var body = new GameObject("DuelPortrait").transform;
+            body.SetParent(motion, false);
+            if (_portraitQuad == null)
+            {
+                var white = Texture2D.whiteTexture;
+                _portraitQuad = Sprite.Create(white, new Rect(0, 0, white.width, white.height),
+                    new Vector2(.5f, .5f), white.width, 0, SpriteMeshType.FullRect);
+            }
+            var face = body.gameObject.AddComponent<SpriteRenderer>();
+            face.sprite = _portraitQuad;
+            var material = new Material(Resources.Load<Shader>("BattleVfx/DuelPortrait"));
+            face.sharedMaterial = material;
+            _battleModelMaterials.Add(material);
+            var unit = new UnitVisual { UnitId = unitId, IsDefender = defender, Sphere = motion,
+                Body = body, Renderer = face, Illustration = face, BaseColor = Color.white,
+                BodyBaseLocalRotation = Quaternion.identity };
+            SetDuelPortrait(unit, boss);
+            UpdateInkCharacterSprite(unit);
+            return unit;
+        }
+
+        private static void SetDuelPortrait(UnitVisual unit, int boss)
+        {
+            Sprite art;
+            Vector2 center;
+            float crop;
+            if (unit.IsDefender)
+            {
+                var path = MonsterModelPath(unit.UnitId, boss);
+                var name = path.Substring(path.LastIndexOf('/') + 1);
+                if (boss >= 0) name = Bosses[boss].WxModel;
+                art = HudArt("CloudGate/Enemies/" + (name == "StoneKing" ? "Brute" : name));
+                center = name switch {
+                    "Maw" => new Vector2(.43f, .58f), "Parasite" => new Vector2(.52f, .58f),
+                    "Goblin" => new Vector2(.45f, .64f), _ => new Vector2(.52f, .70f)
+                };
+                crop = .57f;
+            }
+            else
+            {
+                bool female = PlayerPrefs.GetInt(CharacterPanel.SelectedCharacterKey, 0) == 1;
+                art = Resources.Load<Sprite>("UI/RealmMapV1/lobby-avatar-" + (female ? "female" : "male"));
+                center = new Vector2(.61f, .63f);
+                crop = .70f;
+            }
+            if (art == null) art = Q.Sprite(unit.IsDefender ? "battle-enemy-mage" : "avatar");
+            var mat = unit.Illustration.sharedMaterial;
+            var tex = art.texture;
+            float span = crop * Mathf.Min(tex.width, tex.height);
+            mat.SetTexture("_Portrait", tex);
+            mat.SetVector("_Crop", new Vector4(center.x, center.y, span / tex.width, span / tex.height));
+            mat.SetColor("_Rim", unit.IsDefender ? EnemyRed : AllyJade);
+        }
+
         private UnitVisual CreateInkCharacterVisual(string unitId, bool defender, int trailBoss = -1, bool walking = false)
         {
             var motion = new GameObject("BattleUnit-" + unitId).transform;
@@ -97,10 +159,10 @@ namespace XiuXian.Core
             var prefab = LoadCharacterAsset<GameObject>(path);
             if (prefab != null)
             {
-                // 我方背对镜头朝敌阵，敌方面向我方；此节点独立于骨骼、受击和控制层。
+                // 我方背对镜头朝敌阵，敌方面向镜头；此节点独立于骨骼、受击和控制层。
                 var facing = new GameObject("ModelFacing").transform;
                 facing.SetParent(body, false);
-                float restingYaw = defender ? 180f : 0f;
+                float restingYaw = defender ? MonsterScreenYaw : 0f;
                 facing.localRotation = Quaternion.Euler(0f, restingYaw, 0f);
                 var model = Instantiate(prefab, facing);
                 model.name = "BattleModel3D";
@@ -119,6 +181,7 @@ namespace XiuXian.Core
                     if (defender && bounds.min.y > .2f * bounds.size.y)
                         model.transform.localPosition += Vector3.up * (CharacterNormalizedHeight * .14f);
                     var unit = new UnitVisual { UnitId = unitId, IsDefender = defender, Sphere = motion,
+                        UsesStoneHammer = path == StoneKingModelPath,
                         Body = body, Renderer = renderers[0], BaseColor = Color.white,
                         ModelRenderers = renderers,
                         // 按现有片段手部前伸/下劈帧采样标定，发射点不再随前后摇比例漂移。
@@ -161,6 +224,10 @@ namespace XiuXian.Core
                 Destroy(facing.gameObject);
             }
             var illustration = body.gameObject.AddComponent<SpriteRenderer>();
+            string modelName = path.Substring(path.LastIndexOf('/') + 1);
+            illustration.sprite = defender
+                ? HudArt("CloudGate/Enemies/" + (path == StoneKingModelPath ? "Brute" : modelName))
+                : Q.Sprite("battle-player");
             var fallback = new UnitVisual { UnitId = unitId, IsDefender = defender, Sphere = motion,
                 Body = body, Renderer = illustration, Illustration = illustration, BaseColor = Color.white,
                 BodyBaseLocalRotation = Quaternion.identity };
@@ -251,9 +318,8 @@ namespace XiuXian.Core
         private void UpdateInkCharacterSprite(UnitVisual unit)
         {
             if (unit?.Illustration == null) return;
-            var sprite = Q.Sprite(unit.IsDefender ? "battle-enemy-swordsman" : "battle-player");
+            var sprite = unit.Illustration.sprite;
             if (sprite == null) return;
-            unit.Illustration.sprite = sprite;
             var bounds = sprite.bounds;
             float scale = CharacterNormalizedHeight / Mathf.Max(.001f, bounds.size.y);
             unit.BodyBaseLocalScale = Vector3.one * scale;
@@ -317,7 +383,13 @@ namespace XiuXian.Core
             Vector3 direction = unit.Sphere.InverseTransformDirection(center / count - unit.Sphere.position);
             if (direction.sqrMagnitude < .0001f) return;
             float yaw = Mathf.Atan2(direction.x, direction.y) * Mathf.Rad2Deg;
-            unit.AttackTargetYaw += Mathf.DeltaAngle(unit.AttackTargetYaw, yaw);
+            if (unit.UsesStoneHammer && !unit.IsBasicAttack)
+            {
+                // 锤头落在角色前方，两脚随起势转向目标在地面上的方位。
+                if (direction.x * direction.x + direction.z * direction.z > .0001f)
+                    unit.AttackTargetYaw = Mathf.Atan2(direction.x, direction.z) * Mathf.Rad2Deg;
+            }
+            else if (!unit.IsDefender) unit.AttackTargetYaw += Mathf.DeltaAngle(unit.AttackTargetYaw, yaw);
             if (Mathf.Abs(direction.x) > .01f) unit.AttackTurnSign = Mathf.Sign(direction.x);
         }
 
@@ -325,7 +397,7 @@ namespace XiuXian.Core
         {
             if (unit.ModelFacing == null) return;
             float restingYaw = RestingCharacterYaw(unit);
-            if (unit.MeleeTarget != null && !unit.MeleeTarget.DeathStarted)
+            if (!unit.IsDefender && unit.MeleeTarget != null && !unit.MeleeTarget.DeathStarted)
             {
                 var direction = unit.Sphere.InverseTransformDirection(unit.MeleeTarget.Sphere.position - unit.Sphere.position);
                 if (direction.sqrMagnitude > .0001f)
@@ -365,20 +437,20 @@ namespace XiuXian.Core
                 Vector3 charge, release;
                 switch (bone.name)
                 {
-                    case "Head": unit.HeadTop = bone; continue;
-                    case "Torso": unit.Chest = bone; continue;
-                    case "Root": unit.Pelvis = bone; continue;
+                    case "head": case "Head": unit.HeadTop = bone; continue;
+                    case "chest": case "Torso": unit.Chest = bone; continue;
+                    case "pelvis": case "Root": unit.Pelvis = bone; continue;
                     case "Foot.L": unit.LeftToe = bone; continue;
                     case "Foot.R": unit.RightToe = bone; continue;
-                    case "LowerArm.R": unit.StrikeForearm = bone; continue;
-                    case "UpperArm.R": unit.StrikeArm = bone; continue;
+                    case "forearm.R": case "LowerArm.R": unit.StrikeForearm = bone; continue;
+                    case "upper_arm.R": case "UpperArm.R": unit.StrikeArm = bone; continue;
                     case "mixamorig:HeadTop_End":
                         unit.HeadTop = bone;
                         // 模型顶点相对头顶骨骼的帽沿 / 角冠高度，不含举起的手臂和兵器。
                         unit.CrownHeight = model.transform.TransformVector(Vector3.up * (unit.IsDefender ? .51f : .043f)).magnitude;
                         continue;
                     case "mixamorig:Hips": unit.Pelvis = bone; continue;
-                    case "mixamorig:RightHand": unit.StrikeHand = bone; continue;
+                    case "hand.R": case "mixamorig:RightHand": unit.StrikeHand = bone; continue;
                     case "mixamorig:LeftUpLeg": unit.LeftThigh = bone; continue;
                     case "mixamorig:RightUpLeg": unit.RightThigh = bone; continue;
                     case "mixamorig:LeftToeBase": unit.LeftToe = bone; continue;
@@ -542,7 +614,8 @@ namespace XiuXian.Core
                 UpdateCharacterFacing(unit);
 
                 if (unit.IsStunned) unit.ComboTarget = null;
-                if (unit.WeightOnWeapon && unit.AttackPlaying && unit.SwingTarget?.Sphere != null)
+                // The hammer clips already carry the hips through the stroke over planted feet.
+                if (!unit.UsesStoneHammer && unit.WeightOnWeapon && unit.AttackPlaying && unit.SwingTarget?.Sphere != null)
                 {
                     ApplyMeleeFootwork(unit);
                 }
@@ -589,6 +662,7 @@ namespace XiuXian.Core
 
         private static Vector3 MeleeContactPoint(UnitVisual attacker, UnitVisual target)
         {
+            if (target.Illustration != null) return target.Body.position;
             float height = CharacterNormalizedHeight * target.BaseScale.y;
             var chest = target.Chest != null ? target.Chest.position :
                 target.Sphere.position + target.Sphere.up * (height * .62f);
@@ -850,8 +924,7 @@ namespace XiuXian.Core
                 return unit.HeadTop.position + unit.Sphere.up * (unit.CrownHeight * unit.BaseScale.y);
             if (unit?.Illustration != null)
             {
-                var bounds = unit.Illustration.bounds;
-                return new Vector3(bounds.center.x, bounds.max.y + .12f, -.65f);
+                return unit.Body.TransformPoint(Vector3.up * unit.Illustration.sprite.bounds.max.y);
             }
             if (unit?.Renderer != null)
             {

@@ -29,9 +29,9 @@ namespace XiuXian.Core
         {
             _handlers.Clear();_net=NetworkManager.Instance;
             _net.OnConnected+=Connected;_net.OnDisconnected+=Disconnected;_net.OnError+=Failed;
-            Bind("ServerListAck",ServerListAck.Parser,(ServerListAck a)=>{if(!Finish("ServerListAck"))return;Accounts.Clear();if(a.Code==ErrCode.Ok){Accounts.AddRange(a.Accounts);if(Accounts.Count>0)ServerId=Accounts[0].ServerId;}Set(a.Code==ErrCode.Ok?(Accounts.Count==0?"暂无角色，请选择区服创建角色":"角色区服已同步"):LoadoutErrors.ToUserMessage(a.Code));});
-            Bind("LoginAck",LoginAck.Parser,(LoginAck a)=>{if(!Finish("LoginAck"))return;Authenticated=a.Code==ErrCode.Ok;_password=null;Set(Authenticated?"登录成功":LoadoutErrors.ToUserMessage(a.Code));});
-            Bind("RegisterAck",RegisterAck.Parser,(RegisterAck a)=>{if(!Finish("RegisterAck"))return;if(a.Code==ErrCode.Ok)Send(new LoginReq{Account=Account,Password=_password??"",ServerId=ServerId},"LoginAck","正在登录…",false);else{_password=null;Set(LoadoutErrors.ToUserMessage(a.Code));}});
+            Bind("ServerListAck",ServerListAck.Parser,(ServerListAck a)=>{if(!Finish("ServerListAck"))return;Accounts.Clear();if(a.Code==ErrCode.Ok){Accounts.AddRange(a.Accounts);if(Accounts.Count>0)ServerId=Accounts[0].ServerId;}Set(a.Code==ErrCode.Ok?(Accounts.Count==0?"暂无角色，请选择区服创建角色":"角色区服已同步"):LoadoutErrors.ToUserMessage((int)a.Code));});
+            Bind("LoginAck",LoginAck.Parser,(LoginAck a)=>{if(!Finish("LoginAck"))return;Authenticated=a.Code==ErrCode.Ok;_password=null;Set(Authenticated?"登录成功":LoadoutErrors.ToUserMessage((int)a.Code));});
+            Bind("RegisterAck",RegisterAck.Parser,(RegisterAck a)=>{if(!Finish("RegisterAck"))return;if(a.Code==ErrCode.Ok)Send(new LoginReq{Account=Account,Password=_password??"",ServerId=ServerId},"LoginAck","正在登录…",false);else{_password=null;Set(LoadoutErrors.ToUserMessage((int)a.Code));}});
             Bind("GetRoleEquipmentAck",GetRoleEquipmentAck.Parser,(GetRoleEquipmentAck a)=>{if(a.RequestId!=_equipmentRequest||!Finish("GetRoleEquipmentAck"))return;ApplyEquipmentResponse(a.Code,a.Data,"装备已同步");});
             Bind("ChangeRoleEquipmentAck",ChangeRoleEquipmentAck.Parser,(ChangeRoleEquipmentAck a)=>{if(a.RequestId!=_equipmentRequest||!Finish("ChangeRoleEquipmentAck"))return;ApplyEquipmentResponse(a.Code,a.Data,"装备操作完成");});
             Bind("GetGuildAck",GetGuildAck.Parser,(GetGuildAck a)=>{if(!Finish("GetGuildAck"))return;Guild=a.Code==ErrCode.Ok?a.Guild:null;Set(a.Code==ErrCode.Ok?"宗门信息已同步":LoadoutErrors.ToUserMessage(a.Code));});

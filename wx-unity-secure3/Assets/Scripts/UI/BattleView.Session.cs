@@ -105,6 +105,11 @@ namespace XiuXian.Core
 
         private void ReturnToLobby()
         {
+            if (_onTrail && _trailSite < 0 && _fromRealmMap)
+            {
+                RealmMapScreen.Show(transform);
+                return;
+            }
             // A result already visible to the player is acknowledged by its return
             // button. A result produced while minimized stays available on the bubble.
             if (_battleIsFinished) CloseBattleSession();

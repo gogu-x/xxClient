@@ -35,6 +35,8 @@ namespace XiuXian.Network
             { JourneyReq.Descriptor, PkgJourney },
             { JourneyAck.Descriptor, PkgJourney },
             // gateway
+            { global::HeartbeatReq.Descriptor, PkgGateway },
+            { global::HeartbeatAck.Descriptor, PkgGateway },
             { global::LoginReq.Descriptor, PkgGateway },
             { global::RegisterReq.Descriptor, PkgGateway },
             { global::LogoutReq.Descriptor, PkgGateway },

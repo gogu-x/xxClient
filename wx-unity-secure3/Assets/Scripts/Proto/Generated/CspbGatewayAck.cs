@@ -22,15 +22,18 @@ public static partial class CspbGatewayAckReflection {
   static CspbGatewayAckReflection() {
     byte[] descriptorData = global::System.Convert.FromBase64String(
         string.Concat(
-          "ChZjc3BiX2dhdGV3YXlfYWNrLnByb3RvGhljc3BiX2dhdGV3YXlfc3RydWN0",
-          "LnByb3RvIhgKCExvZ2luQWNrEgwKBGNvZGUYASABKAUiGwoLUmVnaXN0ZXJB",
-          "Y2sSDAoEY29kZRgBIAEoBSI/Cg1TZXJ2ZXJMaXN0QWNrEgwKBGNvZGUYASAB",
-          "KAUSIAoIYWNjb3VudHMYAiADKAsyDi5TZXJ2ZXJBY2NvdW50QitaKWdpdGh1",
-          "Yi5jb20vZ29ndS14L2dvZ3MvcGIvY3NwYi9wYl9nYXRld2F5YgZwcm90bzM="));
+          "ChZjc3BiX2dhdGV3YXlfYWNrLnByb3RvGhdjc3BiX2NvbW1vbl9lcnJvci5w",
+          "cm90bxodY3NwYl9jb21tb25fc2VydmVyX3RpbWUucHJvdG8aGWNzcGJfZ2F0",
+          "ZXdheV9zdHJ1Y3QucHJvdG8iRAoITG9naW5BY2sSFgoEY29kZRgBIAEoDjII",
+          "LkVyckNvZGUSIAoLc2VydmVyX3RpbWUYAiABKAsyCy5TZXJ2ZXJUaW1lIiUK",
+          "C1JlZ2lzdGVyQWNrEhYKBGNvZGUYASABKA4yCC5FcnJDb2RlIkkKDVNlcnZl",
+          "ckxpc3RBY2sSFgoEY29kZRgBIAEoDjIILkVyckNvZGUSIAoIYWNjb3VudHMY",
+          "AiADKAsyDi5TZXJ2ZXJBY2NvdW50QitaKWdpdGh1Yi5jb20vZ29ndS14L2dv",
+          "Z3MvcGIvY3NwYi9wYl9nYXRld2F5YgZwcm90bzM="));
     descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
-        new pbr::FileDescriptor[] { global::CspbGatewayStructReflection.Descriptor, },
+        new pbr::FileDescriptor[] { global::XiuXian.Actv.CspbCommonErrorReflection.Descriptor, global::CspbCommonServerTimeReflection.Descriptor, global::CspbGatewayStructReflection.Descriptor, },
         new pbr::GeneratedClrTypeInfo(null, null, new pbr::GeneratedClrTypeInfo[] {
-          new pbr::GeneratedClrTypeInfo(typeof(global::LoginAck), global::LoginAck.Parser, new[]{ "Code" }, null, null, null, null),
+          new pbr::GeneratedClrTypeInfo(typeof(global::LoginAck), global::LoginAck.Parser, new[]{ "Code", "ServerTime" }, null, null, null, null),
           new pbr::GeneratedClrTypeInfo(typeof(global::RegisterAck), global::RegisterAck.Parser, new[]{ "Code" }, null, null, null, null),
           new pbr::GeneratedClrTypeInfo(typeof(global::ServerListAck), global::ServerListAck.Parser, new[]{ "Code", "Accounts" }, null, null, null, null)
         }));
@@ -39,7 +42,9 @@ public static partial class CspbGatewayAckReflection {
 
 }
 #region Messages
-[global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
+/// <summary>
+/// 网关登录响应
+/// </summary>
 public sealed partial class LoginAck : pb::IMessage<LoginAck>
 #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
     , pb::IBufferMessage
@@ -75,6 +80,7 @@ public sealed partial class LoginAck : pb::IMessage<LoginAck>
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
   public LoginAck(LoginAck other) : this() {
     code_ = other.code_;
+    serverTime_ = other.serverTime_ != null ? other.serverTime_.Clone() : null;
     _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
   }
 
@@ -86,13 +92,31 @@ public sealed partial class LoginAck : pb::IMessage<LoginAck>
 
   /// <summary>Field number for the "code" field.</summary>
   public const int CodeFieldNumber = 1;
-  private int code_;
+  private global::XiuXian.Actv.ErrCode code_ = global::XiuXian.Actv.ErrCode.Ok;
+  /// <summary>
+  /// 请求处理结果
+  /// </summary>
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-  public int Code {
+  public global::XiuXian.Actv.ErrCode Code {
     get { return code_; }
     set {
       code_ = value;
+    }
+  }
+
+  /// <summary>Field number for the "server_time" field.</summary>
+  public const int ServerTimeFieldNumber = 2;
+  private global::ServerTime serverTime_;
+  /// <summary>
+  /// 登录成功后返回当前区服游戏时间。
+  /// </summary>
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public global::ServerTime ServerTime {
+    get { return serverTime_; }
+    set {
+      serverTime_ = value;
     }
   }
 
@@ -112,6 +136,7 @@ public sealed partial class LoginAck : pb::IMessage<LoginAck>
       return true;
     }
     if (Code != other.Code) return false;
+    if (!object.Equals(ServerTime, other.ServerTime)) return false;
     return Equals(_unknownFields, other._unknownFields);
   }
 
@@ -119,7 +144,8 @@ public sealed partial class LoginAck : pb::IMessage<LoginAck>
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
   public override int GetHashCode() {
     int hash = 1;
-    if (Code != 0) hash ^= Code.GetHashCode();
+    if (Code != global::XiuXian.Actv.ErrCode.Ok) hash ^= Code.GetHashCode();
+    if (serverTime_ != null) hash ^= ServerTime.GetHashCode();
     if (_unknownFields != null) {
       hash ^= _unknownFields.GetHashCode();
     }
@@ -138,9 +164,13 @@ public sealed partial class LoginAck : pb::IMessage<LoginAck>
   #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
     output.WriteRawMessage(this);
   #else
-    if (Code != 0) {
+    if (Code != global::XiuXian.Actv.ErrCode.Ok) {
       output.WriteRawTag(8);
-      output.WriteInt32(Code);
+      output.WriteEnum((int) Code);
+    }
+    if (serverTime_ != null) {
+      output.WriteRawTag(18);
+      output.WriteMessage(ServerTime);
     }
     if (_unknownFields != null) {
       _unknownFields.WriteTo(output);
@@ -152,9 +182,13 @@ public sealed partial class LoginAck : pb::IMessage<LoginAck>
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
   void pb::IBufferMessage.InternalWriteTo(ref pb::WriteContext output) {
-    if (Code != 0) {
+    if (Code != global::XiuXian.Actv.ErrCode.Ok) {
       output.WriteRawTag(8);
-      output.WriteInt32(Code);
+      output.WriteEnum((int) Code);
+    }
+    if (serverTime_ != null) {
+      output.WriteRawTag(18);
+      output.WriteMessage(ServerTime);
     }
     if (_unknownFields != null) {
       _unknownFields.WriteTo(ref output);
@@ -166,8 +200,11 @@ public sealed partial class LoginAck : pb::IMessage<LoginAck>
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
   public int CalculateSize() {
     int size = 0;
-    if (Code != 0) {
-      size += 1 + pb::CodedOutputStream.ComputeInt32Size(Code);
+    if (Code != global::XiuXian.Actv.ErrCode.Ok) {
+      size += 1 + pb::CodedOutputStream.ComputeEnumSize((int) Code);
+    }
+    if (serverTime_ != null) {
+      size += 1 + pb::CodedOutputStream.ComputeMessageSize(ServerTime);
     }
     if (_unknownFields != null) {
       size += _unknownFields.CalculateSize();
@@ -181,8 +218,14 @@ public sealed partial class LoginAck : pb::IMessage<LoginAck>
     if (other == null) {
       return;
     }
-    if (other.Code != 0) {
+    if (other.Code != global::XiuXian.Actv.ErrCode.Ok) {
       Code = other.Code;
+    }
+    if (other.serverTime_ != null) {
+      if (serverTime_ == null) {
+        ServerTime = new global::ServerTime();
+      }
+      ServerTime.MergeFrom(other.ServerTime);
     }
     _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
   }
@@ -195,16 +238,19 @@ public sealed partial class LoginAck : pb::IMessage<LoginAck>
   #else
     uint tag;
     while ((tag = input.ReadTag()) != 0) {
-    if ((tag & 7) == 4) {
-      // Abort on any end group tag.
-      return;
-    }
-    switch(tag) {
+      switch(tag) {
         default:
           _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, input);
           break;
         case 8: {
-          Code = input.ReadInt32();
+          Code = (global::XiuXian.Actv.ErrCode) input.ReadEnum();
+          break;
+        }
+        case 18: {
+          if (serverTime_ == null) {
+            ServerTime = new global::ServerTime();
+          }
+          input.ReadMessage(ServerTime);
           break;
         }
       }
@@ -218,16 +264,19 @@ public sealed partial class LoginAck : pb::IMessage<LoginAck>
   void pb::IBufferMessage.InternalMergeFrom(ref pb::ParseContext input) {
     uint tag;
     while ((tag = input.ReadTag()) != 0) {
-    if ((tag & 7) == 4) {
-      // Abort on any end group tag.
-      return;
-    }
-    switch(tag) {
+      switch(tag) {
         default:
           _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, ref input);
           break;
         case 8: {
-          Code = input.ReadInt32();
+          Code = (global::XiuXian.Actv.ErrCode) input.ReadEnum();
+          break;
+        }
+        case 18: {
+          if (serverTime_ == null) {
+            ServerTime = new global::ServerTime();
+          }
+          input.ReadMessage(ServerTime);
           break;
         }
       }
@@ -237,7 +286,9 @@ public sealed partial class LoginAck : pb::IMessage<LoginAck>
 
 }
 
-[global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
+/// <summary>
+/// 网关注册响应
+/// </summary>
 public sealed partial class RegisterAck : pb::IMessage<RegisterAck>
 #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
     , pb::IBufferMessage
@@ -284,10 +335,13 @@ public sealed partial class RegisterAck : pb::IMessage<RegisterAck>
 
   /// <summary>Field number for the "code" field.</summary>
   public const int CodeFieldNumber = 1;
-  private int code_;
+  private global::XiuXian.Actv.ErrCode code_ = global::XiuXian.Actv.ErrCode.Ok;
+  /// <summary>
+  /// 请求处理结果
+  /// </summary>
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-  public int Code {
+  public global::XiuXian.Actv.ErrCode Code {
     get { return code_; }
     set {
       code_ = value;
@@ -317,7 +371,7 @@ public sealed partial class RegisterAck : pb::IMessage<RegisterAck>
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
   public override int GetHashCode() {
     int hash = 1;
-    if (Code != 0) hash ^= Code.GetHashCode();
+    if (Code != global::XiuXian.Actv.ErrCode.Ok) hash ^= Code.GetHashCode();
     if (_unknownFields != null) {
       hash ^= _unknownFields.GetHashCode();
     }
@@ -336,9 +390,9 @@ public sealed partial class RegisterAck : pb::IMessage<RegisterAck>
   #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
     output.WriteRawMessage(this);
   #else
-    if (Code != 0) {
+    if (Code != global::XiuXian.Actv.ErrCode.Ok) {
       output.WriteRawTag(8);
-      output.WriteInt32(Code);
+      output.WriteEnum((int) Code);
     }
     if (_unknownFields != null) {
       _unknownFields.WriteTo(output);
@@ -350,9 +404,9 @@ public sealed partial class RegisterAck : pb::IMessage<RegisterAck>
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
   void pb::IBufferMessage.InternalWriteTo(ref pb::WriteContext output) {
-    if (Code != 0) {
+    if (Code != global::XiuXian.Actv.ErrCode.Ok) {
       output.WriteRawTag(8);
-      output.WriteInt32(Code);
+      output.WriteEnum((int) Code);
     }
     if (_unknownFields != null) {
       _unknownFields.WriteTo(ref output);
@@ -364,8 +418,8 @@ public sealed partial class RegisterAck : pb::IMessage<RegisterAck>
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
   public int CalculateSize() {
     int size = 0;
-    if (Code != 0) {
-      size += 1 + pb::CodedOutputStream.ComputeInt32Size(Code);
+    if (Code != global::XiuXian.Actv.ErrCode.Ok) {
+      size += 1 + pb::CodedOutputStream.ComputeEnumSize((int) Code);
     }
     if (_unknownFields != null) {
       size += _unknownFields.CalculateSize();
@@ -379,7 +433,7 @@ public sealed partial class RegisterAck : pb::IMessage<RegisterAck>
     if (other == null) {
       return;
     }
-    if (other.Code != 0) {
+    if (other.Code != global::XiuXian.Actv.ErrCode.Ok) {
       Code = other.Code;
     }
     _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
@@ -393,16 +447,12 @@ public sealed partial class RegisterAck : pb::IMessage<RegisterAck>
   #else
     uint tag;
     while ((tag = input.ReadTag()) != 0) {
-    if ((tag & 7) == 4) {
-      // Abort on any end group tag.
-      return;
-    }
-    switch(tag) {
+      switch(tag) {
         default:
           _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, input);
           break;
         case 8: {
-          Code = input.ReadInt32();
+          Code = (global::XiuXian.Actv.ErrCode) input.ReadEnum();
           break;
         }
       }
@@ -416,16 +466,12 @@ public sealed partial class RegisterAck : pb::IMessage<RegisterAck>
   void pb::IBufferMessage.InternalMergeFrom(ref pb::ParseContext input) {
     uint tag;
     while ((tag = input.ReadTag()) != 0) {
-    if ((tag & 7) == 4) {
-      // Abort on any end group tag.
-      return;
-    }
-    switch(tag) {
+      switch(tag) {
         default:
           _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, ref input);
           break;
         case 8: {
-          Code = input.ReadInt32();
+          Code = (global::XiuXian.Actv.ErrCode) input.ReadEnum();
           break;
         }
       }
@@ -435,7 +481,9 @@ public sealed partial class RegisterAck : pb::IMessage<RegisterAck>
 
 }
 
-[global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
+/// <summary>
+/// 服务器列表响应
+/// </summary>
 public sealed partial class ServerListAck : pb::IMessage<ServerListAck>
 #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
     , pb::IBufferMessage
@@ -483,10 +531,13 @@ public sealed partial class ServerListAck : pb::IMessage<ServerListAck>
 
   /// <summary>Field number for the "code" field.</summary>
   public const int CodeFieldNumber = 1;
-  private int code_;
+  private global::XiuXian.Actv.ErrCode code_ = global::XiuXian.Actv.ErrCode.Ok;
+  /// <summary>
+  /// 请求处理结果
+  /// </summary>
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-  public int Code {
+  public global::XiuXian.Actv.ErrCode Code {
     get { return code_; }
     set {
       code_ = value;
@@ -498,6 +549,9 @@ public sealed partial class ServerListAck : pb::IMessage<ServerListAck>
   private static readonly pb::FieldCodec<global::ServerAccount> _repeated_accounts_codec
       = pb::FieldCodec.ForMessage(18, global::ServerAccount.Parser);
   private readonly pbc::RepeatedField<global::ServerAccount> accounts_ = new pbc::RepeatedField<global::ServerAccount>();
+  /// <summary>
+  /// 账号已注册的服务器列表
+  /// </summary>
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
   public pbc::RepeatedField<global::ServerAccount> Accounts {
@@ -528,7 +582,7 @@ public sealed partial class ServerListAck : pb::IMessage<ServerListAck>
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
   public override int GetHashCode() {
     int hash = 1;
-    if (Code != 0) hash ^= Code.GetHashCode();
+    if (Code != global::XiuXian.Actv.ErrCode.Ok) hash ^= Code.GetHashCode();
     hash ^= accounts_.GetHashCode();
     if (_unknownFields != null) {
       hash ^= _unknownFields.GetHashCode();
@@ -548,9 +602,9 @@ public sealed partial class ServerListAck : pb::IMessage<ServerListAck>
   #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
     output.WriteRawMessage(this);
   #else
-    if (Code != 0) {
+    if (Code != global::XiuXian.Actv.ErrCode.Ok) {
       output.WriteRawTag(8);
-      output.WriteInt32(Code);
+      output.WriteEnum((int) Code);
     }
     accounts_.WriteTo(output, _repeated_accounts_codec);
     if (_unknownFields != null) {
@@ -563,9 +617,9 @@ public sealed partial class ServerListAck : pb::IMessage<ServerListAck>
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
   void pb::IBufferMessage.InternalWriteTo(ref pb::WriteContext output) {
-    if (Code != 0) {
+    if (Code != global::XiuXian.Actv.ErrCode.Ok) {
       output.WriteRawTag(8);
-      output.WriteInt32(Code);
+      output.WriteEnum((int) Code);
     }
     accounts_.WriteTo(ref output, _repeated_accounts_codec);
     if (_unknownFields != null) {
@@ -578,8 +632,8 @@ public sealed partial class ServerListAck : pb::IMessage<ServerListAck>
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
   public int CalculateSize() {
     int size = 0;
-    if (Code != 0) {
-      size += 1 + pb::CodedOutputStream.ComputeInt32Size(Code);
+    if (Code != global::XiuXian.Actv.ErrCode.Ok) {
+      size += 1 + pb::CodedOutputStream.ComputeEnumSize((int) Code);
     }
     size += accounts_.CalculateSize(_repeated_accounts_codec);
     if (_unknownFields != null) {
@@ -594,7 +648,7 @@ public sealed partial class ServerListAck : pb::IMessage<ServerListAck>
     if (other == null) {
       return;
     }
-    if (other.Code != 0) {
+    if (other.Code != global::XiuXian.Actv.ErrCode.Ok) {
       Code = other.Code;
     }
     accounts_.Add(other.accounts_);
@@ -609,16 +663,12 @@ public sealed partial class ServerListAck : pb::IMessage<ServerListAck>
   #else
     uint tag;
     while ((tag = input.ReadTag()) != 0) {
-    if ((tag & 7) == 4) {
-      // Abort on any end group tag.
-      return;
-    }
-    switch(tag) {
+      switch(tag) {
         default:
           _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, input);
           break;
         case 8: {
-          Code = input.ReadInt32();
+          Code = (global::XiuXian.Actv.ErrCode) input.ReadEnum();
           break;
         }
         case 18: {
@@ -636,16 +686,12 @@ public sealed partial class ServerListAck : pb::IMessage<ServerListAck>
   void pb::IBufferMessage.InternalMergeFrom(ref pb::ParseContext input) {
     uint tag;
     while ((tag = input.ReadTag()) != 0) {
-    if ((tag & 7) == 4) {
-      // Abort on any end group tag.
-      return;
-    }
-    switch(tag) {
+      switch(tag) {
         default:
           _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, ref input);
           break;
         case 8: {
-          Code = input.ReadInt32();
+          Code = (global::XiuXian.Actv.ErrCode) input.ReadEnum();
           break;
         }
         case 18: {

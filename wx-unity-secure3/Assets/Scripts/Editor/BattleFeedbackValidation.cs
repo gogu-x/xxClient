@@ -35,23 +35,6 @@ namespace XiuXian.EditorTools
                 Invoke(view, "DispatchEvent", cast);
                 Check(Read<bool>(unit, "SweepAttack") == (skill == "2"),
                     "Sweep selection must follow the skill rule even with only one remaining enemy.");
-                float contactTime = Read<float>(view, "_presentationTime");
-                var stroke = (IEnumerator)Invoke(view, "TraceMeleeStroke", unit, id, contactTime, contactTime + .2f);
-                try
-                {
-                    bool tracing = stroke.MoveNext();
-                    Check(tracing == !Read<bool>(unit, "SpellGesture"),
-                        "Both basic and heavy axe swings must trace the equipped edge.");
-                    if (tracing)
-                    {
-                        var tip = Read<Transform>(unit, "WeaponTip");
-                        var edgeName = skill == "2" ? "SweepingEdge" : "WeaponEdge";
-                        var trail = tip.GetComponentsInChildren<TrailRenderer>().FirstOrDefault(t => t.name == edgeName);
-                        Check(trail != null && trail.emitting && trail.widthMultiplier > 0f,
-                            "Expected the equipped blade tip to emit its " + edgeName + " trail.");
-                    }
-                }
-                finally { (stroke as IDisposable)?.Dispose(); }
                 foreach (string target in targets)
                 {
                     long oldHp = hp[target];
@@ -65,6 +48,9 @@ namespace XiuXian.EditorTools
                 var sprays = effects.Where(e => e != null && !previous.Contains(e) && e.name == "BloodSpray").ToArray();
                 Check(impacts.Length == targets.Length && impacts.All(e => e.transform.Find(marker) != null),
                     "Expected " + targets.Length + " " + marker + " contact effect(s) for skill " + skill + ".");
+                Check(impacts.All(e => e.GetComponentInChildren<LineRenderer>() == null) &&
+                    !effects.Any(e => e != null && e.GetComponentInChildren<TrailRenderer>() != null),
+                    "Melee swings and impacts must be free of rendered lines and trails.");
                 bool blade = !Read<bool>(unit, "SpellGesture");
                 Check(sprays.Length == (blade ? targets.Length : 0), "Only blade contact should spray blood.");
                 var contactPoint = typeof(BattleView).GetMethod("MeleeContactPoint",

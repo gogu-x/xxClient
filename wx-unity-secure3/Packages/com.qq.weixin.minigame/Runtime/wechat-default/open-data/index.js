@@ -1,5 +1,5 @@
 /* eslint-disable indent */
-import { getFriendRankData, getGroupFriendsRankData, setUserRecord } from './data';
+import { getFriendRankData, getGroupFriendsRankData, setUserRecord } from './data/index';
 import getFriendRankXML from './render/tpls/friendRank';
 import getFriendRankStyle from './render/styles/friendRank';
 import getTipsXML from './render/tpls/tips';

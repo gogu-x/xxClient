@@ -10,10 +10,17 @@ namespace XiuXian.Core
     public static class QuietInkUI
     {
         public static XiuXian.Config.Rows.GameTextCfgRow Labels => XiuXian.Config.GameConfig.GameTextCfg.Get(1);
-        private static XiuXian.Config.Rows.UiMetricsCfgRow Metrics => XiuXian.Config.GameConfig.UiMetricsCfg.Get(2);
+        private static XiuXian.Config.Rows.UiMetricsCfgRow Metrics => XiuXian.Config.GameConfig.UiMetricsCfg.Get(1);
         public const float Width = 941, Height = 1672;
+        public static float PageTopPadding => Metrics.TopPadding;
         public static float BackFooterHeight => Metrics.FooterHeight;
         public const string ResourceRoot = "UI/QuietInkV2/";
+        public const string ValleyBackground = "page-valley";
+        public const string WorkshopBackground = "page-atelier";
+        public const string LanternBackground = "page-lanterns";
+        public const string MeditationBackground = "page-meditation";
+        public const string JourneyBackground = "page-journey";
+        public const string MistBackground = "page-mist";
         public static Color Paper => ThemeColor(Theme.Paper);
         public static Color Ink => ThemeColor(Theme.Ink);
         public static Color Muted => ThemeColor(Theme.Muted);
@@ -22,7 +29,7 @@ namespace XiuXian.Core
         public static Color Gold => ThemeColor(Theme.Gold);
         public static Color Cinnabar => ThemeColor(Theme.Cinnabar);
         public static Color LineColor => ThemeColor(Theme.LineColor);
-        private static XiuXian.Config.Rows.UiPaletteCfgRow Theme => XiuXian.Config.GameConfig.UiPaletteCfg.Get(1);
+        private static XiuXian.Config.Rows.UiPaletteCfgRow Theme => XiuXian.Config.GameConfig.UiPaletteCfg.Get(0);
         private static Color ThemeColor(string value)
         {
             if (ColorUtility.TryParseHtmlString(value, out var color)) return color;
@@ -35,6 +42,8 @@ namespace XiuXian.Core
         {
             if (string.IsNullOrEmpty(id)) return null;
             if (Cache.TryGetValue(id, out var cached) && cached != null) return cached;
+            var cloudGate = Resources.Load<Sprite>("UI/CloudGateFeatures/" + id);
+            if (cloudGate != null) return Cache[id] = cloudGate;
             foreach (var root in new[] { ResourceRoot, "UI/QuietInkV1/" })
             {
                 var direct = Resources.Load<Sprite>(root + id);
@@ -54,19 +63,19 @@ namespace XiuXian.Core
             r.SetParent(parent,false); r.anchorMin=r.anchorMax=r.pivot=new Vector2(0,1);
             r.anchoredPosition=new Vector2(x,-y); r.sizeDelta=new Vector2(w,h); return r;
         }
-        public static RectTransform Design(Transform parent,string name="Design",bool fullHeight=false)
+        public static RectTransform Design(Transform parent,string name="Design",bool fullHeight=false,float topPadding=0f)
         {
             var d=Rect(parent,name,0,0,Width,Height);
             d.anchorMin=d.anchorMax=d.pivot=new Vector2(.5f,.5f);d.anchoredPosition=Vector2.zero;
             var layout=d.gameObject.AddComponent<LobbyPortraitLayout>();
-            layout.FullHeight=fullHeight;layout.ApplyLayout();return d;
+            layout.FullHeight=fullHeight;layout.TopPadding=topPadding;layout.ApplyLayout();return d;
         }
         public static RectTransform Page(Transform parent,string name,string title,UnityAction close,out GameObject page,string background="bg-paper",bool showHeader=true)
         {
             var r=Rect(parent,name,0,0,0,0);r.anchorMin=Vector2.zero;r.anchorMax=Vector2.one;r.offsetMin=r.offsetMax=Vector2.zero;
             page=r.gameObject; var blocker=page.AddComponent<Image>();blocker.color=Paper;
             CoverBackground(Art(r,background,0,0,Width,Height));
-            var d=Design(r,fullHeight:true);
+            var d=Design(r,fullHeight:true,topPadding:showHeader ? PageTopPadding : 0f);
             if(showHeader)Header(d,title,close);return d;
         }
         public static void CoverBackground(Image image)
@@ -79,6 +88,45 @@ namespace XiuXian.Core
             fit.aspectMode=AspectRatioFitter.AspectMode.EnvelopeParent;
             fit.aspectRatio=image.sprite!=null?image.sprite.rect.width/image.sprite.rect.height:Width/Height;
             image.raycastTarget=false;rect.SetAsFirstSibling();
+        }
+        // Prepared page illustrations stay separate from the live rows, buttons and text.
+        public static RectTransform ScenicPage(Transform parent, string name, string title, UnityAction close,
+            out GameObject page, string scene, float headerHeight, float contentStart, float contentEnd, bool fixedBody = false,
+            string background = "bg-paper")
+        {
+            var design = Page(parent, name, title, close, out page, background, showHeader:false);
+            RectTransform body;
+            if (fixedBody)
+            {
+                body = Rect(design, "Controls", 0, 0, Width, Height);
+                StretchHeight(body, headerHeight-contentStart, 0);
+            }
+            else
+            {
+                var content = Scroll(design, "PageContent", 0, headerHeight, Width, 200, contentEnd - contentStart);
+                StretchHeight((RectTransform)content.parent, headerHeight, BackFooterHeight);
+                body = Rect(content, "Controls", 0, -contentStart, Width, contentEnd);
+            }
+            SceneHeading(design, scene, title, close, headerHeight);
+            return body;
+        }
+
+        public static Image SceneHeading(Transform parent, string scene, string title, UnityAction close, float height)
+        {
+            var frame = Rect(parent, "HeaderArtwork", 0, 0, Width, height);
+            frame.gameObject.AddComponent<RectMask2D>();
+            var image = Art(frame, scene, 0, 0, Width, height);
+            CoverBackground(image);
+            if (scene == "scene-sage" || scene == "scene-fairy")
+                image.rectTransform.pivot = new Vector2(.5f, 1f);
+            bool compact = scene == "scene-cultivation";
+            float captionHeight = compact ? 64f : 89f;
+            var shade = Rect(frame, "CaptionInk", 0, height-captionHeight, Width, captionHeight).gameObject.AddComponent<Image>();
+            shade.color = new Color32(12,38,49,165); shade.raycastTarget=false;
+            Text(frame,"Title",title,42,height-captionHeight+3,Width-84,captionHeight-17,compact ? 34 : 43,Color.white,TextAlignmentOptions.MidlineLeft);
+            Art(frame,"paper-edge",0,height-10,Width,10);
+            BackButton(parent, "Back", 0, 0, close);
+            return image;
         }
         public static void PinBottom(RectTransform rect,float bottom)
         {
@@ -109,12 +157,10 @@ namespace XiuXian.Core
             return image;
         }
         public static Image Icon(Transform p,string id,float x,float y,float w,float h) { return Art(p,id,x,y,w,h,true); }
-        public static Image Panel(Transform p,string name,float x,float y,float w,float h,string style="info_card")
-        { var im=Art(p,style,x,y,w,h);im.name=name;return im; }
-        public static Image Panel(Transform parent, string name, float x, float y, float width, float height, Color color)
+        public static Image Panel(Transform parent, string name, float x, float y, float width, float height, Color? color = null)
         {
             var image = Rect(parent, name, x, y, width, height).gameObject.AddComponent<Image>();
-            image.color = color;
+            image.color = color ?? Paper;
             image.raycastTarget = false;
             return image;
         }
@@ -139,6 +185,17 @@ namespace XiuXian.Core
             else {image=Art(p,style,x,y,w,h);image.name=name;}
             image.raycastTarget=true;var b=image.gameObject.AddComponent<Button>();b.targetGraphic=image;
             var colors=b.colors;colors.highlightedColor=new Color(1,.98f,.91f);colors.pressedColor=new Color(.78f,.85f,.8f);colors.disabledColor=new Color(.62f,.65f,.62f);b.colors=colors;
+            if (style=="equipment_slot" || style=="souljade_socket")
+            {
+                colors.disabledColor = new Color(.90f,.92f,.89f);
+                b.colors = colors;
+            }
+            if (style=="button_primary" || style=="button_secondary")
+            {
+                b.transition=Selectable.Transition.SpriteSwap;
+                b.spriteState=new SpriteState { pressedSprite=Sprite(style+"_pressed"),
+                    disabledSprite=Sprite(style=="button_primary" ? "button_disabled" : "button_secondary_disabled") };
+            }
             var t=Text(image.transform,"Label",label,14,4,w-28,h-8,size,style=="button_primary"?Paper:Ink);
             t.enableWordWrapping=false;t.enableAutoSizing=true;t.fontSizeMin=Mathf.Min(size,Metrics.MinButtonSize)*Metrics.TextScale;t.fontSizeMax=size*Metrics.TextScale;
             if(action!=null)b.onClick.AddListener(action);else b.interactable=false;return b;
@@ -186,11 +243,14 @@ namespace XiuXian.Core
             colors.fadeDuration=.08f;button.colors=colors;
         }
         public static void Header(Transform p,string title,UnityAction back)
-        { BackButton(p,"Back",24,24,back);Text(p,"Title",title,210,35,521,88,44); }
+        {
+            BackButton(p,"Back",24,24,back);
+            if (!string.IsNullOrEmpty(title)) Text(p,"Title",title,210,35,521,88,44);
+        }
         public static Image Divider(Transform p,float x,float y,float w)
-        {var im=Rect(p,"Divider",x,y,w,1.5f).gameObject.AddComponent<Image>();im.color=LineColor;im.raycastTarget=false;return im;}
+        {var im=Art(p,"divider",x,y,w,5f);im.name="Divider";return im;}
         public static Button Tab(Transform p,string name,string label,float x,float y,float w,bool selected,UnityAction action)
-        {var b=Button(p,name,label,x,y,w,75,action,null,30);b.GetComponentInChildren<TMP_Text>().color=selected?Jade:Muted;if(selected){var line=Divider(b.transform,20,72,w-40);line.color=Jade;line.rectTransform.sizeDelta=new Vector2(w-40,3);}return b;}
+        {var b=Button(p,name,label,x,y,w,75,action,selected?"tab-selected":"tab-normal",30);b.GetComponentInChildren<TMP_Text>().color=selected?Jade:Muted;return b;}
         public static RectTransform Scroll(Transform p,string name,float x,float y,float w,float h,float contentHeight=0)
         {var v=Rect(p,name,x,y,w,h);v.gameObject.AddComponent<Image>().color=new Color(0,0,0,.001f);v.gameObject.AddComponent<RectMask2D>();var scroll=v.gameObject.AddComponent<ScrollRect>();scroll.horizontal=false;scroll.vertical=true;scroll.movementType=ScrollRect.MovementType.Clamped;scroll.scrollSensitivity=45;var c=Rect(v,"Content",0,0,w,Mathf.Max(h,contentHeight));scroll.viewport=v;scroll.content=c;return c;}
     }

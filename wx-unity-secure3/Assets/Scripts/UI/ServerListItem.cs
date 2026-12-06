@@ -14,33 +14,28 @@ namespace XiuXian.Core
         [SerializeField] private Button selectButton;
         private ServerInfo _server;
         private Action<ServerInfo> _onSelected;
-        private Outline _selectedOutline;
+        private Image _selectionMark;
         private TMP_Text _stateDot;
 
-        public static ServerListItem Create(Transform parent, string name, float y, float width = 857)
+        public const float RowStride = 96f;
+
+        public static ServerListItem Create(Transform parent, string name, float y, float width = 768)
         {
-            var card = Q.Panel(parent, name, 0, y, width, 254, "info_card");
+            var card = LoginCelestialSkin.Art(parent, "field", 0, y, width, RowStride - 8);
+            card.name = name;
             card.raycastTarget = true;
             var item = card.gameObject.AddComponent<ServerListItem>();
             item.selectButton = card.gameObject.AddComponent<Button>();
             item.selectButton.targetGraphic = card;
             item.selectButton.transition = Selectable.Transition.None;
-            var artClip = Q.Rect(card.transform, "LandscapeClip", width - 350, 10, 338, 234);
-            artClip.gameObject.AddComponent<RectMask2D>();
-            var landscape = Q.RawArt(artClip, "bg-login", 0, 0, 338, 234);
-            landscape.uvRect = new Rect(.38f, .37f, .60f, .32f);
-            landscape.color = new Color(1, 1, 1, .58f);
-            item.nameText = Q.Text(card.transform, "ServerName", "", 52, 50, width - 108, 76, 44,
-                Q.Ink, TextAlignmentOptions.Left);
+            item.nameText = Q.Text(card.transform, "ServerName", "", 28, 0, width - 294, 88, 34,
+                Color.white, TextAlignmentOptions.Left);
             item.nameText.enableWordWrapping = false;
-            item.statusText = Q.Text(card.transform, "ServerState", "", 88, 147, width - 180, 48, 28,
-                Q.Muted, TextAlignmentOptions.Left);
-            item._stateDot = Q.Text(card.transform, "StateDot", "●", 52, 148, 25, 46, 21, Q.Jade);
-            item._selectedOutline = card.gameObject.AddComponent<Outline>();
-            item._selectedOutline.effectColor = new Color(Q.Jade.r, Q.Jade.g, Q.Jade.b, .72f);
-            item._selectedOutline.effectDistance = new Vector2(1.5f, -1.5f);
-            item._selectedOutline.useGraphicAlpha = true;
-            item._selectedOutline.enabled = false;
+            item.nameText.overflowMode = TextOverflowModes.Ellipsis;
+            item.statusText = Q.Text(card.transform, "ServerState", "", width - 206, 0, 130, 88, 24,
+                LoginCelestialSkin.Muted, TextAlignmentOptions.Left);
+            item._stateDot = Q.Text(card.transform, "StateDot", "●", width - 236, 0, 24, 88, 18, LoginCelestialSkin.Jade);
+            item._selectionMark = LoginCelestialSkin.Art(card.transform, "radio_off", width - 62, 26, 36, 36);
             return item;
         }
 
@@ -60,15 +55,20 @@ namespace XiuXian.Core
 
         public void SetSelected(bool selected)
         {
-            if (_selectedOutline != null) _selectedOutline.enabled = selected;
+            if (_selectionMark != null)
+            {
+                _selectionMark.sprite = LoginCelestialSkin.SpriteFor(selected ? "radio_on" : "radio_off");
+                selectButton.image.sprite = LoginCelestialSkin.SpriteFor(selected ? "row_selected" : "field");
+                selectButton.image.color = Color.white;
+            }
             if (_server == null) return;
             if (statusText != null)
             {
                 statusText.text = !_server.IsOnline ? "维护中" : selected ? "当前选择" :
                     _server.Uid != 0 ? "已有角色" : "可创建角色";
-                statusText.color = selected ? Q.Jade : Q.Muted;
+                statusText.color = Color.white;
             }
-            if (_stateDot != null) _stateDot.color = _server.IsOnline ? Q.Jade : Q.Cinnabar;
+            if (_stateDot != null) _stateDot.color = _server.IsOnline ? LoginCelestialSkin.Jade : Q.Cinnabar;
         }
     }
 }

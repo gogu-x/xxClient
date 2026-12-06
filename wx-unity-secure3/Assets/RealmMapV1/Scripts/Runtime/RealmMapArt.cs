@@ -38,18 +38,45 @@ namespace XiuXian.RealmMap
         public static readonly Color Muted = new Color32(111, 113, 103, 255);
         public static readonly Color Rule = new Color32(187, 164, 122, 170);
         private static readonly Dictionary<string, Sprite> Sprites = new Dictionary<string, Sprite>();
-        private static bool loaded;
-        public static void ClearCache() { Sprites.Clear(); loaded = false; }
+        [Serializable] private sealed class AtlasLayout { public AtlasSlice[] sprites; }
+        [Serializable] private sealed class AtlasSlice { public string atlas, name; }
+        private static Dictionary<string, string> atlasBySprite;
+        public static void ClearCache() { Sprites.Clear(); atlasBySprite = null; }
         public static Sprite Sprite(string id)
         {
             if (string.IsNullOrEmpty(id)) return null;
-            if (!loaded)
+            if (Sprites.TryGetValue(id, out var sprite)) return sprite;
+
+            // The lobby hero and avatar are standalone images. Opening the lobby
+            // should not bring the world map or unused atlases into memory.
+            sprite = GameplayContent.Load<Sprite>(ResourceRoot + id);
+            if (sprite == null || sprite.name != id)
             {
-                foreach (var sprite in Resources.LoadAll<Sprite>(ResourceRoot))
-                    if (sprite != null) Sprites[sprite.name] = sprite;
-                loaded = true;
+                if (atlasBySprite == null) atlasBySprite = ReadAtlasIndex();
+                if (atlasBySprite.TryGetValue(id, out var atlas))
+                {
+                    foreach (var slice in GameplayContent.LoadAll<Sprite>(ResourceRoot + atlas))
+                        Sprites[slice.name] = slice;
+                }
+                Sprites.TryGetValue(id, out sprite);
             }
-            return Sprites.TryGetValue(id, out var result) ? result : null;
+            Sprites[id] = sprite;
+            return sprite;
+        }
+
+        private static Dictionary<string, string> ReadAtlasIndex()
+        {
+            var index = new Dictionary<string, string>();
+            foreach (string id in new[] { "entrances-layout", "ui-layout", "lobby-support-layout" })
+            {
+                var asset = Resources.Load<TextAsset>(ResourceRoot + id);
+                if (asset == null) continue;
+                var layout = JsonUtility.FromJson<AtlasLayout>(asset.text);
+                if (layout?.sprites == null) continue;
+                foreach (var slice in layout.sprites)
+                    index[slice.name] = System.IO.Path.GetFileNameWithoutExtension(slice.atlas);
+            }
+            return index;
         }
         public static RealmMapLayout LoadLayout()
         {

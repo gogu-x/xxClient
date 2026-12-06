@@ -5,22 +5,22 @@ import './texture-config';
 import unityNamespace from './unity-namespace';
 import './webgl.wasm.framework.unityweb';
 import './load-wechat-archive';
-import './unity-sdk';
-import checkVersion from './check-version';
+import './unity-sdk/index';
+import checkVersion, { supportsBootstrapBrotli } from './check-version';
 import { launchEventType, scaleMode } from './plugin-config';
-import { preloadWxCommonFont } from './unity-sdk/font';
+import { preloadWxCommonFont } from './unity-sdk/font/index';
 const managerConfig = {
-    DATA_FILE_MD5: '27018ebc492f5e5f',
-    CODE_FILE_MD5: '5085550d850888bb',
+    DATA_FILE_MD5: 'a2fc352d019c34a5',
+    CODE_FILE_MD5: 'f05a003b5bb7b96e',
     GAME_NAME: 'webgl',
     APPID: 'wxd4bd10da742189c8',
-    DATA_FILE_SIZE: '6546564',
+    DATA_FILE_SIZE: '6619260',
     OPT_DATA_FILE_SIZE: '$OPT_DATA_FILE_SIZE',
     DATA_CDN: 'https://game-1300190605.cos.ap-chengdu.myqcloud.com/game/webgl',
     // 资源包是否作为小游戏分包加载
-    loadDataPackageFromSubpackage: false,
+    loadDataPackageFromSubpackage: supportsBootstrapBrotli,
     // 资源包放小游戏分包加载时，是否br压缩
-    compressDataPackage: false,
+    compressDataPackage: supportsBootstrapBrotli,
     // 需要在网络空闲时预加载的资源，支持如下形式的路径
     preloadDataList: [
         // 'DATA_CDN/StreamingAssets/WebGL/textures_8d265a9dfd6cb7669cdb8b726f0afb1e',
@@ -37,6 +37,7 @@ const managerConfig = {
     useOffscreenCanvas: false,
     PROFILER_UPLOAD_URL: '',
 };
+unityNamespace.UnityModule.configureArchivePreload(managerConfig);
 GameGlobal.managerConfig = managerConfig;
 // 版本检查
 checkVersion().then((enable) => {

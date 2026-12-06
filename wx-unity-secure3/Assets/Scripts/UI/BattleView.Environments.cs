@@ -11,7 +11,13 @@ namespace XiuXian.Core
         private Vector2 _framingOffset, _contactKick;
         private float _contactKickAt;
         private ulong _contactKickAction;
-        private Sprite _courtyard, _groundShadow, _trailPortrait, _trailLandscape;
+        private static System.Collections.Generic.IReadOnlyList<XiuXian.Config.Rows.BattleStageDisplayCfgRow> PortraitStages => GameConfig.BattleStageDisplayCfg.Rows;
+        private static int _nextArenaStage;
+        private int _stageIndex;
+        private Sprite[] _stageSprites;
+        private bool IsPortraitStage => _backgroundIsPortrait && !(_onTrail && _trailSite < 0);
+
+        private Sprite _sanctum, _groundShadow, _trailPortrait, _trailLandscape;
         private Texture2D _shadowTexture;
         private readonly System.Collections.Generic.List<Rect> _placedNameplates = new();
 
@@ -31,21 +37,28 @@ namespace XiuXian.Core
 
         private void SelectBattleEnvironment()
         {
-            if (_courtyard == null)
+            if (_sanctum == null)
             {
-                var texture = Resources.Load<Texture2D>("BattleScenes/DawnPass");
-                if (texture == null) texture = Resources.Load<Texture2D>("BattleScenes/" + GameConfig.BattleVisualRuleCfg.Get(1).Alternate);
+                var texture = XiuXian.RealmMap.GameplayContent.Load<Texture2D>("BattleScenes/" + GameConfig.BattleVisualRuleCfg.Get(1).Sanctum);
+                if (texture == null) texture = XiuXian.RealmMap.GameplayContent.Load<Texture2D>("BattleScenes/" + GameConfig.BattleVisualRuleCfg.Get(1).Alternate);
                 if (texture != null)
-                    _courtyard = Sprite.Create(texture, new Rect(0, 0, texture.width, texture.height),
+                    _sanctum = Sprite.Create(texture, new Rect(0, 0, texture.width, texture.height),
                         new Vector2(.5f, .5f), 100f);
             }
-            _landscapeBackgroundSprite = _portraitBackgroundSprite = _courtyard;
-            if (_onTrail)
+            _landscapeBackgroundSprite = _portraitBackgroundSprite = _sanctum;
+            if (_onTrail && _trailSite < 0)
             {
                 if (_trailPortrait == null) _trailPortrait = LoadTrailBackdrop(GameConfig.BattleVisualRuleCfg.Get(1).Trail);
                 if (_trailLandscape == null) _trailLandscape = LoadTrailBackdrop(GameConfig.BattleVisualRuleCfg.Get(1).WideTrail);
                 _portraitBackgroundSprite = _trailPortrait;
                 _landscapeBackgroundSprite = _trailLandscape;
+            }
+            else
+            {
+                _stageSprites ??= new Sprite[PortraitStages.Count];
+                if (_stageSprites[_stageIndex] == null)
+                    _stageSprites[_stageIndex] = LoadTrailBackdrop(PortraitStages[_stageIndex].Scene);
+                _portraitBackgroundSprite = _stageSprites[_stageIndex];
             }
             if (_battleCamera != null)
             {
@@ -68,8 +81,12 @@ namespace XiuXian.Core
                 if (unit.DeathStarted || unit.Sphere == null) continue;
                 var foot = unit.Sphere.position;
                 float height = unit.BaseScale.y * CharacterNormalizedHeight;
-                var chest = Quaternion.Inverse(DuelViewAngle) * (foot + Vector3.up * height * .5f);
-                var bounds = new Bounds(chest, new Vector3(height * .95f, height * 1.12f, 0f));
+                // 从待机起就给宽肩和举过头顶的石锤留位，挥到顶点时无需临时拉镜头。
+                bool frameHammer = unit.UsesStoneHammer && !_wideBattleLayout;
+                var center = Quaternion.Inverse(DuelViewAngle) * (foot + Vector3.up * height * (frameHammer ? .76f : .5f));
+                var bounds = new Bounds(center, frameHammer
+                    ? new Vector3(height * 1.65f, height * 1.64f, 0f)
+                    : new Vector3(height * .95f, height * 1.12f, 0f));
                 if (count++ == 0) group = bounds;
                 else group.Encapsulate(bounds);
             }
@@ -77,7 +94,7 @@ namespace XiuXian.Core
             Rect visible = CombatScreenRect();
             float size = Mathf.Clamp(Mathf.Max(
                 group.extents.x / (_battleCamera.aspect * .85f * visible.width / Screen.width),
-                group.extents.y / (.78f * visible.height / Screen.height)), _onTrail ? 1.72f : 3.68f, NeutralCameraSize);
+                group.extents.y / (.78f * visible.height / Screen.height)), _wideBattleLayout ? 3.68f : 3.15f, NeutralCameraSize);
             // 增援进场时迅速让出空间；倒地减员时平缓推近。
             float blend = 1f - Mathf.Exp(-PresentationDelta * (size > _battleCamera.orthographicSize ? 5f : 2.4f));
             _battleCamera.orthographicSize = Mathf.Lerp(_battleCamera.orthographicSize, size, blend);
@@ -125,7 +142,7 @@ namespace XiuXian.Core
             if (hud.Root == null || !hud.Root.gameObject.activeInHierarchy) return;
             var anchor = hud.Root.anchoredPosition;
             float above = hud.StatusHeight + 2f * NumberRowHeight;
-            float below = hud.Health.gameObject.activeSelf ? 57f : 48f;
+            const float below = 2f;
             float width = Mathf.Max(UnitHudWidth, hud.StatusWidth);
             float inset = (width - UnitHudWidth) * .5f;
             var rect = new Rect(anchor.x - inset, anchor.y - below, width, above + below);
@@ -156,7 +173,7 @@ namespace XiuXian.Core
             var head = anchor + new Vector2(UnitHudWidth * .5f, -UnitHudHeadOffset);
             var edge = new Vector2(Mathf.Clamp(head.x, best.xMin, best.xMax),
                 Mathf.Clamp(head.y, best.yMin, best.yMax));
-            if ((head - edge).sqrMagnitude < 100f)
+            if (hud.StatusHeight <= 0f || (head - edge).sqrMagnitude < 100f)
             {
                 if (hud.Leader != null) hud.Leader.gameObject.SetActive(false);
                 return;
@@ -242,7 +259,8 @@ namespace XiuXian.Core
         {
             if (_battleBackground != null) _battleBackground.sprite = null;
             _landscapeBackgroundSprite = _portraitBackgroundSprite = null;
-            if (_courtyard != null) Destroy(_courtyard);
+            foreach (var stage in _stageSprites) if (stage != null) Destroy(stage);
+            if (_sanctum != null) Destroy(_sanctum);
             if (_trailPortrait != null) Destroy(_trailPortrait);
             if (_trailLandscape != null) Destroy(_trailLandscape);
             if (_groundShadow != null) Destroy(_groundShadow);

@@ -330,56 +330,7 @@ namespace XiuXian.Core
             }
         }
 
-        private IEnumerator AnimateStatusImpact(UnitVisual target, SkillKind kind)
-        {
-            if (!CanShowTransientFeedback || target?.Sphere == null || target.DeathStarted) yield break;
-            var root = new GameObject("StatusImpact-" + kind);
-            root.transform.SetParent(_worldRoot.transform, false);
-            _transientEffects.Add(root);
-            var face = root.AddComponent<SpriteRenderer>();
-            face.sprite = HudArt(SkillFace(kind).art);
-            face.sortingOrder = 125;
-            var ring = CreateControlFx(root.transform, "Imprint", true, 1f, 124);
-            var tint = SkillKindColor(kind);
-            var left = kind == SkillKind.Silence ? CreateControlFx(root.transform, "LeftSeal", false, 1f, 126) : null;
-            var right = left != null ? CreateControlFx(root.transform, "RightSeal", false, 1f, 126) : null;
-            float start = PresentationTime;
-            try
-            {
-                while (root != null && target.Sphere != null && !target.DeathStarted && CanShowTransientFeedback)
-                {
-                    float t = (PresentationTime - start) / .44f;
-                    if (t >= 1f) break;
-                    var camera = _battleCamera.transform;
-                    float height = CharacterNormalizedHeight * target.BaseScale.y;
-                    var center = target.Chest != null ? target.Chest.position : target.Sphere.position + Vector3.up * height * .65f;
-                    float travel = kind == SkillKind.Hot ? .23f : kind == SkillKind.Dot ? -.18f :
-                        kind == SkillKind.Attribute ? .12f : 0f;
-                    root.transform.SetPositionAndRotation(center + camera.up * (height * travel * t) -
-                        camera.forward * height * .35f, camera.rotation);
-                    float size = height * Mathf.Lerp(.27f, .20f, Mathf.SmoothStep(0, 1, t * 3f));
-                    float spriteWidth = face.sprite != null ? face.sprite.bounds.size.x : 1f;
-                    root.transform.localScale = Vector3.one * (size / Mathf.Max(.01f, spriteWidth));
-                    float alpha = 1f - Mathf.SmoothStep(0, 1, Mathf.InverseLerp(.50f, 1f, t));
-                    face.color = new Color(1, 1, 1, alpha);
-                    float radius = kind == SkillKind.Silence ? Mathf.Lerp(2.15f, 1.1f, Mathf.Clamp01(t * 2.5f)) :
-                        Mathf.Lerp(1.4f, 1.95f, t);
-                    ring.transform.localScale = Vector3.one * (spriteWidth * radius);
-                    ring.color = new Color(tint.r, tint.g, tint.b, alpha * .65f);
-                    if (left != null)
-                    {
-                        float separation = spriteWidth * Mathf.Lerp(.88f, .32f, Mathf.SmoothStep(0, 1, t * 3f));
-                        left.transform.localPosition = Vector3.left * separation;
-                        right.transform.localPosition = Vector3.right * separation;
-                        left.transform.localRotation = Quaternion.Euler(0, 0, -32);
-                        right.transform.localRotation = Quaternion.Euler(0, 0, 32);
-                        left.transform.localScale = right.transform.localScale = new Vector3(.14f, 1.05f, 1f) * spriteWidth;
-                        left.color = right.color = new Color(tint.r, tint.g, tint.b, alpha);
-                    }
-                    yield return null;
-                }
-            }
-            finally { DestroyTransientEffect(root); }
-        }
+        private IEnumerator AnimateStatusImpact(UnitVisual target, SkillKind kind) =>
+            AnimatePaintedImpact(target, SkillFace(kind).art, "StatusImpact-" + kind, .44f);
     }
 }

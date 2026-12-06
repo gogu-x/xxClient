@@ -213,6 +213,7 @@ namespace XiuXian.EditorTools
         private static HomePanel BuildHomePanel(Transform parent)
         {
             var root = CreateFullScreenPanel("HomePanel", parent, new Color(0.06f, 0.05f, 0.1f), BgHome);
+            root.gameObject.AddComponent<LoginBackgroundCrop>();
             var panel = root.gameObject.AddComponent<HomePanel>();
 
             var title = CreateText(root, "Logo", "修 仙 传", 64, new Vector2(0, 500), new Vector2(700, 140));
@@ -404,7 +405,6 @@ private static GameObject BuildMainPanel(Transform parent)
                 { "secretButton", referenceLobby.Secret },
                 { "inventoryButton", referenceLobby.Inventory },
                 { "sectButton", referenceLobby.Sect },
-                { "magicArtifactButton", referenceLobby.MagicArtifact },
                 { "moreButton", referenceLobby.More },
                 { "characterSideButton", referenceLobby.CharacterSide },
                 { "inventorySideButton", referenceLobby.InventorySide },
@@ -414,7 +414,6 @@ private static GameObject BuildMainPanel(Transform parent)
                 { "welfareSideButton", referenceLobby.WelfareSide },
                 { "questGuideButton", referenceLobby.QuestGuide },
                 { "questBannerButton", referenceLobby.QuestBanner },
-                { "secretPortalButton", referenceLobby.SecretPortal },
             });
             return mainPanelGo;
         }

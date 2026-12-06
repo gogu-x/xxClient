@@ -94,7 +94,18 @@ namespace XiuXian.Network
 
         private string serverUrl;
 
+        private static double HeartbeatIntervalSeconds => XiuXian.Config.GameConfig.ClientRuntimeCfg.Get(1).Heartbeat;
+        // 心跳没有业务字段，同一份只读帧可用于所有连接。
+        private static readonly byte[] HeartbeatFrame = FrameCodec.Encode(nameof(HeartbeatReq), Array.Empty<byte>());
+        private double _nextHeartbeatAt = double.PositiveInfinity;
+        private DateTimeOffset? _serverTimeAtSync;
+        private double _syncRealtime;
         private IWebSocketTransport _transport;
+
+        /// <summary>当前区服的当地游戏时间。尚未同步或已断开时为空。</summary>
+        public DateTimeOffset? ServerNow => _serverTimeAtSync?.AddSeconds(Time.realtimeSinceStartupAsDouble - _syncRealtime);
+
+        public event Action OnServerTimeSynced;
         private readonly Dictionary<string, Action<byte[]>> _handlers = new();
 
         public bool IsConnected => _transport != null && _transport.IsOpen;
@@ -174,6 +185,8 @@ namespace XiuXian.Network
 
             var transport = _transport;
             _transport = null;
+            _serverTimeAtSync = null;
+            _nextHeartbeatAt = double.PositiveInfinity;
             transport.OnOpen -= HandleOpen;
             transport.OnClose -= HandleClose;
             transport.OnError -= HandleError;
@@ -230,12 +243,15 @@ namespace XiuXian.Network
 
         private void HandleOpen()
         {
+            _nextHeartbeatAt = Time.realtimeSinceStartupAsDouble + HeartbeatIntervalSeconds;
             Debug.Log("[NetworkManager] connected");
             OnConnected?.Invoke();
         }
 
         private void HandleClose(string reason)
         {
+            _serverTimeAtSync = null;
+            _nextHeartbeatAt = double.PositiveInfinity;
             Debug.Log($"[NetworkManager] disconnected: {reason}");
             OnDisconnected?.Invoke(reason);
         }
@@ -254,6 +270,18 @@ namespace XiuXian.Network
                 Debug.LogWarning($"[Proto] <= unknown id={id} bytes={raw?.Length ?? 0}");
                 return;
             }
+            if (msgType == nameof(HeartbeatAck))
+            {
+                var ack = HeartbeatAck.Parser.ParseFrom(payload);
+                if (ack.Code == Actv.ErrCode.Ok) SyncServerTime(ack.ServerTime);
+                return;
+            }
+            if (msgType == nameof(LoginAck))
+            {
+                var ack = LoginAck.Parser.ParseFrom(payload);
+                _serverTimeAtSync = null;
+                if (ack.Code == Actv.ErrCode.Ok) SyncServerTime(ack.ServerTime);
+            }
             if (_handlers.TryGetValue(msgType, out var handler))
             {
                 handler.Invoke(payload);
@@ -265,9 +293,26 @@ namespace XiuXian.Network
             }
         }
 
+        private void SyncServerTime(ServerTime sample)
+        {
+            if (sample == null || sample.UnixMs <= 0) return;
+            // 这里允许区服主动回拨时间；两次回包之间只按实际经过时间推进。
+            _serverTimeAtSync = DateTimeOffset.FromUnixTimeMilliseconds(sample.UnixMs)
+                .ToOffset(TimeSpan.FromMinutes(sample.UtcOffsetMinutes));
+            _syncRealtime = Time.realtimeSinceStartupAsDouble;
+            OnServerTimeSynced?.Invoke();
+        }
+
         private void Update()
         {
             _transport?.DispatchMessageQueue();
+            double now = Time.realtimeSinceStartupAsDouble;
+            if (now >= _nextHeartbeatAt && IsConnected)
+            {
+                // 从当前时刻重新计时，恢复前台时只发一次，不补发挂起期间的心跳。
+                _nextHeartbeatAt = now + HeartbeatIntervalSeconds;
+                _transport.Send(HeartbeatFrame);
+            }
         }
 
         private void OnDestroy()

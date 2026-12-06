@@ -50,19 +50,56 @@ namespace XiuXian.Core
         {
             if (page != null) { page.SetActive(false); Destroy(page); }
             var featureConfig = GameConfig.FeatureMenuCfg.Get((int)current);
+            string title = featureConfig.Name;
             bool activityPage = current == Feature.Activity || current == Feature.Welfare;
-            var d = Q.Page(transform, "FeatureV4_" + current, featureConfig.Name, Close, out page, "bg-paper", !activityPage);
+            var ongoing = activityPage ? activityService?.Activities.FindAll(IsOngoing) : null;
+            bool emptyActivity = activityPage && (ongoing == null || ongoing.Count == 0);
+            string background = featureConfig.Background;
+            var chosen = ongoing?.Find(info => info.Id == selectedActivity);
+            if (chosen == null) selectedActivity = 0;
+            if (current is Feature.Inventory or Feature.Rank or Feature.Estate or Feature.Partner or Feature.Sect or Feature.Task
+                || emptyActivity)
+            {
+                var body = Q.Page(transform, "FeatureV4_" + current, null, Close, out page, background);
+                if (current == Feature.Sect) Sect(body);
+                if (current == Feature.Inventory) Inventory(body);
+                if (current == Feature.Rank) Tabs(body, TabNames(Feature.Rank), 32);
+                if (current == Feature.Task) Tasks(body);
+                if (emptyActivity || current is Feature.Rank or Feature.Estate or Feature.Partner)
+                    Q.Text(body, "EmptyState", featureConfig.EmptyText, 55, 220, 831, 90, 30, Q.Muted);
+                if (current == Feature.Estate)
+                {
+                    var buildings = GameConfig.FeatureTabCfg.Rows.Where(row => row.Page == nameof(Feature.Estate)).OrderBy(row => row.TabID);
+                    int index = 0;
+                    foreach (var building in buildings)
+                    {
+                        EntryCard(body, "Estate" + building.CfgID, building.Name, "", building.Icon, 55 + index % 2 * 421, 400 + index / 2 * 174, null);
+                        index++;
+                    }
+                }
+                page.transform.SetAsLastSibling();
+                return;
+            }
+            if (chosen != null)
+            {
+                var detail = Q.Page(transform, "FeatureV4_" + current, null, ShowActivityList, out page, Q.MistBackground);
+                BuildActivities(detail, ongoing, chosen);
+                page.transform.SetAsLastSibling();
+                return;
+            }
+            string scene = featureConfig.Scene;
+            float header = activityPage ? 228 : current == Feature.Cultivation ? 428 : 690;
+            float start = activityPage ? 0 : current == Feature.Cultivation ? 150 : 145;
+            float end = current switch {
+                Feature.Cultivation => 926 + GameConfig.CultivationPillCfg.Rows.Count * 108, Feature.Settings => 1580,
+                Feature.More => 1020, _ => 1150 };
+            var d = Q.ScenicPage(transform, "FeatureV4_" + current, title, Close, out page,
+                scene, header, start, end, activityPage, background);
             switch (current)
             {
                 case Feature.Cultivation: Cultivation(d); break;
-                case Feature.Inventory: Inventory(d); break;
-                case Feature.Task: Tasks(d); break;
-                case Feature.Sect: Sect(d); break;
-                case Feature.Activity: Activity(d); break;
-                case Feature.Welfare: Welfare(d); break;
-                case Feature.Partner: Partner(d); break;
-                case Feature.Rank: Rank(d); break;
-                case Feature.Estate: Estate(d); break;
+                case Feature.Activity:
+                case Feature.Welfare: BuildActivities(d, ongoing, chosen); break;
                 case Feature.Settings: Settings(d); break;
                 default: More(d); break;
             }
@@ -71,7 +108,7 @@ namespace XiuXian.Core
         private static string[] TabNames(Feature feature) => GameConfig.FeatureTabCfg.Rows
             .Where(row => row.Page == feature.ToString()).OrderBy(row => row.TabID).Select(row => row.Name).ToArray();
 
-        private void Tabs(Transform d, string[] names, float y = 175)
+        private void Tabs(Transform d, string[] names, float y)
         {
             float w = 821f / names.Length;
             for (int i = 0; i < names.Length; i++)
@@ -80,11 +117,6 @@ namespace XiuXian.Core
                 Q.Tab(d, "Tab" + i, names[i], 60 + i * w, y, w, category == i, () => { category = index; Rebuild(); });
             }
             Q.Divider(d, 55, y + 76, 831);
-        }
-        private static void Caption(Transform d, string text, float y)
-        {
-            Q.Divider(d, 160, y + 23, 110); Q.Divider(d, 671, y + 23, 110);
-            Q.Text(d, "ServiceState", text, 280, y, 381, 46, 25, Q.Muted);
         }
         private static void Illustration(Transform d, string key, float x, float y, float w, float h)
         {
@@ -95,14 +127,23 @@ namespace XiuXian.Core
         {
             Q.Icon(parent, Q.Sprite(key) != null ? key : fallback, x, y, size, size);
         }
-        private static void ServiceCard(Transform d, string name, string title, string description,
-            string art, float y, string actionLabel = "尚未开放", UnityAction action = null)
+        private static RectTransform CenteredPageContent(Transform parent, float height)
         {
-            var card = CompactInfoCard.Create(d, name, 55, y, 831, 190);
-            Illustration(card.transform, art, 22, 27, 136, 136);
-            Q.Text(card.transform, "Name", title, 182, 23, 410, 48, 34, Q.Ink, TextAlignmentOptions.MidlineLeft);
-            Q.Text(card.transform, "Description", description, 182, 80, 410, 85, 26, Q.Muted, TextAlignmentOptions.TopLeft);
-            Q.Button(card.transform, "Action", actionLabel, 631, 60, 170, 78, action, action == null ? "button_disabled" : "button_secondary", 27);
+            // Align to the middle of the open area between the tabs and the foreground artwork.
+            var content = Q.Rect(parent, "PageEntries", 0, 0, Q.Width, height);
+            content.anchorMin = content.anchorMax = new Vector2(.5f, .68f);
+            content.pivot = new Vector2(.5f, .5f);
+            content.anchoredPosition = Vector2.zero;
+            return content;
+        }
+        private static void DestinationRow(Transform d, string name, string title, string description,
+            string art, float y, string actionLabel, UnityAction action)
+        {
+            var row = Q.Button(d, name, "", 55, y, 831, 152, action, null);
+            Illustration(row.transform, art, 28, 18, 116, 116);
+            Q.Text(row.transform, "Name", title, 152, 21, 527, 54, 38, Q.Ink);
+            Q.Text(row.transform, "Description", description, 152, 75, 527, 56, 26, Q.Muted);
+            row.targetGraphic = Q.Text(row.transform, "Action", actionLabel, 687, 41, 116, 70, 29, Q.Jade);
         }
         private void Cultivation(Transform d)
         {
@@ -110,17 +151,10 @@ namespace XiuXian.Core
         }
         private void Inventory(Transform d)
         {
-            Tabs(d, TabNames(Feature.Inventory));
-            Illustration(d, "inventory_empty", 205, 465, 531, 465);
-            Caption(d, "背包数据待同步", 965);
-            string[] help = {
-                "当前背包服务尚未接入\n已同步的装备可在灵器仓库查看",
-                "装备数据可在灵器仓库查看\n此页尚未接入背包列表",
-                "材料列表与数量尚未接入\n暂无可显示的道具数据",
-                "消耗品列表与数量尚未接入\n暂不可使用道具"
-            };
-            Q.Text(d, "InventoryHelp", help[Mathf.Clamp(category, 0, help.Length - 1)], 155, 1042, 631, 108, 28, Q.Muted);
-            Q.Button(d, "Equipment", "查看灵器仓库", 230, 1215, 481, 96, OpenEquipment, "button_secondary");
+            Tabs(d, TabNames(Feature.Inventory), 32);
+            if (category == 0 || category == 1)
+                DestinationRow(CenteredPageContent(d, 152), "EquipmentStorage", Q.Labels.EquipStorage, Q.Labels.EquipHint,
+                    "task_furnace", 0, Q.Labels.View, OpenEquipment);
         }
         internal UnityAction ActionForRoute(string route) => route switch
         {
@@ -145,9 +179,9 @@ namespace XiuXian.Core
 
         private void Tasks(Transform d)
         {
-            Tabs(d, TabNames(Feature.Task));
+            Tabs(d, TabNames(Feature.Task), 32);
             var tasks = GameConfig.JourneyTaskCfg.Rows.Where(row => row.Category == category).ToArray();
-            var entries = Q.Scroll(d, "JourneyTasks", 0, 295, 941, 860, Mathf.Max(860, tasks.Length * 210));
+            var entries = Q.Scroll(d, "JourneyTasks", 0, 142, 941, 860, Mathf.Max(860, tasks.Length * 210));
             for (int i = 0; i < tasks.Length; i++)
             {
                 var row = tasks[i];
@@ -168,28 +202,23 @@ namespace XiuXian.Core
                     }
                     else text += "  " + state.Progress + "/" + row.Target;
                 }
-                ServiceCard(entries, "Journey" + row.CfgID, row.Name, text, row.IconKey, i * 210, button, action);
+                DestinationRow(entries, "Journey" + row.CfgID, row.Name, text, row.IconKey, i * 210, button, action);
             }
             if (!string.IsNullOrEmpty(CultivationProgress.Status))
                 Q.Text(d, "JourneyStatus", CultivationProgress.Status, 55, 1090, 831, 55, 26, Q.Ink);
         }
         private void Sect(Transform d)
         {
-            CompactInfoCard.Create(d, "SectIntroduction", 55, 220, 831, 190);
-            Illustration(d, "task_gate", 78, 242, 146, 146);
-            Q.Text(d, "SectState", "宗门数据待同步", 252, 243, 590, 48, 34, Q.Ink, TextAlignmentOptions.Left);
-            Q.Text(d, "SectServiceState", "宗门列表、成员与公告尚未接入\n加入宗门与捐献暂不可用", 252, 304, 590, 80, 26, Q.Muted, TextAlignmentOptions.Left);
+            Q.Text(d, "Title", "宗门", 55, 35, 831, 86, 52, Q.Ink);
+            var entries = CenteredPageContent(d, 430);
             var sectEntries = GameConfig.SectMenuCfg.Rows;
-            for (int i = 0; i < sectEntries.Count; i++) EntryCard(d, "SectEntry" + i, sectEntries[i].Name, "尚未开放", sectEntries[i].Icon, 65 + i % 2 * 421, 460 + i / 2 * 174, null);
-            Q.Button(d, "Donate", "宗门捐献 · 未开放", 230, 840, 481, 86, null, "button_disabled", 28);
-        }
-        private void Activity(Transform d)
-        {
-            BuildActivities(d);
-        }
-        private void Welfare(Transform d)
-        {
-            BuildActivities(d);
+            for (int i = 0; i < sectEntries.Count; i++)
+            {
+                var entry = Q.Button(entries, "SectEntry" + i, "", 55 + i % 2 * 430, i / 2 * 164, 401, 144, null, null);
+                entry.targetGraphic = Q.Icon(entry.transform, sectEntries[i].Icon, 162.5f, 0, 76, 76);
+                Q.Text(entry.transform, "Name", sectEntries[i].Name, 0, 85, 401, 48, 30, Q.Ink);
+            }
+            Q.Button(entries, "Donate", Q.Labels.Donate, (Q.Width - 401) / 2, 344, 401, 86, null, "button_disabled", 28);
         }
         private void More(Transform d)
         {
@@ -197,118 +226,83 @@ namespace XiuXian.Core
             for (int i = 0; i < destinations.Length; i++)
             {
                 Feature target = (Feature)destinations[i].CfgID;
-                EntryCard(d, "Destination" + i, destinations[i].Name, destinations[i].Description, destinations[i].Art, 65 + i % 2 * 421, 220 + i / 2 * 176, () => ChangeFeature(target));
+                EntryCard(d, "Destination" + i, destinations[i].Name, destinations[i].Description, destinations[i].Art, 55 + i % 2 * 430, 180 + i / 2 * 142, () => ChangeFeature(target));
             }
         }
         private static void EntryCard(Transform d, string name, string title, string state, string icon, float x, float y, UnityAction action)
         {
-            var button = Q.Button(d, name, "", x, y, 390, 148, action, null);
-            var surface = CompactInfoCard.Create(button.transform, "Surface", 0, 0, 390, 148);
-            surface.transform.SetAsFirstSibling();
-            button.targetGraphic = surface;
+            var button = Q.Button(d, name, "", x, y, 401, 116, action, null);
+            button.targetGraphic = Q.Icon(button.transform, icon, 0, 20, 76, 76);
             var colors = button.colors; colors.disabledColor = new Color(.91f, .92f, .90f, 1); button.colors = colors;
-            Q.Icon(button.transform, icon, 24, 36, 76, 76);
-            Q.Text(button.transform, "Name", title, 122, 24, 240, 44, 30, Q.Ink, TextAlignmentOptions.MidlineLeft);
-            Q.Text(button.transform, "State", state, 122, 82, 240, 36, 24, Q.Muted, TextAlignmentOptions.MidlineLeft);
-        }
-        private void Partner(Transform d)
-        {
-            Illustration(d, "hero-character-female", 270, 190, 401, 650);
-            Caption(d, "道侣服务尚未开放", 900);
-            Q.Text(d, "PartnerEmpty", GameConfig.FeatureMenuCfg.Get((int)Feature.Partner).EmptyText, 135, 990, 671, 110, 28, Q.Muted);
-            Q.Button(d, "Bond", "羁绊 · 未开放", 85, 1265, 370, 96, null, "button_disabled", 28);
-            Q.Button(d, "DeployPartner", "上阵 · 未开放", 485, 1265, 370, 96, null, "button_disabled", 28);
-        }
-        private void Rank(Transform d)
-        {
-            Tabs(d, TabNames(Feature.Rank));
-            Q.Text(d, "RankColumn", "名次", 95, 290, 110, 50, 27, Q.Muted);
-            Q.Text(d, "PlayerColumn", "道友", 260, 290, 330, 50, 27, Q.Muted, TextAlignmentOptions.MidlineLeft);
-            Q.Text(d, "ScoreColumn", "数值", 710, 290, 130, 50, 27, Q.Muted);
-            Q.Divider(d, 75, 350, 791);
-            Q.Text(d, "RankEmpty", GameConfig.FeatureMenuCfg.Get((int)Feature.Rank).EmptyText, 145, 430, 651, 55, 30, Q.Muted);
-            CompactInfoCard.Create(d, "MyRankCard", 55, 580, 831, 108);
-            Q.Text(d, "MyRank", "我的排名  —", 85, 607, 440, 54, 30, Q.Muted, TextAlignmentOptions.MidlineLeft);
-            Q.Button(d, "RefreshRank", "刷新 · 未开放", 595, 594, 255, 80, null, "button_disabled", 26);
-            Caption(d, "排行服务尚未开放", 740);
-        }
-        private void Estate(Transform d)
-        {
-            CompactInfoCard.Create(d, "EstateIntroduction", 55, 220, 831, 190);
-            Illustration(d, "task_gate", 78, 242, 146, 146);
-            Q.Text(d, "EstateState", "洞府尚未开放", 252, 243, 590, 48, 34, Q.Ink, TextAlignmentOptions.Left);
-            Q.Text(d, "EstateEmpty", GameConfig.FeatureMenuCfg.Get((int)Feature.Estate).EmptyText, 252, 304, 590, 75, 26, Q.Muted, TextAlignmentOptions.Left);
-            var buildings = GameConfig.FeatureTabCfg.Rows.Where(row => row.Page == nameof(Feature.Estate)).OrderBy(row => row.TabID).ToArray();
-            for (int i = 0; i < buildings.Length; i++)
-                EntryCard(d, "EstateBuilding" + buildings[i].CfgID, buildings[i].Name, "尚未开放", buildings[i].Icon, 65 + i % 2 * 421, 460 + i / 2 * 174, null);
-            Q.Button(d, "CollectEstate", "收取 · 未开放", 85, 840, 370, 86, null, "button_disabled", 28);
-            Q.Button(d, "UpgradeEstate", "升级 · 未开放", 485, 840, 370, 86, null, "button_disabled", 28);
+            Q.Text(button.transform, "Name", title, 96, string.IsNullOrEmpty(state) ? 34 : 8, 305, 48, 30, Q.Ink, TextAlignmentOptions.MidlineLeft);
+            if (!string.IsNullOrEmpty(state)) Q.Text(button.transform, "State", state, 96, 60, 305, 40, 24, Q.Muted, TextAlignmentOptions.MidlineLeft);
         }
         private void Settings(Transform d)
         {
-            var sound = CompactInfoCard.Create(d, "VolumeCard", 55, 240, 831, 200);
-            SettingsIcon(sound.transform, GameConfig.SettingsDisplayCfg.Get(1).Icon, GameConfig.SettingsDisplayCfg.Get(1).AlternateIcon, 30, 26, 60);
-            Q.Text(sound.transform, "VolumeTitle", GameConfig.SettingsDisplayCfg.Get(1).Name, 120, 24, 360, 52, 34, Q.Ink, TextAlignmentOptions.MidlineLeft);
+            var sound = Q.Rect(d, "VolumeSection", 55, 176, 831, 178);
+            SettingsIcon(sound.transform, GameConfig.SettingsDisplayCfg.Get(1).Icon, GameConfig.SettingsDisplayCfg.Get(1).AlternateIcon, 0, 22, 60);
+            Q.Text(sound.transform, "VolumeTitle", GameConfig.SettingsDisplayCfg.Get(1).Name, 84, 24, 360, 52, 34, Q.Ink, TextAlignmentOptions.MidlineLeft);
             float volume = Mathf.Clamp01(PlayerPrefs.GetFloat("UI.MasterVolume", GameConfig.ClientRuntimeCfg.Get(1).Volume));
-            var value = Q.Text(sound.transform, "VolumeValue", Mathf.RoundToInt(volume * 100) + "%", 646, 24, 140, 52, 28, Q.Muted);
+            var value = Q.Text(sound.transform, "VolumeValue", Mathf.RoundToInt(volume * 100) + "%", 691, 24, 140, 52, 28, Q.Muted, TextAlignmentOptions.MidlineRight);
             BuildVolumeSlider(sound.transform, volume, v =>
             {
                 AudioListener.volume = v; PlayerPrefs.SetFloat("UI.MasterVolume", v); PlayerPrefs.Save();
                 value.text = Mathf.RoundToInt(v * 100) + "%";
             });
-            var mute = CompactInfoCard.Create(d, "MuteCard", 55, 465, 831, 130);
-            SettingsIcon(mute.transform, GameConfig.SettingsDisplayCfg.Get(2).Icon, GameConfig.SettingsDisplayCfg.Get(2).AlternateIcon, 30, 35, 60);
-            Q.Text(mute.transform, "MuteTitle", GameConfig.SettingsDisplayCfg.Get(2).Name, 120, 36, 360, 55, 34, Q.Ink, TextAlignmentOptions.MidlineLeft);
-            var muteButton = Q.Button(mute.transform, "Mute", "", 624, 26, 160, 77, null, null);
+            var mute = Q.Rect(d, "MuteSection", 55, 364, 831, 100);
+            SettingsIcon(mute.transform, GameConfig.SettingsDisplayCfg.Get(2).Icon, GameConfig.SettingsDisplayCfg.Get(2).AlternateIcon, 0, 17, 60);
+            Q.Text(mute.transform, "MuteTitle", GameConfig.SettingsDisplayCfg.Get(2).Name, 84, 20, 360, 55, 34, Q.Ink, TextAlignmentOptions.MidlineLeft);
+            var muteButton = Q.Button(mute.transform, "Mute", "", 671, 9, 160, 77, null, null);
             muteButton.interactable = true;
-            var toggle = Q.Rect(muteButton.transform, "Toggle", 10, 12, 140, 53).gameObject.AddComponent<QuietInkSettingShape>();
-            toggle.raycastTarget = false;
-            toggle.SetState(AudioListener.pause);
-            muteButton.onClick.AddListener(() => { AudioListener.pause = !AudioListener.pause; toggle.SetState(AudioListener.pause); });
+            var toggle = Q.Art(muteButton.transform, AudioListener.pause ? "switch-on" : "switch-off", 10, 12, 140, 53, true);
+            toggle.name = "Toggle";
+            muteButton.targetGraphic = toggle;
+            muteButton.onClick.AddListener(() => { AudioListener.pause = !AudioListener.pause; toggle.sprite = Q.Sprite(AudioListener.pause ? "switch-on" : "switch-off"); });
             string[] qualities = QualitySettings.names;
             int rows = Mathf.Max(1, Mathf.CeilToInt(qualities.Length / 3f));
             float qualityHeight = Mathf.Clamp(112 + rows * 76, 188, 340);
-            var quality = CompactInfoCard.Create(d, "QualityCard", 55, 620, 831, qualityHeight);
-            SettingsIcon(quality.transform, GameConfig.SettingsDisplayCfg.Get(3).Icon, GameConfig.SettingsDisplayCfg.Get(3).AlternateIcon, 30, 25, 60);
-            Q.Text(quality.transform, "QualityTitle", GameConfig.SettingsDisplayCfg.Get(3).Name, 120, 25, 600, 52, 34, Q.Ink, TextAlignmentOptions.MidlineLeft);
-            var qualityContent = Q.Scroll(quality.transform, "QualityChoices", 120, 96, 664, qualityHeight - 112, rows * 76);
+            var quality = Q.Rect(d, "QualitySection", 55, 491, 831, qualityHeight);
+            SettingsIcon(quality.transform, GameConfig.SettingsDisplayCfg.Get(3).Icon, GameConfig.SettingsDisplayCfg.Get(3).AlternateIcon, 0, 22, 60);
+            Q.Text(quality.transform, "QualityTitle", GameConfig.SettingsDisplayCfg.Get(3).Name, 84, 25, 600, 52, 34, Q.Ink, TextAlignmentOptions.MidlineLeft);
+            var qualityContent = Q.Scroll(quality.transform, "QualityChoices", 84, 96, 747, qualityHeight - 112, rows * 76);
             for (int i = 0; i < qualities.Length; i++)
             {
                 int selectedQuality = i;
-                Q.Button(qualityContent, "Quality" + i, QualityLabel(qualities[i]), i % 3 * 221, i / 3 * 76, 207, 68, () =>
+                Q.Button(qualityContent, "Quality" + i, QualityLabel(qualities[i]), i % 3 * 254, i / 3 * 76, 239, 68, () =>
                 {
                     QualitySettings.SetQualityLevel(selectedQuality); PlayerPrefs.SetInt("UI.Quality", selectedQuality); PlayerPrefs.Save(); Rebuild();
                 }, QualitySettings.GetQualityLevel() == i ? "button_primary" : "button_secondary", 26);
             }
-            float helpY = 660 + qualityHeight;
+            float helpY = 520 + qualityHeight;
             Q.Divider(d, 100, helpY, 741);
             SettingsIcon(d, "control_gamepad", "settings", 105, helpY + 46, 60);
             Q.Text(d, "ControlsHelp", "轻触进入页面 · 上下滑动浏览列表\n操作自定义与独立音乐、音效音量暂未开放", 192, helpY + 38, 644, 110, 25, Q.Muted, TextAlignmentOptions.MidlineLeft);
             Q.Text(d, "SaveHelp", "音量与画质调整后自动保存在本机", 115, helpY + 175, 711, 45, 25, Q.Muted);
-            var reset=Q.Button(d, "ResetSettings", "恢复声音默认", 230, helpY + 250, 481, 86, () =>
+            Q.Button(d, "ResetSettings", "恢复声音默认", 230, helpY + 250, 481, 86, () =>
             {
                 PlayerPrefs.SetFloat("UI.MasterVolume", 1f); PlayerPrefs.Save(); AudioListener.volume = 1; AudioListener.pause = false; Rebuild();
             }, "button_secondary", 28);
-            Q.PinBottom((RectTransform)reset.transform,Q.BackFooterHeight+24f);
         }
         private static string QualityLabel(string value) => GameConfig.QualityDisplayCfg.Rows.FirstOrDefault(row => row.Key == value)?.Name ?? value;
         private static void BuildVolumeSlider(Transform parent, float value, UnityAction<float> changed)
         {
-            var r = Q.Rect(parent, "MasterVolume", 120, 95, 664, 80);
+            var r = Q.Rect(parent, "MasterVolume", 84, 88, 747, 80);
             r.gameObject.AddComponent<Image>().color = Color.clear;
             var slider = r.gameObject.AddComponent<Slider>();
-            Q.Art(r, "health_track", 0, 31, 664, 18);
-            var fillArea = Q.Rect(r, "FillArea", 17, 35, 630, 10);
-            var fill = Q.Art(fillArea, "health_fill", 0, 0, 630, 10); fill.color = Q.Jade;
+            Q.Art(r, "health_track", 0, 31, 747, 18);
+            var fillArea = Q.Rect(r, "FillArea", 17, 35, 713, 10);
+            var fill = Q.Art(fillArea, "health_fill", 0, 0, 713, 10); fill.color = Q.Jade;
             fill.rectTransform.anchorMin = Vector2.zero; fill.rectTransform.anchorMax = Vector2.one;
             fill.rectTransform.offsetMin = fill.rectTransform.offsetMax = Vector2.zero;
-            var handleArea = Q.Rect(r, "HandleArea", 17, 15, 630, 50);
-            var handle = Q.Rect(handleArea, "VolumeKnob", 0, 0, 44, 44).gameObject.AddComponent<QuietInkSettingShape>();
-            handle.SetKnobOnly(); handle.raycastTarget = false;
+            var handleArea = Q.Rect(r, "HandleArea", 17, 15, 713, 50);
+            var handle = Q.Icon(handleArea, "volume-knob", 0, 0, 44, 44);
+            handle.name = "VolumeKnob";
             handle.rectTransform.pivot = new Vector2(.5f, .5f);
             handle.rectTransform.anchorMin = handle.rectTransform.anchorMax = new Vector2(.5f, .5f);
             handle.rectTransform.sizeDelta = new Vector2(44, 44); handle.rectTransform.anchoredPosition = Vector2.zero;
             slider.fillRect = fill.rectTransform; slider.handleRect = handle.rectTransform; slider.targetGraphic = handle;
+            slider.transition = Selectable.Transition.SpriteSwap;
+            slider.spriteState = new SpriteState { pressedSprite = Q.Sprite("volume-knob-pressed") };
             slider.direction = Slider.Direction.LeftToRight; slider.minValue = 0; slider.maxValue = 1; slider.value = value;
             slider.onValueChanged.AddListener(changed);
         }
@@ -325,53 +319,6 @@ namespace XiuXian.Core
             if (c != null) (c.GetComponent<RoleTalentPanel>() ?? c.gameObject.AddComponent<RoleTalentPanel>()).Open();
         }
         private void OpenRealm() { Close(); RealmMapScreen.Show(transform); }
-    }
-
-    /// <summary>Texture-free setting tracks and circular handles at their actual UI size.</summary>
-    [RequireComponent(typeof(CanvasRenderer))]
-    internal sealed class QuietInkSettingShape : MaskableGraphic
-    {
-        private bool isOn, knobOnly;
-        public void SetState(bool value) { isOn = value; SetVerticesDirty(); }
-        public void SetKnobOnly() { knobOnly = true; SetVerticesDirty(); }
-        protected override void OnPopulateMesh(VertexHelper vh)
-        {
-            vh.Clear();
-            var r = rectTransform.rect;
-            float radius = Mathf.Min(r.width, r.height) * .5f;
-            if (radius <= 0) return;
-            var center = r.center;
-            if (knobOnly)
-            {
-                Circle(vh, center, radius, Q.Gold);
-                Circle(vh, center, radius - 2.5f, Q.Paper);
-                Circle(vh, center, radius - 5f, Q.Gold);
-                return;
-            }
-            Color track = isOn ? Q.Jade : new Color(.59f, .61f, .58f, 1);
-            float left = r.xMin + radius, right = r.xMax - radius;
-            Circle(vh, new Vector2(left, center.y), radius, track);
-            Circle(vh, new Vector2(right, center.y), radius, track);
-            int start = vh.currentVertCount;
-            vh.AddVert(new Vector3(left, r.yMin), track, Vector2.zero);
-            vh.AddVert(new Vector3(left, r.yMax), track, Vector2.zero);
-            vh.AddVert(new Vector3(right, r.yMax), track, Vector2.zero);
-            vh.AddVert(new Vector3(right, r.yMin), track, Vector2.zero);
-            vh.AddTriangle(start, start + 1, start + 2); vh.AddTriangle(start, start + 2, start + 3);
-            Circle(vh, new Vector2(isOn ? right : left, center.y), radius - 4f, Q.Paper);
-        }
-        private static void Circle(VertexHelper vh, Vector2 center, float radius, Color color)
-        {
-            const int segments = 40;
-            int start = vh.currentVertCount;
-            vh.AddVert(center, color, Vector2.zero);
-            for (int i = 0; i <= segments; i++)
-            {
-                float angle = i * Mathf.PI * 2 / segments;
-                vh.AddVert(center + new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * radius, color, Vector2.zero);
-                if (i > 0) vh.AddTriangle(start, start + i, start + i + 1);
-            }
-        }
     }
 }
 

@@ -160,7 +160,7 @@ namespace XiuXian.Core
                 if (!periodic && hit.Action != 0 && _unitVisuals.TryGetValue(hit.ActorId, out var source) &&
                     source.LastBladeContact == hit.Action && PresentationTime <= source.BladeContactUntil &&
                     !_cancelledActions.Contains(hit.Action) && !_cancelledActionTargets.Contains((hit.Action, target.UnitId)) &&
-                    InStrikingDistance(source, target))
+                    (source.LastContactWasSpell || InStrikingDistance(source, target)))
                 {
                     target.HeavyRecoil = hit.Critical || (hit.Action == source.SwingAction &&
                         (!source.IsBasicAttack || source.ComboBeat == 2));
@@ -182,6 +182,8 @@ namespace XiuXian.Core
             }
             var proc = GameConfig.BattleProcDisplayCfg.Find((int)hit.EffectType);
             if (proc != null) StartTracked(AnimateChargedEffect(target, proc));
+            if (hit.Guarded)
+                StartTracked(AnimatePaintedImpact(target, "Shield", "GuardedHit", .34f));
             if (hit.HpAfter <= 0 && hit.Action != 0 && target.DeferredDeathAction == hit.Action)
             {
                 target.DeferredDeathAction = 0;
@@ -189,43 +191,14 @@ namespace XiuXian.Core
             }
         }
 
-        private IEnumerator TraceMeleeStroke(UnitVisual caster, ulong action, float contact, float end)
+        private IEnumerator PlayMeleeSwingSound(UnitVisual caster, ulong action, float contact)
         {
             if (caster.SpellGesture) yield break;
             bool heavy = !caster.IsBasicAttack;
-            float begin = contact - (heavy ? .115f : .055f);
+            float begin = contact - (heavy ? .16f : .11f);
             while (PresentationTime < begin && !IsActionAborted(action, caster.UnitId)) yield return null;
             if (!CanShowTransientFeedback || IsActionAborted(action, caster.UnitId)) yield break;
             PlayBattleSound(BattleSound.Swing);
-            if (!heavy && caster.WeaponTip == null) yield break;
-            var tip = caster.WeaponTip != null ? caster.WeaponTip : caster.StrikeHand;
-            if (tip == null) yield break;
-            bool sweep = caster.SweepAttack;
-            var effect = RentTransientEffect(TransientPoolKind.BladeTrail, sweep ? "SweepingEdge" : "WeaponEdge");
-            if (effect == null) yield break;
-            uint lease = effect.Lease;
-            try
-            {
-                var trail = effect.BladeTrail;
-                trail.transform.SetParent(tip, false);
-                float height = caster.BaseScale.y * CharacterNormalizedHeight;
-                trail.time = sweep ? .105f : heavy ? .08f : .065f;
-                trail.minVertexDistance = Mathf.Max(.001f, height * .007f);
-                trail.widthMultiplier = height * (sweep ? .055f : heavy ? .038f : .022f);
-                trail.startColor = sweep ? new Color(.65f, .89f, .85f, .8f) :
-                    heavy ? new Color(.96f, .68f, .28f, .85f) : new Color(.88f, .93f, 1f, .88f);
-                trail.endColor = new Color(trail.startColor.r, trail.startColor.g, trail.startColor.b, 0f);
-                trail.Clear();
-                trail.emitting = true;
-                float until = Mathf.Min(end, contact + (sweep ? .102f : .07f));
-                while (PresentationTime < until && CanShowTransientFeedback && HasTransientLease(effect, lease) &&
-                       !IsActionAborted(action, caster.UnitId)) yield return null;
-                if (!HasTransientLease(effect, lease)) yield break;
-                trail.emitting = false;
-                float fadeEnd = PresentationTime + trail.time;
-                while (PresentationTime < fadeEnd && CanShowTransientFeedback) yield return null;
-            }
-            finally { ReturnTransientEffect(effect, lease); }
         }
 
         private IEnumerator AnimateDamageImpact(UnitVisual target, Vector3 contact, bool critical, SkillKind kind)
@@ -241,6 +214,7 @@ namespace XiuXian.Core
             var root = effect.Root;
             try
             {
+                var frames = EffectFrames.For(sweep ? "Gale" : "Slash");
                 root.transform.position = contact;
                 float size = target.BaseScale.y * CharacterNormalizedHeight;
                 float bearing = Mathf.Atan2(target.RecoilDirection.y, target.RecoilDirection.x) * Mathf.Rad2Deg;
@@ -253,18 +227,17 @@ namespace XiuXian.Core
                 var core = effect.Core;
                 if (core != null) core.transform.localPosition = surface;
                 var splinters = effect.Pieces;
-                Color tint = critical ? Q.Gold : kind == SkillKind.Unknown || kind == SkillKind.Strike
+                Color tint = critical ? Q.Gold : kind == SkillKind.Unknown
                     ? new Color(.96f, .78f, .54f) : SkillKindColor(kind);
-                float start = PresentationTime, duration = sweep ? .135f : heavy ? .20f : .085f;
+                float start = PresentationTime, duration = sweep ? .22f : heavy ? .24f : .15f;
                 while (PresentationTime - start < duration && CanShowTransientFeedback && HasTransientLease(effect, lease))
                 {
                     float t = Mathf.Clamp01((PresentationTime - start) / duration);
                     float trail = 1f - (1f - t) * (1f - t);
-                    flash.color = sweep ? new Color(.76f, .98f, .94f, 1f - t) :
-                        new Color(1f, .94f, .79f, Mathf.Clamp01(1f - 2.2f * t));
-                    flash.transform.localScale = size * (1f - t) *
-                        (sweep ? new Vector3(.27f, .046f, 1f) :
-                        heavy ? new Vector3(.32f, .105f, 1f) : new Vector3(.15f, .055f, 1f));
+                    flash.sprite = t < .56f ? frames.Burst : frames.Tail;
+                    flash.color = new Color(1f, 1f, 1f, 1f - t * t);
+                    flash.transform.localScale = Vector3.one * (size * (heavy || sweep ? .72f : .46f) *
+                        Mathf.Lerp(.85f, 1.16f, trail) / Mathf.Max(.01f, frames.Burst.bounds.size.x));
                     if (core != null)
                     {
                         core.transform.localScale = Vector3.one * (size * .14f * (1f - trail));
@@ -276,7 +249,7 @@ namespace XiuXian.Core
                         float length = size * ((i & 1) == 0 ? .13f : .085f);
                         var ray = shard.transform.localRotation * Vector3.right;
                         shard.transform.localPosition = surface + ray * (length * (heavy ? 2.55f : 1.9f) * trail);
-                        shard.transform.localScale = new Vector3(length * (1.25f - t), length * .18f, 1f);
+                        shard.transform.localScale = Vector3.one * length * .4f * (1f - t);
                         shard.color = new Color(tint.r, tint.g, tint.b, 1f - t);
                     }
                     yield return null;
@@ -331,36 +304,8 @@ namespace XiuXian.Core
             finally { ReturnTransientEffect(effect, lease); }
         }
 
-        private IEnumerator AnimateHealingImpact(UnitVisual target)
-        {
-            if (!CanShowTransientFeedback || target.DeathStarted) yield break;
-            var root = new GameObject("HealingBloom");
-            root.transform.SetParent(_worldRoot.transform, false);
-            _transientEffects.Add(root);
-            try
-            {
-                var ring = CreateControlFx(root.transform, "HealingRing", true, .35f, 115);
-                var motes = new SpriteRenderer[3];
-                for (int i = 0; i < motes.Length; i++)
-                    motes[i] = CreateControlFx(root.transform, "HealingMote", false, .075f, 116);
-                float start = PresentationTime;
-                while (PresentationTime - start < .4f && CanShowTransientFeedback && !target.DeathStarted)
-                {
-                    float t = Mathf.Clamp01((PresentationTime - start) / .4f);
-                    root.transform.position = GetBeamTarget(target);
-                    Color tint = new Color(Q.Jade.r, Q.Jade.g, Q.Jade.b, 1f - t);
-                    ring.color = tint;
-                    ring.transform.localScale = new Vector3(.4f + .25f * t, .20f + .12f * t, 1f);
-                    for (int i = 0; i < motes.Length; i++)
-                    {
-                        motes[i].color = tint;
-                        motes[i].transform.localPosition = new Vector3((i - 1) * .15f, -.15f + t * .5f + (i % 2) * .1f, 0f);
-                    }
-                    yield return null;
-                }
-            }
-            finally { DestroyTransientEffect(root); }
-        }
+        private IEnumerator AnimateHealingImpact(UnitVisual target) =>
+            AnimatePaintedImpact(target, "Lotus", "HealingBloom", .4f);
 
         private void FreezeCharacterForDeath(UnitVisual unit)
         {

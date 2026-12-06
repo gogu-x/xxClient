@@ -9,6 +9,7 @@ namespace XiuXian.Core
     public sealed partial class BattleView
     {
         internal static string HeroModelPath => GameConfig.BattleVisualRuleCfg.Get(1).HeroModel;
+        private static string StoneKingModelPath => GameConfig.BattleVisualRuleCfg.Get(1).StoneModel;
         private static string[] MonsterModels => GameConfig.BattleVisualRuleCfg.Get(1).MonsterModels;
 
         private static float SoloMonsterScale(string unitId)
@@ -24,9 +25,10 @@ namespace XiuXian.Core
 
         private static string MonsterModelPath(string unitId, int boss)
         {
+            // On the trail the site owns the appearance; a direct tower battle uses its server unit ID.
             if (boss >= 0)
             {
-                string named = Bosses[boss].WxModel;
+                string named = Bosses[boss].MainModel;
                 return "Characters/MixamoMonsters/" + named + "/" + named;
             }
             int index = boss;
@@ -36,7 +38,11 @@ namespace XiuXian.Core
                 var parts = unitId.Split('-');
                 if (parts.Length >= 3 && int.TryParse(parts[parts.Length - 2], out int floor) &&
                     int.TryParse(parts[parts.Length - 1], out int slot))
+                {
+                    var named = slot == 1 ? GameConfig.BattleMonsterCfg.Find(floor)?.SoloModel : null;
+                    if (!string.IsNullOrEmpty(named)) return "Characters/MixamoMonsters/" + named + "/" + named;
                     index = (int)(((long)floor + slot) % MonsterModels.Length);
+                }
                 else
                 {
                     uint hash = 0;
@@ -142,7 +148,11 @@ namespace XiuXian.Core
             else
             {
                 unit.AttackClip = unit.IsBasicAttack ? unit.BasicMotion : unit.SkillMotion;
-                unit.AttackClipReleaseNormalized = unit.IsDefender ? timing.BasicRelease : timing.SupportRelease;
+                // The hammer makes contact on frames 13/32 (strike) and 31/65 (heavy), counting from 1.
+                if (unit.UsesStoneHammer)
+                    unit.AttackClipReleaseNormalized = unit.IsBasicAttack ? timing.HammerStrike : timing.HammerHeavy;
+                else
+                    unit.AttackClipReleaseNormalized = unit.IsDefender ? timing.BasicRelease : timing.SupportRelease;
             }
             ConnectActionMotion(unit, unit.AttackClip);
             unit.AttackClipDuration = unit.AttackClip.GetAnimationClip().length;

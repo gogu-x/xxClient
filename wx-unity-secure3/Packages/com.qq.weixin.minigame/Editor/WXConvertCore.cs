@@ -1321,7 +1321,7 @@ namespace WeChatWASM
 
             var projDir = Path.Combine(config.ProjectConf.DST, webglDir);
 
-            var result = BuildPipeline.BuildPlayer(GetScenePaths(), projDir, BuildTarget.WebGL, option);
+            var result = WeChatGameplayBuild.Build(GetScenePaths(), projDir, option, config.ProjectConf.CDN);
             if (result.summary.result != UnityEditor.Build.Reporting.BuildResult.Succeeded)
             {
                 UnityEngine.Debug.LogFormat("[Builder] BuildPlayer failed. emscriptenArgs:{0}", PlayerSettings.WebGL.emscriptenArgs);
@@ -2044,6 +2044,8 @@ namespace WeChatWASM
             }
             else
             {
+                if (!isPlayableBuild && File.Exists(defaultImgSrc))
+                    File.Copy(defaultImgSrc, Path.Combine(config.ProjectConf.DST, miniGameDir, "images", oldFilename), true);
                 return "images/" + Path.GetFileName(defaultImgSrc);
             }
         }

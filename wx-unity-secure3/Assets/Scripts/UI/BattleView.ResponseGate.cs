@@ -306,9 +306,18 @@ namespace XiuXian.Core
                 bool sealedSkill = silenced && action.skill != _control.BasicSkill;
                 _attackButtons[i].interactable = !sealedSkill && wait == 0 && !rejected && (_automatic ? alive && i != 0 : available);
                 float skillFill = wait / (float)Math.Max(1, BattleStatusPresentationCatalog.GetSkillCooldown(action.skill) - 1);
-                action.shade.fillAmount = sealedSkill ? 1f : UnityEngine.Mathf.Max(shared, skillFill);
-                action.shade.color = sealedSkill ? new UnityEngine.Color(.53f, .41f, .64f, .44f) :
-                    new UnityEngine.Color(.40f, .50f, .48f, .78f);
+                action.shade.fillAmount = sealedSkill || !alive || rejected ? 0f : UnityEngine.Mathf.Max(shared, skillFill);
+                if (action.disabled != null)
+                {
+                    var button = _attackButtons[i];
+                    var state = button.spriteState;
+                    var disabled = action.shade.fillAmount > 0f ? button.image.sprite : action.disabled;
+                    if (state.disabledSprite != disabled)
+                    {
+                        state.disabledSprite = disabled;
+                        button.spriteState = state;
+                    }
+                }
                 if (action.seal != null && action.seal.activeSelf != sealedSkill) action.seal.SetActive(sealedSkill);
                 if (!sealedSkill && wait > 0) action.counter.SetText("{0}动", (float)wait);
                 else if (action.counter.text.Length != 0) action.counter.text = "";
@@ -399,7 +408,7 @@ namespace XiuXian.Core
                 var id = unit.UnitId;
                 var button = ReferenceControl(_choiceList, "Target-" + id, "",
                     chipX, 0, targetWidth, choiceHeight, () => SelectTarget(id), 25);
-                StyleTool(button, "Aim", targetWidth);
+                StyleTool(button, "CloudGate/Health/Target", targetWidth);
                 Caption(button.transform, "Selected", "•", targetWidth - 28, -2, 25, 26, 25).color = AllyJade;
                 _targetButtons[id] = button;
                 chipX += targetWidth + gap;

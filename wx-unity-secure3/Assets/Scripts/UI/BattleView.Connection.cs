@@ -19,9 +19,11 @@ namespace XiuXian.Core
 
         private void UnsubscribeBattleConnection()
         {
-            if (_battleConnection == null) return;
-            _battleConnection.OnDisconnected -= OnBattleConnectionLost;
-            _battleConnection.OnError -= OnBattleConnectionError;
+            if (_battleConnection != null)
+            {
+                _battleConnection.OnDisconnected -= OnBattleConnectionLost;
+                _battleConnection.OnError -= OnBattleConnectionError;
+            }
             _battleConnection = null;
         }
 

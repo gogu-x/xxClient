@@ -21,7 +21,7 @@ namespace XiuXian.Network
         public ActivityProtocol.SevenDayLoginData SevenDay { get; private set; }
         public ActivityProtocol.TaskLotteryState Lottery { get; private set; }
         public ActivityProtocol.ActvShopState Shop { get; private set; }
-        public string Status { get; private set; } = "正在同步活动";
+        public string Status { get; private set; } = string.Empty;
         public bool Loaded { get; private set; }
         public bool Busy => pending != null;
         private NetworkManager net;
@@ -64,7 +64,7 @@ namespace XiuXian.Network
         }
         private bool Finish(string response) { if (pending != response) return false; pending = null; return true; }
         private void Result(ActivityProtocol.ErrCode code, string success) { Status = (int)code == 0 ? success : LoadoutErrors.ToUserMessage((int)code); Notify(); }
-        public void Reload() => Send(new ActivityProtocol.GetActvListReq(), "GetActvListAck", "正在同步活动…");
+        public void Reload() => Send(new ActivityProtocol.GetActvListReq(), "GetActvListAck", string.Empty);
         public static int TemplateOf(ActivityProtocol.ActvInfo info) =>
             info == null ? 0 : XiuXian.Config.GameConfig.ActvOnlineCfg.Get(info.CfgId).Type;
 
@@ -73,20 +73,20 @@ namespace XiuXian.Network
             if (Busy || info == null) return;
             selected = info.Id; SevenDay = null; Lottery = null; Shop = null;
             int template = TemplateOf(info);
-            if (template == 7001) Send(new ActivityProtocol.GetSevenDayLoginReq { ActvId = selected }, "GetSevenDayLoginAck", "正在同步登录进度…");
-            else if (template == 7002) Send(new ActivityProtocol.GetTaskLotteryReq { ActvId = selected }, "GetTaskLotteryAck", "正在同步任务…");
-            else if (template == 7003) Send(new ActivityProtocol.GetActvShopReq { ActvId = selected }, "GetActvShopAck", "正在同步商店…");
+            if (template == 7001) Send(new ActivityProtocol.GetSevenDayLoginReq { ActvId = selected }, "GetSevenDayLoginAck", string.Empty);
+            else if (template == 7002) Send(new ActivityProtocol.GetTaskLotteryReq { ActvId = selected }, "GetTaskLotteryAck", string.Empty);
+            else if (template == 7003) Send(new ActivityProtocol.GetActvShopReq { ActvId = selected }, "GetActvShopAck", string.Empty);
             else { Status = "该活动暂无可用玩法"; Notify(); }
         }
-        public void RefreshShop() { if (Shop != null) Send(new ActivityProtocol.RefreshActvShopReq { ActvId = Shop.ActvId }, "RefreshActvShopAck", "正在刷新商店…"); }
+        public void RefreshShop() { if (Shop != null) Send(new ActivityProtocol.RefreshActvShopReq { ActvId = Shop.ActvId }, "RefreshActvShopAck", string.Empty); }
         public void Buy(int goodsId, int count) { if (Shop == null || Shop.Pending || Busy) return; sequence = Shop.NextSequence; Send(new ActivityProtocol.BuyActvShopReq { ActvId = Shop.ActvId, GoodsId = goodsId, Count = count, Sequence = sequence }, "BuyActvShopAck", "正在兑换…"); }
         public void Claim(int taskId) { if (Lottery == null || Lottery.PendingRewards > 0 || Busy) return; sequence = Lottery.NextSequence; Send(new ActivityProtocol.ClaimActvTaskReq { ActvId = Lottery.ActvId, TaskId = taskId, Sequence = sequence }, "ActvOperationAck", "正在领取…"); }
         public void Draw(int count) { if (Lottery == null || Lottery.PendingRewards > 0 || Busy) return; sequence = Lottery.NextSequence; Send(new ActivityProtocol.DrawActvReq { ActvId = Lottery.ActvId, Count = count, Sequence = sequence }, "ActvOperationAck", "正在抽奖…"); }
-        private void ListAck(ActivityProtocol.GetActvListAck a) { if (!Finish("GetActvListAck")) return; Activities.Clear(); Loaded = (int)a.Code == 0; if (Loaded) Activities.AddRange(a.Actvs); Result(a.Code, Activities.Count == 0 ? "暂无开放活动" : "请选择活动"); }
-        private void SevenAck(ActivityProtocol.GetSevenDayLoginAck a) { if (!Finish("GetSevenDayLoginAck")) return; SevenDay = (int)a.Code == 0 && a.Data != null && a.Data.ActvId == selected ? a.Data : null; Result(a.Code, "登录进度已同步"); }
-        private void LotteryAck(ActivityProtocol.GetTaskLotteryAck a) { if (!Finish("GetTaskLotteryAck")) return; Lottery = (int)a.Code == 0 && a.Data != null && a.Data.ActvId == selected ? a.Data : null; Result(a.Code, "任务已同步"); }
-        private void ShopAck(ActivityProtocol.GetActvShopAck a) { if (!Finish("GetActvShopAck")) return; Shop = (int)a.Code == 0 && a.Data != null && a.Data.ActvId == selected ? a.Data : null; Result(a.Code, "商店已同步"); }
-        private void RefreshAck(ActivityProtocol.RefreshActvShopAck a) { if (!Finish("RefreshActvShopAck")) return; Shop = (int)a.Code == 0 && a.Data != null && a.Data.ActvId == selected ? a.Data : null; Result(a.Code, "商店已刷新"); }
+        private void ListAck(ActivityProtocol.GetActvListAck a) { if (!Finish("GetActvListAck")) return; Activities.Clear(); Loaded = (int)a.Code == 0; if (Loaded) Activities.AddRange(a.Actvs); Result(a.Code, string.Empty); }
+        private void SevenAck(ActivityProtocol.GetSevenDayLoginAck a) { if (!Finish("GetSevenDayLoginAck")) return; SevenDay = (int)a.Code == 0 && a.Data != null && a.Data.ActvId == selected ? a.Data : null; Result(a.Code, string.Empty); }
+        private void LotteryAck(ActivityProtocol.GetTaskLotteryAck a) { if (!Finish("GetTaskLotteryAck")) return; Lottery = (int)a.Code == 0 && a.Data != null && a.Data.ActvId == selected ? a.Data : null; Result(a.Code, string.Empty); }
+        private void ShopAck(ActivityProtocol.GetActvShopAck a) { if (!Finish("GetActvShopAck")) return; Shop = (int)a.Code == 0 && a.Data != null && a.Data.ActvId == selected ? a.Data : null; Result(a.Code, string.Empty); }
+        private void RefreshAck(ActivityProtocol.RefreshActvShopAck a) { if (!Finish("RefreshActvShopAck")) return; Shop = (int)a.Code == 0 && a.Data != null && a.Data.ActvId == selected ? a.Data : null; Result(a.Code, string.Empty); }
         private void OperationAck(ActivityProtocol.ActvOperationAck a) { if (pending != "ActvOperationAck" || a.Sequence != sequence) return; if (a.Pending) { Status = "交易处理中…"; deadline = Time.unscaledTime + XiuXian.Config.GameConfig.ClientRuntimeCfg.Get(1).RequestTimeout; Notify(); return; } Finish("ActvOperationAck"); if (a.Data != null && a.Data.ActvId == selected) Lottery = a.Data; Result(a.Code, Rewards(a.Rewards)); }
         private void BuyAck(ActivityProtocol.BuyActvShopAck a) { if (pending != "BuyActvShopAck" || a.Sequence != sequence) return; if (a.Pending) { Status = "交易处理中…"; deadline = Time.unscaledTime + XiuXian.Config.GameConfig.ClientRuntimeCfg.Get(1).RequestTimeout; Notify(); return; } Finish("BuyActvShopAck"); if (a.Data != null && a.Data.ActvId == selected) Shop = a.Data; Result(a.Code, Rewards(a.Rewards)); }
         private static string Rewards(IEnumerable<ActivityProtocol.ActvRewardItem> rewards)
