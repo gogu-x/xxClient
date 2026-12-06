@@ -7,7 +7,7 @@ using UnityEngine.UI;
 namespace XiuXian.Core
 {
     /// <summary>
-    /// 大厅交互入口：角色、修炼、秘境、宗门、背包、魂玉。
+    /// 大厅交互入口：角色、修炼、秘境、宗门、背包。
     /// LobbyReferenceView 负责生成画面，本组件只连接现有功能。
     /// </summary>
     public class MainPanel : MonoBehaviour
@@ -18,7 +18,6 @@ namespace XiuXian.Core
         [SerializeField] private Button secretButton;
         [SerializeField] private Button inventoryButton;
         [SerializeField] private Button sectButton;
-        [SerializeField] private Button magicArtifactButton;
         [SerializeField] private Button moreButton;
 
         [Header("快捷入口")]
@@ -32,7 +31,6 @@ namespace XiuXian.Core
         [SerializeField] private Button questBannerButton;
         
         private LobbyFeaturePanel featurePanel;
-private RoleSoulJadePanel soulJadePanel;
 
 private void OnEnable()
         {
@@ -63,8 +61,6 @@ private void OnEnable()
             BindButton(secretButton, OnSecretClicked);
             BindButton(inventoryButton, OnInventoryClicked);
             BindButton(sectButton, OnSectClicked);
-            magicArtifactButton = LobbyReferenceView.EnsureSoulJadeShortcut(lobbyRoot) ?? magicArtifactButton;
-            BindButton(magicArtifactButton, OnSoulJadeClicked);
             BindButton(moreButton, OnMoreClicked);
 
             BindButton(characterSideButton, OnCharacterClicked);
@@ -76,7 +72,6 @@ private void OnEnable()
             BindButton(questGuideButton, OnTaskClicked);
             BindButton(questBannerButton, () => featurePanel.ActionForRoute(guide?.Route)?.Invoke());
 
-            soulJadePanel = GetComponent<RoleSoulJadePanel>() ?? gameObject.AddComponent<RoleSoulJadePanel>();
             featurePanel = GetComponent<LobbyFeaturePanel>() ?? gameObject.AddComponent<LobbyFeaturePanel>();
         }
 
@@ -95,7 +90,7 @@ private void OnEnable()
             var layout = lobbyRoot != null ? lobbyRoot.GetComponent<LobbyPortraitLayout>() : null;
             var background = transform.Find("lobby-background")?.GetComponent<Image>();
             if (lobbyRoot != null && layout != null && layout.FullHeight && background != null &&
-                lobbyRoot.Find("ProfileArtwork/gate-seal") != null)
+                lobbyRoot.Find("ProfileArtwork/gate-seal") != null && lobbyRoot.Find("MagicArtifact") == null)
             {
                 layout.TopPadding = LobbyReferenceView.TopPadding;
                 layout.ApplyLayout();
@@ -117,7 +112,6 @@ private void ApplyBindings(LobbyReferenceView.Bindings bindings)
             secretButton = bindings.Secret;
             inventoryButton = bindings.Inventory;
             sectButton = bindings.Sect;
-            magicArtifactButton = bindings.MagicArtifact;
             moreButton = bindings.More;
             characterSideButton = bindings.CharacterSide;
             inventorySideButton = bindings.InventorySide;
@@ -165,11 +159,6 @@ private void OnSectClicked()
         private static void OnRankClicked()
         {
             Debug.Log("[MainPanel] 打开排行面板（占位）");
-        }
-
-        private void OnSoulJadeClicked()
-        {
-            soulJadePanel?.Open();
         }
 
 private void OnTaskClicked()

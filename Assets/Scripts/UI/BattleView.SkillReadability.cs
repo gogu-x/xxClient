@@ -132,8 +132,9 @@ namespace XiuXian.Core
             cue.Label.text = cue.Cancelled ? cue.CancelledText : preparing ? cue.PreparingText : cue.Text;
             cue.Label.color = new Color(cue.Tint.r, cue.Tint.g, cue.Tint.b, fade);
             // 脚下说明与头顶血量/状态分开，三人同时施法时仍能辨认施法者。
-            Vector3 foot = unit.Sphere.position + new Vector3(0f, -.18f, -2.2f);
+            Vector3 foot = unit.Sphere.position - _battleCamera.transform.up * .15f;
             cue.Label.transform.position = foot;
+            cue.Label.transform.rotation = _battleCamera.transform.rotation;
             if (cue.HandSeal != null)
             {
                 cue.HandSeal.enabled = preparing && unit.SkillKind is (SkillKind.Strike or SkillKind.Area);

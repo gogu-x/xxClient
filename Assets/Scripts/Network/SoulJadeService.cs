@@ -124,16 +124,21 @@ namespace XiuXian.Network
             }, id, "UpgradeRoleSoulJadeAck", "正在升级魂玉…", true);
         }
 
-        public bool Refine(string instanceId)
+        public bool Refine(string instanceId, int attribute, string materialId)
         {
             if (!RequireReady()) return false;
             var item = FindItem(instanceId);
             if (item == null) return Reject("请先选择一枚魂玉");
-            if (Data.Essence < GameConfig.SoulJadeLevelCfg.Get(item.Level).RefineCost) return Reject(ErrCode.InsufficientEssence);
+            if (!System.Linq.Enumerable.Any(item.Affixes, a => a.Attribute == attribute) ||
+                item.RefineAttributes.Count == 0) return Reject("请选择可洗练的词条");
+            if (instanceId == materialId || FindItem(materialId) == null ||
+                System.Linq.Enumerable.Any(Data.Slots, s => s.InstanceId == materialId))
+                return Reject("请选择一枚未镶嵌的材料魂玉");
             ulong id = NextId();
             return Send(new RefineRoleSoulJadeReq
             {
-                RequestId = id, ExpectedRevision = Data.Revision, InstanceId = instanceId
+                RequestId = id, ExpectedRevision = Data.Revision, TargetInstanceId = instanceId,
+                Attribute = attribute, MaterialInstanceId = materialId
             }, id, "RefineRoleSoulJadeAck", "正在洗练魂玉…", true);
         }
 

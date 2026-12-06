@@ -14,6 +14,9 @@ CLIENT = SOURCE.parents[1]
 SDK_URL = "https://github.com/wechat-miniprogram/minigame-tuanjie-transform-sdk.git"
 SDK_REV = "915d4bf4f60ef0cd1c29316a8d67257185d609a7"
 SDK_NAME = "com.qq.weixin.minigame"
+MANAGED_DIRS = ("Assets", "Packages", "ProjectSettings", "tools")
+WECHAT_SETTINGS = ("Assets/Resources/GateConfig.asset",
+                   "Assets/WX-WASM-SDK-V2/Editor/MiniGameConfig.asset")
 
 
 def prepare_sdk(local_sdk, destination):
@@ -33,13 +36,53 @@ def prepare_sdk(local_sdk, destination):
         shutil.copytree(patched, destination)
 
 
+def publish_update(project, destination):
+    if (destination / "Temp/UnityLockfile").exists():
+        raise RuntimeError("Close the WeChat Unity project before updating it.")
+    if not destination.exists():
+        project.rename(destination)
+        return
+    if not (destination / "Packages" / SDK_NAME / "package.json").is_file():
+        raise RuntimeError(f"Expected an existing WeChat Unity project at {destination}")
+
+    for setting in WECHAT_SETTINGS:
+        if (destination / setting).is_file():
+            shutil.copy2(destination / setting, project / setting)
+
+    # Keep the previous directories outside the staging area until all swaps succeed.
+    backup = Path(tempfile.mkdtemp(dir=destination.parent, prefix=".wechat-rollback-"))
+    installed = []
+    moved = []
+    try:
+        for name in MANAGED_DIRS:
+            if (destination / name).exists():
+                (destination / name).rename(backup / name)
+                moved.append(name)
+            (project / name).rename(destination / name)
+            installed.append(name)
+    except BaseException:
+        for name in reversed(installed):
+            (destination / name).rename(project / name)
+        for name in reversed(moved):
+            (backup / name).rename(destination / name)
+        backup.rmdir()
+        raise
+    shutil.rmtree(backup)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("destination", type=Path, help="Path for the new Unity project")
     parser.add_argument("--sdk", type=Path, help="Local Git checkout of the official SDK for offline setup")
+    parser.add_argument("--update", action="store_true", help="Refresh the client's wx-unity-secure3 project")
     args = parser.parse_args()
     destination = args.destination.resolve()
-    if destination.exists() or destination.is_relative_to(CLIENT) or not destination.parent.is_dir():
+    if args.update:
+        if destination != CLIENT / "wx-unity-secure3":
+            parser.error("--update requires the wx-unity-secure3 directory directly under the client.")
+        if (destination / "Temp/UnityLockfile").exists():
+            parser.error("Close the WeChat Unity project before updating it.")
+    elif destination.exists() or destination.is_relative_to(CLIENT) or not destination.parent.is_dir():
         parser.error("Choose a new project outside the source tree in an existing directory.")
 
     # Publish the project only after all source files and the patched package are ready.
@@ -63,7 +106,16 @@ def main():
             settings["dependencies"].pop(package, None)
         settings["dependencies"][SDK_NAME] = "file:" + SDK_NAME
         manifest.write_text(json.dumps(settings, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-        project.rename(destination)
+        if args.update:
+            # Serialize the short publish step across independent menu / CLI invocations.
+            lock = destination.parent / ".wx-unity-secure3-publish.lock"
+            lock.mkdir()
+            try:
+                publish_update(project, destination)
+            finally:
+                lock.rmdir()
+        else:
+            project.rename(destination)
     print(destination)
 
 

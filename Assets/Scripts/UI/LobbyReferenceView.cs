@@ -18,9 +18,9 @@ namespace XiuXian.Core
 
         public sealed class Bindings
         {
-            public Button Cultivation, Battle, Inventory, MagicArtifact, More, CharacterSide,
+            public Button Cultivation, Battle, Inventory, More, CharacterSide,
                 InventorySide, TaskSide, SectSide, ActivitySide, WelfareSide, QuestGuide,
-                QuestBanner, Secret, Sect, Partner, SideTask, SideRank, SoulJade, Equipment;
+                QuestBanner, Secret, Sect, Partner, SideTask, SideRank, Equipment;
         }
 
         public static Bindings Build(RectTransform root)
@@ -45,8 +45,6 @@ namespace XiuXian.Core
 
             Q.CoverBackground(RealmArt.Art(root, "lobby-background", 0, 0, 941, 1672, false));
             var page = Q.Design(root, MarkerName, fullHeight: true, topPadding: TopPadding);
-            var shade = RealmArt.Art(page, "gate-navigation-shade", 0, 1459, 941, 213, false);
-            Q.PinBottom(shade.rectTransform, 0);
             var profile = Q.Rect(page, "ProfileArtwork", 0, 0, 270, 110);
             RealmArt.Art(profile, "gate-profile", 20, 24, 247, 84, false);
             RealmArt.Art(profile, "gate-seal", 40, 37, 63, 64);
@@ -135,10 +133,11 @@ namespace XiuXian.Core
             // 编辑器中已打开的旧场景可能仍保存着整条导航底板。
             page.Find("NavigationBackground")?.gameObject.SetActive(false);
             page.Find("NavigationDivider")?.gameObject.SetActive(false);
+            page.Find("gate-navigation-shade")?.gameObject.SetActive(false);
             return new Bindings
             {
                 Cultivation = NavigationButton(page, "Cultivation", "nav_cultivation"), Inventory = NavigationButton(page, "Inventory", "nav_inventory"),
-                MagicArtifact = NavigationButton(page, "MagicArtifact", "nav_souljade"), CharacterSide = NavigationButton(page, "CharacterSide", "nav_character"),
+                CharacterSide = NavigationButton(page, "CharacterSide", "nav_character"),
                 SectSide = Find(page, "SectSide"), ActivitySide = Find(page, "ActivitySide"),
                 WelfareSide = Find(page, "WelfareSide"), QuestGuide = Find(page, "QuestGuide"), QuestBanner = Find(page, "QuestBanner"),
                 Equipment = Find(page, "Equipment"),
@@ -161,7 +160,6 @@ namespace XiuXian.Core
         }
 
         private static Button Find(Transform root, string name) => root?.Find(name)?.GetComponent<Button>();
-        public static Button EnsureSoulJadeShortcut(RectTransform root) => Find(root, "MagicArtifact");
 
         public static void RefreshCharacterSelection(RectTransform root)
         {

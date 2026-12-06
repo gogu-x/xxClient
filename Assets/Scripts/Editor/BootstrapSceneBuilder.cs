@@ -405,7 +405,6 @@ private static GameObject BuildMainPanel(Transform parent)
                 { "secretButton", referenceLobby.Secret },
                 { "inventoryButton", referenceLobby.Inventory },
                 { "sectButton", referenceLobby.Sect },
-                { "magicArtifactButton", referenceLobby.MagicArtifact },
                 { "moreButton", referenceLobby.More },
                 { "characterSideButton", referenceLobby.CharacterSide },
                 { "inventorySideButton", referenceLobby.InventorySide },

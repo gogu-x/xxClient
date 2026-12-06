@@ -160,7 +160,7 @@ namespace XiuXian.Core
                 if (!periodic && hit.Action != 0 && _unitVisuals.TryGetValue(hit.ActorId, out var source) &&
                     source.LastBladeContact == hit.Action && PresentationTime <= source.BladeContactUntil &&
                     !_cancelledActions.Contains(hit.Action) && !_cancelledActionTargets.Contains((hit.Action, target.UnitId)) &&
-                    InStrikingDistance(source, target))
+                    (source.LastContactWasSpell || InStrikingDistance(source, target)))
                 {
                     target.HeavyRecoil = hit.Critical || (hit.Action == source.SwingAction &&
                         (!source.IsBasicAttack || source.ComboBeat == 2));

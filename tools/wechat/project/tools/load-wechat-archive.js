@@ -2,11 +2,16 @@ const archive = __SETTINGS__;
 const unity = GameGlobal.unityNamespace;
 const createModule = unity.UnityModule;
 const chunkCount = Math.ceil(archive.length / archive.chunkSize);
-const parallelRequests = 4;
-const firstPreload = Math.max(0, Math.floor(archive.length / archive.chunkSize) - 3);
-const preloadPaths = Array.from({length: Math.min(3, chunkCount)},
-    (_, i) => '/' + archive.folder + '/' + (firstPreload + i));
-const preloadUrls = new Set();
+const parallelRequests = 6;
+// Share the SDK's disk quota with textures and other game files. A bounded set
+// avoids evicting the start of the archive while downloading its final chunks.
+const cacheMiB = Math.min(128, Math.floor((unity.maxStorage ?? 200) * 0.64));
+const cacheCount = Math.min(chunkCount, Math.floor(cacheMiB * 1024 * 1024 / archive.chunkSize));
+const cachePaths = Array.from({length: cacheCount}, (_, i) => '/' + archive.folder + '/' + i);
+const cachePathSet = new Set(cachePaths);
+// Preload full-sized chunks that the loader's forward pass will reach later.
+const fullChunks = Math.min(cacheCount, Math.floor(archive.length / archive.chunkSize));
+const preloadPaths = cachePaths.slice(Math.max(0, fullChunks - 4), fullChunks || cacheCount);
 
 function archiveRoot(cdn) {
     return cdn.replace(/\/$/, '') + '/' + archive.folder;
@@ -33,7 +38,7 @@ function readChunk(url) {
     }));
 }
 
-function readPreloadedChunk(url) {
+function readCachedChunk(url) {
     const manager = GameGlobal.manager;
     const path = manager && manager.getCachePath && manager.getCachePath(url);
     if (path) {
@@ -59,9 +64,9 @@ function readPreloadedChunk(url) {
     });
 }
 
-async function readArchiveChunk(url, length) {
+async function readArchiveChunk(url, length, cacheable) {
     try {
-        const data = preloadUrls.has(url) ? await readPreloadedChunk(url) : await readChunk(url);
+        const data = cacheable ? await readCachedChunk(url) : await readChunk(url);
         return checkedData(data, length, url);
     } catch (error) {
         // A stale cache entry, truncated response or temporary request failure gets a fresh request.
@@ -81,7 +86,7 @@ async function loadArchive() {
             const url = root + '/' + index;
             const length = chunkLength(index);
             try {
-                bytes.set(await readArchiveChunk(url, length), index * archive.chunkSize);
+                bytes.set(await readArchiveChunk(url, length, index < cacheCount), index * archive.chunkSize);
             } catch (error) {
                 failure = error || new Error('Could not download Unity asset chunk: ' + url);
             }
@@ -143,12 +148,12 @@ unity.UnityModule = function (module) {
 unity.UnityModule.configureArchivePreload = function (config) {
     if (!/^https?:\/\//i.test(config.DATA_CDN)) return;
     const cdn = config.DATA_CDN.replace(/\/$/, '');
-    for (const path of preloadPaths) preloadUrls.add(cdn + path);
     const configured = (config.preloadDataList || []).filter(Boolean);
-    config.preloadDataList = Array.from(new Set([...configured, ...preloadUrls]));
+    config.preloadDataList = Array.from(new Set([...preloadPaths.map(path => cdn + path), ...configured]));
 };
 
 const originalCacheRule = unity.isCacheableFile;
 unity.isCacheableFile = function (path) {
-    return preloadPaths.some(suffix => path.endsWith(suffix)) || originalCacheRule.call(this, path);
+    const start = path.lastIndexOf('/' + archive.folder + '/');
+    return (start >= 0 && cachePathSet.has(path.slice(start))) || originalCacheRule.call(this, path);
 };

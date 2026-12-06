@@ -3,6 +3,7 @@ using System;
 using System.Collections.Generic;
 using UnityEditor;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.Playables;
 using XiuXian.Core;
 using XiuXian.Network;
@@ -99,10 +100,10 @@ namespace XiuXian.EditorTools
                 }
                 var control = new BattleControl { UnitId = "preview-ally-1", BasicSkill = "1", ActionIntervalMs = 2000 };
                 control.ActiveSkills.Add(new[] { "2", "3", "4", "6", "7", "8", "9" });
-                control.CarriedItems.Add(new BattleCarriedItem { Name = "青锋剑", IconKey = "sword", SkillId = "7" });
-                control.CarriedItems.Add(new BattleCarriedItem { Name = "缚灵护腕", IconKey = "bracers", SkillId = "8" });
-                control.CarriedItems.Add(new BattleCarriedItem { Name = "灵镜", IconKey = "jade_disk", SkillId = "9" });
-                control.CarriedItems.Add(new BattleCarriedItem { Name = "温玉佩", IconKey = "jade_pendant" });
+                control.CarriedItems.Add(new BattleCarriedItem { ConfigId = 1, SkillId = "7" });
+                control.CarriedItems.Add(new BattleCarriedItem { ConfigId = 4, SkillId = "8" });
+                control.CarriedItems.Add(new BattleCarriedItem { ConfigId = 2, SkillId = "9" });
+                control.CarriedItems.Add(new BattleCarriedItem { ConfigId = 5 });
                 Read<Dictionary<string, long>>(_previewView, "_skillReadyOnAction")["8"] = 3;
                 control.AvailableGrants.Add(new BattleGrant { GrantId = "preview-equipment", EquipConfigId = 4 });
                 control.AvailableGrants.Add(new BattleGrant { GrantId = "preview-status", StatusConfigId = 1 });
@@ -111,10 +112,54 @@ namespace XiuXian.EditorTools
                 Invoke(_previewView, "RebuildInputButtons");
                 Invoke(_previewView, "LayoutReferenceFormation");
                 Invoke(_previewView, "RefreshReferenceHealth");
-                Invoke(_previewView, "AppendReferenceLog", "点击敌方血条切换目标");
+                Invoke(_previewView, "AppendReferenceLog", "点击敌方头像切换目标");
                 Invoke(_previewView, "AppendReferenceLog", "手动出招 · 技能按目标规则生效");
                 Canvas.ForceUpdateCanvases();
                 return "Isolated 2v2 command preview with skill targeting and two grants. Call StopSkillPreview when finished.";
+            }
+            catch { StopSkillPreview(); throw; }
+        }
+
+        public static string StartPortraitDuelPreview()
+        {
+            StartCommandPreview();
+            try
+            {
+                const string caster = "preview-ally-1", enemy = "monster-preview-1";
+                var view = _previewView;
+                var portrait = Read<SpriteRenderer>(Unit(view, enemy), "Illustration");
+                Check(portrait.sharedMaterial.shader.isSupported && portrait.sharedMaterial.GetTexture("_Portrait") != null,
+                    "The enemy must render a textured portrait.");
+                VerifyLowHealth(view, enemy);
+                foreach (long hp in new long[] { 0, 1208, 604 })
+                {
+                    Invoke(view, "ApplyUnitSnapshot", new BattleUnitResult { InstanceId = enemy,
+                        Team = BattleTeam.Defender, Hp = hp, MaxHp = 1208 });
+                    Check(Mathf.Approximately(portrait.sharedMaterial.GetFloat("_Health"), hp / 1208f),
+                        "Snapshot HP must reach the portrait rim, including defeat and revival.");
+                }
+                Invoke(view, "RefreshReferenceHealth");
+                var huds = Read<System.Collections.IDictionary>(view, "_referenceUnitHuds");
+                Read<RectTransform>(huds[enemy], "PortraitHitArea").GetComponent<UnityEngine.UI.Button>().onClick.Invoke();
+                Invoke(view, "RefreshReferenceHealth");
+                Check(Read<string>(view, "_target") == enemy && portrait.sharedMaterial.GetFloat("_Selected") == 1f,
+                    "Tapping a living portrait must select and highlight its rim.");
+                var hero = Read<Transform>(Unit(view, caster), "Sphere");
+                var start = hero.position;
+                for (int i = 0; i < 30; i++) Invoke(view, "UpdateMeleeMovement", 1f / 60f);
+                Check(Vector3.Distance(start, hero.position) > .01f, "Portraits must advance into casting range.");
+                Write(view, "_presentationTime", .1f);
+                Write(view, "_timelineEpoch", 0f);
+                var skill = new BattleEvent { Type = BattleEventType.SkillUsed, ActorId = caster,
+                    TargetId = enemy, SkillId = "6", Action = 9201, ElapsedMs = 100,
+                    StartMs = 100, ImpactMs = 350, EndMs = 500 };
+                Invoke(view, "RecordTimelineMarker", skill);
+                Invoke(view, "DispatchEvent", skill);
+                Write(view, "_presentationTime", .22f);
+                Invoke(view, "UpdateSkillCues");
+                Invoke(view, "RefreshReferenceHealth");
+                Check(GameObject.Find("SpiritOrb-9201-" + enemy) != null, "The battle event must launch a projectile.");
+                return "Portrait targeting, movement, projectile launch, defeat, recovery and ring HP verified.";
             }
             catch { StopSkillPreview(); throw; }
         }
@@ -125,28 +170,24 @@ namespace XiuXian.EditorTools
             try
             {
                 var view = _previewView;
-                Invoke(view, "WalkTrailTo", 14);
-                int site = -1;
-                for (int i = 0; i < 2400 && site < 0; i++)
-                    site = (int)Invoke(view, "AdvanceTrail", 1f / 60f);
-                Check(site == 2, "The HUD preview must reach the stone guardian.");
-                Write(view, "_trailSite", site);
+                var markers = Read<RectTransform[]>(view, "_trailMarkers");
+                int slot = Array.FindIndex(markers, marker => marker.GetChild(0).name == "石阵蛮王");
+                Check((bool)Invoke(view, "SelectMapEncounter", slot), "The guardian must be selectable.");
                 const string hero = "preview-hero";
                 Seed(view, hero, false, 720, 1000);
                 Seed(view, "monster-preview-guardian", true, 540, 1000);
                 var control = new BattleControl { UnitId = hero, BasicSkill = "1", ActionIntervalMs = 2000 };
                 control.ActiveSkills.Add(new[] { "2", "3", "4", "7", "8", "9" });
-                control.CarriedItems.Add(new BattleCarriedItem { Name = "灵镜", IconKey = "mirror", SkillId = "7" });
-                control.CarriedItems.Add(new BattleCarriedItem { Name = "葫芦", IconKey = "gourd", SkillId = "8" });
-                control.CarriedItems.Add(new BattleCarriedItem { Name = "青锋剑", IconKey = "sword", SkillId = "9" });
-                control.CarriedItems.Add(new BattleCarriedItem { Name = "温玉佩", IconKey = "jade_pendant" });
+                control.CarriedItems.Add(new BattleCarriedItem { ConfigId = 4, Name = "灵镜", IconKey = "mirror", SkillId = "7" });
+                control.CarriedItems.Add(new BattleCarriedItem { ConfigId = 2, Name = "葫芦", IconKey = "gourd", SkillId = "8" });
+                control.CarriedItems.Add(new BattleCarriedItem { ConfigId = 1, Name = "青锋剑", IconKey = "sword", SkillId = "9" });
+                control.CarriedItems.Add(new BattleCarriedItem { ConfigId = 5, Name = "温玉佩", IconKey = "jade_pendant" });
                 control.AvailableGrants.Add(new BattleGrant { GrantId = "preview-blessing", EquipConfigId = 4 });
                 Write(view, "_control", control);
                 Write(view, "_hasBattleSession", true);
                 Read<Dictionary<string, long>>(view, "_skillReadyOnAction")["8"] = 3;
                 Invoke(view, "RebuildInputButtons");
                 Invoke(view, "LayoutReferenceFormation");
-                Invoke(view, "PositionTrailActors");
                 for (int frame = 0; frame < 360; frame++) Invoke(view, "UpdateDuelCamera");
                 Invoke(view, "RefreshReferenceHealth");
                 Canvas.ForceUpdateCanvases();
@@ -160,8 +201,8 @@ namespace XiuXian.EditorTools
             StartSkillPreview();
             Invoke(_previewView, "OpenValleyTrail");
             Canvas.ForceUpdateCanvases();
-            Invoke(_previewView, "PositionTrailActors");
-            return "Valley trail with three proximity encounters.";
+            Invoke(_previewView, "LayoutEncounterMap");
+            return "Full-screen exploration with directly selectable encounters.";
         }
 
         public static string VerifyValleyTrail()
@@ -170,103 +211,95 @@ namespace XiuXian.EditorTools
             try
             {
                 var view = _previewView;
-                var nodes = new[] { 6, 10, 14 };
-                var camera = Read<Camera>(view, "_battleCamera");
-                var cleared = Read<bool[]>(view, "_trailCleared");
-                Vector3 Position(int n) => (Vector3)Invoke(view, "TrailNodeWorld", n);
-                var labels = Read<RectTransform[]>(view, "_trailLabels");
-                foreach (var label in labels) Check(label != null && label.gameObject.activeSelf, "Each boss needs a visible map label.");
-                int WalkTo(int node)
+                var layout = XiuXian.RealmMap.RealmMapArt.LoadLayout();
+                var regions = new HashSet<Rect>();
+                var enabled = new HashSet<string>();
+                foreach (var row in XiuXian.Config.GameConfig.RealmEntranceCfg.Rows)
+                    if (row.Enabled != 0) enabled.Add(row.Node);
+                foreach (var node in layout.nodes)
                 {
-                    Invoke(view, "SetTrailDestination", (Vector2)camera.WorldToScreenPoint(Position(node)));
-                    for (int frame = 0; frame < 2400; frame++)
-                    {
-                        int reached = (int)Invoke(view, "AdvanceTrail", 1f / 60f);
-                        if (reached >= 0) return reached;
-                    }
-                    return -1;
-                }
-                var entrance = (Vector3)Invoke(view, "TrailPlayerWorld");
-                var actors = Read<System.Array>(view, "_trailActors");
-                var bossModels = new[] { "StoneKing", "Parasite", "Brute" };
-                for (int i = 0; i < bossModels.Length; i++) VerifyMonsterModel(actors.GetValue(i), bossModels[i]);
-                var bossChest = Read<Transform>(actors.GetValue(0), "Chest");
-                var bossRoot = Read<Transform>(actors.GetValue(0), "Sphere");
-                var idleRotation = bossChest.localRotation;
-                var idlePosition = bossRoot.position;
-                Write(view, "_presentationTime", Read<float>(view, "_presentationTime") + .8f);
-                Invoke(view, "PositionTrailActors");
-                Check(Quaternion.Angle(idleRotation, bossChest.localRotation) > .1f &&
-                    Vector3.Distance(idlePosition, bossRoot.position) < .001f, "The boss idle must animate without moving its map position.");
-                Invoke(view, "WalkTrailTo", nodes[0]);
-                Check((int)Invoke(view, "AdvanceTrail", .016f) == -1 &&
-                    Vector3.Distance(entrance, (Vector3)Invoke(view, "TrailPlayerWorld")) < .05f,
-                    "Tapping a distant boss must start walking first.");
-                Invoke(view, "PositionTrailActors");
-                var walker = actors.GetValue(3);
-                var walk = Read<UnityEngine.Animations.AnimationClipPlayable>(walker, "Locomotion").GetAnimationClip();
-                Check(walk != null && walk.name == "HeroWalk" && walk.isLooping,
-                    "The explorer needs the retargeted full-body walk cycle.");
-                var knee = Read<Transform>(walker, "LeftToe").parent.parent;
-                var kneeAtContact = knee.localRotation;
-                for (int step = 0; step < 4; step++) Invoke(view, "AdvanceTrail", .05f);
-                Invoke(view, "PositionTrailActors");
-                Check(Quaternion.Angle(kneeAtContact, knee.localRotation) > 3f,
-                    "Covering ground must flex the knee during the walking cycle.");
-                Invoke(view, "WalkTrailTo", 0);
-                var beforeTurn = (Vector3)Invoke(view, "TrailPlayerWorld");
-                Invoke(view, "AdvanceTrail", 1f / 60f);
-                Invoke(view, "PositionTrailActors");
-                var walkMixer = Read<UnityEngine.Animations.AnimationMixerPlayable>(walker, "AttackMixer");
-                Check(Vector3.Distance(beforeTurn, (Vector3)Invoke(view, "TrailPlayerWorld")) < .001f &&
-                    walkMixer.GetInputWeight(1) == 0f && walkMixer.GetInputWeight(2) == 0f &&
-                    Read<Transform>(walker, "WeaponGrip").parent == Read<Transform>(walker, "Chest"),
-                    "On reversal the explorer must pivot before advancing and keep the axe stowed.");
-                Check(WalkTo(0) == -1 && Vector3.Distance(entrance, (Vector3)Invoke(view, "TrailPlayerWorld")) < .01f,
-                    "The player must be able to turn around before entering combat.");
-                for (int i = 0; i < nodes.Length; i++)
-                {
-                    Check(WalkTo(nodes[i]) == i, "Wrong proximity encounter for site " + i);
-                    var foot = (Vector3)Invoke(view, "TrailPlayerWorld");
-                    Check(Vector3.Distance(foot, Position(nodes[i])) <= .39f, "Encounter must start in range.");
-                    Write(view, "_trailSite", i);
-                    Write(view, "_stageIndex", i);
-                    Invoke(view, "SelectBattleEnvironment");
-                    Invoke(view, "RemoveTrailActors");
-                    var enemy = Seed(view, "monster-1-1", true, 500, 500);
-                    VerifyMonsterModel(enemy, bossModels[i]);
-                    if (i == 0) VerifyHammerContactFrames(view, enemy);
-                    var hero = Seed(view, "trail-player", false, 500, 500);
-                    var enemyPosition = Read<Transform>(enemy, "Sphere").position;
-                    var heroPosition = Read<Transform>(hero, "Sphere").position;
-                    Check(Vector3.Distance(enemyPosition, Read<Vector3>(enemy, "Home")) < .01f &&
-                        Vector3.Distance(heroPosition, Read<Vector3>(hero, "Home")) < .01f &&
-                        Vector3.Distance(enemyPosition, heroPosition) > .1f,
-                        "Both fighters must spawn at their own arena formation positions.");
-                    if (i == 0)
-                    {
-                        Invoke(view, "ApplyFinished", new BattleFinishedNtf { Outcome = BattleOutcome.DefenderWin });
-                        Invoke(view, "ContinueValleyTrail");
-                        Check(!cleared[0] && WalkTo(nodes[0]) == 0, "Defeat must leave the boss available.");
-                        Write(view, "_trailSite", 0);
-                    }
-                    Invoke(view, "ApplyFinished", new BattleFinishedNtf { Outcome = BattleOutcome.AttackerWin });
-                    Check(cleared[i], "Only confirmed victory clears the encounter.");
-                    var exit = Read<RectTransform>(view, "_exitControl");
-                    Check(!exit.gameObject.activeSelf && Read<GameObject>(view, "_resultPage")
-                        .GetComponentsInChildren<UnityEngine.UI.Button>().Length == 2,
-                        "Settlement must show only the result return and continue actions.");
+                    Check(enabled.Contains(node.id), "Missing entrance: " + node.id);
+                    Write(view, "_realmNode", node);
+                    Invoke(view, "OpenValleyTrail");
+                    Canvas.ForceUpdateCanvases();
+                    Invoke(view, "LayoutEncounterMap");
+                    var scroll = Read<UnityEngine.UI.ScrollRect>(view, "_trailScroll");
+                    var terrain = scroll.content.GetComponent<UnityEngine.UI.RawImage>();
+                    Check(terrain.texture != null && regions.Add(terrain.uvRect), "Missing or repeated terrain area: " + node.id);
+                    Check(scroll.content.rect.width > scroll.viewport.rect.width * 1.8f &&
+                        scroll.content.rect.height > scroll.viewport.rect.height * 1.8f, "Insufficient exploration area.");
+                    var markers = Read<RectTransform[]>(view, "_trailMarkers");
+                    if (regions.Count == 1) VerifyEncounterMapZoom(scroll, markers[12]);
+                    foreach (var marker in markers)
+                        Check(marker.GetComponent<UnityEngine.UI.Button>() != null &&
+                            marker.GetChild(0).Find("Monster").GetComponent<UnityEngine.UI.Image>().sprite != null,
+                            "Each encounter needs a clickable monster illustration.");
+                    scroll.normalizedPosition = new Vector2(.22f, .76f);
+                    var position = scroll.content.anchoredPosition;
+                    float mapWidth = scroll.content.rect.width;
+                    const int slot = 3;
+                    Check((bool)Invoke(view, "SelectMapEncounter", slot) &&
+                        !(bool)Invoke(view, "SelectMapEncounter", slot), "Repeated taps must select one encounter.");
+                    Invoke(view, "ApplyFinished", new BattleFinishedNtf { Outcome = BattleOutcome.DefenderWin });
                     Invoke(view, "ContinueValleyTrail");
-                    Check(exit.gameObject.activeInHierarchy, "Resuming exploration must restore the battle return button.");
-                    if (i < nodes.Length - 1)
-                        Check((labels[i] == null || !labels[i].gameObject.activeSelf) && WalkTo(nodes[i]) == -1,
-                            "Cleared bosses must stay cleared.");
+                    Check(markers[slot].gameObject.activeSelf && (bool)Invoke(view, "SelectMapEncounter", slot),
+                        "A defeated player can retry the same encounter.");
+                    Invoke(view, "ApplyFinished", new BattleFinishedNtf { Outcome = BattleOutcome.AttackerWin });
+                    Invoke(view, "ContinueValleyTrail");
+                    Check(!markers[slot].gameObject.activeSelf && !(bool)Invoke(view, "SelectMapEncounter", slot) &&
+                        Vector2.Distance(position, scroll.content.anchoredPosition) < 1f &&
+                        Mathf.Approximately(mapWidth, scroll.content.rect.width),
+                        "Victory must hide the defeated monster and retain the explored position.");
                 }
-                Check(Array.TrueForAll(cleared, c => !c) && Read<int>(view, "_startBattleRequestCount") == 0,
-                    "A new run must restore the map without creating a real battle from this fixture.");
-                return "PASS: three road routes, mid-path reversal, proximity, arena lineup, defeat retry, victory and map reset.";
+                return "PASS: " + regions.Count + " realm interiors, zoom gestures, clickable monsters, retries and victory return.";
             }
             finally { StopSkillPreview(); }
+        }
+
+        private static void VerifyEncounterMapZoom(UnityEngine.UI.ScrollRect map, RectTransform monster)
+        {
+            float initial = map.content.rect.width;
+            var center = map.viewport.rect.center;
+            Vector2 ScreenPoint(Vector2 offset) =>
+                RectTransformUtility.WorldToScreenPoint(null, map.viewport.TransformPoint(center + offset));
+            var left = new PointerEventData(EventSystem.current) { pointerId = 1, eligibleForClick = true };
+            var right = new PointerEventData(EventSystem.current) { pointerId = 2, eligibleForClick = true };
+            var focus = new Vector2(90, 50);
+            left.position = ScreenPoint(focus);
+            Vector2 anchor = (focus - map.content.anchoredPosition) / initial;
+            left.scrollDelta = Vector2.up;
+            ExecuteEvents.ExecuteHierarchy(monster.gameObject, left, ExecuteEvents.scrollHandler);
+            float afterWheel = map.content.rect.width;
+            Check(afterWheel > initial && Vector2.Distance(anchor,
+                (focus - map.content.anchoredPosition) / afterWheel) < .0001f, "Wheel must zoom around the cursor.");
+
+            left.position = ScreenPoint(Vector2.left * 80);
+            right.position = ScreenPoint(Vector2.right * 80);
+            ExecuteEvents.Execute(monster.gameObject, left, ExecuteEvents.pointerDownHandler);
+            ExecuteEvents.Execute(map.content.gameObject, right, ExecuteEvents.pointerDownHandler);
+            var hitSize = monster.rect.size;
+            ExecuteEvents.ExecuteHierarchy(monster.gameObject, left, ExecuteEvents.beginDragHandler);
+            left.dragging = true;
+            ExecuteEvents.Execute(monster.gameObject, left, ExecuteEvents.pointerUpHandler);
+            left.position = ScreenPoint(Vector2.left * 120);
+            ExecuteEvents.ExecuteHierarchy(monster.gameObject, left, ExecuteEvents.dragHandler);
+            Check(Mathf.Approximately(map.content.rect.width, afterWheel * 1.25f) && monster.rect.size == hitSize,
+                "Spreading fingers must enlarge the map while preserving the monster tap area.");
+            left.position = ScreenPoint(Vector2.left * 48);
+            ExecuteEvents.ExecuteHierarchy(monster.gameObject, left, ExecuteEvents.dragHandler);
+            Check(Mathf.Approximately(map.content.rect.width, afterWheel * .8f), "Pinching inward must zoom out.");
+            ExecuteEvents.ExecuteHierarchy(monster.gameObject, left, ExecuteEvents.endDragHandler);
+            ExecuteEvents.Execute(map.content.gameObject, right, ExecuteEvents.pointerUpHandler);
+            Check(!left.eligibleForClick && !right.eligibleForClick, "Neither pinch finger may trigger an encounter.");
+
+            left.position = ScreenPoint(Vector2.zero);
+            left.scrollDelta = Vector2.down * 80;
+            map.OnScroll(left);
+            Check(Mathf.Approximately(map.content.rect.width, Mathf.Max(map.viewport.rect.width, map.viewport.rect.height)),
+                "Minimum zoom must cover the viewport.");
+            left.scrollDelta = Vector2.up * 80;
+            map.OnScroll(left);
+            Check(Mathf.Approximately(map.content.rect.width, initial * 2f), "Maximum zoom must be bounded.");
         }
 
         public static string StartImportedAnimationPreview()

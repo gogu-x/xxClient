@@ -56,6 +56,15 @@ diff --git a/Editor/WXConvertCore.cs b/Editor/WXConvertCore.cs
              // 添加额外的EXPORTED_RUNTIME_METHODS
              string additional_EXPORTED_RUNTIME_METHODS = ",\"lengthBytesUTF8\",\"stringToUTF8\"";
  
+@@ -1298,7 +1321,7 @@
+
+             var projDir = Path.Combine(config.ProjectConf.DST, webglDir);
+
+-            var result = BuildPipeline.BuildPlayer(GetScenePaths(), projDir, BuildTarget.WebGL, option);
++            var result = WeChatGameplayBuild.Build(GetScenePaths(), projDir, option, config.ProjectConf.CDN);
+             if (result.summary.result != UnityEditor.Build.Reporting.BuildResult.Succeeded)
+             {
+                 UnityEngine.Debug.LogFormat("[Builder] BuildPlayer failed. emscriptenArgs:{0}", PlayerSettings.WebGL.emscriptenArgs);
 @@ -1415,6 +1438,23 @@
                      UnityEngine.Debug.Log("[WX] EnableRenderThread=false, skipping ConvertForThread");
                  }
@@ -80,6 +89,15 @@ diff --git a/Editor/WXConvertCore.cs b/Editor/WXConvertCore.cs
                  UnityEngine.Debug.LogFormat("[Converter] All done!");
                  //ShowNotification(new GUIContent("转换完成"));
                  Emit(LifeCycle.exportDone);
+@@ -2004,6 +2044,8 @@
+             }
+             else
+             {
++                if (!isPlayableBuild && File.Exists(defaultImgSrc))
++                    File.Copy(defaultImgSrc, Path.Combine(config.ProjectConf.DST, miniGameDir, "images", oldFilename), true);
+                 return "images/" + Path.GetFileName(defaultImgSrc);
+             }
+         }
 diff --git a/Runtime/WXRuntimeExtDef.cs b/Runtime/WXRuntimeExtDef.cs
 --- a/Runtime/WXRuntimeExtDef.cs
 +++ b/Runtime/WXRuntimeExtDef.cs

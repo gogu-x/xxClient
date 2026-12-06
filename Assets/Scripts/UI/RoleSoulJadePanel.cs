@@ -41,7 +41,7 @@ namespace XiuXian.Core
             public int Level = 1;
             public int MaxLevel;
             public long UpgradeCost;
-            public long RefineCost;
+            public List<int> RefineAttributes = new List<int>();
             public List<JadeAffix> Affixes = new List<JadeAffix>();
         }
 
@@ -87,6 +87,7 @@ namespace XiuXian.Core
         {
             Build();
             BindService();
+            GetComponent<CharacterPanel>()?.HideAttributes();
             page.SetActive(true);
             page.transform.SetAsLastSibling();
             ApplyServerState();
@@ -95,6 +96,8 @@ namespace XiuXian.Core
 
         public void Close()
         {
+            bool wasOpen = page != null && page.activeSelf;
+            ResetReforge();
             CloseJadePopup();
             if (operationView != null) operationView.SetActive(false);
             if (page != null) page.SetActive(false);
@@ -102,6 +105,7 @@ namespace XiuXian.Core
             toastRoutine = null;
             if (toast != null) { toast.SetActive(false); Destroy(toast); }
             toast = null;
+            if (wasOpen && isActiveAndEnabled) GetComponent<CharacterPanel>()?.ShowAttributes();
         }
 
         private void OnDisable()
@@ -125,8 +129,7 @@ namespace XiuXian.Core
                 SetJadeIcon(insetIcons[i], shown >= 0 ? OwnedIcon(ownedJades[shown]) : null);
                 socketPluses[i].SetActive(shown < 0);
                 var rim = sockets[i].image;
-                rim.sprite = selected ? Q.Sprite("socket-selected") : null;
-                rim.color = selected ? Color.white : Color.clear;
+                StyleJadeSocket(rim, shown >= 0 ? ownedJades[shown] : null, selected);
             }
             socketCount.text = available > 0 ? $"{filled} / {available}" : "";
         }
@@ -145,7 +148,7 @@ namespace XiuXian.Core
                 OwnedJade owned = ownedJades[i];
                 SetJadeIcon(itemIcons[i], OwnedIcon(owned));
                 equippedMarkers[i].SetActive(Array.IndexOf(equipped, i) >= 0);
-                itemButtons[i].image.color = i == itemSelected ? Color.white : new Color(1f, 1f, 1f, .33f);
+                StyleJadeSocket(itemButtons[i].image, owned, i == itemSelected);
             }
         }
 
@@ -271,6 +274,20 @@ namespace XiuXian.Core
             if (toast != null) Destroy(toast);
             toast = null;
             toastRoutine = null;
+        }
+
+        private static void StyleJadeSocket(Image frame, OwnedJade item, bool selected)
+        {
+            frame.sprite = Q.Sprite(selected ? "jade-hex-active" : "jade-hex-socket");
+            if (item == null)
+            {
+                frame.color = new Color32(174, 181, 174, 255);
+                return;
+            }
+
+            // The palette stores dark text tints. Preserve their hue on the shaded metal.
+            Color.RGBToHSV(Rarity(item.Rarity), out float hue, out float saturation, out _);
+            frame.color = Color.HSVToRGB(hue, saturation * .84f, 1f);
         }
 
         private static Color Rarity(string rarity)

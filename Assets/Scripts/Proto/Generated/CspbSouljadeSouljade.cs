@@ -24,24 +24,26 @@ public static partial class CspbSouljadeSouljadeReflection {
         string.Concat(
           "Chxjc3BiX3NvdWxqYWRlX3NvdWxqYWRlLnByb3RvGhhjc3BiX2NvbW1vbl9n",
           "cm93dGgucHJvdG8iNAoNU291bEphZGVBZmZpeBIRCglhdHRyaWJ1dGUYASAB",
-          "KAUSEAoIcGVybWlsbGUYAiABKAUi1AEKDFNvdWxKYWRlSXRlbRITCgtpbnN0",
+          "KAUSEAoIcGVybWlsbGUYAiABKAUi7wEKDFNvdWxKYWRlSXRlbRITCgtpbnN0",
           "YW5jZV9pZBgBIAEoCRIRCgljb25maWdfaWQYAiABKAUSDAoEbmFtZRgDIAEo",
           "CRINCgVsZXZlbBgEIAEoBRIRCgltYXhfbGV2ZWwYBSABKAUSHwoHYWZmaXhl",
           "cxgGIAMoCzIOLlNvdWxKYWRlQWZmaXgSFAoMdXBncmFkZV9jb3N0GAcgASgD",
           "EhMKC3JlZmluZV9jb3N0GAggASgDEg4KBnJhcml0eRgJIAEoCRIQCghpY29u",
-          "X2tleRgKIAEoCSIxCgxTb3VsSmFkZVNsb3QSDAoEc2xvdBgBIAEoBRITCgtp",
-          "bnN0YW5jZV9pZBgCIAEoCSKjAQoQUm9sZVNvdWxKYWRlRGF0YRIQCghyZXZp",
-          "c2lvbhgBIAEoBBIPCgdlc3NlbmNlGAIgASgDEhwKBWl0ZW1zGAMgAygLMg0u",
-          "U291bEphZGVJdGVtEhwKBXNsb3RzGAQgAygLMg0uU291bEphZGVTbG90Eh8K",
-          "B2JvbnVzZXMYBSABKAsyDi5Hcm93dGhCb251c2VzEg8KB3JvbGVfaWQYBiAB",
-          "KAkiKAoSR2V0Um9sZVNvdWxKYWRlUmVxEhIKCnJlcXVlc3RfaWQYASABKAQi",
-          "aQoVQ2hhbmdlUm9sZVNvdWxKYWRlUmVxEhIKCnJlcXVlc3RfaWQYASABKAQS",
-          "GQoRZXhwZWN0ZWRfcmV2aXNpb24YAiABKAQSDAoEc2xvdBgDIAEoBRITCgtp",
-          "bnN0YW5jZV9pZBgEIAEoCSJcChZVcGdyYWRlUm9sZVNvdWxKYWRlUmVxEhIK",
-          "CnJlcXVlc3RfaWQYASABKAQSGQoRZXhwZWN0ZWRfcmV2aXNpb24YAiABKAQS",
-          "EwoLaW5zdGFuY2VfaWQYAyABKAkiWwoVUmVmaW5lUm9sZVNvdWxKYWRlUmVx",
-          "EhIKCnJlcXVlc3RfaWQYASABKAQSGQoRZXhwZWN0ZWRfcmV2aXNpb24YAiAB",
-          "KAQSEwoLaW5zdGFuY2VfaWQYAyABKAkiVwoSR2V0Um9sZVNvdWxKYWRlQWNr",
+          "X2tleRgKIAEoCRIZChFyZWZpbmVfYXR0cmlidXRlcxgLIAMoBSIxCgxTb3Vs",
+          "SmFkZVNsb3QSDAoEc2xvdBgBIAEoBRITCgtpbnN0YW5jZV9pZBgCIAEoCSKj",
+          "AQoQUm9sZVNvdWxKYWRlRGF0YRIQCghyZXZpc2lvbhgBIAEoBBIPCgdlc3Nl",
+          "bmNlGAIgASgDEhwKBWl0ZW1zGAMgAygLMg0uU291bEphZGVJdGVtEhwKBXNs",
+          "b3RzGAQgAygLMg0uU291bEphZGVTbG90Eh8KB2JvbnVzZXMYBSABKAsyDi5H",
+          "cm93dGhCb251c2VzEg8KB3JvbGVfaWQYBiABKAkiKAoSR2V0Um9sZVNvdWxK",
+          "YWRlUmVxEhIKCnJlcXVlc3RfaWQYASABKAQiaQoVQ2hhbmdlUm9sZVNvdWxK",
+          "YWRlUmVxEhIKCnJlcXVlc3RfaWQYASABKAQSGQoRZXhwZWN0ZWRfcmV2aXNp",
+          "b24YAiABKAQSDAoEc2xvdBgDIAEoBRITCgtpbnN0YW5jZV9pZBgEIAEoCSJc",
+          "ChZVcGdyYWRlUm9sZVNvdWxKYWRlUmVxEhIKCnJlcXVlc3RfaWQYASABKAQS",
+          "GQoRZXhwZWN0ZWRfcmV2aXNpb24YAiABKAQSEwoLaW5zdGFuY2VfaWQYAyAB",
+          "KAkimQEKFVJlZmluZVJvbGVTb3VsSmFkZVJlcRISCgpyZXF1ZXN0X2lkGAEg",
+          "ASgEEhkKEWV4cGVjdGVkX3JldmlzaW9uGAIgASgEEhoKEnRhcmdldF9pbnN0",
+          "YW5jZV9pZBgEIAEoCRIRCglhdHRyaWJ1dGUYBSABKAUSHAoUbWF0ZXJpYWxf",
+          "aW5zdGFuY2VfaWQYBiABKAlKBAgDEAQiVwoSR2V0Um9sZVNvdWxKYWRlQWNr",
           "EhIKCnJlcXVlc3RfaWQYASABKAQSHwoEZGF0YRgCIAEoCzIRLlJvbGVTb3Vs",
           "SmFkZURhdGESDAoEY29kZRgEIAEoBSJaChVDaGFuZ2VSb2xlU291bEphZGVB",
           "Y2sSEgoKcmVxdWVzdF9pZBgBIAEoBBIfCgRkYXRhGAIgASgLMhEuUm9sZVNv",
@@ -49,19 +51,18 @@ public static partial class CspbSouljadeSouljadeReflection {
           "ZGVBY2sSEgoKcmVxdWVzdF9pZBgBIAEoBBIfCgRkYXRhGAIgASgLMhEuUm9s",
           "ZVNvdWxKYWRlRGF0YRIMCgRjb2RlGAQgASgFIloKFVJlZmluZVJvbGVTb3Vs",
           "SmFkZUFjaxISCgpyZXF1ZXN0X2lkGAEgASgEEh8KBGRhdGEYAiABKAsyES5S",
-          "b2xlU291bEphZGVEYXRhEgwKBGNvZGUYBCABKAVCLFoqZ2l0aHViLmNvbS9n",
-          "b2d1LXgvZ29ncy9wYi9jc3BiL3BiX3NvdWxqYWRlYgZwcm90bzM="));
+          "b2xlU291bEphZGVEYXRhEgwKBGNvZGUYBCABKAViBnByb3RvMw=="));
     descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
         new pbr::FileDescriptor[] { global::CspbCommonGrowthReflection.Descriptor, },
         new pbr::GeneratedClrTypeInfo(null, null, new pbr::GeneratedClrTypeInfo[] {
           new pbr::GeneratedClrTypeInfo(typeof(global::SoulJadeAffix), global::SoulJadeAffix.Parser, new[]{ "Attribute", "Permille" }, null, null, null, null),
-          new pbr::GeneratedClrTypeInfo(typeof(global::SoulJadeItem), global::SoulJadeItem.Parser, new[]{ "InstanceId", "ConfigId", "Name", "Level", "MaxLevel", "Affixes", "UpgradeCost", "RefineCost", "Rarity", "IconKey" }, null, null, null, null),
+          new pbr::GeneratedClrTypeInfo(typeof(global::SoulJadeItem), global::SoulJadeItem.Parser, new[]{ "InstanceId", "ConfigId", "Name", "Level", "MaxLevel", "Affixes", "UpgradeCost", "RefineCost", "Rarity", "IconKey", "RefineAttributes" }, null, null, null, null),
           new pbr::GeneratedClrTypeInfo(typeof(global::SoulJadeSlot), global::SoulJadeSlot.Parser, new[]{ "Slot", "InstanceId" }, null, null, null, null),
           new pbr::GeneratedClrTypeInfo(typeof(global::RoleSoulJadeData), global::RoleSoulJadeData.Parser, new[]{ "Revision", "Essence", "Items", "Slots", "Bonuses", "RoleId" }, null, null, null, null),
           new pbr::GeneratedClrTypeInfo(typeof(global::GetRoleSoulJadeReq), global::GetRoleSoulJadeReq.Parser, new[]{ "RequestId" }, null, null, null, null),
           new pbr::GeneratedClrTypeInfo(typeof(global::ChangeRoleSoulJadeReq), global::ChangeRoleSoulJadeReq.Parser, new[]{ "RequestId", "ExpectedRevision", "Slot", "InstanceId" }, null, null, null, null),
           new pbr::GeneratedClrTypeInfo(typeof(global::UpgradeRoleSoulJadeReq), global::UpgradeRoleSoulJadeReq.Parser, new[]{ "RequestId", "ExpectedRevision", "InstanceId" }, null, null, null, null),
-          new pbr::GeneratedClrTypeInfo(typeof(global::RefineRoleSoulJadeReq), global::RefineRoleSoulJadeReq.Parser, new[]{ "RequestId", "ExpectedRevision", "InstanceId" }, null, null, null, null),
+          new pbr::GeneratedClrTypeInfo(typeof(global::RefineRoleSoulJadeReq), global::RefineRoleSoulJadeReq.Parser, new[]{ "RequestId", "ExpectedRevision", "TargetInstanceId", "Attribute", "MaterialInstanceId" }, null, null, null, null),
           new pbr::GeneratedClrTypeInfo(typeof(global::GetRoleSoulJadeAck), global::GetRoleSoulJadeAck.Parser, new[]{ "RequestId", "Data", "Code" }, null, null, null, null),
           new pbr::GeneratedClrTypeInfo(typeof(global::ChangeRoleSoulJadeAck), global::ChangeRoleSoulJadeAck.Parser, new[]{ "RequestId", "Data", "Code" }, null, null, null, null),
           new pbr::GeneratedClrTypeInfo(typeof(global::UpgradeRoleSoulJadeAck), global::UpgradeRoleSoulJadeAck.Parser, new[]{ "RequestId", "Data", "Code" }, null, null, null, null),
@@ -73,7 +74,8 @@ public static partial class CspbSouljadeSouljadeReflection {
 }
 #region Messages
 /// <summary>
-/// 属性为 1 生命、2 攻击、3 防御、4 速度；增幅使用千分比。
+/// 魂玉词条
+/// 属性类型：1 生命、2 攻击、3 防御、4 速度；加成使用千分比
 /// </summary>
 [global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
 public sealed partial class SoulJadeAffix : pb::IMessage<SoulJadeAffix>
@@ -124,6 +126,9 @@ public sealed partial class SoulJadeAffix : pb::IMessage<SoulJadeAffix>
   /// <summary>Field number for the "attribute" field.</summary>
   public const int AttributeFieldNumber = 1;
   private int attribute_;
+  /// <summary>
+  /// 属性类型
+  /// </summary>
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
   public int Attribute {
@@ -136,6 +141,9 @@ public sealed partial class SoulJadeAffix : pb::IMessage<SoulJadeAffix>
   /// <summary>Field number for the "permille" field.</summary>
   public const int PermilleFieldNumber = 2;
   private int permille_;
+  /// <summary>
+  /// 属性加成千分比
+  /// </summary>
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
   public int Permille {
@@ -310,6 +318,9 @@ public sealed partial class SoulJadeAffix : pb::IMessage<SoulJadeAffix>
 
 }
 
+/// <summary>
+/// 魂玉条目
+/// </summary>
 [global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
 public sealed partial class SoulJadeItem : pb::IMessage<SoulJadeItem>
 #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
@@ -355,6 +366,7 @@ public sealed partial class SoulJadeItem : pb::IMessage<SoulJadeItem>
     refineCost_ = other.refineCost_;
     rarity_ = other.rarity_;
     iconKey_ = other.iconKey_;
+    refineAttributes_ = other.refineAttributes_.Clone();
     _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
   }
 
@@ -367,6 +379,9 @@ public sealed partial class SoulJadeItem : pb::IMessage<SoulJadeItem>
   /// <summary>Field number for the "instance_id" field.</summary>
   public const int InstanceIdFieldNumber = 1;
   private string instanceId_ = "";
+  /// <summary>
+  /// 魂玉实例编号
+  /// </summary>
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
   public string InstanceId {
@@ -379,6 +394,9 @@ public sealed partial class SoulJadeItem : pb::IMessage<SoulJadeItem>
   /// <summary>Field number for the "config_id" field.</summary>
   public const int ConfigIdFieldNumber = 2;
   private int configId_;
+  /// <summary>
+  /// 魂玉配置编号
+  /// </summary>
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
   public int ConfigId {
@@ -391,6 +409,9 @@ public sealed partial class SoulJadeItem : pb::IMessage<SoulJadeItem>
   /// <summary>Field number for the "name" field.</summary>
   public const int NameFieldNumber = 3;
   private string name_ = "";
+  /// <summary>
+  /// 魂玉名称
+  /// </summary>
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
   public string Name {
@@ -403,6 +424,9 @@ public sealed partial class SoulJadeItem : pb::IMessage<SoulJadeItem>
   /// <summary>Field number for the "level" field.</summary>
   public const int LevelFieldNumber = 4;
   private int level_;
+  /// <summary>
+  /// 当前等级
+  /// </summary>
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
   public int Level {
@@ -415,6 +439,9 @@ public sealed partial class SoulJadeItem : pb::IMessage<SoulJadeItem>
   /// <summary>Field number for the "max_level" field.</summary>
   public const int MaxLevelFieldNumber = 5;
   private int maxLevel_;
+  /// <summary>
+  /// 等级上限
+  /// </summary>
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
   public int MaxLevel {
@@ -429,6 +456,9 @@ public sealed partial class SoulJadeItem : pb::IMessage<SoulJadeItem>
   private static readonly pb::FieldCodec<global::SoulJadeAffix> _repeated_affixes_codec
       = pb::FieldCodec.ForMessage(50, global::SoulJadeAffix.Parser);
   private readonly pbc::RepeatedField<global::SoulJadeAffix> affixes_ = new pbc::RepeatedField<global::SoulJadeAffix>();
+  /// <summary>
+  /// 词条列表
+  /// </summary>
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
   public pbc::RepeatedField<global::SoulJadeAffix> Affixes {
@@ -438,6 +468,9 @@ public sealed partial class SoulJadeItem : pb::IMessage<SoulJadeItem>
   /// <summary>Field number for the "upgrade_cost" field.</summary>
   public const int UpgradeCostFieldNumber = 7;
   private long upgradeCost_;
+  /// <summary>
+  /// 升级消耗
+  /// </summary>
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
   public long UpgradeCost {
@@ -450,6 +483,9 @@ public sealed partial class SoulJadeItem : pb::IMessage<SoulJadeItem>
   /// <summary>Field number for the "refine_cost" field.</summary>
   public const int RefineCostFieldNumber = 8;
   private long refineCost_;
+  /// <summary>
+  /// 洗炼消耗
+  /// </summary>
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
   public long RefineCost {
@@ -462,6 +498,9 @@ public sealed partial class SoulJadeItem : pb::IMessage<SoulJadeItem>
   /// <summary>Field number for the "rarity" field.</summary>
   public const int RarityFieldNumber = 9;
   private string rarity_ = "";
+  /// <summary>
+  /// 稀有度标识
+  /// </summary>
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
   public string Rarity {
@@ -474,6 +513,9 @@ public sealed partial class SoulJadeItem : pb::IMessage<SoulJadeItem>
   /// <summary>Field number for the "icon_key" field.</summary>
   public const int IconKeyFieldNumber = 10;
   private string iconKey_ = "";
+  /// <summary>
+  /// 图标资源标识
+  /// </summary>
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
   public string IconKey {
@@ -481,6 +523,20 @@ public sealed partial class SoulJadeItem : pb::IMessage<SoulJadeItem>
     set {
       iconKey_ = pb::ProtoPreconditions.CheckNotNull(value, "value");
     }
+  }
+
+  /// <summary>Field number for the "refine_attributes" field.</summary>
+  public const int RefineAttributesFieldNumber = 11;
+  private static readonly pb::FieldCodec<int> _repeated_refineAttributes_codec
+      = pb::FieldCodec.ForInt32(90);
+  private readonly pbc::RepeatedField<int> refineAttributes_ = new pbc::RepeatedField<int>();
+  /// <summary>
+  /// 当前等级可重铸出的属性（含效果词条）。
+  /// </summary>
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public pbc::RepeatedField<int> RefineAttributes {
+    get { return refineAttributes_; }
   }
 
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
@@ -508,6 +564,7 @@ public sealed partial class SoulJadeItem : pb::IMessage<SoulJadeItem>
     if (RefineCost != other.RefineCost) return false;
     if (Rarity != other.Rarity) return false;
     if (IconKey != other.IconKey) return false;
+    if(!refineAttributes_.Equals(other.refineAttributes_)) return false;
     return Equals(_unknownFields, other._unknownFields);
   }
 
@@ -525,6 +582,7 @@ public sealed partial class SoulJadeItem : pb::IMessage<SoulJadeItem>
     if (RefineCost != 0L) hash ^= RefineCost.GetHashCode();
     if (Rarity.Length != 0) hash ^= Rarity.GetHashCode();
     if (IconKey.Length != 0) hash ^= IconKey.GetHashCode();
+    hash ^= refineAttributes_.GetHashCode();
     if (_unknownFields != null) {
       hash ^= _unknownFields.GetHashCode();
     }
@@ -580,6 +638,7 @@ public sealed partial class SoulJadeItem : pb::IMessage<SoulJadeItem>
       output.WriteRawTag(82);
       output.WriteString(IconKey);
     }
+    refineAttributes_.WriteTo(output, _repeated_refineAttributes_codec);
     if (_unknownFields != null) {
       _unknownFields.WriteTo(output);
     }
@@ -627,6 +686,7 @@ public sealed partial class SoulJadeItem : pb::IMessage<SoulJadeItem>
       output.WriteRawTag(82);
       output.WriteString(IconKey);
     }
+    refineAttributes_.WriteTo(ref output, _repeated_refineAttributes_codec);
     if (_unknownFields != null) {
       _unknownFields.WriteTo(ref output);
     }
@@ -665,6 +725,7 @@ public sealed partial class SoulJadeItem : pb::IMessage<SoulJadeItem>
     if (IconKey.Length != 0) {
       size += 1 + pb::CodedOutputStream.ComputeStringSize(IconKey);
     }
+    size += refineAttributes_.CalculateSize(_repeated_refineAttributes_codec);
     if (_unknownFields != null) {
       size += _unknownFields.CalculateSize();
     }
@@ -705,6 +766,7 @@ public sealed partial class SoulJadeItem : pb::IMessage<SoulJadeItem>
     if (other.IconKey.Length != 0) {
       IconKey = other.IconKey;
     }
+    refineAttributes_.Add(other.refineAttributes_);
     _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
   }
 
@@ -762,6 +824,11 @@ public sealed partial class SoulJadeItem : pb::IMessage<SoulJadeItem>
         }
         case 82: {
           IconKey = input.ReadString();
+          break;
+        }
+        case 90:
+        case 88: {
+          refineAttributes_.AddEntriesFrom(input, _repeated_refineAttributes_codec);
           break;
         }
       }
@@ -823,6 +890,11 @@ public sealed partial class SoulJadeItem : pb::IMessage<SoulJadeItem>
           IconKey = input.ReadString();
           break;
         }
+        case 90:
+        case 88: {
+          refineAttributes_.AddEntriesFrom(ref input, _repeated_refineAttributes_codec);
+          break;
+        }
       }
     }
   }
@@ -830,6 +902,9 @@ public sealed partial class SoulJadeItem : pb::IMessage<SoulJadeItem>
 
 }
 
+/// <summary>
+/// 魂玉槽位信息
+/// </summary>
 [global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
 public sealed partial class SoulJadeSlot : pb::IMessage<SoulJadeSlot>
 #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
@@ -879,6 +954,9 @@ public sealed partial class SoulJadeSlot : pb::IMessage<SoulJadeSlot>
   /// <summary>Field number for the "slot" field.</summary>
   public const int SlotFieldNumber = 1;
   private int slot_;
+  /// <summary>
+  /// 槽位编号
+  /// </summary>
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
   public int Slot {
@@ -891,6 +969,9 @@ public sealed partial class SoulJadeSlot : pb::IMessage<SoulJadeSlot>
   /// <summary>Field number for the "instance_id" field.</summary>
   public const int InstanceIdFieldNumber = 2;
   private string instanceId_ = "";
+  /// <summary>
+  /// 已镶嵌魂玉实例编号
+  /// </summary>
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
   public string InstanceId {
@@ -1065,6 +1146,9 @@ public sealed partial class SoulJadeSlot : pb::IMessage<SoulJadeSlot>
 
 }
 
+/// <summary>
+/// 角色魂玉数据
+/// </summary>
 [global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
 public sealed partial class RoleSoulJadeData : pb::IMessage<RoleSoulJadeData>
 #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
@@ -1118,6 +1202,9 @@ public sealed partial class RoleSoulJadeData : pb::IMessage<RoleSoulJadeData>
   /// <summary>Field number for the "revision" field.</summary>
   public const int RevisionFieldNumber = 1;
   private ulong revision_;
+  /// <summary>
+  /// 版本号
+  /// </summary>
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
   public ulong Revision {
@@ -1130,6 +1217,9 @@ public sealed partial class RoleSoulJadeData : pb::IMessage<RoleSoulJadeData>
   /// <summary>Field number for the "essence" field.</summary>
   public const int EssenceFieldNumber = 2;
   private long essence_;
+  /// <summary>
+  /// 精华数量
+  /// </summary>
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
   public long Essence {
@@ -1144,6 +1234,9 @@ public sealed partial class RoleSoulJadeData : pb::IMessage<RoleSoulJadeData>
   private static readonly pb::FieldCodec<global::SoulJadeItem> _repeated_items_codec
       = pb::FieldCodec.ForMessage(26, global::SoulJadeItem.Parser);
   private readonly pbc::RepeatedField<global::SoulJadeItem> items_ = new pbc::RepeatedField<global::SoulJadeItem>();
+  /// <summary>
+  /// 魂玉背包列表
+  /// </summary>
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
   public pbc::RepeatedField<global::SoulJadeItem> Items {
@@ -1155,6 +1248,9 @@ public sealed partial class RoleSoulJadeData : pb::IMessage<RoleSoulJadeData>
   private static readonly pb::FieldCodec<global::SoulJadeSlot> _repeated_slots_codec
       = pb::FieldCodec.ForMessage(34, global::SoulJadeSlot.Parser);
   private readonly pbc::RepeatedField<global::SoulJadeSlot> slots_ = new pbc::RepeatedField<global::SoulJadeSlot>();
+  /// <summary>
+  /// 槽位列表
+  /// </summary>
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
   public pbc::RepeatedField<global::SoulJadeSlot> Slots {
@@ -1164,6 +1260,9 @@ public sealed partial class RoleSoulJadeData : pb::IMessage<RoleSoulJadeData>
   /// <summary>Field number for the "bonuses" field.</summary>
   public const int BonusesFieldNumber = 5;
   private global::GrowthBonuses bonuses_;
+  /// <summary>
+  /// 魂玉带来的属性加成
+  /// </summary>
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
   public global::GrowthBonuses Bonuses {
@@ -1176,6 +1275,9 @@ public sealed partial class RoleSoulJadeData : pb::IMessage<RoleSoulJadeData>
   /// <summary>Field number for the "role_id" field.</summary>
   public const int RoleIdFieldNumber = 6;
   private string roleId_ = "";
+  /// <summary>
+  /// 角色实例编号
+  /// </summary>
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
   public string RoleId {
@@ -1435,6 +1537,9 @@ public sealed partial class RoleSoulJadeData : pb::IMessage<RoleSoulJadeData>
 
 }
 
+/// <summary>
+/// 查询角色魂玉请求
+/// </summary>
 [global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
 public sealed partial class GetRoleSoulJadeReq : pb::IMessage<GetRoleSoulJadeReq>
 #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
@@ -1483,6 +1588,9 @@ public sealed partial class GetRoleSoulJadeReq : pb::IMessage<GetRoleSoulJadeReq
   /// <summary>Field number for the "request_id" field.</summary>
   public const int RequestIdFieldNumber = 1;
   private ulong requestId_;
+  /// <summary>
+  /// 请求流水号
+  /// </summary>
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
   public ulong RequestId {
@@ -1634,7 +1742,8 @@ public sealed partial class GetRoleSoulJadeReq : pb::IMessage<GetRoleSoulJadeReq
 }
 
 /// <summary>
-/// 六个通用槽位；实例为空时卸下，同一配置不能重复镶嵌。
+/// 更换角色魂玉请求
+/// 六个通用槽位；实例为空时表示卸下，同一配置不能重复镶嵌
 /// </summary>
 [global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
 public sealed partial class ChangeRoleSoulJadeReq : pb::IMessage<ChangeRoleSoulJadeReq>
@@ -1687,6 +1796,9 @@ public sealed partial class ChangeRoleSoulJadeReq : pb::IMessage<ChangeRoleSoulJ
   /// <summary>Field number for the "request_id" field.</summary>
   public const int RequestIdFieldNumber = 1;
   private ulong requestId_;
+  /// <summary>
+  /// 请求流水号
+  /// </summary>
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
   public ulong RequestId {
@@ -1699,6 +1811,9 @@ public sealed partial class ChangeRoleSoulJadeReq : pb::IMessage<ChangeRoleSoulJ
   /// <summary>Field number for the "expected_revision" field.</summary>
   public const int ExpectedRevisionFieldNumber = 2;
   private ulong expectedRevision_;
+  /// <summary>
+  /// 期望版本号
+  /// </summary>
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
   public ulong ExpectedRevision {
@@ -1711,6 +1826,9 @@ public sealed partial class ChangeRoleSoulJadeReq : pb::IMessage<ChangeRoleSoulJ
   /// <summary>Field number for the "slot" field.</summary>
   public const int SlotFieldNumber = 3;
   private int slot_;
+  /// <summary>
+  /// 目标槽位编号
+  /// </summary>
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
   public int Slot {
@@ -1723,6 +1841,9 @@ public sealed partial class ChangeRoleSoulJadeReq : pb::IMessage<ChangeRoleSoulJ
   /// <summary>Field number for the "instance_id" field.</summary>
   public const int InstanceIdFieldNumber = 4;
   private string instanceId_ = "";
+  /// <summary>
+  /// 目标魂玉实例编号
+  /// </summary>
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
   public string InstanceId {
@@ -1945,6 +2066,9 @@ public sealed partial class ChangeRoleSoulJadeReq : pb::IMessage<ChangeRoleSoulJ
 
 }
 
+/// <summary>
+/// 升级角色魂玉请求
+/// </summary>
 [global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
 public sealed partial class UpgradeRoleSoulJadeReq : pb::IMessage<UpgradeRoleSoulJadeReq>
 #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
@@ -1995,6 +2119,9 @@ public sealed partial class UpgradeRoleSoulJadeReq : pb::IMessage<UpgradeRoleSou
   /// <summary>Field number for the "request_id" field.</summary>
   public const int RequestIdFieldNumber = 1;
   private ulong requestId_;
+  /// <summary>
+  /// 请求流水号
+  /// </summary>
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
   public ulong RequestId {
@@ -2007,6 +2134,9 @@ public sealed partial class UpgradeRoleSoulJadeReq : pb::IMessage<UpgradeRoleSou
   /// <summary>Field number for the "expected_revision" field.</summary>
   public const int ExpectedRevisionFieldNumber = 2;
   private ulong expectedRevision_;
+  /// <summary>
+  /// 期望版本号
+  /// </summary>
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
   public ulong ExpectedRevision {
@@ -2019,6 +2149,9 @@ public sealed partial class UpgradeRoleSoulJadeReq : pb::IMessage<UpgradeRoleSou
   /// <summary>Field number for the "instance_id" field.</summary>
   public const int InstanceIdFieldNumber = 3;
   private string instanceId_ = "";
+  /// <summary>
+  /// 目标魂玉实例编号
+  /// </summary>
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
   public string InstanceId {
@@ -2217,6 +2350,9 @@ public sealed partial class UpgradeRoleSoulJadeReq : pb::IMessage<UpgradeRoleSou
 
 }
 
+/// <summary>
+/// 洗炼角色魂玉请求
+/// </summary>
 [global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
 public sealed partial class RefineRoleSoulJadeReq : pb::IMessage<RefineRoleSoulJadeReq>
 #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
@@ -2254,7 +2390,9 @@ public sealed partial class RefineRoleSoulJadeReq : pb::IMessage<RefineRoleSoulJ
   public RefineRoleSoulJadeReq(RefineRoleSoulJadeReq other) : this() {
     requestId_ = other.requestId_;
     expectedRevision_ = other.expectedRevision_;
-    instanceId_ = other.instanceId_;
+    targetInstanceId_ = other.targetInstanceId_;
+    attribute_ = other.attribute_;
+    materialInstanceId_ = other.materialInstanceId_;
     _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
   }
 
@@ -2267,6 +2405,9 @@ public sealed partial class RefineRoleSoulJadeReq : pb::IMessage<RefineRoleSoulJ
   /// <summary>Field number for the "request_id" field.</summary>
   public const int RequestIdFieldNumber = 1;
   private ulong requestId_;
+  /// <summary>
+  /// 请求流水号
+  /// </summary>
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
   public ulong RequestId {
@@ -2279,6 +2420,9 @@ public sealed partial class RefineRoleSoulJadeReq : pb::IMessage<RefineRoleSoulJ
   /// <summary>Field number for the "expected_revision" field.</summary>
   public const int ExpectedRevisionFieldNumber = 2;
   private ulong expectedRevision_;
+  /// <summary>
+  /// 期望版本号
+  /// </summary>
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
   public ulong ExpectedRevision {
@@ -2288,15 +2432,39 @@ public sealed partial class RefineRoleSoulJadeReq : pb::IMessage<RefineRoleSoulJ
     }
   }
 
-  /// <summary>Field number for the "instance_id" field.</summary>
-  public const int InstanceIdFieldNumber = 3;
-  private string instanceId_ = "";
+  /// <summary>Field number for the "target_instance_id" field.</summary>
+  public const int TargetInstanceIdFieldNumber = 4;
+  private string targetInstanceId_ = "";
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-  public string InstanceId {
-    get { return instanceId_; }
+  public string TargetInstanceId {
+    get { return targetInstanceId_; }
     set {
-      instanceId_ = pb::ProtoPreconditions.CheckNotNull(value, "value");
+      targetInstanceId_ = pb::ProtoPreconditions.CheckNotNull(value, "value");
+    }
+  }
+
+  /// <summary>Field number for the "attribute" field.</summary>
+  public const int AttributeFieldNumber = 5;
+  private int attribute_;
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public int Attribute {
+    get { return attribute_; }
+    set {
+      attribute_ = value;
+    }
+  }
+
+  /// <summary>Field number for the "material_instance_id" field.</summary>
+  public const int MaterialInstanceIdFieldNumber = 6;
+  private string materialInstanceId_ = "";
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public string MaterialInstanceId {
+    get { return materialInstanceId_; }
+    set {
+      materialInstanceId_ = pb::ProtoPreconditions.CheckNotNull(value, "value");
     }
   }
 
@@ -2317,7 +2485,9 @@ public sealed partial class RefineRoleSoulJadeReq : pb::IMessage<RefineRoleSoulJ
     }
     if (RequestId != other.RequestId) return false;
     if (ExpectedRevision != other.ExpectedRevision) return false;
-    if (InstanceId != other.InstanceId) return false;
+    if (TargetInstanceId != other.TargetInstanceId) return false;
+    if (Attribute != other.Attribute) return false;
+    if (MaterialInstanceId != other.MaterialInstanceId) return false;
     return Equals(_unknownFields, other._unknownFields);
   }
 
@@ -2327,7 +2497,9 @@ public sealed partial class RefineRoleSoulJadeReq : pb::IMessage<RefineRoleSoulJ
     int hash = 1;
     if (RequestId != 0UL) hash ^= RequestId.GetHashCode();
     if (ExpectedRevision != 0UL) hash ^= ExpectedRevision.GetHashCode();
-    if (InstanceId.Length != 0) hash ^= InstanceId.GetHashCode();
+    if (TargetInstanceId.Length != 0) hash ^= TargetInstanceId.GetHashCode();
+    if (Attribute != 0) hash ^= Attribute.GetHashCode();
+    if (MaterialInstanceId.Length != 0) hash ^= MaterialInstanceId.GetHashCode();
     if (_unknownFields != null) {
       hash ^= _unknownFields.GetHashCode();
     }
@@ -2354,9 +2526,17 @@ public sealed partial class RefineRoleSoulJadeReq : pb::IMessage<RefineRoleSoulJ
       output.WriteRawTag(16);
       output.WriteUInt64(ExpectedRevision);
     }
-    if (InstanceId.Length != 0) {
-      output.WriteRawTag(26);
-      output.WriteString(InstanceId);
+    if (TargetInstanceId.Length != 0) {
+      output.WriteRawTag(34);
+      output.WriteString(TargetInstanceId);
+    }
+    if (Attribute != 0) {
+      output.WriteRawTag(40);
+      output.WriteInt32(Attribute);
+    }
+    if (MaterialInstanceId.Length != 0) {
+      output.WriteRawTag(50);
+      output.WriteString(MaterialInstanceId);
     }
     if (_unknownFields != null) {
       _unknownFields.WriteTo(output);
@@ -2376,9 +2556,17 @@ public sealed partial class RefineRoleSoulJadeReq : pb::IMessage<RefineRoleSoulJ
       output.WriteRawTag(16);
       output.WriteUInt64(ExpectedRevision);
     }
-    if (InstanceId.Length != 0) {
-      output.WriteRawTag(26);
-      output.WriteString(InstanceId);
+    if (TargetInstanceId.Length != 0) {
+      output.WriteRawTag(34);
+      output.WriteString(TargetInstanceId);
+    }
+    if (Attribute != 0) {
+      output.WriteRawTag(40);
+      output.WriteInt32(Attribute);
+    }
+    if (MaterialInstanceId.Length != 0) {
+      output.WriteRawTag(50);
+      output.WriteString(MaterialInstanceId);
     }
     if (_unknownFields != null) {
       _unknownFields.WriteTo(ref output);
@@ -2396,8 +2584,14 @@ public sealed partial class RefineRoleSoulJadeReq : pb::IMessage<RefineRoleSoulJ
     if (ExpectedRevision != 0UL) {
       size += 1 + pb::CodedOutputStream.ComputeUInt64Size(ExpectedRevision);
     }
-    if (InstanceId.Length != 0) {
-      size += 1 + pb::CodedOutputStream.ComputeStringSize(InstanceId);
+    if (TargetInstanceId.Length != 0) {
+      size += 1 + pb::CodedOutputStream.ComputeStringSize(TargetInstanceId);
+    }
+    if (Attribute != 0) {
+      size += 1 + pb::CodedOutputStream.ComputeInt32Size(Attribute);
+    }
+    if (MaterialInstanceId.Length != 0) {
+      size += 1 + pb::CodedOutputStream.ComputeStringSize(MaterialInstanceId);
     }
     if (_unknownFields != null) {
       size += _unknownFields.CalculateSize();
@@ -2417,8 +2611,14 @@ public sealed partial class RefineRoleSoulJadeReq : pb::IMessage<RefineRoleSoulJ
     if (other.ExpectedRevision != 0UL) {
       ExpectedRevision = other.ExpectedRevision;
     }
-    if (other.InstanceId.Length != 0) {
-      InstanceId = other.InstanceId;
+    if (other.TargetInstanceId.Length != 0) {
+      TargetInstanceId = other.TargetInstanceId;
+    }
+    if (other.Attribute != 0) {
+      Attribute = other.Attribute;
+    }
+    if (other.MaterialInstanceId.Length != 0) {
+      MaterialInstanceId = other.MaterialInstanceId;
     }
     _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
   }
@@ -2447,8 +2647,16 @@ public sealed partial class RefineRoleSoulJadeReq : pb::IMessage<RefineRoleSoulJ
           ExpectedRevision = input.ReadUInt64();
           break;
         }
-        case 26: {
-          InstanceId = input.ReadString();
+        case 34: {
+          TargetInstanceId = input.ReadString();
+          break;
+        }
+        case 40: {
+          Attribute = input.ReadInt32();
+          break;
+        }
+        case 50: {
+          MaterialInstanceId = input.ReadString();
           break;
         }
       }
@@ -2478,8 +2686,16 @@ public sealed partial class RefineRoleSoulJadeReq : pb::IMessage<RefineRoleSoulJ
           ExpectedRevision = input.ReadUInt64();
           break;
         }
-        case 26: {
-          InstanceId = input.ReadString();
+        case 34: {
+          TargetInstanceId = input.ReadString();
+          break;
+        }
+        case 40: {
+          Attribute = input.ReadInt32();
+          break;
+        }
+        case 50: {
+          MaterialInstanceId = input.ReadString();
           break;
         }
       }
@@ -2489,6 +2705,9 @@ public sealed partial class RefineRoleSoulJadeReq : pb::IMessage<RefineRoleSoulJ
 
 }
 
+/// <summary>
+/// 查询角色魂玉响应
+/// </summary>
 [global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
 public sealed partial class GetRoleSoulJadeAck : pb::IMessage<GetRoleSoulJadeAck>
 #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
@@ -2539,6 +2758,9 @@ public sealed partial class GetRoleSoulJadeAck : pb::IMessage<GetRoleSoulJadeAck
   /// <summary>Field number for the "request_id" field.</summary>
   public const int RequestIdFieldNumber = 1;
   private ulong requestId_;
+  /// <summary>
+  /// 请求流水号
+  /// </summary>
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
   public ulong RequestId {
@@ -2551,6 +2773,9 @@ public sealed partial class GetRoleSoulJadeAck : pb::IMessage<GetRoleSoulJadeAck
   /// <summary>Field number for the "data" field.</summary>
   public const int DataFieldNumber = 2;
   private global::RoleSoulJadeData data_;
+  /// <summary>
+  /// 角色魂玉数据
+  /// </summary>
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
   public global::RoleSoulJadeData Data {
@@ -2563,6 +2788,9 @@ public sealed partial class GetRoleSoulJadeAck : pb::IMessage<GetRoleSoulJadeAck
   /// <summary>Field number for the "code" field.</summary>
   public const int CodeFieldNumber = 4;
   private int code_;
+  /// <summary>
+  /// 请求处理结果
+  /// </summary>
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
   public int Code {
@@ -2770,6 +2998,9 @@ public sealed partial class GetRoleSoulJadeAck : pb::IMessage<GetRoleSoulJadeAck
 
 }
 
+/// <summary>
+/// 更换角色魂玉响应
+/// </summary>
 [global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
 public sealed partial class ChangeRoleSoulJadeAck : pb::IMessage<ChangeRoleSoulJadeAck>
 #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
@@ -2820,6 +3051,9 @@ public sealed partial class ChangeRoleSoulJadeAck : pb::IMessage<ChangeRoleSoulJ
   /// <summary>Field number for the "request_id" field.</summary>
   public const int RequestIdFieldNumber = 1;
   private ulong requestId_;
+  /// <summary>
+  /// 请求流水号
+  /// </summary>
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
   public ulong RequestId {
@@ -2832,6 +3066,9 @@ public sealed partial class ChangeRoleSoulJadeAck : pb::IMessage<ChangeRoleSoulJ
   /// <summary>Field number for the "data" field.</summary>
   public const int DataFieldNumber = 2;
   private global::RoleSoulJadeData data_;
+  /// <summary>
+  /// 角色魂玉数据
+  /// </summary>
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
   public global::RoleSoulJadeData Data {
@@ -2844,6 +3081,9 @@ public sealed partial class ChangeRoleSoulJadeAck : pb::IMessage<ChangeRoleSoulJ
   /// <summary>Field number for the "code" field.</summary>
   public const int CodeFieldNumber = 4;
   private int code_;
+  /// <summary>
+  /// 请求处理结果
+  /// </summary>
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
   public int Code {
@@ -3051,6 +3291,9 @@ public sealed partial class ChangeRoleSoulJadeAck : pb::IMessage<ChangeRoleSoulJ
 
 }
 
+/// <summary>
+/// 升级角色魂玉响应
+/// </summary>
 [global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
 public sealed partial class UpgradeRoleSoulJadeAck : pb::IMessage<UpgradeRoleSoulJadeAck>
 #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
@@ -3101,6 +3344,9 @@ public sealed partial class UpgradeRoleSoulJadeAck : pb::IMessage<UpgradeRoleSou
   /// <summary>Field number for the "request_id" field.</summary>
   public const int RequestIdFieldNumber = 1;
   private ulong requestId_;
+  /// <summary>
+  /// 请求流水号
+  /// </summary>
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
   public ulong RequestId {
@@ -3113,6 +3359,9 @@ public sealed partial class UpgradeRoleSoulJadeAck : pb::IMessage<UpgradeRoleSou
   /// <summary>Field number for the "data" field.</summary>
   public const int DataFieldNumber = 2;
   private global::RoleSoulJadeData data_;
+  /// <summary>
+  /// 角色魂玉数据
+  /// </summary>
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
   public global::RoleSoulJadeData Data {
@@ -3125,6 +3374,9 @@ public sealed partial class UpgradeRoleSoulJadeAck : pb::IMessage<UpgradeRoleSou
   /// <summary>Field number for the "code" field.</summary>
   public const int CodeFieldNumber = 4;
   private int code_;
+  /// <summary>
+  /// 请求处理结果
+  /// </summary>
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
   public int Code {
@@ -3332,6 +3584,9 @@ public sealed partial class UpgradeRoleSoulJadeAck : pb::IMessage<UpgradeRoleSou
 
 }
 
+/// <summary>
+/// 洗炼角色魂玉响应
+/// </summary>
 [global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
 public sealed partial class RefineRoleSoulJadeAck : pb::IMessage<RefineRoleSoulJadeAck>
 #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
@@ -3382,6 +3637,9 @@ public sealed partial class RefineRoleSoulJadeAck : pb::IMessage<RefineRoleSoulJ
   /// <summary>Field number for the "request_id" field.</summary>
   public const int RequestIdFieldNumber = 1;
   private ulong requestId_;
+  /// <summary>
+  /// 请求流水号
+  /// </summary>
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
   public ulong RequestId {
@@ -3394,6 +3652,9 @@ public sealed partial class RefineRoleSoulJadeAck : pb::IMessage<RefineRoleSoulJ
   /// <summary>Field number for the "data" field.</summary>
   public const int DataFieldNumber = 2;
   private global::RoleSoulJadeData data_;
+  /// <summary>
+  /// 角色魂玉数据
+  /// </summary>
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
   public global::RoleSoulJadeData Data {
@@ -3406,6 +3667,9 @@ public sealed partial class RefineRoleSoulJadeAck : pb::IMessage<RefineRoleSoulJ
   /// <summary>Field number for the "code" field.</summary>
   public const int CodeFieldNumber = 4;
   private int code_;
+  /// <summary>
+  /// 请求处理结果
+  /// </summary>
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
   public int Code {

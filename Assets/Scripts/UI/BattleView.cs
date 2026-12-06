@@ -45,16 +45,6 @@ namespace XiuXian.Core
         private const float ArenaMaxUnitScale = 1.48f;
         private const float ArenaLeaderScale = 1.06f;
         private const float ArenaSupportScale = 0.97f;
-        private const float HealthBarWidth = 0.68f;
-        private const float HealthBarHeight = 0.064f;
-        private const float AttackerHealthBarVerticalOffset = 1.27f;
-        private const float DefenderHealthBarVerticalOffset = 1.27f;
-        // 填充条每秒滚动的比例：满条约 0.67 秒走完，掉 20% 约 0.13 秒。
-        private const float HealthBarFillSpeed = 1.5f;
-        // 掉血后拖尾先停留这么久，再开始消退（秒）。
-        private const float HealthBarDrainHoldSeconds = 0.22f;
-        // 拖尾消退速度（每秒比例），明显慢于填充，才能看清"掉了多少"。
-        private const float HealthBarDrainSpeed = 0.55f;
         private const float DeathFallDuration = .28f;
         private const float AuthoredDeathFallDuration = .56f;
         private const float DeathHoldDuration = .06f;
@@ -170,21 +160,8 @@ namespace XiuXian.Core
             public float StunPoseWeight;
             public Transform ControlRoot;
             public SpriteRenderer[] StunStars;
-            public Transform HealthBarRoot;
-            public Transform HealthBarFill;
-            public SpriteRenderer HealthBarFillRenderer;
-            public Transform HealthBarGhost;
-            public SpriteRenderer HealthBarGhostRenderer;
-            public Transform HealthBarHighlight;
-            public SpriteRenderer HealthBarHighlightRenderer;
             public SpriteRenderer CultivationSeal;
             public Vector3 CultivationSealBaseScale;
-            // 血条动画状态：Fill 快速滚向目标值，Ghost 停留在掉血前的位置慢慢消退，
-            // 两者的差值就是"这一段血正在流失"的白色拖尾。
-            public float HealthBarTargetRatio = 1f;
-            public float HealthBarFillRatio = 1f;
-            public float HealthBarGhostRatio = 1f;
-            public float HealthBarDrainHold;
             public bool DeathStarted;
             public Coroutine DeathRoutine;
             public Transform ReactionRoot;
@@ -226,7 +203,10 @@ namespace XiuXian.Core
 
         public static void Show(Transform canvasRoot) => Show(canvasRoot, "", false);
 
-        public static void Show(Transform canvasRoot, string joinBattleId, bool allowJoin)
+        public static void Show(Transform canvasRoot, string joinBattleId, bool allowJoin) =>
+            Show(canvasRoot, joinBattleId, allowJoin, null);
+
+        public static void Show(Transform canvasRoot, string joinBattleId, bool allowJoin, XiuXian.RealmMap.RealmMapNode realm)
         {
 #if UNITY_EDITOR
             UIManager.EndPreviewBeforeNavigation();
@@ -239,6 +219,7 @@ namespace XiuXian.Core
                 return;
             }
             canvasRoot = canvas.transform;
+            if (XiuXian.RealmMap.GameplayContent.WaitFor(canvas, "battle", () => Show(canvasRoot, joinBattleId, allowJoin, realm))) return;
             if (_instance == null)
             {
                 // Only the gameplay page belongs to this canvas. Editor preview views have their own owner.
@@ -277,13 +258,10 @@ namespace XiuXian.Core
             _instance.transform.SetAsLastSibling();
             _instance._joinBattleId = joinBattleId ?? "";
             _instance._allowJoin = allowJoin;
-#if XIUXIAN_SPLIT_WEB && UNITY_WEBGL && !UNITY_EDITOR
-            if (_instance._loadingMonsterPacks == null)
-                _instance._loadingMonsterPacks = _instance.StartCoroutine(_instance.OpenWithMonsterPacks());
-#else
+            _instance._realmNode = realm;
+            _instance._fromRealmMap = realm != null;
             if (string.IsNullOrEmpty(joinBattleId)) _instance.OpenValleyTrail();
             else _instance.BeginBattle();
-#endif
         }
 
 private void Awake()
@@ -314,10 +292,6 @@ private void Awake()
             button.transition = Selectable.Transition.None;
             button.navigation = new Navigation { mode = Navigation.Mode.None };
             button.onClick.AddListener(OnBattlefieldTap);
-            var clicks = area.AddComponent<UnityEngine.EventSystems.EventTrigger>();
-            var click = new UnityEngine.EventSystems.EventTrigger.Entry { eventID = UnityEngine.EventSystems.EventTriggerType.PointerClick };
-            click.callback.AddListener(e => SetTrailDestination(((UnityEngine.EventSystems.PointerEventData)e).position));
-            clicks.triggers.Add(click);
         }
 
         private void OnEnable()
@@ -378,6 +352,7 @@ private void Awake()
         private void OnDestroy()
         {
             RemoveTrailActors();
+            if (_portraitQuad != null) Destroy(_portraitQuad);
             ReleaseModelMaterials();
             ReleaseControlFx();
             ReleaseBattleEnvironments();
@@ -488,7 +463,7 @@ private void Awake()
             _stageIndex = _onTrail && _trailSite >= 0 ? Bosses[_trailSite].StageID : _nextArenaStage;
             if (!_onTrail) _nextArenaStage = (_nextArenaStage + 1) % PortraitStages.Count;
             SelectBattleEnvironment();
-            if (_onTrail) RemoveTrailActors();
+            LayoutBattleRecoveryControl();
             var net = NetworkManager.Instance;
             if (net == null || !net.IsConnected)
             {
@@ -940,96 +915,43 @@ private void Awake()
             {
                 yield break;
             }
-            // 群攻以一名敌人为近身支点，各目标仍分别消费服务端命中事件。
+            // 移动跟随主目标，每条弹道分别跟随自己的目标。
             var target = targets.Find(unit => unit.IsDefender != attacker.IsDefender);
             if (target == null) yield break;
 
             attacker.MeleeTarget = target;
-            bool instant = timing.StartTick == timing.EndTick;
-            float reach = MeleeReach(attacker, target) * StrikingDistanceFactor;
-            float gap = Mathf.Max(0f, Vector3.Distance(attacker.Sphere.position, target.Sphere.position) - reach);
-            float closestGap = gap;
-            float remainingGap = gap;
-            float pursuit = gap / Mathf.Max(.01f, MeleeRunSpeed(attacker));
-            float approachUntil = instant ? PresentationTime + Mathf.Clamp(.26f + 1.3f * pursuit, .65f, 1.35f)
-                : _timelineEpoch + timing.ImpactTick * _tickDurationSeconds;
-            while (remainingGap > 0f)
-            {
-                if (target.DeathStarted || attacker.IsStunned ||
-                    IsTargetActionAborted(skillEvent.Action, attacker.UnitId, target.UnitId)) yield break;
-                // 即时命中的本地接敌可能需要绕过同伴。只在确实缩短距离时续期，卡在原地仍会释放动作队列。
-                if (instant && closestGap - remainingGap >= reach * .05f)
-                {
-                    closestGap = remainingGap;
-                    approachUntil = Mathf.Max(approachUntil, PresentationTime + .4f);
-                }
-                if (PresentationTime >= approachUntil) yield break;
-                yield return null;
-                reach = MeleeReach(attacker, target) * StrikingDistanceFactor;
-                remainingGap = Vector3.Distance(attacker.Sphere.position, target.Sphere.position) - reach;
-            }
-
-            float start = PresentationTime;
-            bool continuing = attacker.ComboTarget == target && start <= attacker.ComboUntil;
-            attacker.ComboBeat = continuing ? (attacker.ComboBeat + 1) % 3 : 0;
-            attacker.ComboTarget = null; // 只有完成触击的动作能衔接下一招。
-            bool counter = attacker.ComboBeat == 1;
-            float ready = skillEvent.BasicAttack
-                ? (counter ? .145f : attacker.ComboBeat == 2 ? .22f : .19f)
-                : (counter ? .24f : .31f);
-            bool heavyHammer = attacker.UsesStoneHammer && !skillEvent.BasicAttack;
-            if (heavyHammer) ready = .62f;
-            float follow = skillEvent.BasicAttack ? (attacker.ComboBeat == 2 ? .216f : .176f) : .218f;
-            float impact = instant ? start + ready : approachUntil;
-            float end = instant ? impact + follow
-                : _timelineEpoch + timing.EndTick * _tickDurationSeconds;
-            if (end <= start || IsTargetActionAborted(skillEvent.Action, attacker.UnitId, target.UnitId)) yield break;
             ConfigureSkillMotion(attacker, skillEvent, targets);
-            AimCharacterAttack(attacker, new List<UnitVisual> { target });
-            if (counter) attacker.AttackTurnSign = -attacker.AttackTurnSign;
-            // Release the action queue on schedule. The outgoing clip can use the time before the next strike.
-            float followThrough = skillEvent.BasicAttack ? (attacker.ComboBeat == 2 ? .46f : .36f) : .54f;
-            if (heavyHammer) followThrough = .8f;
-            PlayCharacterAttack(attacker, Mathf.Max(0, impact - start), Mathf.Max(end, impact + followThrough));
-            attacker.WeightOnWeapon = !attacker.SpellGesture;
-            attacker.SwingTarget = target;
-            if (!skillEvent.BasicAttack && attacker.SkillKind is (SkillKind.Area or SkillKind.Strike))
-                StartTracked(AnimateSwingCharge(attacker, impact));
-            if (CanShowTransientFeedback && attacker.WeightOnWeapon)
-                StartTracked(PlayMeleeSwingSound(attacker, skillEvent.Action, impact));
-            bool struck = false;
-            try
+            AimCharacterAttack(attacker, targets);
+            float start = PresentationTime;
+            bool instant = timing.StartTick == timing.EndTick;
+            float impact = instant ? start + (skillEvent.BasicAttack ? .21f : .33f)
+                : _timelineEpoch + timing.ImpactTick * _tickDurationSeconds;
+            float end = instant ? impact : _timelineEpoch + timing.EndTick * _tickDurationSeconds;
+            float travel = Mathf.Clamp(impact - start, 0f, skillEvent.BasicAttack ? .20f : .29f);
+            PlayCharacterAttack(attacker, Mathf.Max(0f, impact - travel - start), Mathf.Max(end, impact + .14f));
+            attacker.SpellGesture = true;
+            BeginSkillCue(attacker, skillEvent, targets, impact, end);
+            while (PresentationTime < impact - travel)
             {
-                while (true)
-                {
-                    // SkillUsed 已确认出手。后来施加的眩晕不撤销这一击，由服务端取消事件中断。
-                    if (IsActionAborted(skillEvent.Action, attacker.UnitId) ||
-                        _cancelledActionTargets.Contains((skillEvent.Action, target.UnitId))) break;
-                    if (!struck && PresentationTime >= impact)
-                    {
-                        struck = true;
-                        attacker.ComboTarget = target;
-                        attacker.ComboUntil = end + .82f;
-                        PresentLatchedHits(attacker, skillEvent.Action, true);
-                    }
-                    if (PresentationTime >= end) break;
-                    yield return null;
-                }
+                if (IsActionAborted(skillEvent.Action, attacker.UnitId)) yield break;
+                yield return null;
             }
-            finally
+            if (CanShowTransientFeedback && PresentationTime < impact && !IsActionAborted(skillEvent.Action, attacker.UnitId))
+                StartTracked(AnimateSkillProjectiles(attacker, targets, impact - PresentationTime, .12f,
+                    skillEvent.Action, attacker.SkillKind == SkillKind.Stun, skillEvent.BasicAttack));
+            while (PresentationTime < impact)
             {
-                if (!struck || PresentationTime < end || IsActionAborted(skillEvent.Action, attacker.UnitId) ||
-                    _cancelledActionTargets.Contains((skillEvent.Action, target.UnitId)))
-                {
-                    FinishCharacterAttack(attacker);
-                    attacker.WeightOnWeapon = false;
-                    attacker.SwingTarget = null;
-                }
+                if (IsActionAborted(skillEvent.Action, attacker.UnitId)) yield break;
+                yield return null;
             }
+            if (!IsActionAborted(skillEvent.Action, attacker.UnitId))
+                PresentLatchedHits(attacker, skillEvent.Action, true);
+            while (PresentationTime < end && !IsActionAborted(skillEvent.Action, attacker.UnitId)) yield return null;
         }
 
+        // Leave a visible flight path between the portrait rims.
         private static float MeleeReach(UnitVisual unit, UnitVisual target) =>
-            CharacterNormalizedHeight * (unit.BaseScale.y + target.BaseScale.y) * .26f;
+            CharacterNormalizedHeight * (unit.BaseScale.y + target.BaseScale.y) * 1.05f;
 
         private const float StrikingDistanceFactor = 1.12f;
         private static float MeleeRunSpeed(UnitVisual unit) => CharacterNormalizedHeight * unit.BaseScale.y * 2.8f;
@@ -1104,7 +1026,7 @@ private void Awake()
                     if (ally == unit || ally.DeathStarted || IsUnitDefeated(ally.UnitId)) continue;
                     var away = position - ally.Sphere.position;
                     float gap = away.magnitude;
-                    float clearance = CharacterNormalizedHeight * (ally.BaseScale.y + unit.BaseScale.y) * .26f;
+                    float clearance = CharacterNormalizedHeight * (ally.BaseScale.y + unit.BaseScale.y) * .54f;
                     // 队友挡在正前方时绕其侧面接近，不在同一条线上互相顶住。
                     if (advance > .001f && gap < clearance * 1.5f && Vector3.Dot(-away, toTarget.normalized) > 0f)
                     {
@@ -1438,6 +1360,12 @@ private void Awake()
                 return fallback;
             }
 
+            if (attacker.Illustration != null)
+            {
+                var center = attacker.Body.position;
+                var along = Vector3.ProjectOnPlane(targetPoint - center, attacker.Sphere.forward);
+                return center + along.normalized * (CharacterNormalizedHeight * attacker.BaseScale.y * .46f);
+            }
             var bounds = attacker.Renderer.bounds;
             Vector3 direction = (targetPoint - bounds.center).normalized;
             var origin = bounds.center + Vector3.up * (bounds.extents.y * 0.22f) +
@@ -1448,6 +1376,7 @@ private void Awake()
 
         private static Vector3 GetBeamTarget(UnitVisual target)
         {
+            if (target?.Illustration != null) return target.Body.position;
             Vector3 destination;
             if (target?.Renderer != null)
             {
@@ -1882,61 +1811,6 @@ private void Awake()
             if ((hp <= 0 && visual.DeferredDeathAction == 0) || visual.DeathStarted) ApplyUnitLifeVisual(visual);
         }
 
-        private void CreateHealthBar(UnitVisual visual)
-        {
-            if (visual?.Sphere == null)
-            {
-                return;
-            }
-
-            var root = new GameObject("HealthBar").transform;
-            root.SetParent(visual.Sphere, false);
-            float verticalOffset = visual.IsDefender
-                ? DefenderHealthBarVerticalOffset
-                : AttackerHealthBarVerticalOffset;
-            root.localPosition = new Vector3(0f, verticalOffset, -0.55f);
-            root.localRotation = Quaternion.identity;
-            root.localScale = Vector3.one;
-
-            Color frameColor = visual.IsDefender
-                ? new Color(0.48f, 0.075f, 0.045f, 1f)
-                : new Color(0.035f, 0.34f, 0.23f, 1f);
-            CreateHealthBarLayer(
-                root, "Frame", new Vector2(HealthBarWidth + 0.075f, HealthBarHeight + 0.055f),
-                Vector3.zero, frameColor, 29);
-            CreateHealthBarLayer(
-                root, "Track", new Vector2(HealthBarWidth + 0.025f, HealthBarHeight + 0.018f),
-                new Vector3(0f, 0f, -0.01f), new Color(0.035f, 0.045f, 0.055f, 0.98f), 30);
-
-            // 拖尾层夹在 Track 与 Fill 之间：Fill 盖住它左半段，露出来的右半段
-            // 就是刚刚掉掉的那截血。排序靠后(数字大)的盖在上面。
-            var ghostRenderer = CreateHealthBarLayer(
-                root, "Ghost", new Vector2(HealthBarWidth, HealthBarHeight),
-                new Vector3(0f, 0f, -0.015f), new Color(1f, 0.93f, 0.86f, 0.55f), 31);
-            var fillRenderer = CreateHealthBarLayer(
-                root, "Fill", new Vector2(HealthBarWidth, HealthBarHeight),
-                new Vector3(0f, 0f, -0.02f), Color.white, 32);
-            var highlightRenderer = CreateHealthBarLayer(
-                root, "Highlight", new Vector2(HealthBarWidth, HealthBarHeight * 0.28f),
-                new Vector3(0f, HealthBarHeight * 0.23f, -0.03f),
-                new Color(1f, 1f, 1f, 0.34f), 33);
-
-            visual.HealthBarRoot = root;
-            visual.HealthBarFill = fillRenderer.transform;
-            visual.HealthBarFillRenderer = fillRenderer;
-            visual.HealthBarGhost = ghostRenderer.transform;
-            visual.HealthBarGhostRenderer = ghostRenderer;
-            visual.HealthBarHighlight = highlightRenderer.transform;
-            visual.HealthBarHighlightRenderer = highlightRenderer;
-            UpdateHealthBar(visual);
-            // 首次出场直接就位，不要从空血条涨上来。
-            visual.HealthBarFillRatio = visual.HealthBarTargetRatio;
-            visual.HealthBarGhostRatio = visual.HealthBarTargetRatio;
-            ApplyHealthBarWidths(visual);
-        }
-
-        // 生成一条圆角胶囊贴图：左右两端是抗锯齿圆帽，中段可横向拉伸。
-        // 九宫格只切左右两边、上下不切，所以拉伸时圆帽始终是正圆而不会被压扁。
         private Sprite GetRoundedBarSprite(float worldHeight)
         {
             int key = Mathf.Max(1, Mathf.RoundToInt(worldHeight * 1000f));
@@ -1986,147 +1860,16 @@ private void Awake()
             return sprite;
         }
 
-        private SpriteRenderer CreateHealthBarLayer(
-            Transform parent,
-            string layerName,
-            Vector2 size,
-            Vector3 localPosition,
-            Color color,
-            int sortingOrder)
-        {
-            var layer = new GameObject(layerName);
-            layer.transform.SetParent(parent, false);
-            layer.transform.localPosition = localPosition;
-            layer.transform.localScale = Vector3.one;
-            var renderer = layer.AddComponent<SpriteRenderer>();
-            // 九宫格拉伸：宽度变化由 renderer.size 驱动，不再靠 transform 缩放，
-            // 否则圆帽会跟着横向压扁。
-            renderer.sprite = GetRoundedBarSprite(size.y);
-            renderer.drawMode = SpriteDrawMode.Sliced;
-            renderer.size = size;
-            renderer.color = color;
-            renderer.sortingOrder = sortingOrder;
-            return renderer;
-        }
-
         private void UpdateHealthBar(UnitVisual visual)
         {
-            if (visual?.HealthBarFill == null)
-            {
-                return;
-            }
-
+            if (visual?.Illustration == null) return;
             float ratio = 1f;
-            if (_unitHp.TryGetValue(visual.UnitId, out var hp) &&
-                _unitMaxHp.TryGetValue(visual.UnitId, out var maxHp) && maxHp > 0)
-            {
-                ratio = Mathf.Clamp01((float)((double)hp / maxHp));
-            }
-
-            // 掉血才动拖尾：让它停在掉血前的位置，并重新开始停留计时。
-            // 之后宽度由 AnimateHealthBars 每帧推进，这里只更新目标值。
-            if (ratio < visual.HealthBarTargetRatio - 0.0001f)
-            {
-                visual.HealthBarGhostRatio = Mathf.Max(
-                    visual.HealthBarGhostRatio, visual.HealthBarTargetRatio);
-                visual.HealthBarDrainHold = HealthBarDrainHoldSeconds;
-            }
-            visual.HealthBarTargetRatio = ratio;
-
-            Color lowHealthColor = new Color(0.95f, 0.10f, 0.045f, 1f);
-            Color fullHealthColor = visual.IsDefender
-                ? new Color(0.96f, 0.22f, 0.10f, 1f)
-                : new Color(0.10f, 0.90f, 0.38f, 1f);
-            float colorProgress = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(ratio / 0.6f));
-            Color fillColor = Color.Lerp(lowHealthColor, fullHealthColor, colorProgress);
-            if (visual.HealthBarFillRenderer != null)
-            {
-                visual.HealthBarFillRenderer.color = fillColor;
-            }
-            if (visual.HealthBarHighlightRenderer != null)
-            {
-                visual.HealthBarHighlightRenderer.color = Color.Lerp(
-                    fillColor, Color.white, 0.42f) * new Color(1f, 1f, 1f, 0.52f);
-            }
-            ApplyHealthBarWidths(visual);
+            if (_unitHp.TryGetValue(visual.UnitId, out long hp) &&
+                _unitMaxHp.TryGetValue(visual.UnitId, out long max) && max > 0)
+                ratio = Mathf.Clamp01((float)((double)hp / max));
+            visual.Illustration.sharedMaterial.SetFloat("_Health", ratio);
         }
 
-        // 每帧推进血条动画：填充快速滚向当前血量，拖尾停留一会儿再慢慢退掉，
-        // 两者的差值就是那截正在流失的白色拖尾。
-        private void AnimateHealthBars()
-        {
-            float delta = PresentationDelta;
-            if (delta <= 0f)
-            {
-                return;
-            }
-            foreach (var visual in _unitVisuals.Values)
-            {
-                if (visual?.HealthBarRoot == null)
-                {
-                    continue;
-                }
-                visual.HealthBarFillRatio = Mathf.MoveTowards(
-                    visual.HealthBarFillRatio, visual.HealthBarTargetRatio,
-                    delta * HealthBarFillSpeed);
-                if (visual.HealthBarGhostRatio > visual.HealthBarFillRatio)
-                {
-                    visual.HealthBarDrainHold -= delta;
-                    if (visual.HealthBarDrainHold <= 0f)
-                    {
-                        // 拖尾只会退到当前血量为止，并且永远不低于填充条。
-                        visual.HealthBarGhostRatio = Mathf.Max(
-                            visual.HealthBarFillRatio,
-                            Mathf.MoveTowards(visual.HealthBarGhostRatio,
-                                visual.HealthBarTargetRatio, delta * HealthBarDrainSpeed));
-                    }
-                }
-                else
-                {
-                    // 回血：拖尾直接跟上，不留反向空隙。
-                    visual.HealthBarGhostRatio = visual.HealthBarFillRatio;
-                    visual.HealthBarDrainHold = HealthBarDrainHoldSeconds;
-                }
-                ApplyHealthBarWidths(visual);
-            }
-        }
-
-        // 按当前动画比例摆放 Fill / Ghost / Highlight。三者都是左锚定的:
-        // 宽度收缩时左边缘保持不动，看起来就是血从右侧退去。
-        private static void ApplyHealthBarWidths(UnitVisual visual)
-        {
-            if (visual?.HealthBarFillRenderer == null)
-            {
-                return;
-            }
-            SetHealthBarLayerRatio(visual.HealthBarFill, visual.HealthBarFillRenderer,
-                visual.HealthBarFillRatio, HealthBarHeight);
-            if (visual.HealthBarGhostRenderer != null)
-            {
-                SetHealthBarLayerRatio(visual.HealthBarGhost, visual.HealthBarGhostRenderer,
-                    visual.HealthBarGhostRatio, HealthBarHeight);
-            }
-            if (visual.HealthBarHighlightRenderer != null)
-            {
-                SetHealthBarLayerRatio(visual.HealthBarHighlight,
-                    visual.HealthBarHighlightRenderer,
-                    visual.HealthBarFillRatio, HealthBarHeight * 0.28f);
-            }
-        }
-
-        private static void SetHealthBarLayerRatio(Transform layer, SpriteRenderer renderer,
-            float ratio, float height)
-        {
-            if (layer == null || renderer == null)
-            {
-                return;
-            }
-            float width = HealthBarWidth * Mathf.Clamp01(ratio);
-            renderer.size = new Vector2(width, height);
-            var position = layer.localPosition;
-            layer.localPosition = new Vector3(
-                (width - HealthBarWidth) * 0.5f, position.y, position.z);
-        }
         private void ApplyUnitLifeVisual(UnitVisual visual)
         {
             if (visual == null || visual.Sphere == null)
@@ -2169,10 +1912,6 @@ private void Awake()
                 visual.Body.gameObject.SetActive(true);
             }
             UpdateHealthBar(visual);
-            if (visual.HealthBarRoot != null)
-            {
-                visual.HealthBarRoot.localScale = Vector3.one;
-            }
             if (visual.CultivationSeal != null)
             {
                 visual.CultivationSeal.enabled = true;
@@ -2211,10 +1950,6 @@ private void Awake()
                     visual.Body.localScale = standingScale * Mathf.Lerp(1f, .96f, t);
                 }
                 SetUnitColor(visual, new Color(.9f, .88f, .85f, authored ? 1f : Mathf.Lerp(1f, .82f, t)));
-                if (visual.HealthBarRoot != null)
-                {
-                    visual.HealthBarRoot.localScale = Vector3.one * Mathf.Lerp(1f, 0.72f, t);
-                }
                 if (visual.CultivationSeal != null)
                 {
                     var aura = visual.CultivationSeal.color;
@@ -2234,10 +1969,6 @@ private void Awake()
                     new Vector3(fallDirection * (.08f + .12f * t), -.18f - .45f * t, 0f));
                 visual.Body.localScale = authored ? standingScale : standingScale * Mathf.Lerp(.96f, .88f, t);
                 SetUnitColor(visual, new Color(.9f, .88f, .85f, (authored ? 1f : .82f) * (1f - t)));
-                if (visual.HealthBarRoot != null)
-                {
-                    visual.HealthBarRoot.localScale = Vector3.one * Mathf.Lerp(0.72f, 0f, t);
-                }
                 if (visual.CultivationSeal != null)
                 {
                     var aura = visual.CultivationSeal.color;
@@ -2281,10 +2012,10 @@ private void Awake()
             DismissBattleResult();
             _exitControl.gameObject.SetActive(false);
             if (_onTrail && _trailSite >= 0 && message.Outcome == global::BattleOutcome.AttackerWin)
-                _trailCleared[_trailSite] = true;
+                _trailCleared[_encounterSlot] = true;
             _resultPage = _onTrail
                 ? BattleResultPage.Show(transform, message, ContinueValleyTrail, ReturnToLobby,
-                    System.Array.TrueForAll(_trailCleared, defeated => defeated) ? "再探山谷" : "继续探索")
+                    System.Array.TrueForAll(_trailCleared, defeated => defeated) ? "再探秘境" : "继续探索")
                 : BattleResultPage.Show(transform, message, BeginBattle, ReturnToLobby);
         }
 
@@ -2327,13 +2058,7 @@ private void Awake()
                     existing.IsDefender = defenderOverride.Value;
                     StopCharacterAttack(existing);
                     (existing.IsDefender ? _defenders : _attackers).Add(existing);
-                    if (existing.HealthBarRoot != null)
-                    {
-                        float verticalOffset = existing.IsDefender
-                            ? DefenderHealthBarVerticalOffset
-                            : AttackerHealthBarVerticalOffset;
-                        existing.HealthBarRoot.localPosition = new Vector3(0f, verticalOffset, -0.55f);
-                    }
+                    SetDuelPortrait(existing, -1);
                     UpdateInkCharacterSprite(existing);
                     UpdateHealthBar(existing);
                     LayoutUnitSpheres();
@@ -2343,11 +2068,11 @@ private void Awake()
 
             bool isDefender = defenderOverride ?? IsDefender(unitId);
             int trailBoss = _onTrail && isDefender && _defenders.Count == 0 ? _trailSite : -1;
-            var visual = CreateInkCharacterVisual(unitId, isDefender, trailBoss);
+            var visual = CreateDuelPortrait(unitId, isDefender, trailBoss);
             visual.UnitId = unitId;
             visual.SoloScale = SoloMonsterScale(unitId);
             visual.IsDefender = isDefender;
-            visual.BaseColor = trailBoss >= 0 ? BossTint(trailBoss) : Color.white;
+            visual.BaseColor = Color.white;
             var control = new GameObject("ControlPoseRoot").transform;
             control.SetParent(visual.Sphere, false);
             visual.ControlRoot = control;
@@ -2359,7 +2084,6 @@ private void Awake()
             visual.Body.SetParent(cast, false);
             visual.ReactionRoot = reaction;
             PrepareUnitControlVisuals(visual);
-            CreateHealthBar(visual);
             CreateCultivationSeal(visual);
             _unitVisuals.Add(unitId, visual);
             CreateGroundShadow(visual);
@@ -2619,10 +2343,9 @@ private void Awake()
                 LayoutUnitSpheres();
             }
 
-            AnimateHealthBars();
             AnimateCultivationSeals();
             RefreshReferenceViewport();
-            UpdateTrailActors();
+            LayoutEncounterMap();
             UpdateUnitControlVisuals();
             if (_hasBattleSession && _registered) UpdateMeleeMovement(PresentationDelta);
             UpdateDuelCamera();

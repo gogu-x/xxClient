@@ -49,13 +49,13 @@ namespace XiuXian.RealmMap
 
             // The lobby hero and avatar are standalone images. Opening the lobby
             // should not bring the world map or unused atlases into memory.
-            sprite = Resources.Load<Sprite>(ResourceRoot + id);
+            sprite = GameplayContent.Load<Sprite>(ResourceRoot + id);
             if (sprite == null || sprite.name != id)
             {
                 if (atlasBySprite == null) atlasBySprite = ReadAtlasIndex();
                 if (atlasBySprite.TryGetValue(id, out var atlas))
                 {
-                    foreach (var slice in Resources.LoadAll<Sprite>(ResourceRoot + atlas))
+                    foreach (var slice in GameplayContent.LoadAll<Sprite>(ResourceRoot + atlas))
                         Sprites[slice.name] = slice;
                 }
                 Sprites.TryGetValue(id, out sprite);

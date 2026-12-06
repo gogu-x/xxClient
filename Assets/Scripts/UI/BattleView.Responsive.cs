@@ -43,7 +43,8 @@ namespace XiuXian.Core
         private void LayoutBattleRecoveryControl()
         {
             if (_logPlate == null || _hudFrame == null) return;
-            _logPlate.gameObject.SetActive(_inputPanel == null || _battleRecoveryControl != null || _showCombatLog);
+            _logPlate.gameObject.SetActive(!(_onTrail && _trailSite < 0) &&
+                (_inputPanel == null || _battleRecoveryControl != null || _showCombatLog));
             float width = _logPlate.rect.width;
             if (_battleStatusText != null)
                 _battleStatusText.rectTransform.sizeDelta = new Vector2(width - (_battleRecoveryControl != null ? 240f : 40f), 76f);

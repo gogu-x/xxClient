@@ -18,8 +18,7 @@ namespace XiuXian.Core
         private static readonly Color AllyJade = new(.40f, .84f, .72f, 1f);
         private static readonly Color EnemyRed = new(.96f, .46f, .33f, 1f);
         private const float UnitHudWidth = 132f;
-        private const float UnitHudHeadOffset = 41f;
-        private const float UnitHpFillWidth = UnitHudWidth * .85f;
+        private const float UnitHudHeadOffset = 5f;
         private readonly Dictionary<string, ReferenceUnitHud> _referenceUnitHuds = new();
         private readonly Queue<string> _referenceLog = new();
         private float _presentationTime;
@@ -38,12 +37,8 @@ namespace XiuXian.Core
         {
             public RectTransform Root;
             public RectTransform Leader;
-            public TMP_Text Health;
-            public Image Frame, FillImage;
-            public RectTransform Fill;
-            public RectTransform RecentDamage;
-            public GameObject TargetMark;
-            public Button SelectButton;
+            public bool Selected;
+            public RectTransform PortraitHitArea;
             public RectTransform StatusRoot;
             public readonly StatusBadge[] Badges = new StatusBadge[6];
             public float StatusWidth, StatusHeight;
@@ -169,42 +164,23 @@ namespace XiuXian.Core
             if (_referenceDesign == null || _referenceUnitHuds.ContainsKey(unit.UnitId)) return;
             var root = Q.Rect(_referenceDesign, "UnitHud-" + unit.UnitId, 0, 0, UnitHudWidth, 48);
             root.SetSiblingIndex(_hudFrame.GetSiblingIndex());
-            var hitArea = root.gameObject.AddComponent<Image>();
-            hitArea.color = Color.clear;
-            hitArea.raycastTarget = unit.IsDefender;
-            var select = root.gameObject.AddComponent<Button>();
-            select.targetGraphic = hitArea;
-            select.transition = Selectable.Transition.None;
-            select.interactable = unit.IsDefender;
-            select.onClick.AddListener(() => SelectTarget(unit.UnitId));
-            Color accent = unit.IsDefender ? EnemyRed : AllyJade;
-            var targetMark = Q.Rect(root, "TargetLock", -20, 12, 20, 20);
-            ArtLayer(targetMark, "Reticle", HudArt("CloudGate/Health/Target"), 0, 0, 20, 20);
-            targetMark.gameObject.SetActive(false);
-            var frame = Q.Rect(root, "HealthFrame", 0, 15, UnitHudWidth, 15);
-            var frameImage = frame.gameObject.AddComponent<Image>();
-            frameImage.sprite = HudArt("CloudGate/Health/Normal");
-            frameImage.raycastTarget = false;
-            var track = Q.Rect(frame, "Track", 9, 5, UnitHpFillWidth, 6);
-            var recentDamage = HudBlock(track, "RecentDamage", 0, 0, 0, 6, new Color32(242, 205, 141, 255));
-            var fill = Q.Rect(track, "Fill", 0, 0, UnitHpFillWidth, 6);
-            var fillImage = fill.gameObject.AddComponent<Image>();
-            fillImage.color = accent;
-            fillImage.raycastTarget = false;
-            var health = Q.Text(root, "Health", "", (UnitHudWidth - 184) * .5f, 28, 184, 29, 20, Ivory);
-            health.outlineColor = InkPanel;
-            health.outlineWidth = .27f;
-            health.gameObject.SetActive(false);
+            var portrait = Q.Rect(_referenceDesign, "UnitHud-Portrait-" + unit.UnitId, 0, 0, 1, 1);
+            portrait.SetSiblingIndex(root.GetSiblingIndex());
+            portrait.anchorMin = portrait.anchorMax = portrait.pivot = new Vector2(.5f, .5f);
+            var portraitImage = portrait.gameObject.AddComponent<Image>();
+            portraitImage.color = Color.clear;
+            var portraitButton = portrait.gameObject.AddComponent<Button>();
+            portraitButton.targetGraphic = portraitImage;
+            portraitButton.transition = Selectable.Transition.None;
+            portraitButton.onClick.AddListener(() => SelectTarget(unit.UnitId));
             var statusRoot = Q.Rect(root, "StatusBadges", 0, 0, UnitHudWidth, 0);
             statusRoot.gameObject.SetActive(false);
             if (unit.CultivationSeal != null) unit.CultivationSeal.gameObject.SetActive(false);
             _referenceUnitHuds[unit.UnitId] = new ReferenceUnitHud
             {
-                Root = root, Health = health, Frame = frameImage, FillImage = fillImage, Fill = fill, RecentDamage = recentDamage.rectTransform,
-                TargetMark = targetMark.gameObject, SelectButton = select,
+                Root = root, PortraitHitArea = portrait,
                 StatusRoot = statusRoot
             };
-            if (unit.HealthBarRoot != null) unit.HealthBarRoot.gameObject.SetActive(false);
         }
 
         private void RefreshReferenceHealth()
@@ -214,34 +190,27 @@ namespace XiuXian.Core
                 if (!_unitVisuals.TryGetValue(pair.Key, out var unit) || unit.Sphere == null) continue;
                 var hud = pair.Value;
                 bool canSelect = _control != null && unit.IsDefender && !unit.DeathStarted && !IsUnitDefeated(pair.Key);
-                if (hud.SelectButton.interactable != canSelect)
+                var hitArea = hud.PortraitHitArea;
+                hitArea.gameObject.SetActive(canSelect && unit.Sphere.gameObject.activeInHierarchy);
+                if (hitArea.gameObject.activeSelf && RectTransformUtility.ScreenPointToLocalPointInRectangle(
+                    _referenceDesign, _battleCamera.WorldToScreenPoint(unit.Body.position), null, out var center))
                 {
-                    hud.SelectButton.interactable = canSelect;
-                    hud.SelectButton.image.raycastTarget = canSelect;
+                    hitArea.anchoredPosition = center;
+                    float diameter = unit.BaseScale.y * CharacterNormalizedHeight * _battleCamera.pixelHeight /
+                        (2f * _battleCamera.orthographicSize * _referenceDesign.lossyScale.y);
+                    hitArea.sizeDelta = Vector2.one * diameter;
                 }
-                bool selected = _control != null && _target == pair.Key && !unit.DeathStarted;
-                if (hud.TargetMark.activeSelf != selected) hud.TargetMark.SetActive(selected);
+                bool selected = canSelect && _target == pair.Key;
+                if (selected != hud.Selected)
+                {
+                    hud.Selected = selected;
+                    unit.Illustration.sharedMaterial.SetFloat("_Selected", selected ? 1f : 0f);
+                }
                 hud.Root.gameObject.SetActive(!unit.DeathStarted && unit.Sphere.gameObject.activeInHierarchy);
                 if (!unit.DeathStarted && RectTransformUtility.ScreenPointToLocalPointInRectangle(_referenceDesign,
                     _battleCamera.WorldToScreenPoint(UnitHeadPosition(unit)), null, out var local))
                     hud.Root.anchoredPosition = new Vector2(local.x + _referenceDesign.rect.width * .5f - UnitHudWidth * .5f,
                         local.y - _referenceDesign.rect.height * .5f + UnitHudHeadOffset);
-                bool known = _unitHp.TryGetValue(pair.Key, out long hp);
-                _unitMaxHp.TryGetValue(pair.Key, out long max);
-                bool lowHealth = known && hp > 0 && max > 0 && (double)hp / max <= .15;
-                bool hit = unit.HealthBarGhostRatio > unit.HealthBarFillRatio + .008f;
-                hud.Frame.sprite = HudArt(known && hp <= 0 ? "CloudGate/Health/Defeated" :
-                    lowHealth ? "CloudGate/Health/Critical" : hit ? "CloudGate/Health/Hit" :
-                    selected ? "CloudGate/Health/Selected" : "CloudGate/Health/Normal");
-                hud.FillImage.color = lowHealth ? new Color32(227, 146, 132, 255) : hit ? new Color32(221, 158, 126, 255) :
-                    selected ? new Color32(226, 180, 106, 255) : unit.IsDefender ? EnemyRed : AllyJade;
-                hud.Health.gameObject.SetActive(lowHealth);
-                if (lowHealth) hud.Health.text = $"{hp:N0}/{max:N0}";
-                float minimumWidth = Mathf.Max(3f, 2f / Mathf.Max(.1f, Mathf.Abs(_referenceDesign.lossyScale.x)));
-                float width = known && hp > 0 ? Mathf.Max(minimumWidth, UnitHpFillWidth * unit.HealthBarFillRatio) : 0f;
-                hud.Fill.sizeDelta = new Vector2(Mathf.Min(UnitHpFillWidth, width), 6);
-                hud.RecentDamage.sizeDelta = new Vector2(known && hp > 0 ?
-                    UnitHpFillWidth * Mathf.Clamp01(unit.HealthBarGhostRatio) : 0f, 6f);
                 RefreshUnitControlHud(unit, hud);
             }
         }
@@ -304,37 +273,28 @@ namespace XiuXian.Core
                 float lateral = lane == 0 ? 0f : lane == 1 ? -1f : 1f;
                 float side = enemy ? 1f : -1f;
                 float width = _referenceDesign.rect.width;
-                float x, y, modelHeight;
+                float x, y;
                 if (_wideBattleLayout)
                 {
-                    x = width * (.5f + side * (.275f + Mathf.Min(row, 2) * .036f)) + lateral * 64f;
-                    y = (enemy ? 558f : 655f) + lateral * 77f + Mathf.Min(row, 2) * 16f;
-                    modelHeight = units.Count == 1 ? 288f : 215f;
+                    x = width * (.5f + side * (.20f + row * .055f));
+                    y = (enemy ? 515f : 610f) + lateral * 158f;
                 }
                 else
                 {
-                    // 前景从主角肩后留出视线，敌方居中偏右，两翼沿纵深展开。
-                    x = width * ((enemy ? .58f : .36f) + lateral * .24f);
-                    y = (enemy ? 950f : 1230f) + lateral * 62f + side * -Mathf.Min(row, 2) * 48f;
-                    modelHeight = enemy && units.Count == 1 ? 525f : lane == 0 ? 355f : 295f;
-                    if (unit.UsesStoneHammer && units.Count == 1)
-                    {
-                        // 大锤从身侧挥到另一侧，竖屏两边都要留出完整锤头的空间。
-                        x = width * .5f;
-                        modelHeight = Mathf.Min(modelHeight, width * .43f);
-                    }
+                    x = width * (.5f + side * .055f + lateral * .25f);
+                    y = (enemy ? 815f : 1175f) + side * (lateral * 32f - row * 136f);
                 }
-                modelHeight /= Mathf.Sqrt(Mathf.Max(1, rows)) * (1f + row * .12f);
-                if (enemy) modelHeight *= .97f;
+                float modelHeight = Mathf.Min(units.Count == 1 ? 155f : 118f, width * .19f);
+                modelHeight /= Mathf.Sqrt(Mathf.Max(1, rows));
                 Vector3 home = ReferenceWorld(x, y);
                 float height = Vector3.Dot(ReferenceWorld(x, y - modelHeight) - home, _battleCamera.transform.up) /
                     Vector3.Dot(_battleCamera.transform.up, Vector3.up);
                 if (_onTrail && _trailSite >= 0 && enemy && i == 0)
-                    height *= 1.18f + .12f * _trailSite;
+                    height *= 1.14f;
                 unit.Home = home;
                 unit.FormationOrder = i * 2 + (enemy ? 1 : 0);
                 if (!_referenceUnitHuds.ContainsKey(unit.UnitId)) unit.Sphere.position = home;
-                if (enemy && units.Count == 1) height *= unit.SoloScale;
+                if (enemy && units.Count == 1) height *= Mathf.Clamp(unit.SoloScale, .9f, 1.18f);
                 unit.BaseScale = Vector3.one * (height / CharacterNormalizedHeight);
                 unit.Sphere.localScale = unit.BaseScale;
                 unit.Sphere.localRotation = unit.Illustration != null ? DuelViewAngle : Quaternion.identity;

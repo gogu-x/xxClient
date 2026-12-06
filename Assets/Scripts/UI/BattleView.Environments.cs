@@ -39,8 +39,8 @@ namespace XiuXian.Core
         {
             if (_sanctum == null)
             {
-                var texture = Resources.Load<Texture2D>("BattleScenes/" + GameConfig.BattleVisualRuleCfg.Get(1).Sanctum);
-                if (texture == null) texture = Resources.Load<Texture2D>("BattleScenes/" + GameConfig.BattleVisualRuleCfg.Get(1).Alternate);
+                var texture = XiuXian.RealmMap.GameplayContent.Load<Texture2D>("BattleScenes/" + GameConfig.BattleVisualRuleCfg.Get(1).Sanctum);
+                if (texture == null) texture = XiuXian.RealmMap.GameplayContent.Load<Texture2D>("BattleScenes/" + GameConfig.BattleVisualRuleCfg.Get(1).Alternate);
                 if (texture != null)
                     _sanctum = Sprite.Create(texture, new Rect(0, 0, texture.width, texture.height),
                         new Vector2(.5f, .5f), 100f);
@@ -142,7 +142,7 @@ namespace XiuXian.Core
             if (hud.Root == null || !hud.Root.gameObject.activeInHierarchy) return;
             var anchor = hud.Root.anchoredPosition;
             float above = hud.StatusHeight + 2f * NumberRowHeight;
-            float below = hud.Health.gameObject.activeSelf ? 57f : 48f;
+            const float below = 2f;
             float width = Mathf.Max(UnitHudWidth, hud.StatusWidth);
             float inset = (width - UnitHudWidth) * .5f;
             var rect = new Rect(anchor.x - inset, anchor.y - below, width, above + below);
@@ -173,7 +173,7 @@ namespace XiuXian.Core
             var head = anchor + new Vector2(UnitHudWidth * .5f, -UnitHudHeadOffset);
             var edge = new Vector2(Mathf.Clamp(head.x, best.xMin, best.xMax),
                 Mathf.Clamp(head.y, best.yMin, best.yMax));
-            if ((head - edge).sqrMagnitude < 100f)
+            if (hud.StatusHeight <= 0f || (head - edge).sqrMagnitude < 100f)
             {
                 if (hud.Leader != null) hud.Leader.gameObject.SetActive(false);
                 return;

@@ -1031,37 +1031,14 @@ namespace XiuXian.EditorTools
         private static void VerifyLowHealth(BattleView view, string id)
         {
             var unit = Unit(view, id);
-            // 固定在插值结束后的真实比例，避免刚受击的旧满血显示掩盖端点回归。
-            Write(unit, "HealthBarFillRatio", 3f / 1208f);
-            var design = Read<RectTransform>(view, "_referenceDesign");
-            var scale = design.localScale;
-            foreach (float factor in new[] { 1f, .5f })
-            {
-                design.localScale = scale * factor;
-                Invoke(view, "RefreshReferenceHealth");
-                var hud = Read<IDictionary>(view, "_referenceUnitHuds")[id];
-                var fill = Read<RectTransform>(hud, "Fill");
-                var corners = new Vector3[4];
-                fill.GetWorldCorners(corners);
-                float pixels = Vector2.Distance(RectTransformUtility.WorldToScreenPoint(null, corners[0]),
-                    RectTransformUtility.WorldToScreenPoint(null, corners[3]));
-                Check(fill.gameObject.activeInHierarchy && pixels >= 1.99f,
-                    "Living unit with 3/1208 HP must retain at least 2 screen pixels of fill; got " + pixels + ".");
-                var camera = Read<Camera>(view, "_battleCamera");
-                var crown = Read<Transform>(unit, "HeadTop").position +
-                    Read<Transform>(unit, "Sphere").up * (Read<float>(unit, "CrownHeight") * Read<Vector3>(unit, "BaseScale").y);
-                float headPixels = camera.WorldToScreenPoint(crown).y;
-                float fillBottomPixels = RectTransformUtility.WorldToScreenPoint(null, corners[0]).y;
-                Check(fillBottomPixels > headPixels,
-                    "The health bar must project above the visible sprite, not down onto the character's body.");
-                var label = Read<TMP_Text>(hud, "Health");
-                Check(label.gameObject.activeInHierarchy && label.enabled && label.color.a > 0f &&
-                    label.text == $"{3:N0}/{1208:N0}", "Low-health label must display exact HP, not the minimum visual ratio.");
-                Check(Read<Dictionary<string, long>>(view, "_unitHp")[id] == 3 &&
-                    Read<Dictionary<string, long>>(view, "_unitMaxHp")[id] == 1208,
-                    "Minimum visible fill must not alter authoritative health.");
-            }
-            design.localScale = scale;
+            var portrait = Read<SpriteRenderer>(unit, "Illustration");
+            Invoke(view, "UpdateHealth", id, 3L, 1208L);
+            var maxHp = Read<Dictionary<string, long>>(view, "_unitMaxHp")[id];
+            Check(Mathf.Abs(portrait.sharedMaterial.GetFloat("_Health") - 3f / maxHp) < .00001f,
+                "The portrait ring must use the authoritative HP fraction.");
+            var hud = Read<IDictionary>(view, "_referenceUnitHuds")[id];
+            Check(Read<RectTransform>(hud, "Root").Find("HealthFrame") == null &&
+                Read<Transform>(unit, "Sphere").Find("HealthBar") == null, "Only the portrait rim displays HP.");
         }
 
         private static void VerifyTargets(BattleView view, string actor, string first, string second, string dead)
@@ -1096,8 +1073,6 @@ namespace XiuXian.EditorTools
         {
             var unit = Unit(view, victim);
             Invoke(view, "PlayCharacterAttack", unit, .1f, Read<float>(view, "_presentationTime") + 1f);
-            var facingBeforeDeath = Read<Transform>(unit, "ModelFacing").localRotation;
-            var clipBeforeDeath = Read<UnityEngine.Animations.AnimationClipPlayable>(unit, "AttackClip").GetTime();
             Check(Read<bool>(unit, "AttackPlaying"), "Validation requires an active ink casting layer.");
             Invoke(view, "DispatchEvent", new BattleEvent
             {
@@ -1108,12 +1083,6 @@ namespace XiuXian.EditorTools
             Check(Read<bool>(unit, "DeathStarted") && !Read<bool>(unit, "AttackPlaying"),
                 "Lethal Damage must start death and stop attack before DispatchEvent returns.");
             var renderer = Read<Renderer>(unit, "Renderer");
-            Check(Quaternion.Angle(facingBeforeDeath, Read<Transform>(unit, "ModelFacing").localRotation) < .1f &&
-                Math.Abs(Read<UnityEngine.Animations.AnimationClipPlayable>(unit, "AttackClip").GetTime() - clipBeforeDeath) < .002,
-                "Death must preserve the current animation and facing instead of snapping to idle.");
-            foreach (var modelRenderer in Read<Renderer[]>(unit, "ModelRenderers"))
-                foreach (var material in modelRenderer.sharedMaterials)
-                    Check(material.shader.name == "XiuXian/Battle/CharacterFade", "Every model submesh must support actual death fading.");
             bool rendererEnabled = renderer.enabled;
             var lateHit = (IEnumerator)Invoke(view, "FlashHit", unit);
             Check(!lateHit.MoveNext() && renderer.enabled == rendererEnabled,
@@ -1121,7 +1090,7 @@ namespace XiuXian.EditorTools
             (lateHit as IDisposable)?.Dispose();
             Invoke(view, "RefreshReferenceHealth");
             var hud = Read<IDictionary>(view, "_referenceUnitHuds")[victim];
-            Check(Read<RectTransform>(hud, "Fill").sizeDelta.x == 0f &&
+            Check(Read<SpriteRenderer>(unit, "Illustration").sharedMaterial.GetFloat("_Health") == 0f &&
                 !Read<RectTransform>(hud, "Root").gameObject.activeSelf,
                 "Dead units must not retain the living-unit minimum health fill or a visible HUD.");
             RequireTargets(view, new BattleEvent { ActorId = actor, TargetId = victim, Action = 803 });

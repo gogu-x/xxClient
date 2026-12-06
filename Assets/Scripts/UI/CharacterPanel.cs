@@ -116,9 +116,12 @@ namespace XiuXian.Core
             }
             var d = Q.Page(transform, PageRootName, "角色", Back, out page, Q.MistBackground, showHeader:false);
             hero = Q.SceneHeading(d, "scene-sage", "角色属性", Back, 810);
-            Q.Tab(d, "CharacterTab", "属性", 100, 822, 247, true, () => { });
-            Q.Tab(d, "EquipmentTab", "装备", 347, 822, 247, false, OpenEquipment);
-            Q.Tab(d, "TalentTab", "天赋", 594, 822, 247, false, OpenTalents);
+            const float tabWidth = 200;
+            float firstTab = (Q.Width - tabWidth * 4) / 2;
+            Q.Tab(d, "CharacterTab", "属性", firstTab, 822, tabWidth, true, () => { });
+            Q.Tab(d, "EquipmentTab", "装备", firstTab + tabWidth, 822, tabWidth, false, OpenEquipment);
+            Q.Tab(d, "TalentTab", "天赋", firstTab + tabWidth * 2, 822, tabWidth, false, OpenTalents);
+            Q.Tab(d, "SoulJadeTab", "魂玉", firstTab + tabWidth * 3, 822, tabWidth, false, OpenSoulJade);
 
             const float summaryHeight = 350f;
             var summary = Q.Rect(d, "CharacterSummary", 55, 930, 831, summaryHeight);
@@ -203,6 +206,7 @@ namespace XiuXian.Core
         private void Back() { UIManager.Instance.Show(UIScreen.Main); }
         private void OpenEquipment() { (GetComponent<RoleEquipmentPanel>() ?? gameObject.AddComponent<RoleEquipmentPanel>()).Open(); }
         private void OpenTalents() { (GetComponent<RoleTalentPanel>() ?? gameObject.AddComponent<RoleTalentPanel>()).Open(); }
+        public void OpenSoulJade() { (GetComponent<RoleSoulJadePanel>() ?? gameObject.AddComponent<RoleSoulJadePanel>()).Open(); }
 
     }
 }

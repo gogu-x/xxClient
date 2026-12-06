@@ -51,8 +51,6 @@ namespace XiuXian.RealmMap
             public RealmMapEntranceMotion motion;
             public Image nameplate;
             public TMP_Text name;
-            public Image statusBackground;
-            public TMP_Text statusText;
         }
 
         private void Awake() { BuildForPreview(); }
@@ -146,6 +144,10 @@ namespace XiuXian.RealmMap
             world.anchorMin = world.anchorMax = world.pivot = new Vector2(.5f, .5f);
             world.anchoredPosition = Vector2.zero;
             RealmArt.Art(world, "world-map-base", 0, 0, layout.map_width, layout.map_height, false);
+            var clouds = RealmArt.Rect(world, "CloudSea", 0, 0, layout.map_width, layout.map_height)
+                .gameObject.AddComponent<RealmMapClouds>();
+            clouds.texture = GameplayContent.Load<Texture2D>(RealmArt.ResourceRoot + "world-clouds");
+            clouds.raycastTarget = false;
             if (layout.nodes != null)
                 foreach (var node in layout.nodes) BuildNode(node);
             RealmArt.Art(design, "gate-profile", 20, 20, 244, 81, false);
@@ -211,6 +213,7 @@ namespace XiuXian.RealmMap
             if (node == null || string.IsNullOrEmpty(node.art)) return;
             float x = layout.normalized ? node.x * layout.map_width : node.x;
             float y = layout.normalized ? node.y * layout.map_height : node.y;
+            if (!RealmMapClouds.IsRevealed(x / layout.map_width, y / layout.map_height)) return;
             float w = Mathf.Max(32, node.width), h = Mathf.Max(32, node.height);
             var button = RealmArt.Button(world, "Entrance-" + node.id, "", x, y, w, h, () => SelectNode(node));
             var rect = (RectTransform)button.transform;
@@ -237,13 +240,6 @@ namespace XiuXian.RealmMap
                 visual.name = RealmArt.Text(plate, "EntranceName", node.name, 3, 0, width - 6, 40, 25);
                 visual.name.enableWordWrapping = false;
             }
-            var status = RealmArt.Fill(rect, "EntranceStatus", 0, 0, 106, 38, RealmArt.Paper);
-            status.rectTransform.anchorMin = status.rectTransform.anchorMax = new Vector2(.5f, 0);
-            status.rectTransform.pivot = new Vector2(.5f, 1);
-            status.rectTransform.anchoredPosition = new Vector2(0, -8);
-            nameplates.Add(status.rectTransform);
-            visual.statusBackground = status;
-            visual.statusText = RealmArt.Text(status.transform, "StatusText", "", 3, 1, 100, 36, 24);
             RefreshNodeStatus(node.id);
         }
 
@@ -267,9 +263,16 @@ namespace XiuXian.RealmMap
 
         public void SelectNode(RealmMapNode node)
         {
-            if (node == null || Time.unscaledTime < ignoreClickUntil || details == null) return;
+            if (node == null || string.IsNullOrEmpty(node.id) || !entryVisuals.ContainsKey(node.id) ||
+                Time.unscaledTime < ignoreClickUntil || details == null) return;
             ResetEntranceMotion();
             SelectedNode = node;
+            if (IsEntryAvailable(node.id) && EntryRequested != null)
+            {
+                details.SetActive(false);
+                EntryRequested(node);
+                return;
+            }
             if (entryVisuals.TryGetValue(node.id, out var visual))
             {
                 selectedMotion = visual.motion;
@@ -309,25 +312,16 @@ namespace XiuXian.RealmMap
 
         public bool IsEntryAvailable(string id)
         {
-            return !string.IsNullOrEmpty(id) && entryAvailability.TryGetValue(id, out var state) && state.available;
+            return !string.IsNullOrEmpty(id) && entryVisuals.ContainsKey(id) &&
+                entryAvailability.TryGetValue(id, out var state) && state.available;
         }
 
         private void RefreshNodeStatus(string id)
         {
-            if (!entryVisuals.TryGetValue(id, out var visual)) return;
+            if (!entryVisuals.TryGetValue(id, out var visual) || visual.nameplate == null) return;
             bool available = IsEntryAvailable(id);
-            if (visual.nameplate != null)
-            {
-                visual.nameplate.color = available ? new Color32(22, 61, 69, 250) : new Color32(247, 241, 222, 240);
-                visual.name.color = available ? RealmArt.Paper : RealmArt.Ink;
-            }
-            // A closed entrance reports its status in the detail panel when selected.
-            // The map itself keeps only named landmarks and newly open, unnamed gates labeled.
-            visual.statusBackground.gameObject.SetActive(available && visual.nameplate == null);
-            visual.statusText.text = available ? "开放" : "未开放";
-            visual.statusText.color = available ? RealmArt.Jade : new Color32(108, 113, 107, 255);
-            visual.statusBackground.color = available
-                ? new Color32(229, 240, 226, 239) : new Color32(246, 242, 231, 218);
+            visual.nameplate.color = available ? new Color32(22, 61, 69, 250) : new Color32(247, 241, 222, 240);
+            visual.name.color = available ? RealmArt.Paper : RealmArt.Ink;
         }
 
         private void ResetEntranceMotion()

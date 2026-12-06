@@ -52,7 +52,7 @@ namespace XiuXian.Core
                         Level = serverItem.Level,
                         MaxLevel = maxLevel,
                         UpgradeCost = level.UpgradeCost,
-                        RefineCost = level.RefineCost
+                        RefineAttributes = new System.Collections.Generic.List<int>(serverItem.RefineAttributes)
                     };
                     foreach (var affix in serverItem.Affixes)
                     {
@@ -75,11 +75,17 @@ namespace XiuXian.Core
             RefreshSlots();
             RefreshInventory();
             RefreshDetail();
-            if (rebuildOperation) BuildQuietInkOperation(operationIsUpgrade);
+            if (soulService == null || !soulService.IsSynchronized) CancelReforge();
+            if (rebuildOperation)
+            {
+                if (activeJadePage == JadePage.Warehouse) BuildWarehouse(warehouseScroll.verticalNormalizedPosition);
+                else BuildQuietInkOperation(operationIsUpgrade);
+            }
         }
 
         private void OnOperationCompleted(bool success, string message)
         {
+            if (FinishReforge(success, message)) return;
             if (success) CloseJadePopup();
             if (page != null && page.activeInHierarchy) Toast(message);
         }
@@ -89,7 +95,7 @@ namespace XiuXian.Core
             var selected = GetSelectedOwned();
             if (selected == null) return;
             BindService();
-            bool sent = operationIsUpgrade ? soulService.Upgrade(selected.InstanceId) : soulService.Refine(selected.InstanceId);
+            bool sent = soulService.Upgrade(selected.InstanceId);
             if (!sent) Toast(soulService.Status);
         }
 

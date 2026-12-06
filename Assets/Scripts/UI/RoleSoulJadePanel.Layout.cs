@@ -306,11 +306,11 @@ namespace XiuXian.Core
             if (inventoryScroll == null || index < 0 || index >= ownedJades.Count) return;
             var button = HitTarget(inventoryScroll.content, "OwnedJade_" + index, new Vector2(0, 1),
                 Vector2.zero, new Vector2(96, 96), () => SelectLibraryJade(index));
-            button.image.sprite = Q.Sprite("socket-selected");
+            button.image.sprite = Q.Sprite("jade-hex-socket");
             itemButtons.Add(button);
-            var icon = Q.Icon(button.transform, "jade_comma", 8, 8, 80, 80);
+            var icon = Q.Icon(button.transform, "jade_comma", 16, 16, 64, 64);
             icon.name = "JadeIcon";
-            var marker = Q.Panel(button.transform, "EquippedMark", 77, 77, 12, 12, CaptionGold);
+            var marker = Q.Panel(button.transform, "EquippedMark", 68, 69, 10, 10, CaptionGold);
             marker.rectTransform.localRotation = Quaternion.Euler(0, 0, 45);
             equippedMarkers.Add(marker.gameObject);
             SetJadeIcon(icon, OwnedIcon(ownedJades[index]));
@@ -340,6 +340,7 @@ namespace XiuXian.Core
 
         private void CloseOperationView()
         {
+            ResetReforge();
             if (operationView != null) operationView.SetActive(false);
         }
         private static void Bind(Image image,UnityAction action)

@@ -175,7 +175,7 @@ namespace XiuXian.Config
                 reader => new Rows.SoulJadeEffectAffixCfgRow(reader), row => row.@CfgID);
 
         public static readonly ClientTable<Rows.SoulJadeLevelCfgRow> @SoulJadeLevelCfg =
-            new ClientTable<Rows.SoulJadeLevelCfgRow>("SoulJadeLevelCfg", 0xF10C075A6DD41CD5UL,
+            new ClientTable<Rows.SoulJadeLevelCfgRow>("SoulJadeLevelCfg", 0x6598D819EC8C4F58UL,
                 reader => new Rows.SoulJadeLevelCfgRow(reader), row => row.@CfgID);
 
         public static readonly ClientTable<Rows.SoulJadeSocketCfgRow> @SoulJadeSocketCfg =
@@ -1114,12 +1114,20 @@ namespace XiuXian.Config.Rows
         public readonly int @CfgID;
         public readonly long @UpgradeCost;
         public readonly long @RefineCost;
+        public readonly int @AffixCount;
+        public readonly int @UpgradePermille;
+        public readonly int @NewAffixPermille;
+        public readonly int[] @AllowedAttributes;
 
         internal SoulJadeLevelCfgRow(BinaryReader reader)
         {
             this.@CfgID = reader.ReadInt32();
             this.@UpgradeCost = reader.ReadInt64();
             this.@RefineCost = reader.ReadInt64();
+            this.@AffixCount = reader.ReadInt32();
+            this.@UpgradePermille = reader.ReadInt32();
+            this.@NewAffixPermille = reader.ReadInt32();
+            this.@AllowedAttributes = ConfigBinary.ReadArray(reader, r => r.ReadInt32());
         }
     }
 

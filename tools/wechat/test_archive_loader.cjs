@@ -12,7 +12,8 @@ const chunkURL = index => cdn + '/' + archive.folder + '/' + index;
 const chunkIndex = url => Number(url.split('/').pop());
 const data = index => expected.slice(index * 2, index * 2 + 2).buffer;
 
-function setup({nativeSdkDependency = false, addSdkPreloadDependency = false} = {}) {
+function setup({nativeSdkDependency = false, addSdkPreloadDependency = false, cached = new Set([8]),
+                settings = archive} = {}) {
     let archiveMounted;
     const mounted = new Promise(resolve => { archiveMounted = resolve; });
     const state = {
@@ -62,15 +63,20 @@ function setup({nativeSdkDependency = false, addSdkPreloadDependency = false} = 
             open(_method, url) { this.index = chunkIndex(url); }
             send() {
                 state.xhr.push(this.index);
+                state.active++;
+                state.peak = Math.max(state.active, state.peak);
                 setImmediate(() => {
+                    state.active--;
+                    if (this.index === state.failIndex) return this.onerror(new Error('offline'));
                     this.status = 200;
                     this.response = data(this.index);
+                    cached.add(this.index);
                     this.onload();
                 });
             }
         }}},
     };
-    const manager = { getCachePath: url => chunkIndex(url) === 8 ? 'cache/8' : '' };
+    const manager = { getCachePath: url => cached.has(chunkIndex(url)) ? 'cache/' + chunkIndex(url) : '' };
     const wx = {
         request({url, success, fail}) {
             const index = chunkIndex(url);
@@ -86,7 +92,7 @@ function setup({nativeSdkDependency = false, addSdkPreloadDependency = false} = 
         getFileSystemManager() {
             return {readFile({filePath, success}) {
                 state.disk.push(filePath);
-                setImmediate(() => success({data: state.brokenDisk ? new ArrayBuffer(0) : data(8)}));
+                setImmediate(() => success({data: state.brokenDisk ? new ArrayBuffer(0) : data(chunkIndex(filePath))}));
             }};
         },
         showModal(modal) {
@@ -97,7 +103,7 @@ function setup({nativeSdkDependency = false, addSdkPreloadDependency = false} = 
     const module = {
         preRun: () => { state.previousRuns++; },
     };
-    vm.runInNewContext(source.replace('__SETTINGS__', JSON.stringify({...archive, addSdkPreloadDependency})), {
+    vm.runInNewContext(source.replace('__SETTINGS__', JSON.stringify({...settings, addSdkPreloadDependency})), {
         GameGlobal: { unityNamespace: unity, managerConfig: config, manager }, wx,
     });
     unity.UnityModule.configureArchivePreload(config);
@@ -140,11 +146,11 @@ for (const nativeSdkDependency of [false, true]) {
     }
 }
 
-test('registers only three archive chunks, uses SDK cache and assembles concurrent responses in order', async () => {
+test('prioritizes four full chunks and assembles concurrent SDK responses in order', async () => {
     const {config, module, state, unity} = setup();
     unity.UnityModule.configureArchivePreload(config);
-    assert.deepEqual(Array.from(config.preloadDataList), ['https://assets.test/other', ...[8, 9, 10].map(chunkURL)]);
-    assert.equal(unity.isCacheableFile(chunkURL(0)), false);
+    assert.deepEqual(Array.from(config.preloadDataList), [...[7, 8, 9, 10].map(chunkURL), 'https://assets.test/other']);
+    assert.equal(unity.isCacheableFile(chunkURL(0)), true);
     assert.equal(unity.isCacheableFile(chunkURL(8)), true);
     assert.equal(unity.isCacheableFile('asset.bundle'), true);
     const first = unity.UnityModule(module);
@@ -159,11 +165,31 @@ test('registers only three archive chunks, uses SDK cache and assembles concurre
     assert.equal(state.mainCalls, 1);
     assert.equal(state.dependencies.size, 0);
     assert.equal(state.previousRuns, 1);
-    assert.equal(state.peak, 4);
+    assert.equal(state.peak, 6);
     assert.deepEqual(state.mounted, [Array.from(expected)]);
     assert.deepEqual(state.disk, ['cache/8']);
-    assert.deepEqual(state.xhr, [9, 10]);
-    assert.deepEqual(state.raw.sort((a, b) => a - b), [0, 1, 2, 3, 4, 5, 6, 7, 11]);
+    assert.deepEqual(state.xhr, [0, 1, 2, 3, 4, 5, 6, 7, 9, 10, 11]);
+    assert.deepEqual(state.raw, []);
+});
+
+test('a fresh launch reuses intact chunks saved by a previous launch', async () => {
+    const cached = new Set();
+    const cold = setup({cached});
+    await cold.unity.UnityModule(cold.module);
+    const warm = setup({cached});
+    await warm.unity.UnityModule(warm.module);
+    assert.deepEqual(warm.state.mounted, [Array.from(expected)]);
+    assert.equal(warm.state.disk.length, 12);
+    assert.deepEqual(warm.state.raw, []);
+    assert.deepEqual(warm.state.xhr, []);
+});
+
+test('production archive leaves disk space for the rest of the game', () => {
+    const {unity, config} = setup({settings: {...archive, length: 202663534, chunkSize: 2097152}});
+    assert.equal(unity.isCacheableFile(chunkURL(63)), true);
+    assert.equal(unity.isCacheableFile(chunkURL(64)), false);
+    assert.equal(unity.isCacheableFile('https://assets.test/old-archive/0'), false);
+    assert.deepEqual(Array.from(config.preloadDataList).slice(0, 4), [60, 61, 62, 63].map(chunkURL));
 });
 
 test('falls back on truncated cache entries and when the SDK cache request is unavailable', async () => {
@@ -184,7 +210,8 @@ test('drains in-flight requests on permanent failure and allows another launch',
     assert.equal(state.mainCalls, 0);
     assert.equal(state.dependencies.size, 1);
     assert.equal(state.modals.length, 1);
-    assert.equal(state.raw.filter(i => i === 0).length, 2);
+    assert.equal(state.raw.filter(i => i === 0).length, 1);
+    assert.equal(state.xhr.filter(i => i === 0).length, 1);
     state.failIndex = null;
     await unity.UnityModule(module);
     assert.equal(state.starts, 1);

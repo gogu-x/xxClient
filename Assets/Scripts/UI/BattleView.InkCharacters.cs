@@ -89,6 +89,66 @@ namespace XiuXian.Core
             return sprite;
         }
 
+        private Sprite _portraitQuad;
+
+        private UnitVisual CreateDuelPortrait(string unitId, bool defender, int boss)
+        {
+            var motion = new GameObject("BattleUnit-" + unitId).transform;
+            motion.SetParent(_worldRoot.transform, false);
+            var body = new GameObject("DuelPortrait").transform;
+            body.SetParent(motion, false);
+            if (_portraitQuad == null)
+            {
+                var white = Texture2D.whiteTexture;
+                _portraitQuad = Sprite.Create(white, new Rect(0, 0, white.width, white.height),
+                    new Vector2(.5f, .5f), white.width, 0, SpriteMeshType.FullRect);
+            }
+            var face = body.gameObject.AddComponent<SpriteRenderer>();
+            face.sprite = _portraitQuad;
+            var material = new Material(Resources.Load<Shader>("BattleVfx/DuelPortrait"));
+            face.sharedMaterial = material;
+            _battleModelMaterials.Add(material);
+            var unit = new UnitVisual { UnitId = unitId, IsDefender = defender, Sphere = motion,
+                Body = body, Renderer = face, Illustration = face, BaseColor = Color.white,
+                BodyBaseLocalRotation = Quaternion.identity };
+            SetDuelPortrait(unit, boss);
+            UpdateInkCharacterSprite(unit);
+            return unit;
+        }
+
+        private static void SetDuelPortrait(UnitVisual unit, int boss)
+        {
+            Sprite art;
+            Vector2 center;
+            float crop;
+            if (unit.IsDefender)
+            {
+                var path = MonsterModelPath(unit.UnitId, boss);
+                var name = path.Substring(path.LastIndexOf('/') + 1);
+                if (boss >= 0) name = Bosses[boss].WxModel;
+                art = HudArt("CloudGate/Enemies/" + (name == "StoneKing" ? "Brute" : name));
+                center = name switch {
+                    "Maw" => new Vector2(.43f, .58f), "Parasite" => new Vector2(.52f, .58f),
+                    "Goblin" => new Vector2(.45f, .64f), _ => new Vector2(.52f, .70f)
+                };
+                crop = .57f;
+            }
+            else
+            {
+                bool female = PlayerPrefs.GetInt(CharacterPanel.SelectedCharacterKey, 0) == 1;
+                art = Resources.Load<Sprite>("UI/RealmMapV1/lobby-avatar-" + (female ? "female" : "male"));
+                center = new Vector2(.61f, .63f);
+                crop = .70f;
+            }
+            if (art == null) art = Q.Sprite(unit.IsDefender ? "battle-enemy-mage" : "avatar");
+            var mat = unit.Illustration.sharedMaterial;
+            var tex = art.texture;
+            float span = crop * Mathf.Min(tex.width, tex.height);
+            mat.SetTexture("_Portrait", tex);
+            mat.SetVector("_Crop", new Vector4(center.x, center.y, span / tex.width, span / tex.height));
+            mat.SetColor("_Rim", unit.IsDefender ? EnemyRed : AllyJade);
+        }
+
         private UnitVisual CreateInkCharacterVisual(string unitId, bool defender, int trailBoss = -1, bool walking = false)
         {
             var motion = new GameObject("BattleUnit-" + unitId).transform;
@@ -602,6 +662,7 @@ namespace XiuXian.Core
 
         private static Vector3 MeleeContactPoint(UnitVisual attacker, UnitVisual target)
         {
+            if (target.Illustration != null) return target.Body.position;
             float height = CharacterNormalizedHeight * target.BaseScale.y;
             var chest = target.Chest != null ? target.Chest.position :
                 target.Sphere.position + target.Sphere.up * (height * .62f);
@@ -863,8 +924,7 @@ namespace XiuXian.Core
                 return unit.HeadTop.position + unit.Sphere.up * (unit.CrownHeight * unit.BaseScale.y);
             if (unit?.Illustration != null)
             {
-                var bounds = unit.Illustration.bounds;
-                return new Vector3(bounds.center.x, bounds.max.y + .12f, -.65f);
+                return unit.Body.TransformPoint(Vector3.up * unit.Illustration.sprite.bounds.max.y);
             }
             if (unit?.Renderer != null)
             {

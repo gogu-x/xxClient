@@ -32,7 +32,7 @@ namespace XiuXian.Core
             string scene = outcome.Scene;
             ColorUtility.TryParseHtmlString(outcome.Tint, out Color accent);
             var banner = Q.Rect(card, "ResultLandscape", 0, 0, 720, 240).gameObject.AddComponent<Image>();
-            banner.sprite = Resources.Load<Sprite>("UI/Battle/Celadon/CloudGate/Results/" + scene);
+            banner.sprite = XiuXian.RealmMap.GameplayContent.Load<Sprite>("UI/Battle/Celadon/CloudGate/Results/" + scene);
             banner.raycastTarget = false;
             var edge = Q.Divider(card, 0, 239, 720);
             edge.color = accent;

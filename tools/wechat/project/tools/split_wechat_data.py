@@ -16,8 +16,8 @@ def brotli_bootstrap(bootstrap):
 const zlib = require('node:zlib');
 const input = require('node:fs').readFileSync(0);
 const output = zlib.brotliCompressSync(input, {params: {
-    [zlib.constants.BROTLI_PARAM_QUALITY]: 6,
-    [zlib.constants.BROTLI_PARAM_LGWIN]: 21
+    [zlib.constants.BROTLI_PARAM_QUALITY]: 11,
+    [zlib.constants.BROTLI_PARAM_LGWIN]: 22
 }});
 if (!zlib.brotliDecompressSync(output).equals(input)) process.exit(1);
 process.stdout.write(output);
@@ -25,7 +25,7 @@ process.stdout.write(output);
     try:
         node = os.environ.get("XIUXIAN_WECHAT_NODE") or "node"
         return subprocess.run([node, "-e", script], input=bootstrap, stdout=subprocess.PIPE,
-                              stderr=subprocess.PIPE, check=True, timeout=90).stdout
+                              stderr=subprocess.PIPE, check=True, timeout=300).stdout
     except (OSError, subprocess.SubprocessError) as error:
         print(f"Bootstrap Brotli unavailable, using CDN: {error}")
         return None

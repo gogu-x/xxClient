@@ -19,7 +19,7 @@ namespace XiuXian.Core
         private static Sprite HudArt(string name)
         {
             if (!CommandArt.TryGetValue(name, out var art))
-                CommandArt[name] = art = Resources.Load<Sprite>("UI/Battle/Celadon/" + name);
+                CommandArt[name] = art = XiuXian.RealmMap.GameplayContent.Load<Sprite>("UI/Battle/Celadon/" + name);
             return art;
         }
 

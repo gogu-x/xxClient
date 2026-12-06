@@ -153,7 +153,7 @@ namespace XiuXian.EditorTools
         private static void VerifyLegacyLobbyMigration(RectTransform host)
         {
             var ensure = typeof(MainPanel).GetMethod("EnsureReferenceLobby", BindingFlags.Instance | BindingFlags.NonPublic);
-            var binding = typeof(MainPanel).GetField("magicArtifactButton", BindingFlags.Instance | BindingFlags.NonPublic);
+            var binding = typeof(MainPanel).GetField("characterSideButton", BindingFlags.Instance | BindingFlags.NonPublic);
             Check(ensure != null && binding != null, "The lobby migration entry point and binding must be available.");
             foreach (bool oldFullHeight in new[] { false, true })
             {
@@ -171,13 +171,13 @@ namespace XiuXian.EditorTools
                         "Saved fixed-height or missing-background lobbies must be rebuilt before reuse.");
                     Check(oldPage.Find("lobby-background")?.GetComponent<Image>() != null,
                         "Migrated lobby background must belong to the full-screen page.");
-                    var soulJade = current.Find("MagicArtifact").GetComponent<Button>();
-                    Check(binding.GetValue(main) == soulJade,
+                    var character = current.Find("CharacterSide").GetComponent<Button>();
+                    Check(binding.GetValue(main) == character,
                         "Migration must immediately replace serialized button references with the rebuilt controls.");
                     Check(oldDesign == null || !oldDesign.gameObject.activeSelf,
                         "The retired saved composition must be hidden while its deferred destruction is pending.");
                     ensure.Invoke(main, null);
-                    Check(oldPage.Find(LobbyReferenceView.MarkerName) == current && binding.GetValue(main) == soulJade,
+                    Check(oldPage.Find(LobbyReferenceView.MarkerName) == current && binding.GetValue(main) == character,
                         "A current full-height lobby must be reused without replacing controls on every activation.");
                     Check(oldPage.GetComponent<LobbyBattleBubble>() == null && oldPage.GetComponent<LobbyFeaturePanel>() == null,
                         "The migration fixture must not run MainPanel's live OnEnable flow.");
@@ -264,10 +264,12 @@ namespace XiuXian.EditorTools
 
         private static void VerifyLobby(RectTransform design, RectTransform page)
         {
-            Check(design.Find("NavigationBackground") == null && design.Find("NavigationDivider") == null,
+            Check(design.Find("NavigationBackground") == null && design.Find("NavigationDivider") == null &&
+                design.Find("gate-navigation-shade") == null,
                 "Lobby navigation should overlay the scenery.");
             var quest = Bounds((RectTransform)design.Find("QuestCard"), design);
-            string[] names = { "CharacterSide", "Cultivation", "Secret", "Sect", "Inventory", "MagicArtifact" };
+            Check(design.Find("MagicArtifact") == null, "Soul jade belongs on the character page.");
+            string[] names = { "CharacterSide", "Cultivation", "Secret", "Sect", "Inventory" };
             float previousRight = design.rect.xMin;
             foreach (string name in names)
             {
