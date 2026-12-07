@@ -44,6 +44,7 @@ public static partial class CspbEquipmentAckReflection {
 /// <summary>
 /// 查询角色装备响应
 /// </summary>
+[global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
 public sealed partial class GetRoleEquipmentAck : pb::IMessage<GetRoleEquipmentAck>
 #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
     , pb::IBufferMessage
@@ -269,7 +270,11 @@ public sealed partial class GetRoleEquipmentAck : pb::IMessage<GetRoleEquipmentA
   #else
     uint tag;
     while ((tag = input.ReadTag()) != 0) {
-      switch(tag) {
+    if ((tag & 7) == 4) {
+      // Abort on any end group tag.
+      return;
+    }
+    switch(tag) {
         default:
           _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, input);
           break;
@@ -299,7 +304,11 @@ public sealed partial class GetRoleEquipmentAck : pb::IMessage<GetRoleEquipmentA
   void pb::IBufferMessage.InternalMergeFrom(ref pb::ParseContext input) {
     uint tag;
     while ((tag = input.ReadTag()) != 0) {
-      switch(tag) {
+    if ((tag & 7) == 4) {
+      // Abort on any end group tag.
+      return;
+    }
+    switch(tag) {
         default:
           _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, ref input);
           break;
@@ -328,6 +337,7 @@ public sealed partial class GetRoleEquipmentAck : pb::IMessage<GetRoleEquipmentA
 /// <summary>
 /// 更换角色装备响应
 /// </summary>
+[global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
 public sealed partial class ChangeRoleEquipmentAck : pb::IMessage<ChangeRoleEquipmentAck>
 #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
     , pb::IBufferMessage
@@ -553,7 +563,11 @@ public sealed partial class ChangeRoleEquipmentAck : pb::IMessage<ChangeRoleEqui
   #else
     uint tag;
     while ((tag = input.ReadTag()) != 0) {
-      switch(tag) {
+    if ((tag & 7) == 4) {
+      // Abort on any end group tag.
+      return;
+    }
+    switch(tag) {
         default:
           _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, input);
           break;
@@ -583,7 +597,11 @@ public sealed partial class ChangeRoleEquipmentAck : pb::IMessage<ChangeRoleEqui
   void pb::IBufferMessage.InternalMergeFrom(ref pb::ParseContext input) {
     uint tag;
     while ((tag = input.ReadTag()) != 0) {
-      switch(tag) {
+    if ((tag & 7) == 4) {
+      // Abort on any end group tag.
+      return;
+    }
+    switch(tag) {
         default:
           _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, ref input);
           break;

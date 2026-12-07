@@ -376,6 +376,7 @@ public enum BattleEventReason {
 /// <summary>
 /// 角色携带的技能成长快照
 /// </summary>
+[global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
 public sealed partial class RoleSkill : pb::IMessage<RoleSkill>
 #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
     , pb::IBufferMessage
@@ -566,7 +567,11 @@ public sealed partial class RoleSkill : pb::IMessage<RoleSkill>
   #else
     uint tag;
     while ((tag = input.ReadTag()) != 0) {
-      switch(tag) {
+    if ((tag & 7) == 4) {
+      // Abort on any end group tag.
+      return;
+    }
+    switch(tag) {
         default:
           _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, input);
           break;
@@ -589,7 +594,11 @@ public sealed partial class RoleSkill : pb::IMessage<RoleSkill>
   void pb::IBufferMessage.InternalMergeFrom(ref pb::ParseContext input) {
     uint tag;
     while ((tag = input.ReadTag()) != 0) {
-      switch(tag) {
+    if ((tag & 7) == 4) {
+      // Abort on any end group tag.
+      return;
+    }
+    switch(tag) {
         default:
           _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, ref input);
           break;
@@ -611,6 +620,7 @@ public sealed partial class RoleSkill : pb::IMessage<RoleSkill>
 /// <summary>
 /// 角色携带的装备成长快照
 /// </summary>
+[global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
 public sealed partial class RoleEquip : pb::IMessage<RoleEquip>
 #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
     , pb::IBufferMessage
@@ -865,7 +875,11 @@ public sealed partial class RoleEquip : pb::IMessage<RoleEquip>
   #else
     uint tag;
     while ((tag = input.ReadTag()) != 0) {
-      switch(tag) {
+    if ((tag & 7) == 4) {
+      // Abort on any end group tag.
+      return;
+    }
+    switch(tag) {
         default:
           _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, input);
           break;
@@ -896,7 +910,11 @@ public sealed partial class RoleEquip : pb::IMessage<RoleEquip>
   void pb::IBufferMessage.InternalMergeFrom(ref pb::ParseContext input) {
     uint tag;
     while ((tag = input.ReadTag()) != 0) {
-      switch(tag) {
+    if ((tag & 7) == 4) {
+      // Abort on any end group tag.
+      return;
+    }
+    switch(tag) {
         default:
           _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, ref input);
           break;
@@ -926,6 +944,7 @@ public sealed partial class RoleEquip : pb::IMessage<RoleEquip>
 /// <summary>
 /// 由游戏服组装的完整角色战斗快照
 /// </summary>
+[global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
 public sealed partial class Role : pb::IMessage<Role>
 #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
     , pb::IBufferMessage
@@ -1296,7 +1315,11 @@ public sealed partial class Role : pb::IMessage<Role>
   #else
     uint tag;
     while ((tag = input.ReadTag()) != 0) {
-      switch(tag) {
+    if ((tag & 7) == 4) {
+      // Abort on any end group tag.
+      return;
+    }
+    switch(tag) {
         default:
           _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, input);
           break;
@@ -1348,7 +1371,11 @@ public sealed partial class Role : pb::IMessage<Role>
   void pb::IBufferMessage.InternalMergeFrom(ref pb::ParseContext input) {
     uint tag;
     while ((tag = input.ReadTag()) != 0) {
-      switch(tag) {
+    if ((tag & 7) == 4) {
+      // Abort on any end group tag.
+      return;
+    }
+    switch(tag) {
         default:
           _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, ref input);
           break;
@@ -1399,6 +1426,7 @@ public sealed partial class Role : pb::IMessage<Role>
 /// <summary>
 /// 一条确定性战斗事件
 /// </summary>
+[global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
 public sealed partial class BattleEvent : pb::IMessage<BattleEvent>
 #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
     , pb::IBufferMessage
@@ -2479,7 +2507,11 @@ public sealed partial class BattleEvent : pb::IMessage<BattleEvent>
   #else
     uint tag;
     while ((tag = input.ReadTag()) != 0) {
-      switch(tag) {
+    if ((tag & 7) == 4) {
+      // Abort on any end group tag.
+      return;
+    }
+    switch(tag) {
         default:
           _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, input);
           break;
@@ -2626,7 +2658,11 @@ public sealed partial class BattleEvent : pb::IMessage<BattleEvent>
   void pb::IBufferMessage.InternalMergeFrom(ref pb::ParseContext input) {
     uint tag;
     while ((tag = input.ReadTag()) != 0) {
-      switch(tag) {
+    if ((tag & 7) == 4) {
+      // Abort on any end group tag.
+      return;
+    }
+    switch(tag) {
         default:
           _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, ref input);
           break;
@@ -2772,6 +2808,7 @@ public sealed partial class BattleEvent : pb::IMessage<BattleEvent>
 /// <summary>
 /// 已经举刀、尚未命中的单体重击，以战斗经过毫秒计时。
 /// </summary>
+[global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
 public sealed partial class BattleWindup : pb::IMessage<BattleWindup>
 #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
     , pb::IBufferMessage
@@ -3058,7 +3095,11 @@ public sealed partial class BattleWindup : pb::IMessage<BattleWindup>
   #else
     uint tag;
     while ((tag = input.ReadTag()) != 0) {
-      switch(tag) {
+    if ((tag & 7) == 4) {
+      // Abort on any end group tag.
+      return;
+    }
+    switch(tag) {
         default:
           _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, input);
           break;
@@ -3093,7 +3134,11 @@ public sealed partial class BattleWindup : pb::IMessage<BattleWindup>
   void pb::IBufferMessage.InternalMergeFrom(ref pb::ParseContext input) {
     uint tag;
     while ((tag = input.ReadTag()) != 0) {
-      switch(tag) {
+    if ((tag & 7) == 4) {
+      // Abort on any end group tag.
+      return;
+    }
+    switch(tag) {
         default:
           _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, ref input);
           break;
@@ -3127,6 +3172,7 @@ public sealed partial class BattleWindup : pb::IMessage<BattleWindup>
 /// <summary>
 /// 一个单位的最终生命结果
 /// </summary>
+[global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
 public sealed partial class BattleUnitResult : pb::IMessage<BattleUnitResult>
 #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
     , pb::IBufferMessage
@@ -3565,7 +3611,11 @@ public sealed partial class BattleUnitResult : pb::IMessage<BattleUnitResult>
   #else
     uint tag;
     while ((tag = input.ReadTag()) != 0) {
-      switch(tag) {
+    if ((tag & 7) == 4) {
+      // Abort on any end group tag.
+      return;
+    }
+    switch(tag) {
         default:
           _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, input);
           break;
@@ -3623,7 +3673,11 @@ public sealed partial class BattleUnitResult : pb::IMessage<BattleUnitResult>
   void pb::IBufferMessage.InternalMergeFrom(ref pb::ParseContext input) {
     uint tag;
     while ((tag = input.ReadTag()) != 0) {
-      switch(tag) {
+    if ((tag & 7) == 4) {
+      // Abort on any end group tag.
+      return;
+    }
+    switch(tag) {
         default:
           _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, ref input);
           break;
@@ -3680,6 +3734,7 @@ public sealed partial class BattleUnitResult : pb::IMessage<BattleUnitResult>
 /// <summary>
 /// 玩法服确认的一次发放，同场同单位的发放编号唯一。
 /// </summary>
+[global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
 public sealed partial class BattleGrant : pb::IMessage<BattleGrant>
 #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
     , pb::IBufferMessage
@@ -3753,10 +3808,24 @@ public sealed partial class BattleGrant : pb::IMessage<BattleGrant>
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
   public int EquipConfigId {
-    get { return effectCase_ == EffectOneofCase.EquipConfigId ? (int) effect_ : 0; }
+    get { return HasEquipConfigId ? (int) effect_ : 0; }
     set {
       effect_ = value;
       effectCase_ = EffectOneofCase.EquipConfigId;
+    }
+  }
+  /// <summary>Gets whether the "equip_config_id" field is set</summary>
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public bool HasEquipConfigId {
+    get { return effectCase_ == EffectOneofCase.EquipConfigId; }
+  }
+  /// <summary> Clears the value of the oneof if it's currently set to "equip_config_id" </summary>
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public void ClearEquipConfigId() {
+    if (HasEquipConfigId) {
+      ClearEffect();
     }
   }
 
@@ -3765,10 +3834,24 @@ public sealed partial class BattleGrant : pb::IMessage<BattleGrant>
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
   public int TalentNodeId {
-    get { return effectCase_ == EffectOneofCase.TalentNodeId ? (int) effect_ : 0; }
+    get { return HasTalentNodeId ? (int) effect_ : 0; }
     set {
       effect_ = value;
       effectCase_ = EffectOneofCase.TalentNodeId;
+    }
+  }
+  /// <summary>Gets whether the "talent_node_id" field is set</summary>
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public bool HasTalentNodeId {
+    get { return effectCase_ == EffectOneofCase.TalentNodeId; }
+  }
+  /// <summary> Clears the value of the oneof if it's currently set to "talent_node_id" </summary>
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public void ClearTalentNodeId() {
+    if (HasTalentNodeId) {
+      ClearEffect();
     }
   }
 
@@ -3777,10 +3860,24 @@ public sealed partial class BattleGrant : pb::IMessage<BattleGrant>
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
   public int StatusConfigId {
-    get { return effectCase_ == EffectOneofCase.StatusConfigId ? (int) effect_ : 0; }
+    get { return HasStatusConfigId ? (int) effect_ : 0; }
     set {
       effect_ = value;
       effectCase_ = EffectOneofCase.StatusConfigId;
+    }
+  }
+  /// <summary>Gets whether the "status_config_id" field is set</summary>
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public bool HasStatusConfigId {
+    get { return effectCase_ == EffectOneofCase.StatusConfigId; }
+  }
+  /// <summary> Clears the value of the oneof if it's currently set to "status_config_id" </summary>
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public void ClearStatusConfigId() {
+    if (HasStatusConfigId) {
+      ClearEffect();
     }
   }
 
@@ -3834,9 +3931,9 @@ public sealed partial class BattleGrant : pb::IMessage<BattleGrant>
   public override int GetHashCode() {
     int hash = 1;
     if (GrantId.Length != 0) hash ^= GrantId.GetHashCode();
-    if (effectCase_ == EffectOneofCase.EquipConfigId) hash ^= EquipConfigId.GetHashCode();
-    if (effectCase_ == EffectOneofCase.TalentNodeId) hash ^= TalentNodeId.GetHashCode();
-    if (effectCase_ == EffectOneofCase.StatusConfigId) hash ^= StatusConfigId.GetHashCode();
+    if (HasEquipConfigId) hash ^= EquipConfigId.GetHashCode();
+    if (HasTalentNodeId) hash ^= TalentNodeId.GetHashCode();
+    if (HasStatusConfigId) hash ^= StatusConfigId.GetHashCode();
     hash ^= (int) effectCase_;
     if (_unknownFields != null) {
       hash ^= _unknownFields.GetHashCode();
@@ -3860,15 +3957,15 @@ public sealed partial class BattleGrant : pb::IMessage<BattleGrant>
       output.WriteRawTag(10);
       output.WriteString(GrantId);
     }
-    if (effectCase_ == EffectOneofCase.EquipConfigId) {
+    if (HasEquipConfigId) {
       output.WriteRawTag(16);
       output.WriteInt32(EquipConfigId);
     }
-    if (effectCase_ == EffectOneofCase.TalentNodeId) {
+    if (HasTalentNodeId) {
       output.WriteRawTag(24);
       output.WriteInt32(TalentNodeId);
     }
-    if (effectCase_ == EffectOneofCase.StatusConfigId) {
+    if (HasStatusConfigId) {
       output.WriteRawTag(32);
       output.WriteInt32(StatusConfigId);
     }
@@ -3886,15 +3983,15 @@ public sealed partial class BattleGrant : pb::IMessage<BattleGrant>
       output.WriteRawTag(10);
       output.WriteString(GrantId);
     }
-    if (effectCase_ == EffectOneofCase.EquipConfigId) {
+    if (HasEquipConfigId) {
       output.WriteRawTag(16);
       output.WriteInt32(EquipConfigId);
     }
-    if (effectCase_ == EffectOneofCase.TalentNodeId) {
+    if (HasTalentNodeId) {
       output.WriteRawTag(24);
       output.WriteInt32(TalentNodeId);
     }
-    if (effectCase_ == EffectOneofCase.StatusConfigId) {
+    if (HasStatusConfigId) {
       output.WriteRawTag(32);
       output.WriteInt32(StatusConfigId);
     }
@@ -3911,13 +4008,13 @@ public sealed partial class BattleGrant : pb::IMessage<BattleGrant>
     if (GrantId.Length != 0) {
       size += 1 + pb::CodedOutputStream.ComputeStringSize(GrantId);
     }
-    if (effectCase_ == EffectOneofCase.EquipConfigId) {
+    if (HasEquipConfigId) {
       size += 1 + pb::CodedOutputStream.ComputeInt32Size(EquipConfigId);
     }
-    if (effectCase_ == EffectOneofCase.TalentNodeId) {
+    if (HasTalentNodeId) {
       size += 1 + pb::CodedOutputStream.ComputeInt32Size(TalentNodeId);
     }
-    if (effectCase_ == EffectOneofCase.StatusConfigId) {
+    if (HasStatusConfigId) {
       size += 1 + pb::CodedOutputStream.ComputeInt32Size(StatusConfigId);
     }
     if (_unknownFields != null) {
@@ -3958,7 +4055,11 @@ public sealed partial class BattleGrant : pb::IMessage<BattleGrant>
   #else
     uint tag;
     while ((tag = input.ReadTag()) != 0) {
-      switch(tag) {
+    if ((tag & 7) == 4) {
+      // Abort on any end group tag.
+      return;
+    }
+    switch(tag) {
         default:
           _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, input);
           break;
@@ -3989,7 +4090,11 @@ public sealed partial class BattleGrant : pb::IMessage<BattleGrant>
   void pb::IBufferMessage.InternalMergeFrom(ref pb::ParseContext input) {
     uint tag;
     while ((tag = input.ReadTag()) != 0) {
-      switch(tag) {
+    if ((tag & 7) == 4) {
+      // Abort on any end group tag.
+      return;
+    }
+    switch(tag) {
         default:
           _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, ref input);
           break;
@@ -4019,6 +4124,7 @@ public sealed partial class BattleGrant : pb::IMessage<BattleGrant>
 /// <summary>
 /// 战斗快照内的实际穿戴装备；没有主动技能时仅展示。
 /// </summary>
+[global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
 public sealed partial class BattleCarriedItem : pb::IMessage<BattleCarriedItem>
 #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
     , pb::IBufferMessage
@@ -4261,7 +4367,11 @@ public sealed partial class BattleCarriedItem : pb::IMessage<BattleCarriedItem>
   #else
     uint tag;
     while ((tag = input.ReadTag()) != 0) {
-      switch(tag) {
+    if ((tag & 7) == 4) {
+      // Abort on any end group tag.
+      return;
+    }
+    switch(tag) {
         default:
           _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, input);
           break;
@@ -4292,7 +4402,11 @@ public sealed partial class BattleCarriedItem : pb::IMessage<BattleCarriedItem>
   void pb::IBufferMessage.InternalMergeFrom(ref pb::ParseContext input) {
     uint tag;
     while ((tag = input.ReadTag()) != 0) {
-      switch(tag) {
+    if ((tag & 7) == 4) {
+      // Abort on any end group tag.
+      return;
+    }
+    switch(tag) {
         default:
           _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, ref input);
           break;
@@ -4322,6 +4436,7 @@ public sealed partial class BattleCarriedItem : pb::IMessage<BattleCarriedItem>
 /// <summary>
 /// 可控单位及其可用技能。
 /// </summary>
+[global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
 public sealed partial class BattleControl : pb::IMessage<BattleControl>
 #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
     , pb::IBufferMessage
@@ -4813,7 +4928,7 @@ public sealed partial class BattleControl : pb::IMessage<BattleControl>
       NextReadyMs = other.NextReadyMs;
     }
     carriedItems_.Add(other.carriedItems_);
-    skillWaitActions_.Add(other.skillWaitActions_);
+    skillWaitActions_.MergeFrom(other.skillWaitActions_);
     _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
   }
 
@@ -4825,7 +4940,11 @@ public sealed partial class BattleControl : pb::IMessage<BattleControl>
   #else
     uint tag;
     while ((tag = input.ReadTag()) != 0) {
-      switch(tag) {
+    if ((tag & 7) == 4) {
+      // Abort on any end group tag.
+      return;
+    }
+    switch(tag) {
         default:
           _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, input);
           break;
@@ -4896,7 +5015,11 @@ public sealed partial class BattleControl : pb::IMessage<BattleControl>
   void pb::IBufferMessage.InternalMergeFrom(ref pb::ParseContext input) {
     uint tag;
     while ((tag = input.ReadTag()) != 0) {
-      switch(tag) {
+    if ((tag & 7) == 4) {
+      // Abort on any end group tag.
+      return;
+    }
+    switch(tag) {
         default:
           _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, ref input);
           break;

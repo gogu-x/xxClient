@@ -46,6 +46,7 @@ public static partial class CspbTaskAckReflection {
 /// <summary>
 /// 查询任务列表响应，主线只返回当前任务
 /// </summary>
+[global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
 public sealed partial class GetTaskListAck : pb::IMessage<GetTaskListAck>
 #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
     , pb::IBufferMessage
@@ -257,7 +258,11 @@ public sealed partial class GetTaskListAck : pb::IMessage<GetTaskListAck>
   #else
     uint tag;
     while ((tag = input.ReadTag()) != 0) {
-      switch(tag) {
+    if ((tag & 7) == 4) {
+      // Abort on any end group tag.
+      return;
+    }
+    switch(tag) {
         default:
           _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, input);
           break;
@@ -284,7 +289,11 @@ public sealed partial class GetTaskListAck : pb::IMessage<GetTaskListAck>
   void pb::IBufferMessage.InternalMergeFrom(ref pb::ParseContext input) {
     uint tag;
     while ((tag = input.ReadTag()) != 0) {
-      switch(tag) {
+    if ((tag & 7) == 4) {
+      // Abort on any end group tag.
+      return;
+    }
+    switch(tag) {
         default:
           _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, ref input);
           break;
@@ -310,6 +319,7 @@ public sealed partial class GetTaskListAck : pb::IMessage<GetTaskListAck>
 /// <summary>
 /// 领取任务奖励响应，资源变化另由 AssetsNtf 推送
 /// </summary>
+[global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
 public sealed partial class ClaimTaskAck : pb::IMessage<ClaimTaskAck>
 #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
     , pb::IBufferMessage
@@ -556,7 +566,11 @@ public sealed partial class ClaimTaskAck : pb::IMessage<ClaimTaskAck>
   #else
     uint tag;
     while ((tag = input.ReadTag()) != 0) {
-      switch(tag) {
+    if ((tag & 7) == 4) {
+      // Abort on any end group tag.
+      return;
+    }
+    switch(tag) {
         default:
           _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, input);
           break;
@@ -590,7 +604,11 @@ public sealed partial class ClaimTaskAck : pb::IMessage<ClaimTaskAck>
   void pb::IBufferMessage.InternalMergeFrom(ref pb::ParseContext input) {
     uint tag;
     while ((tag = input.ReadTag()) != 0) {
-      switch(tag) {
+    if ((tag & 7) == 4) {
+      // Abort on any end group tag.
+      return;
+    }
+    switch(tag) {
         default:
           _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, ref input);
           break;
@@ -623,6 +641,7 @@ public sealed partial class ClaimTaskAck : pb::IMessage<ClaimTaskAck>
 /// <summary>
 /// 任务列表变化通知：进度推进、完成、领奖、周期刷新或主线切换后推送全部分类的当前任务，客户端整体替换本地列表
 /// </summary>
+[global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
 public sealed partial class TaskNtf : pb::IMessage<TaskNtf>
 #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
     , pb::IBufferMessage
@@ -770,7 +789,11 @@ public sealed partial class TaskNtf : pb::IMessage<TaskNtf>
   #else
     uint tag;
     while ((tag = input.ReadTag()) != 0) {
-      switch(tag) {
+    if ((tag & 7) == 4) {
+      // Abort on any end group tag.
+      return;
+    }
+    switch(tag) {
         default:
           _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, input);
           break;
@@ -789,7 +812,11 @@ public sealed partial class TaskNtf : pb::IMessage<TaskNtf>
   void pb::IBufferMessage.InternalMergeFrom(ref pb::ParseContext input) {
     uint tag;
     while ((tag = input.ReadTag()) != 0) {
-      switch(tag) {
+    if ((tag & 7) == 4) {
+      // Abort on any end group tag.
+      return;
+    }
+    switch(tag) {
         default:
           _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, ref input);
           break;

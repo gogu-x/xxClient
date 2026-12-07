@@ -2,6 +2,8 @@ using System;
 using System.Diagnostics;
 using System.Globalization;
 using System.IO;
+using System.ComponentModel;
+using System.Runtime.InteropServices;
 using System.Text;
 using System.Text.RegularExpressions;
 using UnityEditor;
@@ -11,6 +13,7 @@ using XiuXian.Network;
 
 public static class WeChatLocalBuild
 {
+    private const string DefaultOutput = "../wx-export-secure3";
     [MenuItem("Tools/XiuXian/导出微信小游戏")]
     public static void Build()
     {
@@ -22,7 +25,7 @@ public static class WeChatLocalBuild
         var config = WXConvertCore.config;
         config.ProjectConf.projectName = "XiuXianGame";
         config.ProjectConf.Appid = "wxd4bd10da742189c8";
-        config.ProjectConf.relativeDST = "../wx-export";
+        config.ProjectConf.relativeDST = DefaultOutput;
         config.ProjectConf.DST = Path.GetFullPath(config.ProjectConf.relativeDST);
         config.ProjectConf.assetLoadType = 0;
         config.CompileOptions.Webgl2 = true;
@@ -53,7 +56,7 @@ public static class WeChatLocalBuild
         }
         finally
         {
-            config.ProjectConf.relativeDST = "../wx-export";
+            config.ProjectConf.relativeDST = DefaultOutput;
             config.ProjectConf.DST = defaultPath;
             EditorUtility.SetDirty(config);
             AssetDatabase.SaveAssets();
@@ -85,6 +88,16 @@ internal sealed class WeChatBuildSettingsWindow : EditorWindow
         gate = Resources.Load<GateConfig>(GateConfig.ResourcePath);
         gateUrl = gate != null ? gate.gateUrl : "";
         cdnUrl = WXConvertCore.config.ProjectConf.CDN;
+#if UNITY_EDITOR_WIN
+        try
+        {
+            WeChatCosCredentials.Load(out secretId, out secretKey, out sessionToken);
+        }
+        catch (Win32Exception error)
+        {
+            UnityEngine.Debug.LogWarning("无法读取本机 COS 凭证：" + error.Message);
+        }
+#endif
     }
 
     private void OnGUI()
@@ -147,6 +160,19 @@ internal sealed class WeChatBuildSettingsWindow : EditorWindow
         EditorUtility.SetDirty(gate);
         EditorUtility.SetDirty(config);
         AssetDatabase.SaveAssets();
+#if UNITY_EDITOR_WIN
+        if (!string.IsNullOrWhiteSpace(secretId) && !string.IsNullOrWhiteSpace(secretKey))
+        {
+            try
+            {
+                WeChatCosCredentials.Save(secretId.Trim(), secretKey.Trim(), sessionToken.Trim());
+            }
+            catch (Win32Exception error)
+            {
+                EditorUtility.DisplayDialog("COS 凭证未保存", "本次仍可继续。Windows 凭据管理器：" + error.Message, "确定");
+            }
+        }
+#endif
     }
 
     private void ExportAndUpload()
@@ -165,7 +191,6 @@ internal sealed class WeChatBuildSettingsWindow : EditorWindow
         start.EnvironmentVariables["COS_SESSION_TOKEN"] = sessionToken.Trim();
         start.EnvironmentVariables["PYTHONIOENCODING"] = "utf-8";
         start.EnvironmentVariables["PYTHONUNBUFFERED"] = "1";
-        secretId = secretKey = sessionToken = "";
 
         string title = "导出并上传到 COS";
         try
@@ -221,3 +246,74 @@ internal sealed class WeChatBuildSettingsWindow : EditorWindow
                !string.IsNullOrEmpty(uri.Host) && (uri.Scheme == first || uri.Scheme == second);
     }
 }
+
+#if UNITY_EDITOR_WIN
+internal static class WeChatCosCredentials
+{
+    private const string Target = "XiuXian.WeChat.COS.game-1300190605";
+    private const uint GenericCredential = 1;
+    private const uint PersistOnThisComputer = 2;
+
+    [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
+    private struct Credential
+    {
+        public uint Flags, Type;
+        public string TargetName, Comment;
+        public System.Runtime.InteropServices.ComTypes.FILETIME LastWritten;
+        public uint BlobSize;
+        public IntPtr Blob;
+        public uint Persist, AttributeCount;
+        public IntPtr Attributes, TargetAlias;
+        public string UserName;
+    }
+
+    [DllImport("advapi32.dll", CharSet = CharSet.Unicode, ExactSpelling = true, SetLastError = true)]
+    private static extern bool CredReadW(string target, uint type, uint flags, out IntPtr credential);
+    [DllImport("advapi32.dll", CharSet = CharSet.Unicode, ExactSpelling = true, SetLastError = true)]
+    private static extern bool CredWriteW(ref Credential credential, uint flags);
+    [DllImport("advapi32.dll")]
+    private static extern void CredFree(IntPtr buffer);
+
+    internal static void Load(out string id, out string key, out string token)
+    {
+        id = key = token = "";
+        if (!CredReadW(Target, GenericCredential, 0, out var handle))
+        {
+            int error = Marshal.GetLastWin32Error();
+            if (error == 1168) return; // No saved credential yet.
+            throw new Win32Exception(error);
+        }
+        try
+        {
+            var entry = Marshal.PtrToStructure<Credential>(handle);
+            var bytes = new byte[entry.BlobSize];
+            Marshal.Copy(entry.Blob, bytes, 0, bytes.Length);
+            var parts = Encoding.UTF8.GetString(bytes).Split(new[] { '\n' }, 2);
+            id = entry.UserName ?? "";
+            key = parts[0];
+            token = parts.Length > 1 ? parts[1] : "";
+        }
+        finally { CredFree(handle); }
+    }
+
+    internal static void Save(string id, string key, string token)
+    {
+        var bytes = Encoding.UTF8.GetBytes(key + "\n" + token);
+        var pinned = GCHandle.Alloc(bytes, GCHandleType.Pinned);
+        try
+        {
+            var entry = new Credential
+            {
+                TargetName = Target, Type = GenericCredential, Persist = PersistOnThisComputer,
+                UserName = id, Blob = pinned.AddrOfPinnedObject(), BlobSize = (uint)bytes.Length
+            };
+            if (!CredWriteW(ref entry, 0)) throw new Win32Exception(Marshal.GetLastWin32Error());
+        }
+        finally
+        {
+            Array.Clear(bytes, 0, bytes.Length);
+            pinned.Free();
+        }
+    }
+}
+#endif

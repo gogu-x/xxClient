@@ -2439,13 +2439,13 @@ private void Awake()
             _backgroundScreenHeight = Screen.height;
         }
 
-        // 战斗人物独立推镜，竖屏原画始终在当前视口内等比完整显示。
+        // 人物推镜时，竖屏背景跟随相机并等比铺满视口。
         private void FitPortraitStage()
         {
             if (_battleCamera == null || _battleBackground == null || _battleBackground.sprite == null) return;
             Vector2 size = _battleBackground.sprite.bounds.size;
             float height = 2f * _battleCamera.orthographicSize;
-            float scale = Mathf.Min(height / size.y, height * _battleCamera.aspect / size.x);
+            float scale = Mathf.Max(height / size.y, height * _battleCamera.aspect / size.x);
             _battleBackground.transform.localScale = new Vector3(scale, scale, 1f);
             var cameraTransform = _battleCamera.transform;
             _battleBackground.transform.position = cameraTransform.position + cameraTransform.forward * 18f;

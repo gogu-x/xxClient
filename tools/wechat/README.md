@@ -1,10 +1,10 @@
 # 微信小游戏打包
 
-在生成的微信 Unity 工程打开 **Tools → XiuXian → 微信小游戏打包设置**，确认游戏网关和资源 CDN 根地址，点击 **保存并导出微信小游戏**。也可以点击 **仅保存**，之后用原有导出菜单或批处理复用已保存的地址。默认输出在工程旁的 `wx-export`。微信开发者工具导入 `wx-export/minigame`。当前模板使用 `wss://game.secure3.cn/ws` 和 COS 的 `game/webgl/` 目录，交付包中 `cos-upload/webgl/` 的文件按原目录结构对应这个 CDN 根地址。本地模拟器调试时可将 CDN 改为 `http://127.0.0.1:18763` 加载资源。
+在生成的微信 Unity 工程打开 **Tools → XiuXian → 微信小游戏打包设置**，确认游戏网关和资源 CDN 根地址，点击 **保存并导出微信小游戏**。也可以点击 **仅保存**，之后用原有导出菜单或批处理复用已保存的地址。默认输出在工程旁的 `wx-export-secure3`。微信开发者工具导入 `wx-export-secure3/minigame`。当前模板使用 `wss://game.secure3.cn/ws` 和 COS 的 `game/webgl/` 目录，交付包中 `cos-upload/webgl/` 的文件按原目录结构对应这个 CDN 根地址。本地模拟器调试时可将 CDN 改为 `http://127.0.0.1:18763` 加载资源。
 
 ## 自动上传到成都 COS
 
-在微信工程打开 **Tools → XiuXian → 微信小游戏打包设置**，输入 `COS_SECRET_ID`、`COS_SECRET_KEY`（临时凭证另填 Token）和缓存秒数，点击 **导出并上传到 COS**。凭证仅用于本次上传，缓存秒数保存在本机。默认 31536000 秒（一年），填 0 表示每次重新验证。请先用 Unity 调用的 Python 安装下文的 SDK（Windows 为 `python`，macOS/Linux 为 `python3`）。上传完成后，弹窗会显示应导入微信开发者工具的目录。
+在微信工程打开 **Tools → XiuXian → 微信小游戏打包设置**，输入 `COS_SECRET_ID`、`COS_SECRET_KEY`（临时凭证另填 Token）和缓存秒数，点击 **导出并上传到 COS**。Windows 编辑器会在「仅保存」或导出时将填好的凭证保存到当前用户的 Windows 凭据管理器，重开窗口会自动回填。更换密钥或临时 Token 后再次保存即可。其他平台的凭证仅在窗口打开期间保留。缓存秒数保存在本机。默认 31536000 秒（一年），填 0 表示每次重新验证。请先用 Unity 调用的 Python 安装下文的 SDK（Windows 为 `python`，macOS/Linux 为 `python3`）。上传完成后，弹窗会显示应导入微信开发者工具的目录。
 
 也可以在主客户端仓库目录使用命令行。把下面示例中的 `wx-export-secure3` 换成本次实际导出目录。
 

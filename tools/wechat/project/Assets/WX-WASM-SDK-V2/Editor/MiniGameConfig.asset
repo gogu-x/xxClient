@@ -19,8 +19,8 @@ MonoBehaviour:
     assetLoadType: 0
     compressDataPackage: 0
     VideoUrl: 
-    relativeDST: C:\Users\25348\AppData\Local\Temp\wx-source-build-9b711a1ce5704023a559fbceaf5cdb7e\export
-    DST: ../wx-export
+    relativeDST: ../wx-export-secure3
+    DST: ../wx-export-secure3
     StreamCDN: 
     bundleHashLength: 32
     bundlePathIdentifier: StreamingAssets;

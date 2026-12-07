@@ -50,6 +50,7 @@ public static partial class CspbSouljadeAckReflection {
 /// <summary>
 /// 查询角色魂玉响应
 /// </summary>
+[global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
 public sealed partial class GetRoleSoulJadeAck : pb::IMessage<GetRoleSoulJadeAck>
 #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
     , pb::IBufferMessage
@@ -275,7 +276,11 @@ public sealed partial class GetRoleSoulJadeAck : pb::IMessage<GetRoleSoulJadeAck
   #else
     uint tag;
     while ((tag = input.ReadTag()) != 0) {
-      switch(tag) {
+    if ((tag & 7) == 4) {
+      // Abort on any end group tag.
+      return;
+    }
+    switch(tag) {
         default:
           _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, input);
           break;
@@ -305,7 +310,11 @@ public sealed partial class GetRoleSoulJadeAck : pb::IMessage<GetRoleSoulJadeAck
   void pb::IBufferMessage.InternalMergeFrom(ref pb::ParseContext input) {
     uint tag;
     while ((tag = input.ReadTag()) != 0) {
-      switch(tag) {
+    if ((tag & 7) == 4) {
+      // Abort on any end group tag.
+      return;
+    }
+    switch(tag) {
         default:
           _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, ref input);
           break;
@@ -334,6 +343,7 @@ public sealed partial class GetRoleSoulJadeAck : pb::IMessage<GetRoleSoulJadeAck
 /// <summary>
 /// 更换角色魂玉响应
 /// </summary>
+[global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
 public sealed partial class ChangeRoleSoulJadeAck : pb::IMessage<ChangeRoleSoulJadeAck>
 #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
     , pb::IBufferMessage
@@ -559,7 +569,11 @@ public sealed partial class ChangeRoleSoulJadeAck : pb::IMessage<ChangeRoleSoulJ
   #else
     uint tag;
     while ((tag = input.ReadTag()) != 0) {
-      switch(tag) {
+    if ((tag & 7) == 4) {
+      // Abort on any end group tag.
+      return;
+    }
+    switch(tag) {
         default:
           _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, input);
           break;
@@ -589,7 +603,11 @@ public sealed partial class ChangeRoleSoulJadeAck : pb::IMessage<ChangeRoleSoulJ
   void pb::IBufferMessage.InternalMergeFrom(ref pb::ParseContext input) {
     uint tag;
     while ((tag = input.ReadTag()) != 0) {
-      switch(tag) {
+    if ((tag & 7) == 4) {
+      // Abort on any end group tag.
+      return;
+    }
+    switch(tag) {
         default:
           _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, ref input);
           break;
@@ -618,6 +636,7 @@ public sealed partial class ChangeRoleSoulJadeAck : pb::IMessage<ChangeRoleSoulJ
 /// <summary>
 /// 升级角色魂玉响应
 /// </summary>
+[global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
 public sealed partial class UpgradeRoleSoulJadeAck : pb::IMessage<UpgradeRoleSoulJadeAck>
 #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
     , pb::IBufferMessage
@@ -843,7 +862,11 @@ public sealed partial class UpgradeRoleSoulJadeAck : pb::IMessage<UpgradeRoleSou
   #else
     uint tag;
     while ((tag = input.ReadTag()) != 0) {
-      switch(tag) {
+    if ((tag & 7) == 4) {
+      // Abort on any end group tag.
+      return;
+    }
+    switch(tag) {
         default:
           _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, input);
           break;
@@ -873,7 +896,11 @@ public sealed partial class UpgradeRoleSoulJadeAck : pb::IMessage<UpgradeRoleSou
   void pb::IBufferMessage.InternalMergeFrom(ref pb::ParseContext input) {
     uint tag;
     while ((tag = input.ReadTag()) != 0) {
-      switch(tag) {
+    if ((tag & 7) == 4) {
+      // Abort on any end group tag.
+      return;
+    }
+    switch(tag) {
         default:
           _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, ref input);
           break;
@@ -902,6 +929,7 @@ public sealed partial class UpgradeRoleSoulJadeAck : pb::IMessage<UpgradeRoleSou
 /// <summary>
 /// 洗炼角色魂玉响应
 /// </summary>
+[global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
 public sealed partial class RefineRoleSoulJadeAck : pb::IMessage<RefineRoleSoulJadeAck>
 #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
     , pb::IBufferMessage
@@ -1127,7 +1155,11 @@ public sealed partial class RefineRoleSoulJadeAck : pb::IMessage<RefineRoleSoulJ
   #else
     uint tag;
     while ((tag = input.ReadTag()) != 0) {
-      switch(tag) {
+    if ((tag & 7) == 4) {
+      // Abort on any end group tag.
+      return;
+    }
+    switch(tag) {
         default:
           _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, input);
           break;
@@ -1157,7 +1189,11 @@ public sealed partial class RefineRoleSoulJadeAck : pb::IMessage<RefineRoleSoulJ
   void pb::IBufferMessage.InternalMergeFrom(ref pb::ParseContext input) {
     uint tag;
     while ((tag = input.ReadTag()) != 0) {
-      switch(tag) {
+    if ((tag & 7) == 4) {
+      // Abort on any end group tag.
+      return;
+    }
+    switch(tag) {
         default:
           _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, ref input);
           break;

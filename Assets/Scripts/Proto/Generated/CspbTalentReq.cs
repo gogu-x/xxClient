@@ -43,6 +43,7 @@ public static partial class CspbTalentReqReflection {
 /// <summary>
 /// 查询角色天赋请求
 /// </summary>
+[global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
 public sealed partial class GetRoleTalentReq : pb::IMessage<GetRoleTalentReq>
 #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
     , pb::IBufferMessage
@@ -201,7 +202,11 @@ public sealed partial class GetRoleTalentReq : pb::IMessage<GetRoleTalentReq>
   #else
     uint tag;
     while ((tag = input.ReadTag()) != 0) {
-      switch(tag) {
+    if ((tag & 7) == 4) {
+      // Abort on any end group tag.
+      return;
+    }
+    switch(tag) {
         default:
           _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, input);
           break;
@@ -220,7 +225,11 @@ public sealed partial class GetRoleTalentReq : pb::IMessage<GetRoleTalentReq>
   void pb::IBufferMessage.InternalMergeFrom(ref pb::ParseContext input) {
     uint tag;
     while ((tag = input.ReadTag()) != 0) {
-      switch(tag) {
+    if ((tag & 7) == 4) {
+      // Abort on any end group tag.
+      return;
+    }
+    switch(tag) {
         default:
           _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, ref input);
           break;
@@ -238,6 +247,7 @@ public sealed partial class GetRoleTalentReq : pb::IMessage<GetRoleTalentReq>
 /// <summary>
 /// 学习角色天赋请求
 /// </summary>
+[global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
 public sealed partial class LearnRoleTalentReq : pb::IMessage<LearnRoleTalentReq>
 #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
     , pb::IBufferMessage
@@ -428,7 +438,11 @@ public sealed partial class LearnRoleTalentReq : pb::IMessage<LearnRoleTalentReq
   #else
     uint tag;
     while ((tag = input.ReadTag()) != 0) {
-      switch(tag) {
+    if ((tag & 7) == 4) {
+      // Abort on any end group tag.
+      return;
+    }
+    switch(tag) {
         default:
           _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, input);
           break;
@@ -451,7 +465,11 @@ public sealed partial class LearnRoleTalentReq : pb::IMessage<LearnRoleTalentReq
   void pb::IBufferMessage.InternalMergeFrom(ref pb::ParseContext input) {
     uint tag;
     while ((tag = input.ReadTag()) != 0) {
-      switch(tag) {
+    if ((tag & 7) == 4) {
+      // Abort on any end group tag.
+      return;
+    }
+    switch(tag) {
         default:
           _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, ref input);
           break;
@@ -474,6 +492,7 @@ public sealed partial class LearnRoleTalentReq : pb::IMessage<LearnRoleTalentReq
 /// 重置角色天赋请求
 /// 分支编号为 -1 时重置全部，为 0 到 3 时重置指定分支，免费根节点始终保留
 /// </summary>
+[global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
 public sealed partial class ResetRoleTalentReq : pb::IMessage<ResetRoleTalentReq>
 #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
     , pb::IBufferMessage
@@ -664,7 +683,11 @@ public sealed partial class ResetRoleTalentReq : pb::IMessage<ResetRoleTalentReq
   #else
     uint tag;
     while ((tag = input.ReadTag()) != 0) {
-      switch(tag) {
+    if ((tag & 7) == 4) {
+      // Abort on any end group tag.
+      return;
+    }
+    switch(tag) {
         default:
           _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, input);
           break;
@@ -687,7 +710,11 @@ public sealed partial class ResetRoleTalentReq : pb::IMessage<ResetRoleTalentReq
   void pb::IBufferMessage.InternalMergeFrom(ref pb::ParseContext input) {
     uint tag;
     while ((tag = input.ReadTag()) != 0) {
-      switch(tag) {
+    if ((tag & 7) == 4) {
+      // Abort on any end group tag.
+      return;
+    }
+    switch(tag) {
         default:
           _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, ref input);
           break;
