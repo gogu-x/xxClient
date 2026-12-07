@@ -98,6 +98,7 @@ def main():
         shutil.copytree(sdk / template, project / "Assets" / template,
                         ignore=shutil.ignore_patterns("*.meta"))
         shutil.copytree(SOURCE / "project", project, dirs_exist_ok=True)
+        shutil.copy2(SOURCE / "upload_cos.py", project / "tools/upload_cos.py")
         manifest = project / "Packages/manifest.json"
         settings = json.loads(manifest.read_text(encoding="utf-8"))
         # Match the shipping WeChat project's dependency set. The desktop AI tools

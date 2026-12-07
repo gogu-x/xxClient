@@ -113,4 +113,17 @@ namespace XiuXian.Config
             Pro = reader.ReadInt32();
         }
     }
+
+    /// <summary>通用奖励条目，资源类型由 ItemCfg.type 决定。</summary>
+    public sealed class ConfigReward
+    {
+        public readonly int ID;
+        public readonly long Count;
+
+        internal ConfigReward(BinaryReader reader)
+        {
+            ID = reader.ReadInt32();
+            Count = reader.ReadInt64();
+        }
+    }
 }

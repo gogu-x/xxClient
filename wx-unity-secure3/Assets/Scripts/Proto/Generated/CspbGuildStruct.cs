@@ -42,7 +42,7 @@ public static partial class CspbGuildStructReflection {
 }
 #region Enums
 /// <summary>
-/// 工会职位
+/// 公会职位
 /// </summary>
 public enum GuildRole {
   /// <summary>
@@ -63,9 +63,8 @@ public enum GuildRole {
 
 #region Messages
 /// <summary>
-/// 工会成员快照
+/// 公会成员快照
 /// </summary>
-[global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
 public sealed partial class GuildMember : pb::IMessage<GuildMember>
 #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
     , pb::IBufferMessage
@@ -116,6 +115,9 @@ public sealed partial class GuildMember : pb::IMessage<GuildMember>
   /// <summary>Field number for the "uid" field.</summary>
   public const int UidFieldNumber = 1;
   private ulong uid_;
+  /// <summary>
+  /// 成员编号
+  /// </summary>
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
   public ulong Uid {
@@ -128,6 +130,9 @@ public sealed partial class GuildMember : pb::IMessage<GuildMember>
   /// <summary>Field number for the "name" field.</summary>
   public const int NameFieldNumber = 2;
   private string name_ = "";
+  /// <summary>
+  /// 成员名称
+  /// </summary>
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
   public string Name {
@@ -140,6 +145,9 @@ public sealed partial class GuildMember : pb::IMessage<GuildMember>
   /// <summary>Field number for the "level" field.</summary>
   public const int LevelFieldNumber = 3;
   private uint level_;
+  /// <summary>
+  /// 成员等级
+  /// </summary>
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
   public uint Level {
@@ -152,6 +160,9 @@ public sealed partial class GuildMember : pb::IMessage<GuildMember>
   /// <summary>Field number for the "role" field.</summary>
   public const int RoleFieldNumber = 4;
   private global::GuildRole role_ = global::GuildRole.Member;
+  /// <summary>
+  /// 成员职位
+  /// </summary>
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
   public global::GuildRole Role {
@@ -308,11 +319,7 @@ public sealed partial class GuildMember : pb::IMessage<GuildMember>
   #else
     uint tag;
     while ((tag = input.ReadTag()) != 0) {
-    if ((tag & 7) == 4) {
-      // Abort on any end group tag.
-      return;
-    }
-    switch(tag) {
+      switch(tag) {
         default:
           _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, input);
           break;
@@ -343,11 +350,7 @@ public sealed partial class GuildMember : pb::IMessage<GuildMember>
   void pb::IBufferMessage.InternalMergeFrom(ref pb::ParseContext input) {
     uint tag;
     while ((tag = input.ReadTag()) != 0) {
-    if ((tag & 7) == 4) {
-      // Abort on any end group tag.
-      return;
-    }
-    switch(tag) {
+      switch(tag) {
         default:
           _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, ref input);
           break;
@@ -375,9 +378,8 @@ public sealed partial class GuildMember : pb::IMessage<GuildMember>
 }
 
 /// <summary>
-/// 工会信息
+/// 公会信息
 /// </summary>
-[global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
 public sealed partial class GuildInfo : pb::IMessage<GuildInfo>
 #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
     , pb::IBufferMessage
@@ -429,6 +431,9 @@ public sealed partial class GuildInfo : pb::IMessage<GuildInfo>
   /// <summary>Field number for the "guild_id" field.</summary>
   public const int GuildIdFieldNumber = 1;
   private ulong guildId_;
+  /// <summary>
+  /// 公会编号
+  /// </summary>
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
   public ulong GuildId {
@@ -441,6 +446,9 @@ public sealed partial class GuildInfo : pb::IMessage<GuildInfo>
   /// <summary>Field number for the "name" field.</summary>
   public const int NameFieldNumber = 2;
   private string name_ = "";
+  /// <summary>
+  /// 公会名称
+  /// </summary>
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
   public string Name {
@@ -453,6 +461,9 @@ public sealed partial class GuildInfo : pb::IMessage<GuildInfo>
   /// <summary>Field number for the "notice" field.</summary>
   public const int NoticeFieldNumber = 3;
   private string notice_ = "";
+  /// <summary>
+  /// 公会公告
+  /// </summary>
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
   public string Notice {
@@ -465,6 +476,9 @@ public sealed partial class GuildInfo : pb::IMessage<GuildInfo>
   /// <summary>Field number for the "leader" field.</summary>
   public const int LeaderFieldNumber = 4;
   private ulong leader_;
+  /// <summary>
+  /// 会长编号
+  /// </summary>
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
   public ulong Leader {
@@ -479,6 +493,9 @@ public sealed partial class GuildInfo : pb::IMessage<GuildInfo>
   private static readonly pb::FieldCodec<global::GuildMember> _repeated_members_codec
       = pb::FieldCodec.ForMessage(42, global::GuildMember.Parser);
   private readonly pbc::RepeatedField<global::GuildMember> members_ = new pbc::RepeatedField<global::GuildMember>();
+  /// <summary>
+  /// 成员列表
+  /// </summary>
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
   public pbc::RepeatedField<global::GuildMember> Members {
@@ -638,11 +655,7 @@ public sealed partial class GuildInfo : pb::IMessage<GuildInfo>
   #else
     uint tag;
     while ((tag = input.ReadTag()) != 0) {
-    if ((tag & 7) == 4) {
-      // Abort on any end group tag.
-      return;
-    }
-    switch(tag) {
+      switch(tag) {
         default:
           _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, input);
           break;
@@ -677,11 +690,7 @@ public sealed partial class GuildInfo : pb::IMessage<GuildInfo>
   void pb::IBufferMessage.InternalMergeFrom(ref pb::ParseContext input) {
     uint tag;
     while ((tag = input.ReadTag()) != 0) {
-    if ((tag & 7) == 4) {
-      // Abort on any end group tag.
-      return;
-    }
-    switch(tag) {
+      switch(tag) {
         default:
           _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, ref input);
           break;

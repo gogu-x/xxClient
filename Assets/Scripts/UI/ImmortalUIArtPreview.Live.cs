@@ -16,12 +16,12 @@ namespace XiuXian.Core
         private string _accountInput="",_passwordInput="",_guildInput="";
         public static ImmortalUIArtPreview OpenLive()
         {
-            var ui=Open();if(ui.Live)return ui;
+            var ui = FindObjectOfType<ImmortalUIArtPreview>();
+            if (ui == null) ui = CreateCanvas();
+            if (ui.Live) return ui;
             UIManager.Instance.HideLegacyPanels();
             ui.Live=true;ui._accountInput=GuestAccount.GetOrCreateAccount();
             ui._service=ui.gameObject.AddComponent<ImmortalGameService>();ui._service.Changed+=ui.LiveChanged;
-            var host=new GameObject("LocalSoulJadeStore");host.transform.SetParent(ui.transform,false);
-            ui._jades=host.AddComponent<RoleSoulJadePanel>();ui._jades.Close();
             ui.ShowPage(0);return ui;
         }
         public static bool RouteLive(UIScreen screen)
@@ -35,7 +35,14 @@ namespace XiuXian.Core
         {
             if(this==null)return;
             bool login=_service.Authenticated&&!_wasAuthenticated;_wasAuthenticated=_service.Authenticated;
-            if(login){_passwordInput="";ShowPage(1);_service.LoadEquipment();return;}
+            if (login)
+            {
+                _passwordInput = "";
+                // Sending this request also raises Changed. Keep the login page until it is queued.
+                _service.LoadEquipment();
+                ShowPage(1);
+                return;
+            }
             if(!_service.Authenticated&&CurrentPage!=0){ShowPage(0);return;}
             // Preserve typed form values and focus while pending/status changes arrive.
             if(CurrentPage==0){if(_feedback!=null)_feedback.text=_service.Status;return;}
@@ -56,7 +63,15 @@ namespace XiuXian.Core
                 case 3: OpenFeaturePage(LobbyFeaturePanel.Feature.Cultivation); break;
                 case 9: OpenFeaturePage(LobbyFeaturePanel.Feature.Task); break;
                 case 6: (GetComponent<RoleTalentPanel>() ?? gameObject.AddComponent<RoleTalentPanel>()).Open(); break;
-                case 7: _jades.Open(); break;
+                case 7:
+                    if (_jades == null)
+                    {
+                        var host = new GameObject("LocalSoulJadeStore");
+                        host.transform.SetParent(transform, false);
+                        _jades = host.AddComponent<RoleSoulJadePanel>();
+                    }
+                    _jades.Open();
+                    break;
                 case 8: LiveBattle();break;
                 case 10: LiveGuild();break;
                 case 11:case 12: OpenFeaturePage(CurrentPage == 11 ? LobbyFeaturePanel.Feature.Activity : LobbyFeaturePanel.Feature.Welfare); break;
@@ -91,7 +106,7 @@ namespace XiuXian.Core
         {
             _female=PlayerPrefs.GetInt(CharacterPanel.SelectedCharacterKey,0)==1;Hero(_body,_female,70,0,580,670);
             var c=Card("Character",740,0,590,650);Text(c,"Name",_service.Account,35,24,520,64,38,_accent);
-            var e=_service.Equipment;Text(c,"Data",e==null?"角色数据尚未同步":("等级 "+e.RoleLevel+"\n\n装备加成\n生命 +"+e.MaxHp+"\n攻击 +"+e.Attack+"\n防御 +"+e.Defense+"\n速度 +"+e.Speed),35,120,520,350,28);
+            var e=_service.Equipment;Text(c,"Data",e==null?"角色数据尚未同步":("等级 "+e.RoleLevel+"\n\n装备加成\n生命 +"+XiuXian.Network.BuffValues.Flat(e.Buffs, XiuXian.Network.BuffValues.Hp)+"\n攻击 +"+XiuXian.Network.BuffValues.Flat(e.Buffs, XiuXian.Network.BuffValues.Attack)+"\n防御 +"+XiuXian.Network.BuffValues.Flat(e.Buffs, XiuXian.Network.BuffValues.Defense)+"\n速度 +"+XiuXian.Network.BuffValues.Flat(e.Buffs, XiuXian.Network.BuffValues.Speed)),35,120,520,350,28);
             LiveButton(c,"刷新资料",35,480,250,_service.LoadEquipment);LiveButton(c,"查看装备",305,480,250,()=>ShowPage(4));
             LiveButton(c,"切换展示角色（本地）",35,560,520,()=>{_female=!_female;PlayerPrefs.SetInt(CharacterPanel.SelectedCharacterKey,_female?1:0);PlayerPrefs.Save();Build();});
         }
@@ -109,14 +124,14 @@ namespace XiuXian.Core
             {
                 if(XiuXian.Config.GameConfig.BattleEquipCfg.Get(item.ConfigId).Slot != slots[_tab].CfgID)continue;var captured=item;int index=row;
                 var hit=Button(list,"Equipment"+row,"",10,row*152+8,750,140,Color.clear,()=>{_selection=index;Build();});
-                ImmortalArtKit.Art(hit.transform,"controls","tab_inactive",0,0,750,140,false);QuietInkUI.Icon(hit.transform, XiuXian.Config.GameConfig.BattleEquipCfg.Get(item.ConfigId).IconKey,15,12,112,112);
-                Text(hit.transform,"Name",XiuXian.Config.GameConfig.BattleEquipCfg.Get(item.ConfigId).Name+" · Lv."+item.Level+(item.Equipped?" · 已穿戴":""),145,18,570,55,27);
-                Text(hit.transform,"Attr","攻击 +"+item.Attack+"   生命 +"+item.MaxHp,145,76,570,40,23);
+                ImmortalArtKit.Art(hit.transform,"controls","tab_inactive",0,0,750,140,false);QuietInkUI.Icon(hit.transform, XiuXian.Config.GameConfig.ItemCfg.Get(item.ConfigId).IconKey,15,12,112,112);
+                Text(hit.transform,"Name",XiuXian.Config.GameConfig.ItemCfg.Get(item.ConfigId).Name+" · Lv."+item.Level+(item.Equipped?" · 已穿戴":""),145,18,570,55,27);
+                Text(hit.transform,"Attr","攻击 +"+XiuXian.Network.BuffValues.Flat(item.Buffs, XiuXian.Network.BuffValues.Attack)+"   生命 +"+XiuXian.Network.BuffValues.Flat(item.Buffs, XiuXian.Network.BuffValues.Hp),145,76,570,40,23);
                 if(row==_selection)selected=captured;row++;
             }
             if(row==0)Text(list,"Empty","当前槽位没有灵器",35,90,700,60,32);
-            var d=Card("EquipmentDetails",840,80,490,570);QuietInkUI.Icon(d, selected == null ? slots[_tab].IconKey : XiuXian.Config.GameConfig.BattleEquipCfg.Get(selected.ConfigId).IconKey,160,5,160,160);
-            Text(d,"Info",selected==null?"请选择灵器":XiuXian.Config.GameConfig.BattleEquipCfg.Get(selected.ConfigId).Name+"\n等级 "+selected.Level+" · 精炼 +"+selected.RefineLevel+"\n\n生命 +"+selected.MaxHp+"\n攻击 +"+selected.Attack+"\n防御 +"+selected.Defense+"\n速度 +"+selected.Speed,30,180,430,260,25);
+            var d=Card("EquipmentDetails",840,80,490,570);QuietInkUI.Icon(d, selected == null ? slots[_tab].IconKey : XiuXian.Config.GameConfig.ItemCfg.Get(selected.ConfigId).IconKey,160,5,160,160);
+            Text(d,"Info",selected==null?"请选择灵器":XiuXian.Config.GameConfig.ItemCfg.Get(selected.ConfigId).Name+"\n等级 "+selected.Level+" · 精炼 +"+selected.RefineLevel+"\n\n生命 +"+XiuXian.Network.BuffValues.Flat(selected.Buffs, XiuXian.Network.BuffValues.Hp)+"\n攻击 +"+XiuXian.Network.BuffValues.Flat(selected.Buffs, XiuXian.Network.BuffValues.Attack)+"\n防御 +"+XiuXian.Network.BuffValues.Flat(selected.Buffs, XiuXian.Network.BuffValues.Defense)+"\n速度 +"+XiuXian.Network.BuffValues.Flat(selected.Buffs, XiuXian.Network.BuffValues.Speed),30,180,430,260,25);
             var target=selected;LiveButton(d,target!=null&&target.Equipped?"卸下":"穿戴",30,455,200,()=>_service.Equip(target,target.Equipped),target!=null);LiveButton(d,"刷新",260,455,200,_service.LoadEquipment);
             Text(d,"Missing","精炼、材料背包接口尚未提供",30,520,430,36,19);
         }

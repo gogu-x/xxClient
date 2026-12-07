@@ -195,11 +195,14 @@ namespace XiuXian.Core
         private Coroutine _battleCreateTimeout;
         private global::BattleFinishedNtf _pendingFinished;
         private string _battleId;
-        private float _tickDurationSeconds = 0.001f;
-        private float _timelineEpoch;
+        private const double SecondsPerBattleMs = .001d;
+        private double _timelineEpoch = double.NaN;
+
         private int _runningAnimations;
         private bool _registered;
         private Vector3 _cameraHomePosition;
+
+        private double BattleElapsedSeconds => double.IsNaN(_timelineEpoch) ? 0d : Time.unscaledTimeAsDouble - _timelineEpoch;
 
         public static void Show(Transform canvasRoot) => Show(canvasRoot, "", false);
 
@@ -308,9 +311,6 @@ private void Awake()
 
         private void OnDisable()
         {
-#if XIUXIAN_SPLIT_WEB && UNITY_WEBGL && !UNITY_EDITOR
-            _loadingMonsterPacks = null;
-#endif
             if (_onTrail)
             {
                 _onTrail = false;
@@ -457,8 +457,7 @@ private void Awake()
             _reactionActive.Clear();
             _pendingFinished = null;
             _battleId = string.Empty;
-            _tickDurationSeconds = 0.001f;
-            _timelineEpoch = PresentationTime;
+            _timelineEpoch = double.NaN;
             ClearUnitVisuals();
             _stageIndex = _onTrail && _trailSite >= 0 ? Bosses[_trailSite].StageID : _nextArenaStage;
             if (!_onTrail) _nextArenaStage = (_nextArenaStage + 1) % PortraitStages.Count;
@@ -489,10 +488,10 @@ private void Awake()
         private void OnStartBattleAck(global::StartBattleAck ack)
         {
             if (!_awaitingStartAck) return;
-            if ((int)ack.Code != global::ErrCode.Ok)
+            if (ack.Code != global::ErrCode.Ok)
             {
                 Debug.LogWarning($"[BattleView] 创建战斗失败: code={ack.Code}, battleId={ack.BattleId}");
-                bool timedOut = (int)ack.Code == global::ErrCode.BattleTimeout;
+                bool timedOut = ack.Code == global::ErrCode.BattleTimeout;
                 FailBattleResponse(LoadoutErrors.ToUserMessage((int)ack.Code),
                     timedOut ? "创建超时" : "创建失败");
                 return;
@@ -520,7 +519,7 @@ private void Awake()
             bool entering = _battleCreateTimeout != null;
             CancelBattleCreateTimeout();
             _battleId = message.BattleId;
-            _timelineEpoch = PresentationTime - message.CurrentMs * _tickDurationSeconds;
+            _timelineEpoch = Time.unscaledTimeAsDouble - message.CurrentMs * SecondsPerBattleMs;
             RestoreInputSnapshot(message);
             if (entering)
                 AppendReferenceLog(message.CurrentMs > 0 && !string.IsNullOrEmpty(_joinBattleId)
@@ -656,9 +655,9 @@ private void Awake()
             {
                 return;
             }
-            // 将第一条已收到事件锚定到“现在”，后续事件继续按服务端 tick 间隔播放。
-            _timelineEpoch = PresentationTime -
-                System.Math.Max(0L, firstTick) * _tickDurationSeconds;
+            // 已有快照时保留其时间基准，包括中途入场和首条事件延迟到达的情况。
+            if (double.IsNaN(_timelineEpoch))
+                _timelineEpoch = Time.unscaledTimeAsDouble - firstTick * SecondsPerBattleMs;
             _playRoutine = StartCoroutine(PlayEvents());
         }
 
@@ -692,8 +691,7 @@ private void Awake()
                     continue;
                 }
 
-                float dueTime = _timelineEpoch + battleEvent.ElapsedMs * _tickDurationSeconds;
-                if (PresentationTime < dueTime)
+                if (BattleElapsedSeconds < battleEvent.ElapsedMs * SecondsPerBattleMs)
                 {
                     // 后到事件在接收时插入有序队列。
                     yield return null;
@@ -919,34 +917,41 @@ private void Awake()
             var target = targets.Find(unit => unit.IsDefender != attacker.IsDefender);
             if (target == null) yield break;
 
+            float start = PresentationTime;
+            bool instant = timing.StartTick == timing.EndTick;
+            double realStart = Time.unscaledTimeAsDouble;
+            double battleNow = double.IsNaN(_timelineEpoch) ? timing.StartTick * SecondsPerBattleMs : BattleElapsedSeconds;
+            // 按剩余战斗时间安排动作，排队或切回前台后，已经过期的出手无需重新蓄力。
+            float impact = start + (float)(timing.ImpactTick * SecondsPerBattleMs - battleNow) * PresentationSpeed;
+            if (instant) impact += skillEvent.BasicAttack ? .21f : .33f;
+            float end = instant ? impact : start + (float)(timing.EndTick * SecondsPerBattleMs - battleNow) * PresentationSpeed;
+            if (end <= start) yield break;
+            // 姿态按表现时钟平滑过渡，命中和收招同时受真实时间截止点约束。
+            float ActionTime() => Mathf.Max(PresentationTime,
+                start + (float)(Time.unscaledTimeAsDouble - realStart) * PresentationSpeed);
             attacker.MeleeTarget = target;
             ConfigureSkillMotion(attacker, skillEvent, targets);
             AimCharacterAttack(attacker, targets);
-            float start = PresentationTime;
-            bool instant = timing.StartTick == timing.EndTick;
-            float impact = instant ? start + (skillEvent.BasicAttack ? .21f : .33f)
-                : _timelineEpoch + timing.ImpactTick * _tickDurationSeconds;
-            float end = instant ? impact : _timelineEpoch + timing.EndTick * _tickDurationSeconds;
             float travel = Mathf.Clamp(impact - start, 0f, skillEvent.BasicAttack ? .20f : .29f);
             PlayCharacterAttack(attacker, Mathf.Max(0f, impact - travel - start), Mathf.Max(end, impact + .14f));
             attacker.SpellGesture = true;
             BeginSkillCue(attacker, skillEvent, targets, impact, end);
-            while (PresentationTime < impact - travel)
+            while (ActionTime() < impact - travel)
             {
                 if (IsActionAborted(skillEvent.Action, attacker.UnitId)) yield break;
                 yield return null;
             }
-            if (CanShowTransientFeedback && PresentationTime < impact && !IsActionAborted(skillEvent.Action, attacker.UnitId))
-                StartTracked(AnimateSkillProjectiles(attacker, targets, impact - PresentationTime, .12f,
+            if (CanShowTransientFeedback && ActionTime() < impact && !IsActionAborted(skillEvent.Action, attacker.UnitId))
+                StartTracked(AnimateSkillProjectiles(attacker, targets, impact - ActionTime(), .12f,
                     skillEvent.Action, attacker.SkillKind == SkillKind.Stun, skillEvent.BasicAttack));
-            while (PresentationTime < impact)
+            while (ActionTime() < impact)
             {
                 if (IsActionAborted(skillEvent.Action, attacker.UnitId)) yield break;
                 yield return null;
             }
             if (!IsActionAborted(skillEvent.Action, attacker.UnitId))
                 PresentLatchedHits(attacker, skillEvent.Action, true);
-            while (PresentationTime < end && !IsActionAborted(skillEvent.Action, attacker.UnitId)) yield return null;
+            while (ActionTime() < end && !IsActionAborted(skillEvent.Action, attacker.UnitId)) yield return null;
         }
 
         // Leave a visible flight path between the portrait rims.
@@ -1682,8 +1687,10 @@ private void Awake()
                 string value = amount >= 1000000000000L ? $"{amount / 1000000000000m:0.#}万亿" :
                     amount >= 100000000 ? $"{amount / 100000000m:0.#}亿" :
                     amount >= 10000 ? $"{amount / 10000m:0.#}万" : amount.ToString();
-                label.text = healing ? "+" + value : critical ? "<size=78%>暴击</size> -" + value : "-" + value;
                 label.fontSize = critical ? 28f : periodic ? 20f : 24f;
+                const string damageAmountPrefix = "<size=60>-";
+                label.text = healing ? "+" + value :
+                    (critical ? "<size=78%>暴击</size> " + damageAmountPrefix : damageAmountPrefix) + value + "</size>";
                 label.color = healing ? new Color32(153, 231, 193, 255) :
                     critical ? new Color32(255, 215, 126, 255) : new Color32(255, 167, 135, 255);
                 var rows = visual.NumberRows;
@@ -1708,7 +1715,7 @@ private void Awake()
             finally { ReturnTransientEffect(effect, lease); }
         }
 
-        private const float NumberRowHeight = 31f;
+        private const float NumberRowHeight = 66f;
 
         private void PositionDamageNumber(PooledTransient effect)
         {
@@ -2452,7 +2459,7 @@ private void Awake()
 
         private string BattleClockLabel(long tick)
         {
-            int seconds = Mathf.Max(0, (int)(tick * _tickDurationSeconds));
+            int seconds = Mathf.Max(0, (int)(tick * SecondsPerBattleMs));
             return $"{seconds / 60:00}:{seconds % 60:00}";
         }
     }

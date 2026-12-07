@@ -51,7 +51,7 @@ public static partial class CspbBattleAckReflection {
           "IAEoDjIILkVyckNvZGVCKlooZ2l0aHViLmNvbS9nb2d1LXgvZ29ncy9wYi9j",
           "c3BiL3BiX2JhdHRsZWIGcHJvdG8z"));
     descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
-        new pbr::FileDescriptor[] { global::CspbBattleStructReflection.Descriptor, global::XiuXian.Actv.CspbCommonErrorReflection.Descriptor, },
+        new pbr::FileDescriptor[] { global::CspbBattleStructReflection.Descriptor, global::CspbCommonErrorReflection.Descriptor, },
         new pbr::GeneratedClrTypeInfo(null, null, new pbr::GeneratedClrTypeInfo[] {
           new pbr::GeneratedClrTypeInfo(typeof(global::StartBattleAck), global::StartBattleAck.Parser, new[]{ "BattleId", "Code" }, null, null, null, null),
           new pbr::GeneratedClrTypeInfo(typeof(global::BattleCreatedNtf), global::BattleCreatedNtf.Parser, new[]{ "BattleId", "Uid", "Units", "Controls", "SnapshotSequence", "CurrentMs", "Statuses" }, null, null, null, null),
@@ -71,7 +71,6 @@ public static partial class CspbBattleAckReflection {
 /// <summary>
 /// 战斗创建响应，战斗编号可能需要等待创建通知才能确定
 /// </summary>
-[global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
 public sealed partial class StartBattleAck : pb::IMessage<StartBattleAck>
 #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
     , pb::IBufferMessage
@@ -134,13 +133,13 @@ public sealed partial class StartBattleAck : pb::IMessage<StartBattleAck>
 
   /// <summary>Field number for the "code" field.</summary>
   public const int CodeFieldNumber = 3;
-  private global::XiuXian.Actv.ErrCode code_ = global::XiuXian.Actv.ErrCode.Ok;
+  private global::ErrCode code_ = global::ErrCode.Ok;
   /// <summary>
   /// 请求处理结果
   /// </summary>
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-  public global::XiuXian.Actv.ErrCode Code {
+  public global::ErrCode Code {
     get { return code_; }
     set {
       code_ = value;
@@ -172,7 +171,7 @@ public sealed partial class StartBattleAck : pb::IMessage<StartBattleAck>
   public override int GetHashCode() {
     int hash = 1;
     if (BattleId.Length != 0) hash ^= BattleId.GetHashCode();
-    if (Code != global::XiuXian.Actv.ErrCode.Ok) hash ^= Code.GetHashCode();
+    if (Code != global::ErrCode.Ok) hash ^= Code.GetHashCode();
     if (_unknownFields != null) {
       hash ^= _unknownFields.GetHashCode();
     }
@@ -195,7 +194,7 @@ public sealed partial class StartBattleAck : pb::IMessage<StartBattleAck>
       output.WriteRawTag(10);
       output.WriteString(BattleId);
     }
-    if (Code != global::XiuXian.Actv.ErrCode.Ok) {
+    if (Code != global::ErrCode.Ok) {
       output.WriteRawTag(24);
       output.WriteEnum((int) Code);
     }
@@ -213,7 +212,7 @@ public sealed partial class StartBattleAck : pb::IMessage<StartBattleAck>
       output.WriteRawTag(10);
       output.WriteString(BattleId);
     }
-    if (Code != global::XiuXian.Actv.ErrCode.Ok) {
+    if (Code != global::ErrCode.Ok) {
       output.WriteRawTag(24);
       output.WriteEnum((int) Code);
     }
@@ -230,7 +229,7 @@ public sealed partial class StartBattleAck : pb::IMessage<StartBattleAck>
     if (BattleId.Length != 0) {
       size += 1 + pb::CodedOutputStream.ComputeStringSize(BattleId);
     }
-    if (Code != global::XiuXian.Actv.ErrCode.Ok) {
+    if (Code != global::ErrCode.Ok) {
       size += 1 + pb::CodedOutputStream.ComputeEnumSize((int) Code);
     }
     if (_unknownFields != null) {
@@ -248,7 +247,7 @@ public sealed partial class StartBattleAck : pb::IMessage<StartBattleAck>
     if (other.BattleId.Length != 0) {
       BattleId = other.BattleId;
     }
-    if (other.Code != global::XiuXian.Actv.ErrCode.Ok) {
+    if (other.Code != global::ErrCode.Ok) {
       Code = other.Code;
     }
     _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
@@ -262,11 +261,7 @@ public sealed partial class StartBattleAck : pb::IMessage<StartBattleAck>
   #else
     uint tag;
     while ((tag = input.ReadTag()) != 0) {
-    if ((tag & 7) == 4) {
-      // Abort on any end group tag.
-      return;
-    }
-    switch(tag) {
+      switch(tag) {
         default:
           _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, input);
           break;
@@ -275,7 +270,7 @@ public sealed partial class StartBattleAck : pb::IMessage<StartBattleAck>
           break;
         }
         case 24: {
-          Code = (global::XiuXian.Actv.ErrCode) input.ReadEnum();
+          Code = (global::ErrCode) input.ReadEnum();
           break;
         }
       }
@@ -289,11 +284,7 @@ public sealed partial class StartBattleAck : pb::IMessage<StartBattleAck>
   void pb::IBufferMessage.InternalMergeFrom(ref pb::ParseContext input) {
     uint tag;
     while ((tag = input.ReadTag()) != 0) {
-    if ((tag & 7) == 4) {
-      // Abort on any end group tag.
-      return;
-    }
-    switch(tag) {
+      switch(tag) {
         default:
           _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, ref input);
           break;
@@ -302,7 +293,7 @@ public sealed partial class StartBattleAck : pb::IMessage<StartBattleAck>
           break;
         }
         case 24: {
-          Code = (global::XiuXian.Actv.ErrCode) input.ReadEnum();
+          Code = (global::ErrCode) input.ReadEnum();
           break;
         }
       }
@@ -315,7 +306,6 @@ public sealed partial class StartBattleAck : pb::IMessage<StartBattleAck>
 /// <summary>
 /// 战斗创建成功通知
 /// </summary>
-[global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
 public sealed partial class BattleCreatedNtf : pb::IMessage<BattleCreatedNtf>
 #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
     , pb::IBufferMessage
@@ -628,11 +618,7 @@ public sealed partial class BattleCreatedNtf : pb::IMessage<BattleCreatedNtf>
   #else
     uint tag;
     while ((tag = input.ReadTag()) != 0) {
-    if ((tag & 7) == 4) {
-      // Abort on any end group tag.
-      return;
-    }
-    switch(tag) {
+      switch(tag) {
         default:
           _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, input);
           break;
@@ -675,11 +661,7 @@ public sealed partial class BattleCreatedNtf : pb::IMessage<BattleCreatedNtf>
   void pb::IBufferMessage.InternalMergeFrom(ref pb::ParseContext input) {
     uint tag;
     while ((tag = input.ReadTag()) != 0) {
-    if ((tag & 7) == 4) {
-      // Abort on any end group tag.
-      return;
-    }
-    switch(tag) {
+      switch(tag) {
         default:
           _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, ref input);
           break;
@@ -721,7 +703,6 @@ public sealed partial class BattleCreatedNtf : pb::IMessage<BattleCreatedNtf>
 /// <summary>
 /// 一条战斗事件推送
 /// </summary>
-[global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
 public sealed partial class BattleActionNtf : pb::IMessage<BattleActionNtf>
 #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
     , pb::IBufferMessage
@@ -947,11 +928,7 @@ public sealed partial class BattleActionNtf : pb::IMessage<BattleActionNtf>
   #else
     uint tag;
     while ((tag = input.ReadTag()) != 0) {
-    if ((tag & 7) == 4) {
-      // Abort on any end group tag.
-      return;
-    }
-    switch(tag) {
+      switch(tag) {
         default:
           _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, input);
           break;
@@ -981,11 +958,7 @@ public sealed partial class BattleActionNtf : pb::IMessage<BattleActionNtf>
   void pb::IBufferMessage.InternalMergeFrom(ref pb::ParseContext input) {
     uint tag;
     while ((tag = input.ReadTag()) != 0) {
-    if ((tag & 7) == 4) {
-      // Abort on any end group tag.
-      return;
-    }
-    switch(tag) {
+      switch(tag) {
         default:
           _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, ref input);
           break;
@@ -1014,7 +987,6 @@ public sealed partial class BattleActionNtf : pb::IMessage<BattleActionNtf>
 /// <summary>
 /// 已完成的战斗结果
 /// </summary>
-[global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
 public sealed partial class BattleFinishedNtf : pb::IMessage<BattleFinishedNtf>
 #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
     , pb::IBufferMessage
@@ -1323,11 +1295,7 @@ public sealed partial class BattleFinishedNtf : pb::IMessage<BattleFinishedNtf>
   #else
     uint tag;
     while ((tag = input.ReadTag()) != 0) {
-    if ((tag & 7) == 4) {
-      // Abort on any end group tag.
-      return;
-    }
-    switch(tag) {
+      switch(tag) {
         default:
           _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, input);
           break;
@@ -1366,11 +1334,7 @@ public sealed partial class BattleFinishedNtf : pb::IMessage<BattleFinishedNtf>
   void pb::IBufferMessage.InternalMergeFrom(ref pb::ParseContext input) {
     uint tag;
     while ((tag = input.ReadTag()) != 0) {
-    if ((tag & 7) == 4) {
-      // Abort on any end group tag.
-      return;
-    }
-    switch(tag) {
+      switch(tag) {
         default:
           _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, ref input);
           break;
@@ -1408,7 +1372,6 @@ public sealed partial class BattleFinishedNtf : pb::IMessage<BattleFinishedNtf>
 /// <summary>
 /// 游戏服已处理战斗结算结果的确认通知
 /// </summary>
-[global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
 public sealed partial class BattleResultConfirmedNtf : pb::IMessage<BattleResultConfirmedNtf>
 #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
     , pb::IBufferMessage
@@ -1599,11 +1562,7 @@ public sealed partial class BattleResultConfirmedNtf : pb::IMessage<BattleResult
   #else
     uint tag;
     while ((tag = input.ReadTag()) != 0) {
-    if ((tag & 7) == 4) {
-      // Abort on any end group tag.
-      return;
-    }
-    switch(tag) {
+      switch(tag) {
         default:
           _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, input);
           break;
@@ -1626,11 +1585,7 @@ public sealed partial class BattleResultConfirmedNtf : pb::IMessage<BattleResult
   void pb::IBufferMessage.InternalMergeFrom(ref pb::ParseContext input) {
     uint tag;
     while ((tag = input.ReadTag()) != 0) {
-    if ((tag & 7) == 4) {
-      // Abort on any end group tag.
-      return;
-    }
-    switch(tag) {
+      switch(tag) {
         default:
           _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, ref input);
           break;
@@ -1652,7 +1607,6 @@ public sealed partial class BattleResultConfirmedNtf : pb::IMessage<BattleResult
 /// <summary>
 /// 每次玩家输入的权威回执。
 /// </summary>
-[global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
 public sealed partial class BattleInputAck : pb::IMessage<BattleInputAck>
 #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
     , pb::IBufferMessage
@@ -1742,10 +1696,10 @@ public sealed partial class BattleInputAck : pb::IMessage<BattleInputAck>
 
   /// <summary>Field number for the "code" field.</summary>
   public const int CodeFieldNumber = 4;
-  private global::XiuXian.Actv.ErrCode code_ = global::XiuXian.Actv.ErrCode.Ok;
+  private global::ErrCode code_ = global::ErrCode.Ok;
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-  public global::XiuXian.Actv.ErrCode Code {
+  public global::ErrCode Code {
     get { return code_; }
     set {
       code_ = value;
@@ -1833,7 +1787,7 @@ public sealed partial class BattleInputAck : pb::IMessage<BattleInputAck>
     if (BattleId.Length != 0) hash ^= BattleId.GetHashCode();
     if (UnitId.Length != 0) hash ^= UnitId.GetHashCode();
     if (Sequence != 0UL) hash ^= Sequence.GetHashCode();
-    if (Code != global::XiuXian.Actv.ErrCode.Ok) hash ^= Code.GetHashCode();
+    if (Code != global::ErrCode.Ok) hash ^= Code.GetHashCode();
     if (Action != 0UL) hash ^= Action.GetHashCode();
     if (ReadyMs != 0L) hash ^= ReadyMs.GetHashCode();
     if (Uid != 0UL) hash ^= Uid.GetHashCode();
@@ -1868,7 +1822,7 @@ public sealed partial class BattleInputAck : pb::IMessage<BattleInputAck>
       output.WriteRawTag(24);
       output.WriteUInt64(Sequence);
     }
-    if (Code != global::XiuXian.Actv.ErrCode.Ok) {
+    if (Code != global::ErrCode.Ok) {
       output.WriteRawTag(32);
       output.WriteEnum((int) Code);
     }
@@ -1910,7 +1864,7 @@ public sealed partial class BattleInputAck : pb::IMessage<BattleInputAck>
       output.WriteRawTag(24);
       output.WriteUInt64(Sequence);
     }
-    if (Code != global::XiuXian.Actv.ErrCode.Ok) {
+    if (Code != global::ErrCode.Ok) {
       output.WriteRawTag(32);
       output.WriteEnum((int) Code);
     }
@@ -1949,7 +1903,7 @@ public sealed partial class BattleInputAck : pb::IMessage<BattleInputAck>
     if (Sequence != 0UL) {
       size += 1 + pb::CodedOutputStream.ComputeUInt64Size(Sequence);
     }
-    if (Code != global::XiuXian.Actv.ErrCode.Ok) {
+    if (Code != global::ErrCode.Ok) {
       size += 1 + pb::CodedOutputStream.ComputeEnumSize((int) Code);
     }
     if (Action != 0UL) {
@@ -1985,7 +1939,7 @@ public sealed partial class BattleInputAck : pb::IMessage<BattleInputAck>
     if (other.Sequence != 0UL) {
       Sequence = other.Sequence;
     }
-    if (other.Code != global::XiuXian.Actv.ErrCode.Ok) {
+    if (other.Code != global::ErrCode.Ok) {
       Code = other.Code;
     }
     if (other.Action != 0UL) {
@@ -2011,11 +1965,7 @@ public sealed partial class BattleInputAck : pb::IMessage<BattleInputAck>
   #else
     uint tag;
     while ((tag = input.ReadTag()) != 0) {
-    if ((tag & 7) == 4) {
-      // Abort on any end group tag.
-      return;
-    }
-    switch(tag) {
+      switch(tag) {
         default:
           _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, input);
           break;
@@ -2032,7 +1982,7 @@ public sealed partial class BattleInputAck : pb::IMessage<BattleInputAck>
           break;
         }
         case 32: {
-          Code = (global::XiuXian.Actv.ErrCode) input.ReadEnum();
+          Code = (global::ErrCode) input.ReadEnum();
           break;
         }
         case 40: {
@@ -2062,11 +2012,7 @@ public sealed partial class BattleInputAck : pb::IMessage<BattleInputAck>
   void pb::IBufferMessage.InternalMergeFrom(ref pb::ParseContext input) {
     uint tag;
     while ((tag = input.ReadTag()) != 0) {
-    if ((tag & 7) == 4) {
-      // Abort on any end group tag.
-      return;
-    }
-    switch(tag) {
+      switch(tag) {
         default:
           _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, ref input);
           break;
@@ -2083,7 +2029,7 @@ public sealed partial class BattleInputAck : pb::IMessage<BattleInputAck>
           break;
         }
         case 32: {
-          Code = (global::XiuXian.Actv.ErrCode) input.ReadEnum();
+          Code = (global::ErrCode) input.ReadEnum();
           break;
         }
         case 40: {
@@ -2112,7 +2058,6 @@ public sealed partial class BattleInputAck : pb::IMessage<BattleInputAck>
 /// <summary>
 /// 创建或加入战斗的异步失败结果。
 /// </summary>
-[global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
 public sealed partial class BattleAdmissionFailedNtf : pb::IMessage<BattleAdmissionFailedNtf>
 #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
     , pb::IBufferMessage
@@ -2185,10 +2130,10 @@ public sealed partial class BattleAdmissionFailedNtf : pb::IMessage<BattleAdmiss
 
   /// <summary>Field number for the "code" field.</summary>
   public const int CodeFieldNumber = 3;
-  private global::XiuXian.Actv.ErrCode code_ = global::XiuXian.Actv.ErrCode.Ok;
+  private global::ErrCode code_ = global::ErrCode.Ok;
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-  public global::XiuXian.Actv.ErrCode Code {
+  public global::ErrCode Code {
     get { return code_; }
     set {
       code_ = value;
@@ -2222,7 +2167,7 @@ public sealed partial class BattleAdmissionFailedNtf : pb::IMessage<BattleAdmiss
     int hash = 1;
     if (BattleId.Length != 0) hash ^= BattleId.GetHashCode();
     if (Uid != 0UL) hash ^= Uid.GetHashCode();
-    if (Code != global::XiuXian.Actv.ErrCode.Ok) hash ^= Code.GetHashCode();
+    if (Code != global::ErrCode.Ok) hash ^= Code.GetHashCode();
     if (_unknownFields != null) {
       hash ^= _unknownFields.GetHashCode();
     }
@@ -2249,7 +2194,7 @@ public sealed partial class BattleAdmissionFailedNtf : pb::IMessage<BattleAdmiss
       output.WriteRawTag(16);
       output.WriteUInt64(Uid);
     }
-    if (Code != global::XiuXian.Actv.ErrCode.Ok) {
+    if (Code != global::ErrCode.Ok) {
       output.WriteRawTag(24);
       output.WriteEnum((int) Code);
     }
@@ -2271,7 +2216,7 @@ public sealed partial class BattleAdmissionFailedNtf : pb::IMessage<BattleAdmiss
       output.WriteRawTag(16);
       output.WriteUInt64(Uid);
     }
-    if (Code != global::XiuXian.Actv.ErrCode.Ok) {
+    if (Code != global::ErrCode.Ok) {
       output.WriteRawTag(24);
       output.WriteEnum((int) Code);
     }
@@ -2291,7 +2236,7 @@ public sealed partial class BattleAdmissionFailedNtf : pb::IMessage<BattleAdmiss
     if (Uid != 0UL) {
       size += 1 + pb::CodedOutputStream.ComputeUInt64Size(Uid);
     }
-    if (Code != global::XiuXian.Actv.ErrCode.Ok) {
+    if (Code != global::ErrCode.Ok) {
       size += 1 + pb::CodedOutputStream.ComputeEnumSize((int) Code);
     }
     if (_unknownFields != null) {
@@ -2312,7 +2257,7 @@ public sealed partial class BattleAdmissionFailedNtf : pb::IMessage<BattleAdmiss
     if (other.Uid != 0UL) {
       Uid = other.Uid;
     }
-    if (other.Code != global::XiuXian.Actv.ErrCode.Ok) {
+    if (other.Code != global::ErrCode.Ok) {
       Code = other.Code;
     }
     _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
@@ -2326,11 +2271,7 @@ public sealed partial class BattleAdmissionFailedNtf : pb::IMessage<BattleAdmiss
   #else
     uint tag;
     while ((tag = input.ReadTag()) != 0) {
-    if ((tag & 7) == 4) {
-      // Abort on any end group tag.
-      return;
-    }
-    switch(tag) {
+      switch(tag) {
         default:
           _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, input);
           break;
@@ -2343,7 +2284,7 @@ public sealed partial class BattleAdmissionFailedNtf : pb::IMessage<BattleAdmiss
           break;
         }
         case 24: {
-          Code = (global::XiuXian.Actv.ErrCode) input.ReadEnum();
+          Code = (global::ErrCode) input.ReadEnum();
           break;
         }
       }
@@ -2357,11 +2298,7 @@ public sealed partial class BattleAdmissionFailedNtf : pb::IMessage<BattleAdmiss
   void pb::IBufferMessage.InternalMergeFrom(ref pb::ParseContext input) {
     uint tag;
     while ((tag = input.ReadTag()) != 0) {
-    if ((tag & 7) == 4) {
-      // Abort on any end group tag.
-      return;
-    }
-    switch(tag) {
+      switch(tag) {
         default:
           _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, ref input);
           break;
@@ -2374,7 +2311,7 @@ public sealed partial class BattleAdmissionFailedNtf : pb::IMessage<BattleAdmiss
           break;
         }
         case 24: {
-          Code = (global::XiuXian.Actv.ErrCode) input.ReadEnum();
+          Code = (global::ErrCode) input.ReadEnum();
           break;
         }
       }
@@ -2387,7 +2324,6 @@ public sealed partial class BattleAdmissionFailedNtf : pb::IMessage<BattleAdmiss
 /// <summary>
 /// 快照中的状态实例，按实例编号和版本与后续事件衔接。
 /// </summary>
-[global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
 public sealed partial class BattleStatusView : pb::IMessage<BattleStatusView>
 #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
     , pb::IBufferMessage
@@ -2717,11 +2653,7 @@ public sealed partial class BattleStatusView : pb::IMessage<BattleStatusView>
   #else
     uint tag;
     while ((tag = input.ReadTag()) != 0) {
-    if ((tag & 7) == 4) {
-      // Abort on any end group tag.
-      return;
-    }
-    switch(tag) {
+      switch(tag) {
         default:
           _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, input);
           break;
@@ -2764,11 +2696,7 @@ public sealed partial class BattleStatusView : pb::IMessage<BattleStatusView>
   void pb::IBufferMessage.InternalMergeFrom(ref pb::ParseContext input) {
     uint tag;
     while ((tag = input.ReadTag()) != 0) {
-    if ((tag & 7) == 4) {
-      // Abort on any end group tag.
-      return;
-    }
-    switch(tag) {
+      switch(tag) {
         default:
           _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, ref input);
           break;
@@ -2810,7 +2738,6 @@ public sealed partial class BattleStatusView : pb::IMessage<BattleStatusView>
 /// <summary>
 /// 领取结果；成功时按增益事件更新战斗画面。
 /// </summary>
-[global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
 public sealed partial class ClaimBattleGrantAck : pb::IMessage<ClaimBattleGrantAck>
 #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
     , pb::IBufferMessage
@@ -2896,10 +2823,10 @@ public sealed partial class ClaimBattleGrantAck : pb::IMessage<ClaimBattleGrantA
 
   /// <summary>Field number for the "code" field.</summary>
   public const int CodeFieldNumber = 4;
-  private global::XiuXian.Actv.ErrCode code_ = global::XiuXian.Actv.ErrCode.Ok;
+  private global::ErrCode code_ = global::ErrCode.Ok;
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-  public global::XiuXian.Actv.ErrCode Code {
+  public global::ErrCode Code {
     get { return code_; }
     set {
       code_ = value;
@@ -2935,7 +2862,7 @@ public sealed partial class ClaimBattleGrantAck : pb::IMessage<ClaimBattleGrantA
     if (BattleId.Length != 0) hash ^= BattleId.GetHashCode();
     if (UnitId.Length != 0) hash ^= UnitId.GetHashCode();
     if (GrantId.Length != 0) hash ^= GrantId.GetHashCode();
-    if (Code != global::XiuXian.Actv.ErrCode.Ok) hash ^= Code.GetHashCode();
+    if (Code != global::ErrCode.Ok) hash ^= Code.GetHashCode();
     if (_unknownFields != null) {
       hash ^= _unknownFields.GetHashCode();
     }
@@ -2966,7 +2893,7 @@ public sealed partial class ClaimBattleGrantAck : pb::IMessage<ClaimBattleGrantA
       output.WriteRawTag(26);
       output.WriteString(GrantId);
     }
-    if (Code != global::XiuXian.Actv.ErrCode.Ok) {
+    if (Code != global::ErrCode.Ok) {
       output.WriteRawTag(32);
       output.WriteEnum((int) Code);
     }
@@ -2992,7 +2919,7 @@ public sealed partial class ClaimBattleGrantAck : pb::IMessage<ClaimBattleGrantA
       output.WriteRawTag(26);
       output.WriteString(GrantId);
     }
-    if (Code != global::XiuXian.Actv.ErrCode.Ok) {
+    if (Code != global::ErrCode.Ok) {
       output.WriteRawTag(32);
       output.WriteEnum((int) Code);
     }
@@ -3015,7 +2942,7 @@ public sealed partial class ClaimBattleGrantAck : pb::IMessage<ClaimBattleGrantA
     if (GrantId.Length != 0) {
       size += 1 + pb::CodedOutputStream.ComputeStringSize(GrantId);
     }
-    if (Code != global::XiuXian.Actv.ErrCode.Ok) {
+    if (Code != global::ErrCode.Ok) {
       size += 1 + pb::CodedOutputStream.ComputeEnumSize((int) Code);
     }
     if (_unknownFields != null) {
@@ -3039,7 +2966,7 @@ public sealed partial class ClaimBattleGrantAck : pb::IMessage<ClaimBattleGrantA
     if (other.GrantId.Length != 0) {
       GrantId = other.GrantId;
     }
-    if (other.Code != global::XiuXian.Actv.ErrCode.Ok) {
+    if (other.Code != global::ErrCode.Ok) {
       Code = other.Code;
     }
     _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
@@ -3053,11 +2980,7 @@ public sealed partial class ClaimBattleGrantAck : pb::IMessage<ClaimBattleGrantA
   #else
     uint tag;
     while ((tag = input.ReadTag()) != 0) {
-    if ((tag & 7) == 4) {
-      // Abort on any end group tag.
-      return;
-    }
-    switch(tag) {
+      switch(tag) {
         default:
           _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, input);
           break;
@@ -3074,7 +2997,7 @@ public sealed partial class ClaimBattleGrantAck : pb::IMessage<ClaimBattleGrantA
           break;
         }
         case 32: {
-          Code = (global::XiuXian.Actv.ErrCode) input.ReadEnum();
+          Code = (global::ErrCode) input.ReadEnum();
           break;
         }
       }
@@ -3088,11 +3011,7 @@ public sealed partial class ClaimBattleGrantAck : pb::IMessage<ClaimBattleGrantA
   void pb::IBufferMessage.InternalMergeFrom(ref pb::ParseContext input) {
     uint tag;
     while ((tag = input.ReadTag()) != 0) {
-    if ((tag & 7) == 4) {
-      // Abort on any end group tag.
-      return;
-    }
-    switch(tag) {
+      switch(tag) {
         default:
           _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, ref input);
           break;
@@ -3109,7 +3028,7 @@ public sealed partial class ClaimBattleGrantAck : pb::IMessage<ClaimBattleGrantA
           break;
         }
         case 32: {
-          Code = (global::XiuXian.Actv.ErrCode) input.ReadEnum();
+          Code = (global::ErrCode) input.ReadEnum();
           break;
         }
       }

@@ -77,7 +77,7 @@ namespace XiuXian.Editor
             {
                 service.QueryServers("ui_integration_fixture");Reply(new ServerListAck{Code=ErrCode.Ok,Accounts={new ServerAccount{ServerId=1,Uid=99}}});Check(service.Accounts.Count==1,"Server list");
                 service.Login("ui_integration_fixture","test-only",false);Reply(new LoginAck{Code=ErrCode.Ok});Check(service.Authenticated,"Login failed");
-                var data=new RoleEquipmentData{RoleId="fixture",RoleLevel=30,MaxHp=1200,Attack=280,Defense=96,Speed=12};
+                var data=new RoleEquipmentData{RoleId="fixture",RoleLevel=30,Buffs={new BuffValue{BuffId=101,Value=1200},new BuffValue{BuffId=201,Value=280},new BuffValue{BuffId=301,Value=96},new BuffValue{BuffId=401,Value=12}}};
                 foreach (var row in XiuXian.Config.GameConfig.BattleEquipCfg.Rows)
                     data.Items.Add(new EquipmentItem { InstanceId = "fixture-" + row.CfgID, ConfigId = row.CfgID, Level = 30 });
                 void EquipmentReply() => Reply(new GetRoleEquipmentAck { Code = ErrCode.Ok, Data = data,
@@ -99,18 +99,18 @@ namespace XiuXian.Editor
                 Check(!service.Busy, "Equipment mutation completion");
                 var activities = ActivityService.Instance;
                 var lottery = System.Linq.Enumerable.First(XiuXian.Config.GameConfig.ActvOnlineCfg.Rows, row => row.Type == 7002);
-                var info = new XiuXian.Actv.ActvInfo { Id = 101, CfgId = lottery.ID };
+                var info = new global::ActvInfo { Id = 101, CfgId = lottery.ID };
                 activities.Reload();
-                Reply(new XiuXian.Actv.GetActvListAck { Actvs = { info } });
+                Reply(new global::GetActvListAck { Actvs = { info } });
                 Check(activities.Loaded && activities.Activities.Count == 1, "Activity list");
                 activities.Select(info);
-                Reply(new XiuXian.Actv.GetTaskLotteryAck { Data = new XiuXian.Actv.TaskLotteryState { ActvId = info.Id, NextSequence = 1 } });
+                Reply(new global::GetTaskLotteryAck { Data = new global::TaskLotteryState { ActvId = info.Id, NextSequence = 1 } });
                 Check(activities.Lottery != null && activities.Lottery.ActvId == info.Id, "Activity progress");
                 activities.Claim(1);
                 before = socket.Sent.Count;
                 activities.Claim(1);
                 Check(activities.Busy && before == socket.Sent.Count, "Duplicate reward claim");
-                Reply(new XiuXian.Actv.ActvOperationAck { Sequence = 1, Data = activities.Lottery });
+                Reply(new global::ActvOperationAck { Sequence = 1, Data = activities.Lottery });
                 var guild=new GuildInfo{GuildId=77,Name="青云仙宗 · 测试数据",Notice="此处为隔离集成测试回包",Members={new GuildMember{Uid=99,Name="测试角色",Level=30}}};
                 service.LoadGuild(77);Reply(new GetGuildAck{Code=ErrCode.Ok,Guild=guild});Check(service.Guild.GuildId==77,"Guild load");
                 service.JoinGuild(77);Reply(new JoinGuildAck{Code=ErrCode.Ok});Reply(new GetGuildAck{Code=ErrCode.Ok,Guild=guild});

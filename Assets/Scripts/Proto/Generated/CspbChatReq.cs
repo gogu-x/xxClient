@@ -35,7 +35,9 @@ public static partial class CspbChatReqReflection {
 
 }
 #region Messages
-[global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
+/// <summary>
+/// 聊天请求
+/// </summary>
 public sealed partial class ChatReq : pb::IMessage<ChatReq>
 #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
     , pb::IBufferMessage
@@ -84,6 +86,9 @@ public sealed partial class ChatReq : pb::IMessage<ChatReq>
   /// <summary>Field number for the "type" field.</summary>
   public const int TypeFieldNumber = 1;
   private int type_;
+  /// <summary>
+  /// 聊天类型
+  /// </summary>
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
   public int Type {
@@ -96,6 +101,9 @@ public sealed partial class ChatReq : pb::IMessage<ChatReq>
   /// <summary>Field number for the "content" field.</summary>
   public const int ContentFieldNumber = 2;
   private string content_ = "";
+  /// <summary>
+  /// 聊天内容
+  /// </summary>
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
   public string Content {
@@ -220,11 +228,7 @@ public sealed partial class ChatReq : pb::IMessage<ChatReq>
   #else
     uint tag;
     while ((tag = input.ReadTag()) != 0) {
-    if ((tag & 7) == 4) {
-      // Abort on any end group tag.
-      return;
-    }
-    switch(tag) {
+      switch(tag) {
         default:
           _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, input);
           break;
@@ -247,11 +251,7 @@ public sealed partial class ChatReq : pb::IMessage<ChatReq>
   void pb::IBufferMessage.InternalMergeFrom(ref pb::ParseContext input) {
     uint tag;
     while ((tag = input.ReadTag()) != 0) {
-    if ((tag & 7) == 4) {
-      // Abort on any end group tag.
-      return;
-    }
-    switch(tag) {
+      switch(tag) {
         default:
           _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, ref input);
           break;

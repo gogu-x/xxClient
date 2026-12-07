@@ -172,6 +172,32 @@ test('prioritizes four full chunks and assembles concurrent SDK responses in ord
     assert.deepEqual(state.raw, []);
 });
 
+test('starts early reads before module creation and hands them off without duplicate requests', async () => {
+    const {config, module, state, unity} = setup({cached: new Set()});
+    unity.UnityModule.warmArchive(config);
+    unity.UnityModule.warmArchive(config);
+    assert.equal(state.starts, 0);
+    assert.deepEqual(state.xhr, [0, 1]);
+    await unity.UnityModule(module);
+    assert.equal(new Set(state.xhr).size, 12);
+    assert.equal(state.xhr.length, 12);
+    assert.equal(state.peak, 6);
+    assert.deepEqual(state.mounted, [Array.from(expected)]);
+});
+
+test('manual retry keeps completed chunks without re-reading them', async () => {
+    const {module, state, unity} = setup({cached: new Set()});
+    state.failIndex = 9;
+    state.modalChoice = () => {
+        state.failIndex = null;
+        return true;
+    };
+    await unity.UnityModule(module);
+    assert.equal(state.xhr.filter(index => index === 9).length, 2);
+    assert.deepEqual(state.disk, []);
+    assert.deepEqual(state.mounted, [Array.from(expected)]);
+});
+
 test('a fresh launch reuses intact chunks saved by a previous launch', async () => {
     const cached = new Set();
     const cold = setup({cached});

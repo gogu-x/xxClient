@@ -22,7 +22,8 @@ namespace XiuXian.RealmMap
         private string group;
         private TMP_Text status;
         private Button retry;
-        private UnityWebRequest request;
+        private const int MaxDownloads = 4;
+        private readonly List<(Pack pack, UnityWebRequest request)> pending = new();
 #if UNITY_WEBGL && !UNITY_EDITOR
         [System.Runtime.InteropServices.DllImport("__Internal")] private static extern string GetWeChatGameplayBaseUrl();
 #endif
@@ -65,8 +66,7 @@ namespace XiuXian.RealmMap
             design.anchorMin = design.anchorMax = design.pivot = new Vector2(.5f, .5f);
             active.status = RealmMapArt.Text(design, "Status", "", 0, 0, 600, 100, 32, Color.white);
             active.retry = RealmMapArt.Button(design, "Retry", "重试", 75, 140, 195, 72, active.StartDownload, true);
-            var gate = active;
-            RealmMapArt.Button(design, "Back", "返回", 330, 140, 195, 72, () => Destroy(gate.gameObject), true);
+            RealmMapArt.Button(design, "Back", "返回", 330, 140, 195, 72, active.Cancel, true);
             active.StartDownload();
             return true;
         }
@@ -75,38 +75,73 @@ namespace XiuXian.RealmMap
 
         private IEnumerator Download()
         {
-            var packs = Array.FindAll(catalog.packs, p => p.group == group);
-            for (int i = 0; i < packs.Length; i++)
+            var packs = Array.FindAll(catalog.packs, p => p.group == group && !loaded.Contains(p.file));
+            int next = 0;
+            int completed = 0;
+            string label = group == "realm" ? "秘境" : "战斗";
+            status.text = $"正在加载{label}资源 0/{packs.Length}";
+            while (next < packs.Length || pending.Count > 0)
             {
-                var pack = packs[i];
-                if (loaded.Contains(pack.file)) continue;
-                status.text = $"正在加载{(group == "realm" ? "秘境" : "战斗")}资源 {i + 1}/{packs.Length}";
-                request = UnityWebRequestAssetBundle.GetAssetBundle(catalog.baseUrl + "/" + pack.file,
-                    Hash128.Parse(pack.hash), pack.crc);
-                request.timeout = 60;
-                yield return request.SendWebRequest();
-                var bundle = request.result == UnityWebRequest.Result.Success ? DownloadHandlerAssetBundle.GetContent(request) : null;
-                if (bundle == null) Debug.LogWarning($"Gameplay bundle {pack.file}: {request.error}");
-                request.Dispose();
-                request = null;
-                if (bundle == null)
+                while (next < packs.Length && pending.Count < MaxDownloads)
                 {
-                    status.text = "资源下载失败，请检查网络后重试";
-                    retry.gameObject.SetActive(true);
-                    yield break;
+                    var pack = packs[next++];
+                    var request = UnityWebRequestAssetBundle.GetAssetBundle(catalog.baseUrl + "/" + pack.file,
+                        Hash128.Parse(pack.hash), pack.crc);
+                    request.timeout = 60;
+                    pending.Add((pack, request));
+                    request.SendWebRequest();
                 }
-                foreach (string address in bundle.GetAllAssetNames()) assets[address] = bundle;
-                loaded.Add(pack.file);
+                yield return null;
+                for (int i = pending.Count - 1; i >= 0; i--)
+                {
+                    var (pack, request) = pending[i];
+                    if (!request.isDone) continue;
+                    var bundle = request.result == UnityWebRequest.Result.Success
+                        ? DownloadHandlerAssetBundle.GetContent(request) : null;
+                    if (bundle == null)
+                    {
+                        Debug.LogWarning($"Gameplay bundle {pack.file}: {request.error}");
+                        ClearPending();
+                        status.text = "资源下载失败，请检查网络后重试";
+                        retry.gameObject.SetActive(true);
+                        yield break;
+                    }
+                    foreach (string address in bundle.GetAllAssetNames()) assets[address] = bundle;
+                    loaded.Add(pack.file);
+                    completed++;
+                    status.text = $"正在加载{label}资源 {completed}/{packs.Length}";
+                    request.Dispose();
+                    pending.RemoveAt(i);
+                }
             }
             active = null;
             Destroy(gameObject);
             open();
         }
 
+        private void ClearPending()
+        {
+            foreach (var item in pending)
+            {
+                if (!item.request.isDone) item.request.Abort();
+                else if (item.request.result == UnityWebRequest.Result.Success)
+                    DownloadHandlerAssetBundle.GetContent(item.request)?.Unload(false);
+                item.request.Dispose();
+            }
+            pending.Clear();
+        }
+
+        private void Cancel()
+        {
+            StopAllCoroutines();
+            ClearPending();
+            Destroy(gameObject);
+        }
+
         private void OnDestroy()
         {
             if (active == this) active = null;
-            if (request != null) { request.Abort(); request.Dispose(); request = null; }
+            ClearPending();
         }
     }
 }

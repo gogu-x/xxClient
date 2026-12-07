@@ -46,9 +46,9 @@ namespace XiuXian.Core
                     {
                         InstanceId = serverItem.InstanceId,
                         ConfigId = serverItem.ConfigId,
-                        Name = definition.Name,
+                        Name = GameConfig.ItemCfg.Get(serverItem.ConfigId).Name,
                         Rarity = definition.Rarity,
-                        IconKey = definition.IconKey,
+                        IconKey = GameConfig.ItemCfg.Get(serverItem.ConfigId).IconKey,
                         Level = serverItem.Level,
                         MaxLevel = maxLevel,
                         UpgradeCost = level.UpgradeCost,

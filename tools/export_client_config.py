@@ -24,6 +24,7 @@ TYPES = {
     "float": ("float", "ReadSingle"), "double": ("double", "ReadDouble"),
     "bool": ("bool", "ReadBoolean"), "string": ("string", None),
     "TypIDVal": ("ConfigEffect", None),
+    "RewardItem": ("ConfigReward", None),
 }
 FORMATS = {"int": "<i", "long": "<q", "float": "<f", "double": "<d", "bool": "<?"}
 
@@ -48,6 +49,10 @@ def encode_value(kind, value):
             raise ValueError("TypIDVal 仅接受 typ、id、val、pro")
         return (encode_value("string", value.get("typ", "")) + encode_value("int", value.get("id", 0))
                 + encode_value("long", value.get("val", 0)) + encode_value("int", value.get("pro", 0)))
+    if kind == "RewardItem":
+        if not isinstance(value, dict) or value.keys() - {"id", "count"}:
+            raise ValueError("RewardItem 仅接受 id、count")
+        return encode_value("int", value.get("id", 0)) + encode_value("long", value.get("count", 0))
     if kind in ("int", "long") and type(value) is not int:
         raise ValueError("应为整数")
     if kind in ("float", "double") and (type(value) not in (float, int) or not math.isfinite(value)):
@@ -60,7 +65,7 @@ def encode_value(kind, value):
 def parse_cell(raw, kind):
     if kind.endswith("[]"):
         return json.loads(raw) if raw.strip() else []
-    if kind == "TypIDVal":
+    if kind in ("TypIDVal", "RewardItem"):
         return json.loads(raw)
     if kind in ("int", "long"):
         return int(raw)
@@ -117,12 +122,20 @@ def validate_battle(statuses, skills):
                 raise ValueError(f"BattleSkillCfg {key}: 未知效果 {kind}")
 
 
-def validate_journey(tables):
+# 任务跳转入口，空字符串表示无跳转。
+TASK_ROUTES = ("", "Realm", "Equipment", "Talent", "Cultivation")
+# 全服任务类型编号，与 gogs/def/task_type.go 保持一致。
+TASK_TYPES = (1, 2, 3, 102, 103, 104, 105, 106, 107, 108)
+# TaskCfg.category：1=主线，2=每日，3=每周。
+TASK_MAIN, TASK_CATEGORIES = 1, (1, 2, 3)
+
+
+def validate_cultivation(tables):
     rules = {row["CfgID"]: row for row in tables["CultivationRuleCfg"]}
     realms = {row["CfgID"]: row for row in tables["CultivationRealmCfg"]}
     pills = {row["CfgID"]: row for row in tables["CultivationPillCfg"]}
-    if not rules.get(1) or rules[1]["OfflineSeconds"] <= 0 or rules[1]["CooldownMS"] < 0 or not pills:
-        raise ValueError("CultivationRuleCfg 缺少有效的离线规则、冷却或丹药目录")
+    if not rules.get(1) or rules[1]["OfflineSeconds"] <= 0 or not pills:
+        raise ValueError("CultivationRuleCfg 缺少有效的离线规则或丹药目录")
     visited = set()
     key = rules[1]["InitialRealm"]
     while key:
@@ -136,16 +149,23 @@ def validate_journey(tables):
     if not visited:
         raise ValueError("CultivationRuleCfg 缺少起始境界")
     for row in pills.values():
-        if row["Gain"] <= 0 or row["InitialCount"] < 0:
-            raise ValueError(f"CultivationPillCfg {row['CfgID']}: 收益与初始库存无效")
-    for row in tables["JourneyTaskCfg"]:
-        if row["Route"] not in ("Realm", "Equipment", "Talent", "Cultivation"):
-            raise ValueError(f"JourneyTaskCfg {row['CfgID']}: 未注册的跳转入口")
-        if row["Category"] == 0:
-            continue
-        if (row["Category"] not in (1, 2) or row["Goal"] not in ("visit", "pills", "breakthroughs") or
-                row["Target"] <= 0 or row["PillID"] not in pills or row["RewardCount"] <= 0):
-            raise ValueError(f"JourneyTaskCfg {row['CfgID']}: 周期、目标或丹药奖励无效")
+        if row["Gain"] <= 0:
+            raise ValueError(f"CultivationPillCfg {row['CfgID']}: 获得修为必须大于零")
+
+
+def validate_tasks(tables):
+    items = {row["CfgID"] for row in tables["ItemCfg"]}
+    tasks = {row["CfgID"]: row for row in tables["TaskCfg"]}
+    for key, row in tasks.items():
+        if row["Route"] not in TASK_ROUTES:
+            raise ValueError(f"TaskCfg {key}: 未注册的跳转入口 {row['Route']!r}")
+        if row["Category"] not in TASK_CATEGORIES or row["TaskType"] not in TASK_TYPES or row["Target"] <= 0:
+            raise ValueError(f"TaskCfg {key}: 分类、任务类型或目标值无效")
+        if not row["Rewards"] or any(r.get("id") not in items or r.get("count", 0) <= 0 for r in row["Rewards"]):
+            raise ValueError(f"TaskCfg {key}: 奖励为空或引用了不存在的资源")
+        nxt = row["NextID"]
+        if nxt and (row["Category"] != TASK_MAIN or tasks.get(nxt, {}).get("Category") != TASK_MAIN):
+            raise ValueError(f"TaskCfg {key}: next_id 只能在主线任务之间链接")
 
 
 def export_table(path, stage, records=None):
@@ -201,7 +221,7 @@ def csharp_field(kind):
     elif base == "string":
         expression = f"ConfigBinary.ReadString({reader})"
     else:
-        expression = f"new ConfigEffect({reader})"
+        expression = f"new {typename}({reader})"
     if array:
         return typename + "[]", f"ConfigBinary.ReadArray(reader, r => {expression})"
     return typename, expression
@@ -289,8 +309,9 @@ def main():
             tables = []
             seen_names = set()
             battle = {"BattleStatusCfg": [], "BattleSkillCfg": []}
-            journey = {name: [] for name in ("CultivationRuleCfg", "CultivationRealmCfg", "CultivationPillCfg", "JourneyTaskCfg")}
-            validated = {**battle, **journey}
+            cultivation = {name: [] for name in ("CultivationRuleCfg", "CultivationRealmCfg", "CultivationPillCfg")}
+            task = {name: [] for name in ("TaskCfg", "ItemCfg")}
+            validated = {**battle, **cultivation, **task}
             for path in paths:
                 try:
                     table = export_table(path, stage, validated.get(path.stem))
@@ -308,11 +329,16 @@ def main():
                     validate_battle(battle["BattleStatusCfg"], battle["BattleSkillCfg"])
                 except KeyError as error:
                     raise ValueError(f"战斗表现缺少客户端字段 {error}") from error
-            if args.output.resolve() == PACKAGE.resolve() or any(p.stem in journey for p in paths):
+            if args.output.resolve() == PACKAGE.resolve() or any(p.stem in cultivation for p in paths):
                 try:
-                    validate_journey(journey)
+                    validate_cultivation(cultivation)
                 except KeyError as error:
                     raise ValueError(f"修炼配置缺少客户端字段 {error}") from error
+            if args.output.resolve() == PACKAGE.resolve() or any(p.stem == "TaskCfg" for p in paths):
+                try:
+                    validate_tasks(task)
+                except KeyError as error:
+                    raise ValueError(f"任务配置缺少客户端字段 {error}") from error
             (stage / CODE).write_bytes(generate_code(tables).encode())
             publish(stage, args.output, args.check)
             print(f"{'校验' if args.check else '导出'}成功，共 {len(tables)} 张客户端表，目录 {args.output}")

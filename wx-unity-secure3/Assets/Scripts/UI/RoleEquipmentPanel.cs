@@ -305,7 +305,7 @@ private void SelectSlot(int slot)
 
             if (_attributeText != null)
             {
-                _attributeText.text = $"装备加成 · 生命 +{_data.MaxHp:N0}   攻击 +{_data.Attack:N0}   防御 +{_data.Defense:N0}   速度 +{_data.Speed:N0}";
+                _attributeText.text = $"装备加成 · 生命 +{BuffValues.Flat(_data.Buffs, BuffValues.Hp):N0}   攻击 +{BuffValues.Flat(_data.Buffs, BuffValues.Attack):N0}   防御 +{BuffValues.Flat(_data.Buffs, BuffValues.Defense):N0}   速度 +{BuffValues.Flat(_data.Buffs, BuffValues.Speed):N0}";
             }
 
             for (int index = 0; index < _displayedSlotIds.Length; index++)
@@ -361,7 +361,7 @@ private void SelectSlot(int slot)
 
         private static Sprite EquipmentIcon(EquipmentItem item, EquipmentSlotCfgRow slot)
         {
-            var definition = item == null ? null : GameConfig.BattleEquipCfg.Get(item.ConfigId);
+            var definition = item == null ? null : GameConfig.ItemCfg.Find(item.ConfigId);
             if (definition != null && !string.IsNullOrEmpty(definition.IconKey))
             {
                 var icon = Q.Sprite(definition.IconKey);
@@ -410,8 +410,8 @@ private void RebuildItemList()
         {
             bool equipped = item.Equipped;
             string value = $"{DisplayName(item)} · Lv.{item.Level}\n"
-                + $"生命 +{item.MaxHp:N0}    攻击 +{item.Attack:N0}\n"
-                + $"防御 +{item.Defense:N0}    速度 +{item.Speed:N0}\n"
+                + $"生命 +{BuffValues.Flat(item.Buffs, BuffValues.Hp):N0}    攻击 +{BuffValues.Flat(item.Buffs, BuffValues.Attack):N0}\n"
+                + $"防御 +{BuffValues.Flat(item.Buffs, BuffValues.Defense):N0}    速度 +{BuffValues.Flat(item.Buffs, BuffValues.Speed):N0}\n"
                 + (equipped ? "正在穿戴" : "点击穿戴");
             var button = Q.Button(_inventoryContent, $"Gear_{item.InstanceId}", value, 0, 0, 745, 158,
                 () => ChangeEquipment(item.InstanceId), null, 25);
@@ -436,12 +436,13 @@ private void RebuildItemList()
 
         private string DisplayName(EquipmentItem item)
         {
-            var definition = GameConfig.BattleEquipCfg.Get(item.ConfigId);
-            return string.IsNullOrEmpty(definition.Rarity) ? definition.Name : definition.Rarity + "·" + definition.Name;
+            string name = GameConfig.ItemCfg.Get(item.ConfigId).Name;
+            string rarity = GameConfig.BattleEquipCfg.Get(item.ConfigId).Rarity;
+            return string.IsNullOrEmpty(rarity) ? name : rarity + "·" + name;
         }
 
         private static string AttributeLine(EquipmentItem item) =>
-            $"生命 +{item.MaxHp:N0}   攻击 +{item.Attack:N0}   防御 +{item.Defense:N0}   速度 +{item.Speed:N0}";
+            $"生命 +{BuffValues.Flat(item.Buffs, BuffValues.Hp):N0}   攻击 +{BuffValues.Flat(item.Buffs, BuffValues.Attack):N0}   防御 +{BuffValues.Flat(item.Buffs, BuffValues.Defense):N0}   速度 +{BuffValues.Flat(item.Buffs, BuffValues.Speed):N0}";
 
         private void SetControlsInteractable(bool interactable)
         {
@@ -593,10 +594,10 @@ private void BuildPage()
             if (item == null) return;
             _detailName.text = DisplayName(item);
             _detailLevel.text = "Lv." + item.Level + " · 当前穿戴";
-            _detailStats[0].text = $"+{item.MaxHp:N0}";
-            _detailStats[1].text = $"+{item.Attack:N0}";
-            _detailStats[2].text = $"+{item.Defense:N0}";
-            _detailStats[3].text = $"+{item.Speed:N0}";
+            _detailStats[0].text = $"+{BuffValues.Flat(item.Buffs, BuffValues.Hp):N0}";
+            _detailStats[1].text = $"+{BuffValues.Flat(item.Buffs, BuffValues.Attack):N0}";
+            _detailStats[2].text = $"+{BuffValues.Flat(item.Buffs, BuffValues.Defense):N0}";
+            _detailStats[3].text = $"+{BuffValues.Flat(item.Buffs, BuffValues.Speed):N0}";
             _detailIcon.sprite = EquipmentIcon(item, FindSlotDefinition(_selectedSlot));
             _detailIcon.enabled = _detailIcon.sprite != null;
         }

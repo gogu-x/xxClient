@@ -1,4 +1,4 @@
-"""Build a mobile Web player in an isolated copy, with downloadable battle assets."""
+"""Build a mobile Web player in an isolated copy, with split player data."""
 import argparse
 import json
 import re
@@ -19,16 +19,10 @@ def prepare(project, gate):
     for folder in ("Assets", "Packages", "ProjectSettings"):
         shutil.copytree(project / folder, stage / folder)
     resources = stage / "Assets/Resources"
-    monsters = resources / "Characters/MixamoMonsters"
-    destination = stage / "Assets/PublicWebMonsters"
-    monsters.rename(destination)
-    monsters.with_suffix(".meta").rename(destination.with_suffix(".meta"))
-    # Retired rigs and the earlier vampire animations are still available to
-    # editor tools. Only explicitly referenced legacy assets belong in a player.
+    # Keep editor baking sources and any locally regenerated Vampire clips out of the player.
     legacy = stage / "Assets/PublicWebLegacy"
     legacy.mkdir()
-    for asset in [resources / "BattleAnimations/Vampire", *sorted((resources / "Characters").glob("*.fbx")),
-                  resources / "Characters/VampireTextures", resources / "Characters/MawTextures"]:
+    for asset in [resources / "BattleAnimations/Vampire", *sorted((resources / "Characters").glob("*.fbx"))]:
         if asset.exists():
             asset.rename(legacy / asset.name)
             asset.with_name(asset.name + ".meta").rename(legacy / (asset.name + ".meta"))

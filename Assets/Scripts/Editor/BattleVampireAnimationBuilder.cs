@@ -27,6 +27,7 @@ namespace XiuXian.EditorTools
         [MenuItem("Tools/Battle/Bake Hero Axe Motions")]
         public static void BakeAxeMotions()
         {
+            EnsureFolder(OutputFolder);
             foreach (var name in new[] { "BasicAttack", "ChargedThrust", "OffensiveSkill", "AxeGuard" })
             {
                 using var file = File.OpenRead("ArtSource/AxeMotions/" + name + ".json.gz");
@@ -42,7 +43,6 @@ namespace XiuXian.EditorTools
         public static void Rebuild()
         {
             EnsureFolder("Assets/Resources/BattleAnimations");
-            EnsureFolder(OutputFolder);
             BakeAxeMotions();
             Extract(SourceFolder + "/Vampire A Lusth@Standing Death Forward 01.fbx", "DeathForward", false, false);
             foreach (var motion in VampireSpellMotions.All)

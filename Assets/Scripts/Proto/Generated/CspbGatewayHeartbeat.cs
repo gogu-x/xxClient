@@ -29,7 +29,7 @@ public static partial class CspbGatewayHeartbeatReflection {
           "Z2l0aHViLmNvbS9nb2d1LXgvZ29ncy9wYi9jc3BiL3BiX2dhdGV3YXliBnBy",
           "b3RvMw=="));
     descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
-        new pbr::FileDescriptor[] { global::XiuXian.Actv.CspbCommonErrorReflection.Descriptor, global::CspbCommonServerTimeReflection.Descriptor, },
+        new pbr::FileDescriptor[] { global::CspbCommonErrorReflection.Descriptor, global::CspbCommonServerTimeReflection.Descriptor, },
         new pbr::GeneratedClrTypeInfo(null, null, new pbr::GeneratedClrTypeInfo[] {
           new pbr::GeneratedClrTypeInfo(typeof(global::HeartbeatReq), global::HeartbeatReq.Parser, null, null, null, null, null),
           new pbr::GeneratedClrTypeInfo(typeof(global::HeartbeatAck), global::HeartbeatAck.Parser, new[]{ "Code", "ServerTime" }, null, null, null, null)
@@ -244,10 +244,10 @@ public sealed partial class HeartbeatAck : pb::IMessage<HeartbeatAck>
 
   /// <summary>Field number for the "code" field.</summary>
   public const int CodeFieldNumber = 1;
-  private global::XiuXian.Actv.ErrCode code_ = global::XiuXian.Actv.ErrCode.Ok;
+  private global::ErrCode code_ = global::ErrCode.Ok;
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-  public global::XiuXian.Actv.ErrCode Code {
+  public global::ErrCode Code {
     get { return code_; }
     set {
       code_ = value;
@@ -293,7 +293,7 @@ public sealed partial class HeartbeatAck : pb::IMessage<HeartbeatAck>
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
   public override int GetHashCode() {
     int hash = 1;
-    if (Code != global::XiuXian.Actv.ErrCode.Ok) hash ^= Code.GetHashCode();
+    if (Code != global::ErrCode.Ok) hash ^= Code.GetHashCode();
     if (serverTime_ != null) hash ^= ServerTime.GetHashCode();
     if (_unknownFields != null) {
       hash ^= _unknownFields.GetHashCode();
@@ -313,7 +313,7 @@ public sealed partial class HeartbeatAck : pb::IMessage<HeartbeatAck>
   #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
     output.WriteRawMessage(this);
   #else
-    if (Code != global::XiuXian.Actv.ErrCode.Ok) {
+    if (Code != global::ErrCode.Ok) {
       output.WriteRawTag(8);
       output.WriteEnum((int) Code);
     }
@@ -331,7 +331,7 @@ public sealed partial class HeartbeatAck : pb::IMessage<HeartbeatAck>
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
   void pb::IBufferMessage.InternalWriteTo(ref pb::WriteContext output) {
-    if (Code != global::XiuXian.Actv.ErrCode.Ok) {
+    if (Code != global::ErrCode.Ok) {
       output.WriteRawTag(8);
       output.WriteEnum((int) Code);
     }
@@ -349,7 +349,7 @@ public sealed partial class HeartbeatAck : pb::IMessage<HeartbeatAck>
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
   public int CalculateSize() {
     int size = 0;
-    if (Code != global::XiuXian.Actv.ErrCode.Ok) {
+    if (Code != global::ErrCode.Ok) {
       size += 1 + pb::CodedOutputStream.ComputeEnumSize((int) Code);
     }
     if (serverTime_ != null) {
@@ -367,7 +367,7 @@ public sealed partial class HeartbeatAck : pb::IMessage<HeartbeatAck>
     if (other == null) {
       return;
     }
-    if (other.Code != global::XiuXian.Actv.ErrCode.Ok) {
+    if (other.Code != global::ErrCode.Ok) {
       Code = other.Code;
     }
     if (other.serverTime_ != null) {
@@ -392,7 +392,7 @@ public sealed partial class HeartbeatAck : pb::IMessage<HeartbeatAck>
           _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, input);
           break;
         case 8: {
-          Code = (global::XiuXian.Actv.ErrCode) input.ReadEnum();
+          Code = (global::ErrCode) input.ReadEnum();
           break;
         }
         case 18: {
@@ -418,7 +418,7 @@ public sealed partial class HeartbeatAck : pb::IMessage<HeartbeatAck>
           _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, ref input);
           break;
         case 8: {
-          Code = (global::XiuXian.Actv.ErrCode) input.ReadEnum();
+          Code = (global::ErrCode) input.ReadEnum();
           break;
         }
         case 18: {

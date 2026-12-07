@@ -41,7 +41,7 @@ namespace XiuXian.EditorTools
             {
                 var start = new ProcessStartInfo
                 {
-                    FileName = "python",
+                    FileName = Application.platform == RuntimePlatform.WindowsEditor ? "python" : "python3",
                     Arguments = $"\"{Script}\" \"{destination}\" --update",
                     WorkingDirectory = Client,
                     UseShellExecute = false,

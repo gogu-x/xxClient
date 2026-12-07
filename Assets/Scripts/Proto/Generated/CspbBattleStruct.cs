@@ -22,99 +22,98 @@ public static partial class CspbBattleStructReflection {
   static CspbBattleStructReflection() {
     byte[] descriptorData = global::System.Convert.FromBase64String(
         string.Concat(
-          "Chhjc3BiX2JhdHRsZV9zdHJ1Y3QucHJvdG8aGGNzcGJfY29tbW9uX2dyb3d0",
-          "aC5wcm90byIzCglSb2xlU2tpbGwSFwoPc2tpbGxfY29uZmlnX2lkGAEgASgF",
+          "Chhjc3BiX2JhdHRsZV9zdHJ1Y3QucHJvdG8aGGNzcGJfY29tbW9uX3N0cnVj",
+          "dC5wcm90byIzCglSb2xlU2tpbGwSFwoPc2tpbGxfY29uZmlnX2lkGAEgASgF",
           "Eg0KBWxldmVsGAIgASgFIlsKCVJvbGVFcXVpcBIQCghlcXVpcF9pZBgBIAEo",
           "CRIXCg9lcXVpcF9jb25maWdfaWQYAiABKAUSDQoFbGV2ZWwYAyABKAUSFAoM",
-          "cmVmaW5lX2xldmVsGAQgASgFIuQBCgRSb2xlEg8KB3JvbGVfaWQYASABKAkS",
+          "cmVmaW5lX2xldmVsGAQgASgFItkBCgRSb2xlEg8KB3JvbGVfaWQYASABKAkS",
           "FgoOcm9sZV9jb25maWdfaWQYAiABKAUSDQoFbGV2ZWwYAyABKAUSDAoEc3Rh",
           "chgEIAEoBRIUCgxicmVha3Rocm91Z2gYBSABKAUSGgoGc2tpbGxzGAYgAygL",
           "MgouUm9sZVNraWxsEhoKBmVxdWlwcxgHIAMoCzIKLlJvbGVFcXVpcBIiChpz",
-          "b3VsX2phZGVfZWZmZWN0X2FmZml4X2lkcxgJIAMoBRIkCgxncm93dGhfYm9u",
-          "dXMYCCABKAsyDi5Hcm93dGhCb251c2VzIuMFCgtCYXR0bGVFdmVudBIQCghz",
-          "ZXF1ZW5jZRgBIAEoBBIOCgZhY3Rpb24YAiABKAQSEgoKZWxhcHNlZF9tcxgD",
-          "IAEoAxIeCgR0eXBlGAQgASgOMhAuQmF0dGxlRXZlbnRUeXBlEhAKCGFjdG9y",
-          "X2lkGAUgASgJEhEKCXRhcmdldF9pZBgGIAEoCRIQCghza2lsbF9pZBgHIAEo",
-          "CRIRCglzdGF0dXNfaWQYCCABKAkSDgoGYW1vdW50GAkgASgDEhEKCWhwX2Jl",
-          "Zm9yZRgKIAEoAxIQCghocF9hZnRlchgLIAEoAxISCgp0YXJnZXRfaWRzGA0g",
-          "AygJEhAKCHN0YXJ0X21zGA4gASgDEhEKCWltcGFjdF9tcxgPIAEoAxIOCgZl",
-          "bmRfbXMYECABKAMSIAoLZWZmZWN0X3R5cGUYESABKA4yCy5FZmZlY3RUeXBl",
-          "EiAKC3N0YXR1c190eXBlGBIgASgOMgsuU3RhdHVzVHlwZRIQCghjcml0aWNh",
-          "bBgTIAEoCBIUCgxiYXNpY19hdHRhY2sYFCABKAgSIgoGcmVhc29uGBUgASgO",
-          "MhIuQmF0dGxlRXZlbnRSZWFzb24SHwoHb3V0Y29tZRgWIAEoDjIOLkJhdHRs",
-          "ZU91dGNvbWUSGgoSc3RhdHVzX2luc3RhbmNlX2lkGBcgASgEEhgKEHN0YXR1",
-          "c19leHBpcmVfbXMYGCABKAMSFgoOc3RhdHVzX3ZlcnNpb24YGSABKAQSJgoL",
-          "am9pbmVkX3VuaXQYGiABKAsyES5CYXR0bGVVbml0UmVzdWx0EhsKBWdyYW50",
-          "GBsgASgLMgwuQmF0dGxlR3JhbnQSJwoMdXBkYXRlZF91bml0GBwgASgLMhEu",
-          "QmF0dGxlVW5pdFJlc3VsdBInCg91cGRhdGVkX2NvbnRyb2wYHSABKAsyDi5C",
-          "YXR0bGVDb250cm9sEg8KB2d1YXJkZWQYHiABKAgSDwoHY291bnRlchgfIAEo",
-          "CCJoCgxCYXR0bGVXaW5kdXASDgoGYWN0aW9uGAEgASgEEhEKCXRhcmdldF9p",
-          "ZBgCIAEoCRIQCghza2lsbF9pZBgDIAEoCRIQCghzdGFydF9tcxgEIAEoAxIR",
-          "CglpbXBhY3RfbXMYBSABKAMi9QEKEEJhdHRsZVVuaXRSZXN1bHQSEwoLaW5z",
-          "dGFuY2VfaWQYASABKAkSGQoEdGVhbRgCIAEoDjILLkJhdHRsZVRlYW0SCgoC",
-          "aHAYAyABKAMSDgoGbWF4X2hwGAQgASgDEg0KBWFsaXZlGAUgASgIEhEKCW93",
-          "bmVyX3VpZBgGIAEoBBIlCg9yZWNlaXZlZF9ncmFudHMYByADKAsyDC5CYXR0",
-          "bGVHcmFudBIdCgZ3aW5kdXAYCCABKAsyDS5CYXR0bGVXaW5kdXASFgoOZ3Vh",
-          "cmRfdW50aWxfbXMYCSABKAMSFQoNY291bnRlcl9yZWFkeRgKIAEoCCJ6CgtC",
-          "YXR0bGVHcmFudBIQCghncmFudF9pZBgBIAEoCRIZCg9lcXVpcF9jb25maWdf",
-          "aWQYAiABKAVIABIYCg50YWxlbnRfbm9kZV9pZBgDIAEoBUgAEhoKEHN0YXR1",
-          "c19jb25maWdfaWQYBCABKAVIAEIICgZlZmZlY3QiWAoRQmF0dGxlQ2Fycmll",
-          "ZEl0ZW0SEQoJY29uZmlnX2lkGAEgASgFEgwKBG5hbWUYAiABKAkSEAoIaWNv",
-          "bl9rZXkYAyABKAkSEAoIc2tpbGxfaWQYBCABKAki1wMKDUJhdHRsZUNvbnRy",
-          "b2wSJgoQYXZhaWxhYmxlX2dyYW50cxgHIAMoCzIMLkJhdHRsZUdyYW50Eg4K",
-          "BmF0dGFjaxgIIAEoAxIPCgdkZWZlbnNlGAkgASgDEg0KBXNwZWVkGAogASgD",
-          "EhoKEmFjdGlvbl9pbnRlcnZhbF9tcxgLIAEoAxIWCg5ndWFyZF9yZWFkeV9t",
-          "cxgMIAEoAxIRCgljYW5fZ3VhcmQYDSABKAgSDwoHdW5pdF9pZBgBIAEoCRIT",
-          "CgtiYXNpY19za2lsbBgCIAEoCRIVCg1hY3RpdmVfc2tpbGxzGAMgAygJEhsK",
-          "E2xhc3RfaW5wdXRfc2VxdWVuY2UYBSABKAQSFQoNbmV4dF9yZWFkeV9tcxgG",
-          "IAEoAxIpCg1jYXJyaWVkX2l0ZW1zGA4gAygLMhIuQmF0dGxlQ2FycmllZEl0",
-          "ZW0SQAoSc2tpbGxfd2FpdF9hY3Rpb25zGA8gAygLMiQuQmF0dGxlQ29udHJv",
-          "bC5Ta2lsbFdhaXRBY3Rpb25zRW50cnkaNwoVU2tpbGxXYWl0QWN0aW9uc0Vu",
-          "dHJ5EgsKA2tleRgBIAEoCRINCgV2YWx1ZRgCIAEoBToCOAFKBAgEEAVSCnJl",
-          "YWR5X3RpY2sqmAEKCkJhdHRsZVR5cGUSGwoXQkFUVExFX1RZUEVfVU5TUEVD",
-          "SUZJRUQQABIVChFCQVRUTEVfVFlQRV9UT1dFUhABEhMKD0JBVFRMRV9UWVBF",
-          "X1BWUBACEhQKEEJBVFRMRV9UWVBFX0JPU1MQAxIVChFCQVRUTEVfVFlQRV9T",
-          "VE9SWRAEEhQKEEJBVFRMRV9UWVBFX1RFU1QQBSpdCgpCYXR0bGVUZWFtEhsK",
-          "F0JBVFRMRV9URUFNX1VOU1BFQ0lGSUVEEAASGAoUQkFUVExFX1RFQU1fQVRU",
-          "QUNLRVIQARIYChRCQVRUTEVfVEVBTV9ERUZFTkRFUhACKooBCg1CYXR0bGVP",
-          "dXRjb21lEh4KGkJBVFRMRV9PVVRDT01FX1VOU1BFQ0lGSUVEEAASHwobQkFU",
-          "VExFX09VVENPTUVfQVRUQUNLRVJfV0lOEAESHwobQkFUVExFX09VVENPTUVf",
-          "REVGRU5ERVJfV0lOEAISFwoTQkFUVExFX09VVENPTUVfRFJBVxADKpgBCgpU",
-          "YXJnZXRSdWxlEhsKF1RBUkdFVF9SVUxFX1VOU1BFQ0lGSUVEEAASHAoYVEFS",
-          "R0VUX1JVTEVfRU5FTVlfU0lOR0xFEAESGQoVVEFSR0VUX1JVTEVfRU5FTVlf",
-          "QUxMEAISHgoaVEFSR0VUX1JVTEVfQUxMWV9MT1dFU1RfSFAQAxIUChBUQVJH",
-          "RVRfUlVMRV9TRUxGEAQqqQEKCkVmZmVjdFR5cGUSGwoXRUZGRUNUX1RZUEVf",
-          "VU5TUEVDSUZJRUQQABIWChJFRkZFQ1RfVFlQRV9EQU1BR0UQARIUChBFRkZF",
-          "Q1RfVFlQRV9IRUFMEAISHAoYRUZGRUNUX1RZUEVfQVBQTFlfU1RBVFVTEAMS",
-          "GQoVRUZGRUNUX1RZUEVfSUNFX0JVUlNUEAQSFwoTRUZGRUNUX1RZUEVfVEhV",
-          "TkRFUhAFKqYBCgpTdGF0dXNUeXBlEhsKF1NUQVRVU19UWVBFX1VOU1BFQ0lG",
-          "SUVEEAASFAoQU1RBVFVTX1RZUEVfU1RVThABEhcKE1NUQVRVU19UWVBFX1NJ",
-          "TEVOQ0UQAhITCg9TVEFUVVNfVFlQRV9ET1QQAxITCg9TVEFUVVNfVFlQRV9I",
-          "T1QQBBIiCh5TVEFUVVNfVFlQRV9BVFRSSUJVVEVfTU9ESUZJRVIQBSqFBAoP",
-          "QmF0dGxlRXZlbnRUeXBlEiEKHUJBVFRMRV9FVkVOVF9UWVBFX1VOU1BFQ0lG",
-          "SUVEEAASJAogQkFUVExFX0VWRU5UX1RZUEVfQUNUSU9OX1NUQVJURUQQARIg",
-          "ChxCQVRUTEVfRVZFTlRfVFlQRV9TS0lMTF9VU0VEEAISHAoYQkFUVExFX0VW",
-          "RU5UX1RZUEVfREFNQUdFEAMSGgoWQkFUVExFX0VWRU5UX1RZUEVfSEVBTBAE",
-          "EiQKIEJBVFRMRV9FVkVOVF9UWVBFX1NUQVRVU19BUFBMSUVEEAUSJAogQkFU",
-          "VExFX0VWRU5UX1RZUEVfQUNUSU9OX1NLSVBQRUQQBhIiCh5CQVRUTEVfRVZF",
-          "TlRfVFlQRV9BQ1RJT05fRU5ERUQQBxIiCh5CQVRUTEVfRVZFTlRfVFlQRV9C",
-          "QVRUTEVfRU5ERUQQCBImCiJCQVRUTEVfRVZFTlRfVFlQRV9BQ1RJT05fQ0FO",
-          "Q0VMTEVEEAkSJAogQkFUVExFX0VWRU5UX1RZUEVfU1RBVFVTX1JFTU9WRUQQ",
-          "ChIhCh1CQVRUTEVfRVZFTlRfVFlQRV9VTklUX0pPSU5FRBALEiMKH0JBVFRM",
-          "RV9FVkVOVF9UWVBFX0dSQU5UX0FQUExJRUQQDBIjCh9CQVRUTEVfRVZFTlRf",
-          "VFlQRV9HVUFSRF9TVEFSVEVEEA0qyAEKEUJhdHRsZUV2ZW50UmVhc29uEiMK",
-          "H0JBVFRMRV9FVkVOVF9SRUFTT05fVU5TUEVDSUZJRUQQABIiCh5CQVRUTEVf",
-          "RVZFTlRfUkVBU09OX0FDVE9SX0RFQUQQARIfChtCQVRUTEVfRVZFTlRfUkVB",
-          "U09OX1NUVU5ORUQQAhIjCh9CQVRUTEVfRVZFTlRfUkVBU09OX1RBUkdFVF9E",
-          "RUFEEAMSJAogQkFUVExFX0VWRU5UX1JFQVNPTl9FRkZFQ1RfRVJST1IQBEIq",
-          "WihnaXRodWIuY29tL2dvZ3UteC9nb2dzL3BiL2NzcGIvcGJfYmF0dGxlYgZw",
-          "cm90bzM="));
+          "b3VsX2phZGVfZWZmZWN0X2FmZml4X2lkcxgJIAMoBRIZCgVidWZmcxgIIAMo",
+          "CzIKLkJ1ZmZWYWx1ZSLjBQoLQmF0dGxlRXZlbnQSEAoIc2VxdWVuY2UYASAB",
+          "KAQSDgoGYWN0aW9uGAIgASgEEhIKCmVsYXBzZWRfbXMYAyABKAMSHgoEdHlw",
+          "ZRgEIAEoDjIQLkJhdHRsZUV2ZW50VHlwZRIQCghhY3Rvcl9pZBgFIAEoCRIR",
+          "Cgl0YXJnZXRfaWQYBiABKAkSEAoIc2tpbGxfaWQYByABKAkSEQoJc3RhdHVz",
+          "X2lkGAggASgJEg4KBmFtb3VudBgJIAEoAxIRCglocF9iZWZvcmUYCiABKAMS",
+          "EAoIaHBfYWZ0ZXIYCyABKAMSEgoKdGFyZ2V0X2lkcxgNIAMoCRIQCghzdGFy",
+          "dF9tcxgOIAEoAxIRCglpbXBhY3RfbXMYDyABKAMSDgoGZW5kX21zGBAgASgD",
+          "EiAKC2VmZmVjdF90eXBlGBEgASgOMgsuRWZmZWN0VHlwZRIgCgtzdGF0dXNf",
+          "dHlwZRgSIAEoDjILLlN0YXR1c1R5cGUSEAoIY3JpdGljYWwYEyABKAgSFAoM",
+          "YmFzaWNfYXR0YWNrGBQgASgIEiIKBnJlYXNvbhgVIAEoDjISLkJhdHRsZUV2",
+          "ZW50UmVhc29uEh8KB291dGNvbWUYFiABKA4yDi5CYXR0bGVPdXRjb21lEhoK",
+          "EnN0YXR1c19pbnN0YW5jZV9pZBgXIAEoBBIYChBzdGF0dXNfZXhwaXJlX21z",
+          "GBggASgDEhYKDnN0YXR1c192ZXJzaW9uGBkgASgEEiYKC2pvaW5lZF91bml0",
+          "GBogASgLMhEuQmF0dGxlVW5pdFJlc3VsdBIbCgVncmFudBgbIAEoCzIMLkJh",
+          "dHRsZUdyYW50EicKDHVwZGF0ZWRfdW5pdBgcIAEoCzIRLkJhdHRsZVVuaXRS",
+          "ZXN1bHQSJwoPdXBkYXRlZF9jb250cm9sGB0gASgLMg4uQmF0dGxlQ29udHJv",
+          "bBIPCgdndWFyZGVkGB4gASgIEg8KB2NvdW50ZXIYHyABKAgiaAoMQmF0dGxl",
+          "V2luZHVwEg4KBmFjdGlvbhgBIAEoBBIRCgl0YXJnZXRfaWQYAiABKAkSEAoI",
+          "c2tpbGxfaWQYAyABKAkSEAoIc3RhcnRfbXMYBCABKAMSEQoJaW1wYWN0X21z",
+          "GAUgASgDIvUBChBCYXR0bGVVbml0UmVzdWx0EhMKC2luc3RhbmNlX2lkGAEg",
+          "ASgJEhkKBHRlYW0YAiABKA4yCy5CYXR0bGVUZWFtEgoKAmhwGAMgASgDEg4K",
+          "Bm1heF9ocBgEIAEoAxINCgVhbGl2ZRgFIAEoCBIRCglvd25lcl91aWQYBiAB",
+          "KAQSJQoPcmVjZWl2ZWRfZ3JhbnRzGAcgAygLMgwuQmF0dGxlR3JhbnQSHQoG",
+          "d2luZHVwGAggASgLMg0uQmF0dGxlV2luZHVwEhYKDmd1YXJkX3VudGlsX21z",
+          "GAkgASgDEhUKDWNvdW50ZXJfcmVhZHkYCiABKAgiegoLQmF0dGxlR3JhbnQS",
+          "EAoIZ3JhbnRfaWQYASABKAkSGQoPZXF1aXBfY29uZmlnX2lkGAIgASgFSAAS",
+          "GAoOdGFsZW50X25vZGVfaWQYAyABKAVIABIaChBzdGF0dXNfY29uZmlnX2lk",
+          "GAQgASgFSABCCAoGZWZmZWN0IlgKEUJhdHRsZUNhcnJpZWRJdGVtEhEKCWNv",
+          "bmZpZ19pZBgBIAEoBRIMCgRuYW1lGAIgASgJEhAKCGljb25fa2V5GAMgASgJ",
+          "EhAKCHNraWxsX2lkGAQgASgJItcDCg1CYXR0bGVDb250cm9sEiYKEGF2YWls",
+          "YWJsZV9ncmFudHMYByADKAsyDC5CYXR0bGVHcmFudBIOCgZhdHRhY2sYCCAB",
+          "KAMSDwoHZGVmZW5zZRgJIAEoAxINCgVzcGVlZBgKIAEoAxIaChJhY3Rpb25f",
+          "aW50ZXJ2YWxfbXMYCyABKAMSFgoOZ3VhcmRfcmVhZHlfbXMYDCABKAMSEQoJ",
+          "Y2FuX2d1YXJkGA0gASgIEg8KB3VuaXRfaWQYASABKAkSEwoLYmFzaWNfc2tp",
+          "bGwYAiABKAkSFQoNYWN0aXZlX3NraWxscxgDIAMoCRIbChNsYXN0X2lucHV0",
+          "X3NlcXVlbmNlGAUgASgEEhUKDW5leHRfcmVhZHlfbXMYBiABKAMSKQoNY2Fy",
+          "cmllZF9pdGVtcxgOIAMoCzISLkJhdHRsZUNhcnJpZWRJdGVtEkAKEnNraWxs",
+          "X3dhaXRfYWN0aW9ucxgPIAMoCzIkLkJhdHRsZUNvbnRyb2wuU2tpbGxXYWl0",
+          "QWN0aW9uc0VudHJ5GjcKFVNraWxsV2FpdEFjdGlvbnNFbnRyeRILCgNrZXkY",
+          "ASABKAkSDQoFdmFsdWUYAiABKAU6AjgBSgQIBBAFUgpyZWFkeV90aWNrKpgB",
+          "CgpCYXR0bGVUeXBlEhsKF0JBVFRMRV9UWVBFX1VOU1BFQ0lGSUVEEAASFQoR",
+          "QkFUVExFX1RZUEVfVE9XRVIQARITCg9CQVRUTEVfVFlQRV9QVlAQAhIUChBC",
+          "QVRUTEVfVFlQRV9CT1NTEAMSFQoRQkFUVExFX1RZUEVfU1RPUlkQBBIUChBC",
+          "QVRUTEVfVFlQRV9URVNUEAUqXQoKQmF0dGxlVGVhbRIbChdCQVRUTEVfVEVB",
+          "TV9VTlNQRUNJRklFRBAAEhgKFEJBVFRMRV9URUFNX0FUVEFDS0VSEAESGAoU",
+          "QkFUVExFX1RFQU1fREVGRU5ERVIQAiqKAQoNQmF0dGxlT3V0Y29tZRIeChpC",
+          "QVRUTEVfT1VUQ09NRV9VTlNQRUNJRklFRBAAEh8KG0JBVFRMRV9PVVRDT01F",
+          "X0FUVEFDS0VSX1dJThABEh8KG0JBVFRMRV9PVVRDT01FX0RFRkVOREVSX1dJ",
+          "ThACEhcKE0JBVFRMRV9PVVRDT01FX0RSQVcQAyqYAQoKVGFyZ2V0UnVsZRIb",
+          "ChdUQVJHRVRfUlVMRV9VTlNQRUNJRklFRBAAEhwKGFRBUkdFVF9SVUxFX0VO",
+          "RU1ZX1NJTkdMRRABEhkKFVRBUkdFVF9SVUxFX0VORU1ZX0FMTBACEh4KGlRB",
+          "UkdFVF9SVUxFX0FMTFlfTE9XRVNUX0hQEAMSFAoQVEFSR0VUX1JVTEVfU0VM",
+          "RhAEKqkBCgpFZmZlY3RUeXBlEhsKF0VGRkVDVF9UWVBFX1VOU1BFQ0lGSUVE",
+          "EAASFgoSRUZGRUNUX1RZUEVfREFNQUdFEAESFAoQRUZGRUNUX1RZUEVfSEVB",
+          "TBACEhwKGEVGRkVDVF9UWVBFX0FQUExZX1NUQVRVUxADEhkKFUVGRkVDVF9U",
+          "WVBFX0lDRV9CVVJTVBAEEhcKE0VGRkVDVF9UWVBFX1RIVU5ERVIQBSqmAQoK",
+          "U3RhdHVzVHlwZRIbChdTVEFUVVNfVFlQRV9VTlNQRUNJRklFRBAAEhQKEFNU",
+          "QVRVU19UWVBFX1NUVU4QARIXChNTVEFUVVNfVFlQRV9TSUxFTkNFEAISEwoP",
+          "U1RBVFVTX1RZUEVfRE9UEAMSEwoPU1RBVFVTX1RZUEVfSE9UEAQSIgoeU1RB",
+          "VFVTX1RZUEVfQVRUUklCVVRFX01PRElGSUVSEAUqhQQKD0JhdHRsZUV2ZW50",
+          "VHlwZRIhCh1CQVRUTEVfRVZFTlRfVFlQRV9VTlNQRUNJRklFRBAAEiQKIEJB",
+          "VFRMRV9FVkVOVF9UWVBFX0FDVElPTl9TVEFSVEVEEAESIAocQkFUVExFX0VW",
+          "RU5UX1RZUEVfU0tJTExfVVNFRBACEhwKGEJBVFRMRV9FVkVOVF9UWVBFX0RB",
+          "TUFHRRADEhoKFkJBVFRMRV9FVkVOVF9UWVBFX0hFQUwQBBIkCiBCQVRUTEVf",
+          "RVZFTlRfVFlQRV9TVEFUVVNfQVBQTElFRBAFEiQKIEJBVFRMRV9FVkVOVF9U",
+          "WVBFX0FDVElPTl9TS0lQUEVEEAYSIgoeQkFUVExFX0VWRU5UX1RZUEVfQUNU",
+          "SU9OX0VOREVEEAcSIgoeQkFUVExFX0VWRU5UX1RZUEVfQkFUVExFX0VOREVE",
+          "EAgSJgoiQkFUVExFX0VWRU5UX1RZUEVfQUNUSU9OX0NBTkNFTExFRBAJEiQK",
+          "IEJBVFRMRV9FVkVOVF9UWVBFX1NUQVRVU19SRU1PVkVEEAoSIQodQkFUVExF",
+          "X0VWRU5UX1RZUEVfVU5JVF9KT0lORUQQCxIjCh9CQVRUTEVfRVZFTlRfVFlQ",
+          "RV9HUkFOVF9BUFBMSUVEEAwSIwofQkFUVExFX0VWRU5UX1RZUEVfR1VBUkRf",
+          "U1RBUlRFRBANKsgBChFCYXR0bGVFdmVudFJlYXNvbhIjCh9CQVRUTEVfRVZF",
+          "TlRfUkVBU09OX1VOU1BFQ0lGSUVEEAASIgoeQkFUVExFX0VWRU5UX1JFQVNP",
+          "Tl9BQ1RPUl9ERUFEEAESHwobQkFUVExFX0VWRU5UX1JFQVNPTl9TVFVOTkVE",
+          "EAISIwofQkFUVExFX0VWRU5UX1JFQVNPTl9UQVJHRVRfREVBRBADEiQKIEJB",
+          "VFRMRV9FVkVOVF9SRUFTT05fRUZGRUNUX0VSUk9SEARCKlooZ2l0aHViLmNv",
+          "bS9nb2d1LXgvZ29ncy9wYi9jc3BiL3BiX2JhdHRsZWIGcHJvdG8z"));
     descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
-        new pbr::FileDescriptor[] { global::CspbCommonGrowthReflection.Descriptor, },
+        new pbr::FileDescriptor[] { global::CspbCommonStructReflection.Descriptor, },
         new pbr::GeneratedClrTypeInfo(new[] {typeof(global::BattleType), typeof(global::BattleTeam), typeof(global::BattleOutcome), typeof(global::TargetRule), typeof(global::EffectType), typeof(global::StatusType), typeof(global::BattleEventType), typeof(global::BattleEventReason), }, null, new pbr::GeneratedClrTypeInfo[] {
           new pbr::GeneratedClrTypeInfo(typeof(global::RoleSkill), global::RoleSkill.Parser, new[]{ "SkillConfigId", "Level" }, null, null, null, null),
           new pbr::GeneratedClrTypeInfo(typeof(global::RoleEquip), global::RoleEquip.Parser, new[]{ "EquipId", "EquipConfigId", "Level", "RefineLevel" }, null, null, null, null),
-          new pbr::GeneratedClrTypeInfo(typeof(global::Role), global::Role.Parser, new[]{ "RoleId", "RoleConfigId", "Level", "Star", "Breakthrough", "Skills", "Equips", "SoulJadeEffectAffixIds", "GrowthBonus" }, null, null, null, null),
+          new pbr::GeneratedClrTypeInfo(typeof(global::Role), global::Role.Parser, new[]{ "RoleId", "RoleConfigId", "Level", "Star", "Breakthrough", "Skills", "Equips", "SoulJadeEffectAffixIds", "Buffs" }, null, null, null, null),
           new pbr::GeneratedClrTypeInfo(typeof(global::BattleEvent), global::BattleEvent.Parser, new[]{ "Sequence", "Action", "ElapsedMs", "Type", "ActorId", "TargetId", "SkillId", "StatusId", "Amount", "HpBefore", "HpAfter", "TargetIds", "StartMs", "ImpactMs", "EndMs", "EffectType", "StatusType", "Critical", "BasicAttack", "Reason", "Outcome", "StatusInstanceId", "StatusExpireMs", "StatusVersion", "JoinedUnit", "Grant", "UpdatedUnit", "UpdatedControl", "Guarded", "Counter" }, null, null, null, null),
           new pbr::GeneratedClrTypeInfo(typeof(global::BattleWindup), global::BattleWindup.Parser, new[]{ "Action", "TargetId", "SkillId", "StartMs", "ImpactMs" }, null, null, null, null),
           new pbr::GeneratedClrTypeInfo(typeof(global::BattleUnitResult), global::BattleUnitResult.Parser, new[]{ "InstanceId", "Team", "Hp", "MaxHp", "Alive", "OwnerUid", "ReceivedGrants", "Windup", "GuardUntilMs", "CounterReady" }, null, null, null, null),
@@ -377,7 +376,6 @@ public enum BattleEventReason {
 /// <summary>
 /// 角色携带的技能成长快照
 /// </summary>
-[global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
 public sealed partial class RoleSkill : pb::IMessage<RoleSkill>
 #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
     , pb::IBufferMessage
@@ -568,11 +566,7 @@ public sealed partial class RoleSkill : pb::IMessage<RoleSkill>
   #else
     uint tag;
     while ((tag = input.ReadTag()) != 0) {
-    if ((tag & 7) == 4) {
-      // Abort on any end group tag.
-      return;
-    }
-    switch(tag) {
+      switch(tag) {
         default:
           _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, input);
           break;
@@ -595,11 +589,7 @@ public sealed partial class RoleSkill : pb::IMessage<RoleSkill>
   void pb::IBufferMessage.InternalMergeFrom(ref pb::ParseContext input) {
     uint tag;
     while ((tag = input.ReadTag()) != 0) {
-    if ((tag & 7) == 4) {
-      // Abort on any end group tag.
-      return;
-    }
-    switch(tag) {
+      switch(tag) {
         default:
           _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, ref input);
           break;
@@ -621,7 +611,6 @@ public sealed partial class RoleSkill : pb::IMessage<RoleSkill>
 /// <summary>
 /// 角色携带的装备成长快照
 /// </summary>
-[global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
 public sealed partial class RoleEquip : pb::IMessage<RoleEquip>
 #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
     , pb::IBufferMessage
@@ -876,11 +865,7 @@ public sealed partial class RoleEquip : pb::IMessage<RoleEquip>
   #else
     uint tag;
     while ((tag = input.ReadTag()) != 0) {
-    if ((tag & 7) == 4) {
-      // Abort on any end group tag.
-      return;
-    }
-    switch(tag) {
+      switch(tag) {
         default:
           _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, input);
           break;
@@ -911,11 +896,7 @@ public sealed partial class RoleEquip : pb::IMessage<RoleEquip>
   void pb::IBufferMessage.InternalMergeFrom(ref pb::ParseContext input) {
     uint tag;
     while ((tag = input.ReadTag()) != 0) {
-    if ((tag & 7) == 4) {
-      // Abort on any end group tag.
-      return;
-    }
-    switch(tag) {
+      switch(tag) {
         default:
           _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, ref input);
           break;
@@ -945,7 +926,6 @@ public sealed partial class RoleEquip : pb::IMessage<RoleEquip>
 /// <summary>
 /// 由游戏服组装的完整角色战斗快照
 /// </summary>
-[global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
 public sealed partial class Role : pb::IMessage<Role>
 #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
     , pb::IBufferMessage
@@ -988,7 +968,7 @@ public sealed partial class Role : pb::IMessage<Role>
     skills_ = other.skills_.Clone();
     equips_ = other.equips_.Clone();
     soulJadeEffectAffixIds_ = other.soulJadeEffectAffixIds_.Clone();
-    growthBonus_ = other.growthBonus_ != null ? other.growthBonus_.Clone() : null;
+    buffs_ = other.buffs_.Clone();
     _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
   }
 
@@ -1115,19 +1095,18 @@ public sealed partial class Role : pb::IMessage<Role>
     get { return soulJadeEffectAffixIds_; }
   }
 
-  /// <summary>Field number for the "growth_bonus" field.</summary>
-  public const int GrowthBonusFieldNumber = 8;
-  private global::GrowthBonuses growthBonus_;
+  /// <summary>Field number for the "buffs" field.</summary>
+  public const int BuffsFieldNumber = 8;
+  private static readonly pb::FieldCodec<global::BuffValue> _repeated_buffs_codec
+      = pb::FieldCodec.ForMessage(66, global::BuffValue.Parser);
+  private readonly pbc::RepeatedField<global::BuffValue> buffs_ = new pbc::RepeatedField<global::BuffValue>();
   /// <summary>
-  /// 成长属性加成，仅由游戏服从玩家存档组装，忽略客户端输入
+  /// 装备、魂玉、天赋等来源的属性词条汇总，仅由游戏服从玩家存档组装，忽略客户端输入
   /// </summary>
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-  public global::GrowthBonuses GrowthBonus {
-    get { return growthBonus_; }
-    set {
-      growthBonus_ = value;
-    }
+  public pbc::RepeatedField<global::BuffValue> Buffs {
+    get { return buffs_; }
   }
 
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
@@ -1153,7 +1132,7 @@ public sealed partial class Role : pb::IMessage<Role>
     if(!skills_.Equals(other.skills_)) return false;
     if(!equips_.Equals(other.equips_)) return false;
     if(!soulJadeEffectAffixIds_.Equals(other.soulJadeEffectAffixIds_)) return false;
-    if (!object.Equals(GrowthBonus, other.GrowthBonus)) return false;
+    if(!buffs_.Equals(other.buffs_)) return false;
     return Equals(_unknownFields, other._unknownFields);
   }
 
@@ -1169,7 +1148,7 @@ public sealed partial class Role : pb::IMessage<Role>
     hash ^= skills_.GetHashCode();
     hash ^= equips_.GetHashCode();
     hash ^= soulJadeEffectAffixIds_.GetHashCode();
-    if (growthBonus_ != null) hash ^= GrowthBonus.GetHashCode();
+    hash ^= buffs_.GetHashCode();
     if (_unknownFields != null) {
       hash ^= _unknownFields.GetHashCode();
     }
@@ -1210,10 +1189,7 @@ public sealed partial class Role : pb::IMessage<Role>
     }
     skills_.WriteTo(output, _repeated_skills_codec);
     equips_.WriteTo(output, _repeated_equips_codec);
-    if (growthBonus_ != null) {
-      output.WriteRawTag(66);
-      output.WriteMessage(GrowthBonus);
-    }
+    buffs_.WriteTo(output, _repeated_buffs_codec);
     soulJadeEffectAffixIds_.WriteTo(output, _repeated_soulJadeEffectAffixIds_codec);
     if (_unknownFields != null) {
       _unknownFields.WriteTo(output);
@@ -1247,10 +1223,7 @@ public sealed partial class Role : pb::IMessage<Role>
     }
     skills_.WriteTo(ref output, _repeated_skills_codec);
     equips_.WriteTo(ref output, _repeated_equips_codec);
-    if (growthBonus_ != null) {
-      output.WriteRawTag(66);
-      output.WriteMessage(GrowthBonus);
-    }
+    buffs_.WriteTo(ref output, _repeated_buffs_codec);
     soulJadeEffectAffixIds_.WriteTo(ref output, _repeated_soulJadeEffectAffixIds_codec);
     if (_unknownFields != null) {
       _unknownFields.WriteTo(ref output);
@@ -1280,9 +1253,7 @@ public sealed partial class Role : pb::IMessage<Role>
     size += skills_.CalculateSize(_repeated_skills_codec);
     size += equips_.CalculateSize(_repeated_equips_codec);
     size += soulJadeEffectAffixIds_.CalculateSize(_repeated_soulJadeEffectAffixIds_codec);
-    if (growthBonus_ != null) {
-      size += 1 + pb::CodedOutputStream.ComputeMessageSize(GrowthBonus);
-    }
+    size += buffs_.CalculateSize(_repeated_buffs_codec);
     if (_unknownFields != null) {
       size += _unknownFields.CalculateSize();
     }
@@ -1313,12 +1284,7 @@ public sealed partial class Role : pb::IMessage<Role>
     skills_.Add(other.skills_);
     equips_.Add(other.equips_);
     soulJadeEffectAffixIds_.Add(other.soulJadeEffectAffixIds_);
-    if (other.growthBonus_ != null) {
-      if (growthBonus_ == null) {
-        GrowthBonus = new global::GrowthBonuses();
-      }
-      GrowthBonus.MergeFrom(other.GrowthBonus);
-    }
+    buffs_.Add(other.buffs_);
     _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
   }
 
@@ -1330,11 +1296,7 @@ public sealed partial class Role : pb::IMessage<Role>
   #else
     uint tag;
     while ((tag = input.ReadTag()) != 0) {
-    if ((tag & 7) == 4) {
-      // Abort on any end group tag.
-      return;
-    }
-    switch(tag) {
+      switch(tag) {
         default:
           _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, input);
           break;
@@ -1367,10 +1329,7 @@ public sealed partial class Role : pb::IMessage<Role>
           break;
         }
         case 66: {
-          if (growthBonus_ == null) {
-            GrowthBonus = new global::GrowthBonuses();
-          }
-          input.ReadMessage(GrowthBonus);
+          buffs_.AddEntriesFrom(input, _repeated_buffs_codec);
           break;
         }
         case 74:
@@ -1389,11 +1348,7 @@ public sealed partial class Role : pb::IMessage<Role>
   void pb::IBufferMessage.InternalMergeFrom(ref pb::ParseContext input) {
     uint tag;
     while ((tag = input.ReadTag()) != 0) {
-    if ((tag & 7) == 4) {
-      // Abort on any end group tag.
-      return;
-    }
-    switch(tag) {
+      switch(tag) {
         default:
           _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, ref input);
           break;
@@ -1426,10 +1381,7 @@ public sealed partial class Role : pb::IMessage<Role>
           break;
         }
         case 66: {
-          if (growthBonus_ == null) {
-            GrowthBonus = new global::GrowthBonuses();
-          }
-          input.ReadMessage(GrowthBonus);
+          buffs_.AddEntriesFrom(ref input, _repeated_buffs_codec);
           break;
         }
         case 74:
@@ -1447,7 +1399,6 @@ public sealed partial class Role : pb::IMessage<Role>
 /// <summary>
 /// 一条确定性战斗事件
 /// </summary>
-[global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
 public sealed partial class BattleEvent : pb::IMessage<BattleEvent>
 #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
     , pb::IBufferMessage
@@ -2528,11 +2479,7 @@ public sealed partial class BattleEvent : pb::IMessage<BattleEvent>
   #else
     uint tag;
     while ((tag = input.ReadTag()) != 0) {
-    if ((tag & 7) == 4) {
-      // Abort on any end group tag.
-      return;
-    }
-    switch(tag) {
+      switch(tag) {
         default:
           _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, input);
           break;
@@ -2679,11 +2626,7 @@ public sealed partial class BattleEvent : pb::IMessage<BattleEvent>
   void pb::IBufferMessage.InternalMergeFrom(ref pb::ParseContext input) {
     uint tag;
     while ((tag = input.ReadTag()) != 0) {
-    if ((tag & 7) == 4) {
-      // Abort on any end group tag.
-      return;
-    }
-    switch(tag) {
+      switch(tag) {
         default:
           _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, ref input);
           break;
@@ -2829,7 +2772,6 @@ public sealed partial class BattleEvent : pb::IMessage<BattleEvent>
 /// <summary>
 /// 已经举刀、尚未命中的单体重击，以战斗经过毫秒计时。
 /// </summary>
-[global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
 public sealed partial class BattleWindup : pb::IMessage<BattleWindup>
 #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
     , pb::IBufferMessage
@@ -3116,11 +3058,7 @@ public sealed partial class BattleWindup : pb::IMessage<BattleWindup>
   #else
     uint tag;
     while ((tag = input.ReadTag()) != 0) {
-    if ((tag & 7) == 4) {
-      // Abort on any end group tag.
-      return;
-    }
-    switch(tag) {
+      switch(tag) {
         default:
           _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, input);
           break;
@@ -3155,11 +3093,7 @@ public sealed partial class BattleWindup : pb::IMessage<BattleWindup>
   void pb::IBufferMessage.InternalMergeFrom(ref pb::ParseContext input) {
     uint tag;
     while ((tag = input.ReadTag()) != 0) {
-    if ((tag & 7) == 4) {
-      // Abort on any end group tag.
-      return;
-    }
-    switch(tag) {
+      switch(tag) {
         default:
           _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, ref input);
           break;
@@ -3193,7 +3127,6 @@ public sealed partial class BattleWindup : pb::IMessage<BattleWindup>
 /// <summary>
 /// 一个单位的最终生命结果
 /// </summary>
-[global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
 public sealed partial class BattleUnitResult : pb::IMessage<BattleUnitResult>
 #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
     , pb::IBufferMessage
@@ -3632,11 +3565,7 @@ public sealed partial class BattleUnitResult : pb::IMessage<BattleUnitResult>
   #else
     uint tag;
     while ((tag = input.ReadTag()) != 0) {
-    if ((tag & 7) == 4) {
-      // Abort on any end group tag.
-      return;
-    }
-    switch(tag) {
+      switch(tag) {
         default:
           _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, input);
           break;
@@ -3694,11 +3623,7 @@ public sealed partial class BattleUnitResult : pb::IMessage<BattleUnitResult>
   void pb::IBufferMessage.InternalMergeFrom(ref pb::ParseContext input) {
     uint tag;
     while ((tag = input.ReadTag()) != 0) {
-    if ((tag & 7) == 4) {
-      // Abort on any end group tag.
-      return;
-    }
-    switch(tag) {
+      switch(tag) {
         default:
           _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, ref input);
           break;
@@ -3755,7 +3680,6 @@ public sealed partial class BattleUnitResult : pb::IMessage<BattleUnitResult>
 /// <summary>
 /// 玩法服确认的一次发放，同场同单位的发放编号唯一。
 /// </summary>
-[global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
 public sealed partial class BattleGrant : pb::IMessage<BattleGrant>
 #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
     , pb::IBufferMessage
@@ -3829,24 +3753,10 @@ public sealed partial class BattleGrant : pb::IMessage<BattleGrant>
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
   public int EquipConfigId {
-    get { return HasEquipConfigId ? (int) effect_ : 0; }
+    get { return effectCase_ == EffectOneofCase.EquipConfigId ? (int) effect_ : 0; }
     set {
       effect_ = value;
       effectCase_ = EffectOneofCase.EquipConfigId;
-    }
-  }
-  /// <summary>Gets whether the "equip_config_id" field is set</summary>
-  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
-  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-  public bool HasEquipConfigId {
-    get { return effectCase_ == EffectOneofCase.EquipConfigId; }
-  }
-  /// <summary> Clears the value of the oneof if it's currently set to "equip_config_id" </summary>
-  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
-  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-  public void ClearEquipConfigId() {
-    if (HasEquipConfigId) {
-      ClearEffect();
     }
   }
 
@@ -3855,24 +3765,10 @@ public sealed partial class BattleGrant : pb::IMessage<BattleGrant>
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
   public int TalentNodeId {
-    get { return HasTalentNodeId ? (int) effect_ : 0; }
+    get { return effectCase_ == EffectOneofCase.TalentNodeId ? (int) effect_ : 0; }
     set {
       effect_ = value;
       effectCase_ = EffectOneofCase.TalentNodeId;
-    }
-  }
-  /// <summary>Gets whether the "talent_node_id" field is set</summary>
-  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
-  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-  public bool HasTalentNodeId {
-    get { return effectCase_ == EffectOneofCase.TalentNodeId; }
-  }
-  /// <summary> Clears the value of the oneof if it's currently set to "talent_node_id" </summary>
-  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
-  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-  public void ClearTalentNodeId() {
-    if (HasTalentNodeId) {
-      ClearEffect();
     }
   }
 
@@ -3881,24 +3777,10 @@ public sealed partial class BattleGrant : pb::IMessage<BattleGrant>
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
   public int StatusConfigId {
-    get { return HasStatusConfigId ? (int) effect_ : 0; }
+    get { return effectCase_ == EffectOneofCase.StatusConfigId ? (int) effect_ : 0; }
     set {
       effect_ = value;
       effectCase_ = EffectOneofCase.StatusConfigId;
-    }
-  }
-  /// <summary>Gets whether the "status_config_id" field is set</summary>
-  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
-  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-  public bool HasStatusConfigId {
-    get { return effectCase_ == EffectOneofCase.StatusConfigId; }
-  }
-  /// <summary> Clears the value of the oneof if it's currently set to "status_config_id" </summary>
-  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
-  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-  public void ClearStatusConfigId() {
-    if (HasStatusConfigId) {
-      ClearEffect();
     }
   }
 
@@ -3952,9 +3834,9 @@ public sealed partial class BattleGrant : pb::IMessage<BattleGrant>
   public override int GetHashCode() {
     int hash = 1;
     if (GrantId.Length != 0) hash ^= GrantId.GetHashCode();
-    if (HasEquipConfigId) hash ^= EquipConfigId.GetHashCode();
-    if (HasTalentNodeId) hash ^= TalentNodeId.GetHashCode();
-    if (HasStatusConfigId) hash ^= StatusConfigId.GetHashCode();
+    if (effectCase_ == EffectOneofCase.EquipConfigId) hash ^= EquipConfigId.GetHashCode();
+    if (effectCase_ == EffectOneofCase.TalentNodeId) hash ^= TalentNodeId.GetHashCode();
+    if (effectCase_ == EffectOneofCase.StatusConfigId) hash ^= StatusConfigId.GetHashCode();
     hash ^= (int) effectCase_;
     if (_unknownFields != null) {
       hash ^= _unknownFields.GetHashCode();
@@ -3978,15 +3860,15 @@ public sealed partial class BattleGrant : pb::IMessage<BattleGrant>
       output.WriteRawTag(10);
       output.WriteString(GrantId);
     }
-    if (HasEquipConfigId) {
+    if (effectCase_ == EffectOneofCase.EquipConfigId) {
       output.WriteRawTag(16);
       output.WriteInt32(EquipConfigId);
     }
-    if (HasTalentNodeId) {
+    if (effectCase_ == EffectOneofCase.TalentNodeId) {
       output.WriteRawTag(24);
       output.WriteInt32(TalentNodeId);
     }
-    if (HasStatusConfigId) {
+    if (effectCase_ == EffectOneofCase.StatusConfigId) {
       output.WriteRawTag(32);
       output.WriteInt32(StatusConfigId);
     }
@@ -4004,15 +3886,15 @@ public sealed partial class BattleGrant : pb::IMessage<BattleGrant>
       output.WriteRawTag(10);
       output.WriteString(GrantId);
     }
-    if (HasEquipConfigId) {
+    if (effectCase_ == EffectOneofCase.EquipConfigId) {
       output.WriteRawTag(16);
       output.WriteInt32(EquipConfigId);
     }
-    if (HasTalentNodeId) {
+    if (effectCase_ == EffectOneofCase.TalentNodeId) {
       output.WriteRawTag(24);
       output.WriteInt32(TalentNodeId);
     }
-    if (HasStatusConfigId) {
+    if (effectCase_ == EffectOneofCase.StatusConfigId) {
       output.WriteRawTag(32);
       output.WriteInt32(StatusConfigId);
     }
@@ -4029,13 +3911,13 @@ public sealed partial class BattleGrant : pb::IMessage<BattleGrant>
     if (GrantId.Length != 0) {
       size += 1 + pb::CodedOutputStream.ComputeStringSize(GrantId);
     }
-    if (HasEquipConfigId) {
+    if (effectCase_ == EffectOneofCase.EquipConfigId) {
       size += 1 + pb::CodedOutputStream.ComputeInt32Size(EquipConfigId);
     }
-    if (HasTalentNodeId) {
+    if (effectCase_ == EffectOneofCase.TalentNodeId) {
       size += 1 + pb::CodedOutputStream.ComputeInt32Size(TalentNodeId);
     }
-    if (HasStatusConfigId) {
+    if (effectCase_ == EffectOneofCase.StatusConfigId) {
       size += 1 + pb::CodedOutputStream.ComputeInt32Size(StatusConfigId);
     }
     if (_unknownFields != null) {
@@ -4076,11 +3958,7 @@ public sealed partial class BattleGrant : pb::IMessage<BattleGrant>
   #else
     uint tag;
     while ((tag = input.ReadTag()) != 0) {
-    if ((tag & 7) == 4) {
-      // Abort on any end group tag.
-      return;
-    }
-    switch(tag) {
+      switch(tag) {
         default:
           _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, input);
           break;
@@ -4111,11 +3989,7 @@ public sealed partial class BattleGrant : pb::IMessage<BattleGrant>
   void pb::IBufferMessage.InternalMergeFrom(ref pb::ParseContext input) {
     uint tag;
     while ((tag = input.ReadTag()) != 0) {
-    if ((tag & 7) == 4) {
-      // Abort on any end group tag.
-      return;
-    }
-    switch(tag) {
+      switch(tag) {
         default:
           _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, ref input);
           break;
@@ -4145,7 +4019,6 @@ public sealed partial class BattleGrant : pb::IMessage<BattleGrant>
 /// <summary>
 /// 战斗快照内的实际穿戴装备；没有主动技能时仅展示。
 /// </summary>
-[global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
 public sealed partial class BattleCarriedItem : pb::IMessage<BattleCarriedItem>
 #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
     , pb::IBufferMessage
@@ -4388,11 +4261,7 @@ public sealed partial class BattleCarriedItem : pb::IMessage<BattleCarriedItem>
   #else
     uint tag;
     while ((tag = input.ReadTag()) != 0) {
-    if ((tag & 7) == 4) {
-      // Abort on any end group tag.
-      return;
-    }
-    switch(tag) {
+      switch(tag) {
         default:
           _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, input);
           break;
@@ -4423,11 +4292,7 @@ public sealed partial class BattleCarriedItem : pb::IMessage<BattleCarriedItem>
   void pb::IBufferMessage.InternalMergeFrom(ref pb::ParseContext input) {
     uint tag;
     while ((tag = input.ReadTag()) != 0) {
-    if ((tag & 7) == 4) {
-      // Abort on any end group tag.
-      return;
-    }
-    switch(tag) {
+      switch(tag) {
         default:
           _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, ref input);
           break;
@@ -4457,7 +4322,6 @@ public sealed partial class BattleCarriedItem : pb::IMessage<BattleCarriedItem>
 /// <summary>
 /// 可控单位及其可用技能。
 /// </summary>
-[global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
 public sealed partial class BattleControl : pb::IMessage<BattleControl>
 #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
     , pb::IBufferMessage
@@ -4949,7 +4813,7 @@ public sealed partial class BattleControl : pb::IMessage<BattleControl>
       NextReadyMs = other.NextReadyMs;
     }
     carriedItems_.Add(other.carriedItems_);
-    skillWaitActions_.MergeFrom(other.skillWaitActions_);
+    skillWaitActions_.Add(other.skillWaitActions_);
     _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
   }
 
@@ -4961,11 +4825,7 @@ public sealed partial class BattleControl : pb::IMessage<BattleControl>
   #else
     uint tag;
     while ((tag = input.ReadTag()) != 0) {
-    if ((tag & 7) == 4) {
-      // Abort on any end group tag.
-      return;
-    }
-    switch(tag) {
+      switch(tag) {
         default:
           _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, input);
           break;
@@ -5036,11 +4896,7 @@ public sealed partial class BattleControl : pb::IMessage<BattleControl>
   void pb::IBufferMessage.InternalMergeFrom(ref pb::ParseContext input) {
     uint tag;
     while ((tag = input.ReadTag()) != 0) {
-    if ((tag & 7) == 4) {
-      // Abort on any end group tag.
-      return;
-    }
-    switch(tag) {
+      switch(tag) {
         default:
           _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, ref input);
           break;

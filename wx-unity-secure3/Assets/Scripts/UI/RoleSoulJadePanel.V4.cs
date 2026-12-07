@@ -2,6 +2,7 @@ using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
 using Q = XiuXian.Core.QuietInkUI;
+using XiuXian.Network;
 
 namespace XiuXian.Core
 {
@@ -193,7 +194,7 @@ namespace XiuXian.Core
             foreach (var affix in owned.Affixes)
             {
                 var effect = XiuXian.Config.GameConfig.SoulJadeEffectAffixCfg.Find(affix.Key);
-                string name = effect?.Name ?? XiuXian.Config.GameConfig.BattleAttributeDisplayCfg.Get(affix.Key).Name;
+                string name = effect?.Name ?? BuffValues.AttributeName(affix.Key);
                 string before = effect == null ? $"+{affix.Value:0.#}%" : "生效中";
                 string after = next == null || effect != null ? "保持" : $"+{affix.Value + next.UpgradePermille / 10f:0.#}%";
                 AddChangeRow(list, list.childCount, name, before, after, accent);
@@ -207,12 +208,12 @@ namespace XiuXian.Core
                     if (list.childCount >= next.AffixCount) break;
                     if (!used.Add(key)) continue;
                     var effect = XiuXian.Config.GameConfig.SoulJadeEffectAffixCfg.Find(key);
-                    string name = effect?.Name ?? XiuXian.Config.GameConfig.BattleAttributeDisplayCfg.Get(key).Name;
+                    string name = effect?.Name ?? BuffValues.AttributeName(key);
                     AddChangeRow(list, list.childCount, name, "未解锁", effect == null ? $"+{next.NewAffixPermille / 10f:0.#}%" : "解锁", accent);
                 }
             }
 
-            long essence = soulService?.Data?.Essence ?? 0;
+            long essence = soulService?.Essence ?? 0;
             long cost = owned.UpgradeCost;
             var footer = Q.Panel(operationDesign, "OperationFooter", 36, 0, 869, 164, DeepJade).rectTransform;
             Q.PinBottom(footer, 139);

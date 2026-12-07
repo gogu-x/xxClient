@@ -74,8 +74,24 @@ async function readArchiveChunk(url, length, cacheable) {
     }
 }
 
-async function loadArchive() {
-    const bytes = new Uint8Array(archive.length);
+// Start two early reads after the SDK installs its cache. Its four preloads target
+// the tail of the archive. Hand off the same promises when Unity starts mounting.
+const earlyReads = new Map();
+
+function warmArchive(config) {
+    if (engine || earlyReads.size || !GameGlobal.manager || !unity.UnityLoader?.UnityCache?.XMLHttpRequest) return;
+    if (!/^https?:\/\//i.test(config.DATA_CDN)) return;
+    const root = archiveRoot(config.DATA_CDN);
+    for (let index = 0; index < Math.min(2, cacheCount); index++) {
+        const url = root + '/' + index;
+        if ((config.preloadDataList || []).includes(url)) continue;
+        // A preload failure is retried by the regular loader.
+        earlyReads.set(url, readCachedChunk(url)
+            .then(data => checkedData(data, chunkLength(index), url)).catch(() => null));
+    }
+}
+
+async function loadArchive(bytes, completed) {
     const root = archiveRoot(GameGlobal.managerConfig.DATA_CDN);
     let next = 0;
     let failure;
@@ -83,19 +99,24 @@ async function loadArchive() {
     async function copyChunks() {
         while (!failure && next < chunkCount) {
             const index = next++;
+            if (completed[index]) continue;
             const url = root + '/' + index;
             const length = chunkLength(index);
             try {
-                bytes.set(await readArchiveChunk(url, length, index < cacheCount), index * archive.chunkSize);
+                const early = earlyReads.get(url);
+                earlyReads.delete(url);
+                const data = (early && await early) || await readArchiveChunk(url, length, index < cacheCount);
+                bytes.set(data, index * archive.chunkSize);
+                completed[index] = 1;
             } catch (error) {
                 failure = error || new Error('Could not download Unity asset chunk: ' + url);
             }
         }
     }
-    // Drain outstanding requests before another launch can allocate a second archive.
+    // Drain outstanding writes before retrying the missing chunks in this buffer.
     await Promise.all(Array.from({length: Math.min(parallelRequests, chunkCount)}, copyChunks));
+    earlyReads.clear();
     if (failure) throw failure;
-    return bytes;
 }
 
 const archiveDependency = 'wechat-unity-archive';
@@ -103,10 +124,12 @@ let engine;
 let startup;
 
 async function mountArchive(module) {
-    let bytes;
-    while (!bytes) {
+    const bytes = new Uint8Array(archive.length);
+    const completed = new Uint8Array(chunkCount);
+    while (true) {
         try {
-            bytes = await loadArchive();
+            await loadArchive(bytes, completed);
+            break;
         } catch (error) {
             const retry = await new Promise(resolve => wx.showModal({
                 title: '游戏资源加载失败',
@@ -142,6 +165,8 @@ unity.UnityModule = function (module) {
     startup.catch(error => console.error('Unity startup failed', error));
     return startup;
 };
+
+unity.UnityModule.warmArchive = warmArchive;
 
 // Let the SDK download a small part of the archive while compiling Wasm. Full URLs
 // are required because relative entries are implicitly rooted at StreamingAssets.

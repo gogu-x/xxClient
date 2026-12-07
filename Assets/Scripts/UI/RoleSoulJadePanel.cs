@@ -49,7 +49,7 @@ namespace XiuXian.Core
         {
             var effect = GameConfig.SoulJadeEffectAffixCfg.Find(affix.Key);
             if (effect != null) return effect.Name;
-            return GameConfig.BattleAttributeDisplayCfg.Get(affix.Key).Name + "  +" + affix.Value.ToString("0.#") + "%";
+            return BuffValues.AttributeName(affix.Key) + "  +" + affix.Value.ToString("0.#") + "%";
         }
         private readonly List<OwnedJade> ownedJades = new List<OwnedJade>();
         private int[] equipped;

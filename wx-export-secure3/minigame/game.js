@@ -143,6 +143,7 @@ checkVersion().then((enable) => {
         // 显示启动封面
         const gameManager = new UnityManager(managerConfig);
         gameManager.onLaunchProgress((e) => {
+            unityNamespace.UnityModule.warmArchive(managerConfig);
             // interface LaunchEvent {
             //   type: LaunchEventType;
             //   data: {
@@ -197,6 +198,7 @@ checkVersion().then((enable) => {
         // 开始执行游戏启动流程
         gameManager.startGame();
         GameGlobal.manager = gameManager;
+        unityNamespace.UnityModule.warmArchive(managerConfig);
         GameGlobal.events.on('launchOperaPushMsgToWasm', (callback, args) => GameGlobal.WXWASMSDK.WXLaunchOperaBridgeToC(callback, args));
         // eslint-disable-next-line @typescript-eslint/no-unused-vars
         GameGlobal.events.on('createWorker', (worker) => {

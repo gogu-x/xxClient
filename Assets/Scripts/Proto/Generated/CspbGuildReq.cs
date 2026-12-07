@@ -42,7 +42,9 @@ public static partial class CspbGuildReqReflection {
 
 }
 #region Messages
-[global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
+/// <summary>
+/// 创建公会请求
+/// </summary>
 public sealed partial class CreateGuildReq : pb::IMessage<CreateGuildReq>
 #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
     , pb::IBufferMessage
@@ -92,6 +94,9 @@ public sealed partial class CreateGuildReq : pb::IMessage<CreateGuildReq>
   /// <summary>Field number for the "name" field.</summary>
   public const int NameFieldNumber = 2;
   private string name_ = "";
+  /// <summary>
+  /// 公会名称
+  /// </summary>
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
   public string Name {
@@ -104,6 +109,9 @@ public sealed partial class CreateGuildReq : pb::IMessage<CreateGuildReq>
   /// <summary>Field number for the "leader_name" field.</summary>
   public const int LeaderNameFieldNumber = 3;
   private string leaderName_ = "";
+  /// <summary>
+  /// 会长名称
+  /// </summary>
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
   public string LeaderName {
@@ -116,6 +124,9 @@ public sealed partial class CreateGuildReq : pb::IMessage<CreateGuildReq>
   /// <summary>Field number for the "leader_level" field.</summary>
   public const int LeaderLevelFieldNumber = 4;
   private uint leaderLevel_;
+  /// <summary>
+  /// 会长等级
+  /// </summary>
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
   public uint LeaderLevel {
@@ -256,11 +267,7 @@ public sealed partial class CreateGuildReq : pb::IMessage<CreateGuildReq>
   #else
     uint tag;
     while ((tag = input.ReadTag()) != 0) {
-    if ((tag & 7) == 4) {
-      // Abort on any end group tag.
-      return;
-    }
-    switch(tag) {
+      switch(tag) {
         default:
           _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, input);
           break;
@@ -287,11 +294,7 @@ public sealed partial class CreateGuildReq : pb::IMessage<CreateGuildReq>
   void pb::IBufferMessage.InternalMergeFrom(ref pb::ParseContext input) {
     uint tag;
     while ((tag = input.ReadTag()) != 0) {
-    if ((tag & 7) == 4) {
-      // Abort on any end group tag.
-      return;
-    }
-    switch(tag) {
+      switch(tag) {
         default:
           _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, ref input);
           break;
@@ -314,7 +317,9 @@ public sealed partial class CreateGuildReq : pb::IMessage<CreateGuildReq>
 
 }
 
-[global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
+/// <summary>
+/// 加入公会请求
+/// </summary>
 public sealed partial class JoinGuildReq : pb::IMessage<JoinGuildReq>
 #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
     , pb::IBufferMessage
@@ -364,6 +369,9 @@ public sealed partial class JoinGuildReq : pb::IMessage<JoinGuildReq>
   /// <summary>Field number for the "guild_id" field.</summary>
   public const int GuildIdFieldNumber = 2;
   private ulong guildId_;
+  /// <summary>
+  /// 目标公会编号
+  /// </summary>
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
   public ulong GuildId {
@@ -376,6 +384,9 @@ public sealed partial class JoinGuildReq : pb::IMessage<JoinGuildReq>
   /// <summary>Field number for the "member_name" field.</summary>
   public const int MemberNameFieldNumber = 3;
   private string memberName_ = "";
+  /// <summary>
+  /// 申请成员名称
+  /// </summary>
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
   public string MemberName {
@@ -388,6 +399,9 @@ public sealed partial class JoinGuildReq : pb::IMessage<JoinGuildReq>
   /// <summary>Field number for the "member_level" field.</summary>
   public const int MemberLevelFieldNumber = 4;
   private uint memberLevel_;
+  /// <summary>
+  /// 申请成员等级
+  /// </summary>
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
   public uint MemberLevel {
@@ -528,11 +542,7 @@ public sealed partial class JoinGuildReq : pb::IMessage<JoinGuildReq>
   #else
     uint tag;
     while ((tag = input.ReadTag()) != 0) {
-    if ((tag & 7) == 4) {
-      // Abort on any end group tag.
-      return;
-    }
-    switch(tag) {
+      switch(tag) {
         default:
           _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, input);
           break;
@@ -559,11 +569,7 @@ public sealed partial class JoinGuildReq : pb::IMessage<JoinGuildReq>
   void pb::IBufferMessage.InternalMergeFrom(ref pb::ParseContext input) {
     uint tag;
     while ((tag = input.ReadTag()) != 0) {
-    if ((tag & 7) == 4) {
-      // Abort on any end group tag.
-      return;
-    }
-    switch(tag) {
+      switch(tag) {
         default:
           _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, ref input);
           break;
@@ -586,7 +592,9 @@ public sealed partial class JoinGuildReq : pb::IMessage<JoinGuildReq>
 
 }
 
-[global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
+/// <summary>
+/// 离开公会请求
+/// </summary>
 public sealed partial class LeaveGuildReq : pb::IMessage<LeaveGuildReq>
 #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
     , pb::IBufferMessage
@@ -713,11 +721,7 @@ public sealed partial class LeaveGuildReq : pb::IMessage<LeaveGuildReq>
   #else
     uint tag;
     while ((tag = input.ReadTag()) != 0) {
-    if ((tag & 7) == 4) {
-      // Abort on any end group tag.
-      return;
-    }
-    switch(tag) {
+      switch(tag) {
         default:
           _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, input);
           break;
@@ -732,11 +736,7 @@ public sealed partial class LeaveGuildReq : pb::IMessage<LeaveGuildReq>
   void pb::IBufferMessage.InternalMergeFrom(ref pb::ParseContext input) {
     uint tag;
     while ((tag = input.ReadTag()) != 0) {
-    if ((tag & 7) == 4) {
-      // Abort on any end group tag.
-      return;
-    }
-    switch(tag) {
+      switch(tag) {
         default:
           _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, ref input);
           break;
@@ -747,7 +747,9 @@ public sealed partial class LeaveGuildReq : pb::IMessage<LeaveGuildReq>
 
 }
 
-[global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
+/// <summary>
+/// 查询公会信息请求
+/// </summary>
 public sealed partial class GetGuildReq : pb::IMessage<GetGuildReq>
 #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
     , pb::IBufferMessage
@@ -795,6 +797,9 @@ public sealed partial class GetGuildReq : pb::IMessage<GetGuildReq>
   /// <summary>Field number for the "guild_id" field.</summary>
   public const int GuildIdFieldNumber = 1;
   private ulong guildId_;
+  /// <summary>
+  /// 目标公会编号
+  /// </summary>
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
   public ulong GuildId {
@@ -903,11 +908,7 @@ public sealed partial class GetGuildReq : pb::IMessage<GetGuildReq>
   #else
     uint tag;
     while ((tag = input.ReadTag()) != 0) {
-    if ((tag & 7) == 4) {
-      // Abort on any end group tag.
-      return;
-    }
-    switch(tag) {
+      switch(tag) {
         default:
           _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, input);
           break;
@@ -926,11 +927,7 @@ public sealed partial class GetGuildReq : pb::IMessage<GetGuildReq>
   void pb::IBufferMessage.InternalMergeFrom(ref pb::ParseContext input) {
     uint tag;
     while ((tag = input.ReadTag()) != 0) {
-    if ((tag & 7) == 4) {
-      // Abort on any end group tag.
-      return;
-    }
-    switch(tag) {
+      switch(tag) {
         default:
           _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, ref input);
           break;

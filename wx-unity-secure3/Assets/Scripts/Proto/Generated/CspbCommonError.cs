@@ -9,242 +9,248 @@ using pb = global::Google.Protobuf;
 using pbc = global::Google.Protobuf.Collections;
 using pbr = global::Google.Protobuf.Reflection;
 using scg = global::System.Collections.Generic;
-namespace XiuXian.Actv {
+/// <summary>Holder for reflection information generated from cspb_common_error.proto</summary>
+public static partial class CspbCommonErrorReflection {
 
-  /// <summary>Holder for reflection information generated from cspb_common_error.proto</summary>
-  public static partial class CspbCommonErrorReflection {
-
-    #region Descriptor
-    /// <summary>File descriptor for cspb_common_error.proto</summary>
-    public static pbr::FileDescriptor Descriptor {
-      get { return descriptor; }
-    }
-    private static pbr::FileDescriptor descriptor;
-
-    static CspbCommonErrorReflection() {
-      byte[] descriptorData = global::System.Convert.FromBase64String(
-          string.Concat(
-            "Chdjc3BiX2NvbW1vbl9lcnJvci5wcm90byrICgoHRXJyQ29kZRIGCgJPSxAA",
-            "EhQKB1VOS05PV04Q////////////ARISCgVQQVJBTRD+//////////8BEhkK",
-            "DFVOQVVUSE9SSVpFRBCX+P////////8BEh4KEUxPR0lOX0lOX1BST0dSRVNT",
-            "EJb4/////////wESHQoQU0VSVkVSX05PVF9GT1VORBCV+P////////8BEhwK",
-            "D1VTRVJOQU1FX0VYSVNUUxCv8P////////8BEhsKDldST05HX1BBU1NXT1JE",
-            "EK7w/////////wESFQoISU5URVJOQUwQrfD/////////ARIeChFBQ0NPVU5U",
-            "X05PVF9GT1VORBCs8P////////8BEhkKDEdVSUxEX0VYSVNUUxDH6P//////",
-            "//8BEhwKD0dVSUxEX05PVF9GT1VORBDG6P////////8BEh0KEEFMUkVBRFlf",
-            "SU5fR1VJTEQQxej/////////ARIZCgxOT1RfSU5fR1VJTEQQxOj/////////",
-            "ARIgChNMT0FET1VUX1VOQVZBSUxBQkxFEN/g/////////wESHwoSQ09ORklH",
-            "X1VOQVZBSUxBQkxFEN7g/////////wESGwoOU1RBTEVfUkVWSVNJT04Q3eD/",
-            "////////ARIZCgxJTlZBTElEX1NMT1QQ3OD/////////ARIbCg5JVEVNX05P",
-            "VF9PV05FRBDb4P////////8BEh8KEklOVkFMSURfSVRFTV9TVEFURRDa4P//",
-            "//////8BEiIKFUVRVUlQTUVOVF9VTkFWQUlMQUJMRRD73/////////8BEh4K",
-            "EUlOVkFMSURfRVFVSVBNRU5UEPrf/////////wESGwoORFVQTElDQVRFX0pB",
-            "REUQl9//////////ARIeChFNQVhfTEVWRUxfUkVBQ0hFRBCW3/////////8B",
-            "EiEKFElOU1VGRklDSUVOVF9FU1NFTkNFEJXf/////////wESJAoXQUZGSVhf",
-            "R0VORVJBVElPTl9GQUlMRUQQlN//////////ARIgChNJTlZBTElEX1RBTEVO",
-            "VF9OT0RFELPe/////////wESIwoWVEFMRU5UX0FMUkVBRFlfTEVBUk5FRBCy",
-            "3v////////8BEigKG1RBTEVOVF9QUkVSRVFVSVNJVEVfTUlTU0lORxCx3v//",
-            "//////8BEicKGklOU1VGRklDSUVOVF9UQUxFTlRfUE9JTlRTELDe////////",
-            "/wESIgoVSU5WQUxJRF9UQUxFTlRfQlJBTkNIEK/e/////////wESHwoSQkFU",
-            "VExFX1VOQVZBSUxBQkxFEPfY/////////wESGwoOQkFUVExFX1RJTUVPVVQQ",
-            "9tj/////////ARIhChRCQVRUTEVfQ1JFQVRFX0ZBSUxFRBD12P////////8B",
-            "EiMKFklOVkFMSURfQkFUVExFX1JFUVVFU1QQ9Nj/////////ARIfChJCQVRU",
-            "TEVfSU5fUFJPR1JFU1MQ89j/////////ARIdChBBQ1RWX1VOQVZBSUxBQkxF",
-            "EI/R/////////wESGwoOQUNUVl9OT1RfRk9VTkQQjtH/////////ARIaCg1B",
-            "Q1RWX05PVF9PUEVOEI3R/////////wESHAoPQUNUVl9OT1RfSk9JTkVEEIzR",
-            "/////////wESIAoTQUNUVl9BTFJFQURZX0pPSU5FRBCL0f////////8BEiIK",
-            "FUFDVFZfUkVXQVJEX05PVF9SRUFEWRCK0f////////8BEigKG0FDVFZfUkVX",
-            "QVJEX0FMUkVBRFlfQ0xBSU1FRBCJ0f////////8BQjlaKGdpdGh1Yi5jb20v",
-            "Z29ndS14L2dvZ3MvcGIvY3NwYi9wYl9jb21tb26qAgxYaXVYaWFuLkFjdHZi",
-            "BnByb3RvMw=="));
-      descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
-          new pbr::FileDescriptor[] { },
-          new pbr::GeneratedClrTypeInfo(new[] {typeof(global::XiuXian.Actv.ErrCode), }, null, null));
-    }
-    #endregion
-
+  #region Descriptor
+  /// <summary>File descriptor for cspb_common_error.proto</summary>
+  public static pbr::FileDescriptor Descriptor {
+    get { return descriptor; }
   }
-  #region Enums
-  /// <summary>
-  /// 请求处理错误码
-  /// </summary>
-  public enum ErrCode {
-    /// <summary>
-    /// 成功
-    /// </summary>
-    [pbr::OriginalName("OK")] Ok = 0,
-    /// <summary>
-    /// 未知错误
-    /// </summary>
-    [pbr::OriginalName("UNKNOWN")] Unknown = -1,
-    /// <summary>
-    /// 参数错误
-    /// </summary>
-    [pbr::OriginalName("PARAM")] Param = -2,
-    /// <summary>
-    /// 未授权
-    /// </summary>
-    [pbr::OriginalName("UNAUTHORIZED")] Unauthorized = -1001,
-    /// <summary>
-    /// 正在登录
-    /// </summary>
-    [pbr::OriginalName("LOGIN_IN_PROGRESS")] LoginInProgress = -1002,
-    /// <summary>
-    /// 服务器不存在
-    /// </summary>
-    [pbr::OriginalName("SERVER_NOT_FOUND")] ServerNotFound = -1003,
-    /// <summary>
-    /// 用户名已存在
-    /// </summary>
-    [pbr::OriginalName("USERNAME_EXISTS")] UsernameExists = -2001,
-    /// <summary>
-    /// 密码错误
-    /// </summary>
-    [pbr::OriginalName("WRONG_PASSWORD")] WrongPassword = -2002,
-    /// <summary>
-    /// 内部错误
-    /// </summary>
-    [pbr::OriginalName("INTERNAL")] Internal = -2003,
-    /// <summary>
-    /// 账号不存在
-    /// </summary>
-    [pbr::OriginalName("ACCOUNT_NOT_FOUND")] AccountNotFound = -2004,
-    /// <summary>
-    /// 公会已存在
-    /// </summary>
-    [pbr::OriginalName("GUILD_EXISTS")] GuildExists = -3001,
-    /// <summary>
-    /// 公会不存在
-    /// </summary>
-    [pbr::OriginalName("GUILD_NOT_FOUND")] GuildNotFound = -3002,
-    /// <summary>
-    /// 已加入公会
-    /// </summary>
-    [pbr::OriginalName("ALREADY_IN_GUILD")] AlreadyInGuild = -3003,
-    /// <summary>
-    /// 未加入公会
-    /// </summary>
-    [pbr::OriginalName("NOT_IN_GUILD")] NotInGuild = -3004,
-    /// <summary>
-    /// 角色养成数据不可用
-    /// </summary>
-    [pbr::OriginalName("LOADOUT_UNAVAILABLE")] LoadoutUnavailable = -4001,
-    /// <summary>
-    /// 配置不可用
-    /// </summary>
-    [pbr::OriginalName("CONFIG_UNAVAILABLE")] ConfigUnavailable = -4002,
-    /// <summary>
-    /// 数据版本已过期
-    /// </summary>
-    [pbr::OriginalName("STALE_REVISION")] StaleRevision = -4003,
-    /// <summary>
-    /// 槽位无效
-    /// </summary>
-    [pbr::OriginalName("INVALID_SLOT")] InvalidSlot = -4004,
-    /// <summary>
-    /// 未拥有该物品
-    /// </summary>
-    [pbr::OriginalName("ITEM_NOT_OWNED")] ItemNotOwned = -4005,
-    /// <summary>
-    /// 物品状态无效
-    /// </summary>
-    [pbr::OriginalName("INVALID_ITEM_STATE")] InvalidItemState = -4006,
-    /// <summary>
-    /// 装备数据不可用
-    /// </summary>
-    [pbr::OriginalName("EQUIPMENT_UNAVAILABLE")] EquipmentUnavailable = -4101,
-    /// <summary>
-    /// 装备无效
-    /// </summary>
-    [pbr::OriginalName("INVALID_EQUIPMENT")] InvalidEquipment = -4102,
-    /// <summary>
-    /// 魂玉重复镶嵌
-    /// </summary>
-    [pbr::OriginalName("DUPLICATE_JADE")] DuplicateJade = -4201,
-    /// <summary>
-    /// 已达到等级上限
-    /// </summary>
-    [pbr::OriginalName("MAX_LEVEL_REACHED")] MaxLevelReached = -4202,
-    /// <summary>
-    /// 精华不足
-    /// </summary>
-    [pbr::OriginalName("INSUFFICIENT_ESSENCE")] InsufficientEssence = -4203,
-    /// <summary>
-    /// 词条生成失败
-    /// </summary>
-    [pbr::OriginalName("AFFIX_GENERATION_FAILED")] AffixGenerationFailed = -4204,
-    /// <summary>
-    /// 天赋节点无效
-    /// </summary>
-    [pbr::OriginalName("INVALID_TALENT_NODE")] InvalidTalentNode = -4301,
-    /// <summary>
-    /// 天赋已学习
-    /// </summary>
-    [pbr::OriginalName("TALENT_ALREADY_LEARNED")] TalentAlreadyLearned = -4302,
-    /// <summary>
-    /// 未满足天赋前置条件
-    /// </summary>
-    [pbr::OriginalName("TALENT_PREREQUISITE_MISSING")] TalentPrerequisiteMissing = -4303,
-    /// <summary>
-    /// 天赋点不足
-    /// </summary>
-    [pbr::OriginalName("INSUFFICIENT_TALENT_POINTS")] InsufficientTalentPoints = -4304,
-    /// <summary>
-    /// 天赋分支无效
-    /// </summary>
-    [pbr::OriginalName("INVALID_TALENT_BRANCH")] InvalidTalentBranch = -4305,
-    /// <summary>
-    /// 战斗服务不可用
-    /// </summary>
-    [pbr::OriginalName("BATTLE_UNAVAILABLE")] BattleUnavailable = -5001,
-    /// <summary>
-    /// 战斗请求超时
-    /// </summary>
-    [pbr::OriginalName("BATTLE_TIMEOUT")] BattleTimeout = -5002,
-    /// <summary>
-    /// 战斗创建失败
-    /// </summary>
-    [pbr::OriginalName("BATTLE_CREATE_FAILED")] BattleCreateFailed = -5003,
-    /// <summary>
-    /// 战斗请求无效
-    /// </summary>
-    [pbr::OriginalName("INVALID_BATTLE_REQUEST")] InvalidBattleRequest = -5004,
-    /// <summary>
-    /// 战斗进行中
-    /// </summary>
-    [pbr::OriginalName("BATTLE_IN_PROGRESS")] BattleInProgress = -5005,
-    /// <summary>
-    /// 活动服务不可用
-    /// </summary>
-    [pbr::OriginalName("ACTV_UNAVAILABLE")] ActvUnavailable = -6001,
-    /// <summary>
-    /// 活动不存在
-    /// </summary>
-    [pbr::OriginalName("ACTV_NOT_FOUND")] ActvNotFound = -6002,
-    /// <summary>
-    /// 活动未开放
-    /// </summary>
-    [pbr::OriginalName("ACTV_NOT_OPEN")] ActvNotOpen = -6003,
-    /// <summary>
-    /// 尚未参与活动
-    /// </summary>
-    [pbr::OriginalName("ACTV_NOT_JOINED")] ActvNotJoined = -6004,
-    /// <summary>
-    /// 已参与活动
-    /// </summary>
-    [pbr::OriginalName("ACTV_ALREADY_JOINED")] ActvAlreadyJoined = -6005,
-    /// <summary>
-    /// 未满足活动奖励领取条件
-    /// </summary>
-    [pbr::OriginalName("ACTV_REWARD_NOT_READY")] ActvRewardNotReady = -6006,
-    /// <summary>
-    /// 活动奖励已领取
-    /// </summary>
-    [pbr::OriginalName("ACTV_REWARD_ALREADY_CLAIMED")] ActvRewardAlreadyClaimed = -6007,
-  }
+  private static pbr::FileDescriptor descriptor;
 
+  static CspbCommonErrorReflection() {
+    byte[] descriptorData = global::System.Convert.FromBase64String(
+        string.Concat(
+          "Chdjc3BiX2NvbW1vbl9lcnJvci5wcm90byqMCwoHRXJyQ29kZRIGCgJPSxAA",
+          "EhQKB1VOS05PV04Q////////////ARISCgVQQVJBTRD+//////////8BEhkK",
+          "DFVOQVVUSE9SSVpFRBCX+P////////8BEh4KEUxPR0lOX0lOX1BST0dSRVNT",
+          "EJb4/////////wESHQoQU0VSVkVSX05PVF9GT1VORBCV+P////////8BEhwK",
+          "D1VTRVJOQU1FX0VYSVNUUxCv8P////////8BEhsKDldST05HX1BBU1NXT1JE",
+          "EK7w/////////wESFQoISU5URVJOQUwQrfD/////////ARIeChFBQ0NPVU5U",
+          "X05PVF9GT1VORBCs8P////////8BEhkKDEdVSUxEX0VYSVNUUxDH6P//////",
+          "//8BEhwKD0dVSUxEX05PVF9GT1VORBDG6P////////8BEh0KEEFMUkVBRFlf",
+          "SU5fR1VJTEQQxej/////////ARIZCgxOT1RfSU5fR1VJTEQQxOj/////////",
+          "ARIgChNMT0FET1VUX1VOQVZBSUxBQkxFEN/g/////////wESHwoSQ09ORklH",
+          "X1VOQVZBSUxBQkxFEN7g/////////wESGQoMSU5WQUxJRF9TTE9UENzg////",
+          "/////wESGwoOSVRFTV9OT1RfT1dORUQQ2+D/////////ARIfChJJTlZBTElE",
+          "X0lURU1fU1RBVEUQ2uD/////////ARIiChVFUVVJUE1FTlRfVU5BVkFJTEFC",
+          "TEUQ+9//////////ARIeChFJTlZBTElEX0VRVUlQTUVOVBD63/////////8B",
+          "EhsKDkRVUExJQ0FURV9KQURFEJff/////////wESHgoRTUFYX0xFVkVMX1JF",
+          "QUNIRUQQlt//////////ARIhChRJTlNVRkZJQ0lFTlRfRVNTRU5DRRCV3///",
+          "//////8BEiQKF0FGRklYX0dFTkVSQVRJT05fRkFJTEVEEJTf/////////wES",
+          "IAoTSU5WQUxJRF9UQUxFTlRfTk9ERRCz3v////////8BEiMKFlRBTEVOVF9B",
+          "TFJFQURZX0xFQVJORUQQst7/////////ARIoChtUQUxFTlRfUFJFUkVRVUlT",
+          "SVRFX01JU1NJTkcQsd7/////////ARInChpJTlNVRkZJQ0lFTlRfVEFMRU5U",
+          "X1BPSU5UUxCw3v////////8BEiIKFUlOVkFMSURfVEFMRU5UX0JSQU5DSBCv",
+          "3v////////8BEh8KEkJBVFRMRV9VTkFWQUlMQUJMRRD32P////////8BEhsK",
+          "DkJBVFRMRV9USU1FT1VUEPbY/////////wESIQoUQkFUVExFX0NSRUFURV9G",
+          "QUlMRUQQ9dj/////////ARIjChZJTlZBTElEX0JBVFRMRV9SRVFVRVNUEPTY",
+          "/////////wESHwoSQkFUVExFX0lOX1BST0dSRVNTEPPY/////////wESHQoQ",
+          "QUNUVl9VTkFWQUlMQUJMRRCP0f////////8BEhsKDkFDVFZfTk9UX0ZPVU5E",
+          "EI7R/////////wESGgoNQUNUVl9OT1RfT1BFThCN0f////////8BEhwKD0FD",
+          "VFZfTk9UX0pPSU5FRBCM0f////////8BEiAKE0FDVFZfQUxSRUFEWV9KT0lO",
+          "RUQQi9H/////////ARIiChVBQ1RWX1JFV0FSRF9OT1RfUkVBRFkQitH/////",
+          "////ARIoChtBQ1RWX1JFV0FSRF9BTFJFQURZX0NMQUlNRUQQidH/////////",
+          "ARIbCg5UQVNLX05PVF9GT1VORBCnyf////////8BEh8KElRBU0tfTk9UX0NP",
+          "TVBMRVRFRBCmyf////////8BEiEKFFRBU0tfQUxSRUFEWV9DTEFJTUVEEKXJ",
+          "/////////wFCKlooZ2l0aHViLmNvbS9nb2d1LXgvZ29ncy9wYi9jc3BiL3Bi",
+          "X2NvbW1vbmIGcHJvdG8z"));
+    descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
+        new pbr::FileDescriptor[] { },
+        new pbr::GeneratedClrTypeInfo(new[] {typeof(global::ErrCode), }, null, null));
+  }
   #endregion
 
 }
+#region Enums
+/// <summary>
+/// 请求处理错误码
+/// </summary>
+public enum ErrCode {
+  /// <summary>
+  /// 成功
+  /// </summary>
+  [pbr::OriginalName("OK")] Ok = 0,
+  /// <summary>
+  /// 未知错误
+  /// </summary>
+  [pbr::OriginalName("UNKNOWN")] Unknown = -1,
+  /// <summary>
+  /// 参数错误
+  /// </summary>
+  [pbr::OriginalName("PARAM")] Param = -2,
+  /// <summary>
+  /// 未授权
+  /// </summary>
+  [pbr::OriginalName("UNAUTHORIZED")] Unauthorized = -1001,
+  /// <summary>
+  /// 正在登录
+  /// </summary>
+  [pbr::OriginalName("LOGIN_IN_PROGRESS")] LoginInProgress = -1002,
+  /// <summary>
+  /// 服务器不存在
+  /// </summary>
+  [pbr::OriginalName("SERVER_NOT_FOUND")] ServerNotFound = -1003,
+  /// <summary>
+  /// 用户名已存在
+  /// </summary>
+  [pbr::OriginalName("USERNAME_EXISTS")] UsernameExists = -2001,
+  /// <summary>
+  /// 密码错误
+  /// </summary>
+  [pbr::OriginalName("WRONG_PASSWORD")] WrongPassword = -2002,
+  /// <summary>
+  /// 内部错误
+  /// </summary>
+  [pbr::OriginalName("INTERNAL")] Internal = -2003,
+  /// <summary>
+  /// 账号不存在
+  /// </summary>
+  [pbr::OriginalName("ACCOUNT_NOT_FOUND")] AccountNotFound = -2004,
+  /// <summary>
+  /// 公会已存在
+  /// </summary>
+  [pbr::OriginalName("GUILD_EXISTS")] GuildExists = -3001,
+  /// <summary>
+  /// 公会不存在
+  /// </summary>
+  [pbr::OriginalName("GUILD_NOT_FOUND")] GuildNotFound = -3002,
+  /// <summary>
+  /// 已加入公会
+  /// </summary>
+  [pbr::OriginalName("ALREADY_IN_GUILD")] AlreadyInGuild = -3003,
+  /// <summary>
+  /// 未加入公会
+  /// </summary>
+  [pbr::OriginalName("NOT_IN_GUILD")] NotInGuild = -3004,
+  /// <summary>
+  /// 角色养成数据不可用
+  /// </summary>
+  [pbr::OriginalName("LOADOUT_UNAVAILABLE")] LoadoutUnavailable = -4001,
+  /// <summary>
+  /// 配置不可用
+  /// </summary>
+  [pbr::OriginalName("CONFIG_UNAVAILABLE")] ConfigUnavailable = -4002,
+  /// <summary>
+  /// 槽位无效
+  /// </summary>
+  [pbr::OriginalName("INVALID_SLOT")] InvalidSlot = -4004,
+  /// <summary>
+  /// 未拥有该物品
+  /// </summary>
+  [pbr::OriginalName("ITEM_NOT_OWNED")] ItemNotOwned = -4005,
+  /// <summary>
+  /// 物品状态无效
+  /// </summary>
+  [pbr::OriginalName("INVALID_ITEM_STATE")] InvalidItemState = -4006,
+  /// <summary>
+  /// 装备数据不可用
+  /// </summary>
+  [pbr::OriginalName("EQUIPMENT_UNAVAILABLE")] EquipmentUnavailable = -4101,
+  /// <summary>
+  /// 装备无效
+  /// </summary>
+  [pbr::OriginalName("INVALID_EQUIPMENT")] InvalidEquipment = -4102,
+  /// <summary>
+  /// 魂玉重复镶嵌
+  /// </summary>
+  [pbr::OriginalName("DUPLICATE_JADE")] DuplicateJade = -4201,
+  /// <summary>
+  /// 已达到等级上限
+  /// </summary>
+  [pbr::OriginalName("MAX_LEVEL_REACHED")] MaxLevelReached = -4202,
+  /// <summary>
+  /// 精华不足
+  /// </summary>
+  [pbr::OriginalName("INSUFFICIENT_ESSENCE")] InsufficientEssence = -4203,
+  /// <summary>
+  /// 词条生成失败
+  /// </summary>
+  [pbr::OriginalName("AFFIX_GENERATION_FAILED")] AffixGenerationFailed = -4204,
+  /// <summary>
+  /// 天赋节点无效
+  /// </summary>
+  [pbr::OriginalName("INVALID_TALENT_NODE")] InvalidTalentNode = -4301,
+  /// <summary>
+  /// 天赋已学习
+  /// </summary>
+  [pbr::OriginalName("TALENT_ALREADY_LEARNED")] TalentAlreadyLearned = -4302,
+  /// <summary>
+  /// 未满足天赋前置条件
+  /// </summary>
+  [pbr::OriginalName("TALENT_PREREQUISITE_MISSING")] TalentPrerequisiteMissing = -4303,
+  /// <summary>
+  /// 天赋点不足
+  /// </summary>
+  [pbr::OriginalName("INSUFFICIENT_TALENT_POINTS")] InsufficientTalentPoints = -4304,
+  /// <summary>
+  /// 天赋分支无效
+  /// </summary>
+  [pbr::OriginalName("INVALID_TALENT_BRANCH")] InvalidTalentBranch = -4305,
+  /// <summary>
+  /// 战斗服务不可用
+  /// </summary>
+  [pbr::OriginalName("BATTLE_UNAVAILABLE")] BattleUnavailable = -5001,
+  /// <summary>
+  /// 战斗请求超时
+  /// </summary>
+  [pbr::OriginalName("BATTLE_TIMEOUT")] BattleTimeout = -5002,
+  /// <summary>
+  /// 战斗创建失败
+  /// </summary>
+  [pbr::OriginalName("BATTLE_CREATE_FAILED")] BattleCreateFailed = -5003,
+  /// <summary>
+  /// 战斗请求无效
+  /// </summary>
+  [pbr::OriginalName("INVALID_BATTLE_REQUEST")] InvalidBattleRequest = -5004,
+  /// <summary>
+  /// 战斗进行中
+  /// </summary>
+  [pbr::OriginalName("BATTLE_IN_PROGRESS")] BattleInProgress = -5005,
+  /// <summary>
+  /// 活动服务不可用
+  /// </summary>
+  [pbr::OriginalName("ACTV_UNAVAILABLE")] ActvUnavailable = -6001,
+  /// <summary>
+  /// 活动不存在
+  /// </summary>
+  [pbr::OriginalName("ACTV_NOT_FOUND")] ActvNotFound = -6002,
+  /// <summary>
+  /// 活动未开放
+  /// </summary>
+  [pbr::OriginalName("ACTV_NOT_OPEN")] ActvNotOpen = -6003,
+  /// <summary>
+  /// 尚未参与活动
+  /// </summary>
+  [pbr::OriginalName("ACTV_NOT_JOINED")] ActvNotJoined = -6004,
+  /// <summary>
+  /// 已参与活动
+  /// </summary>
+  [pbr::OriginalName("ACTV_ALREADY_JOINED")] ActvAlreadyJoined = -6005,
+  /// <summary>
+  /// 未满足活动奖励领取条件
+  /// </summary>
+  [pbr::OriginalName("ACTV_REWARD_NOT_READY")] ActvRewardNotReady = -6006,
+  /// <summary>
+  /// 活动奖励已领取
+  /// </summary>
+  [pbr::OriginalName("ACTV_REWARD_ALREADY_CLAIMED")] ActvRewardAlreadyClaimed = -6007,
+  /// <summary>
+  /// 任务不存在或当前不可操作
+  /// </summary>
+  [pbr::OriginalName("TASK_NOT_FOUND")] TaskNotFound = -7001,
+  /// <summary>
+  /// 任务尚未完成
+  /// </summary>
+  [pbr::OriginalName("TASK_NOT_COMPLETED")] TaskNotCompleted = -7002,
+  /// <summary>
+  /// 任务奖励已领取
+  /// </summary>
+  [pbr::OriginalName("TASK_ALREADY_CLAIMED")] TaskAlreadyClaimed = -7003,
+}
+
+#endregion
+
 
 #endregion Designer generated code

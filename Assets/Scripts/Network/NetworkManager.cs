@@ -134,6 +134,11 @@ namespace XiuXian.Network
             // WebGL 下浏览器标签页失焦会暂停 WebSocket 收发回调，
             // 保持后台运行可以让挂机战斗等场景在切后台时仍能收消息。
             Application.runInBackground = true;
+
+            // 登录成功后服务端会立即推送全量资源，资源服务必须先于登录创建。
+            _ = AssetService.Instance;
+            // 任务变化随时由服务端 TaskNtf 推送，任务服务须先于登录挂载，避免通知因无处理器被丢弃。
+            if (GetComponent<XiuXian.Core.TaskProgress>() == null) gameObject.AddComponent<XiuXian.Core.TaskProgress>();
         }
 
         /// <summary>建立到固定 gate WebSocket 地址的连接。</summary>
@@ -273,14 +278,14 @@ namespace XiuXian.Network
             if (msgType == nameof(HeartbeatAck))
             {
                 var ack = HeartbeatAck.Parser.ParseFrom(payload);
-                if (ack.Code == Actv.ErrCode.Ok) SyncServerTime(ack.ServerTime);
+                if (ack.Code == ErrCode.Ok) SyncServerTime(ack.ServerTime);
                 return;
             }
             if (msgType == nameof(LoginAck))
             {
                 var ack = LoginAck.Parser.ParseFrom(payload);
                 _serverTimeAtSync = null;
-                if (ack.Code == Actv.ErrCode.Ok) SyncServerTime(ack.ServerTime);
+                if (ack.Code == ErrCode.Ok) SyncServerTime(ack.ServerTime);
             }
             if (_handlers.TryGetValue(msgType, out var handler))
             {

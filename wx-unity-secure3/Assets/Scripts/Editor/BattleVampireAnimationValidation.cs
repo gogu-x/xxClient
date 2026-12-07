@@ -14,93 +14,25 @@ namespace XiuXian.EditorTools
     {
         private static void VerifyMonsterRoster(BattleView view)
         {
-            var models = new System.Collections.Generic.HashSet<string>();
-            var roster = (string[])typeof(BattleView).GetField("MonsterModels",
-                System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.NonPublic).GetValue(null);
-            Check(roster.Length >= 8, "The eight Mixamo enemies must all be available in the tower.");
-            for (int slot = 1; slot <= roster.Length; slot++)
+            var roster = XiuXian.Config.GameConfig.BattleVisualRuleCfg.Get(1).MonsterModels;
+            Check(roster.Length > 0, "Missing tower monster portraits.");
+            // Slot 1 can override the roster with a configured solo appearance.
+            for (int slot = 2; slot < roster.Length + 2; slot++)
             {
                 var unit = Seed(view, "monster-10-" + slot, true, 100, 100);
-                var body = Read<Transform>(unit, "Body");
-                var skin = body.GetComponentInChildren<SkinnedMeshRenderer>();
-                Check(models.Add(AssetDatabase.GetAssetPath(skin.sharedMesh)), "Tower slots must select different monster meshes.");
-                Check(body.GetComponentsInChildren<MeshRenderer>().Length == 0, "An exported helper mesh is visible.");
-                foreach (var name in new[] { "IdleClip", "BasicMotion", "SkillMotion", "Locomotion", "DeathMotion" })
-                {
-                    var clip = Read<AnimationClipPlayable>(unit, name).GetAnimationClip();
-                    Check(clip != null && clip.length > .1f && !clip.empty, "Missing monster action: " + name);
-                }
+                var name = roster[(10 + slot) % roster.Length];
+                VerifyMonsterPortrait(unit, name);
             }
-            var first = Seed(view, "monster-1-1", true, 100, 100);
-            VerifyMonsterModel(first, "StoneKing");
-            VerifyHammerContactFrames(view, first);
-            VerifyMonsterModel(Seed(view, "monster-2-1", true, 100, 100), "Nightshade");
-            VerifyHammerFacing(view, first);
+            VerifyMonsterPortrait(Seed(view, "monster-1-1", true, 100, 100), "Brute");
         }
 
-        private static void VerifyMonsterModel(object unit, string modelName)
+        private static void VerifyMonsterPortrait(object unit, string name)
         {
-            string path = $"Assets/Resources/Characters/MixamoMonsters/{modelName}/{modelName}.fbx";
-            var skins = Read<Transform>(unit, "Body").GetComponentsInChildren<SkinnedMeshRenderer>(true);
-            Check(skins.Length > 0 && skins.All(s => AssetDatabase.GetAssetPath(s.sharedMesh) == path),
-                $"Expected {modelName} for {Read<string>(unit, "UnitId")}.");
-            if (modelName != "StoneKing") return;
-            Check(skins.Any(s => s.sharedMesh.name == "StoneKing_Hammer"),
-                "The first monster needs its skinned stone hammer.");
-            foreach (var material in skins.SelectMany(s => s.sharedMaterials))
-                Check(material != null && material.mainTexture?.name == "StoneKing_BaseColor" &&
-                    material.GetTexture("_BumpMap")?.name == "StoneKing_Normal" &&
-                    material.HasProperty("_MetallicGlossMap") && material.GetTexture("_MetallicGlossMap")?.name == "StoneKing_Surface",
-                    "The stone body and hammer must use the authored color, normal and metal/smoothness maps.");
-        }
-
-        private static void VerifyHammerContactFrames(BattleView view, object unit)
-        {
-            foreach (bool basic in new[] { true, false })
-            {
-                Write(unit, "IsBasicAttack", basic);
-                Invoke(view, "SelectAttackMotion", unit);
-                var clip = Read<AnimationClipPlayable>(unit, "AttackClip").GetAnimationClip();
-                float contactFrame = Read<float>(unit, "AttackClipReleaseNormalized") * clip.length * clip.frameRate;
-                Check(clip.name == (basic ? "Strike" : "Heavy") && Mathf.Abs(contactFrame - (basic ? 12 : 30)) < .02f,
-                    "The selected hammer attack must release at its authored contact frame.");
-            }
-        }
-
-        private static void VerifyHammerFacing(BattleView view, object unit)
-        {
-            const string targetId = "hammer-aim-target";
-            var target = Read<Transform>(Seed(view, targetId, false, 100, 100), "Sphere");
-            var sphere = Read<Transform>(unit, "Sphere");
-            var facing = Read<Transform>(unit, "ModelFacing");
-            var targets = Invoke(view, "CollectActionTargets", new BattleEvent { ActorId = "monster-1-1", TargetId = targetId });
-            var aim = typeof(BattleView).GetMethod("AimCharacterAttack",
-                System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.NonPublic);
-            var start = target.position;
-            float time = Read<float>(view, "_presentationTime");
-            try
-            {
-                foreach (float x in new[] { -1f, 1f })
-                {
-                    Invoke(view, "StopCharacterAttack", unit);
-                    var direction = new Vector3(x, 0f, -1f);
-                    target.position = sphere.position + sphere.TransformDirection(direction);
-                    Write(view, "_presentationTime", time);
-                    Write(unit, "IsBasicAttack", false);
-                    aim.Invoke(null, new[] { unit, targets });
-                    Invoke(view, "PlayCharacterAttack", unit, .25f, time + 1f);
-                    Write(view, "_presentationTime", time + .25f);
-                    Invoke(view, "UpdateCharacterFacing", unit);
-                    Check(Vector3.Angle(facing.localRotation * Vector3.forward, direction) < .1f,
-                        "At contact the heavy hammer must face the target's ground position.");
-                }
-            }
-            finally
-            {
-                target.position = start;
-                Write(view, "_presentationTime", time);
-                Invoke(view, "StopCharacterAttack", unit);
-            }
+            string path = $"Assets/Art/Resources/UI/Battle/Celadon/CloudGate/Enemies/{name}.png";
+            var expected = AssetDatabase.LoadAssetAtPath<Texture2D>(path);
+            var portrait = Read<SpriteRenderer>(unit, "Illustration");
+            Check(expected != null && portrait.sharedMaterial.GetTexture("_Portrait") == expected,
+                $"Expected {name} portrait for {Read<string>(unit, "UnitId")}.");
         }
 
         private static void VerifyCombatantSurface(BattleView view, string id, bool monster)

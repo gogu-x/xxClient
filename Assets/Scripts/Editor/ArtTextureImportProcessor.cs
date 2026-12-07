@@ -13,21 +13,6 @@ namespace XiuXian.EditorTools
             string normalizedPath = assetPath.Replace('\\', '/');
             var importer = (TextureImporter)assetImporter;
 
-            bool isCharacterTexture =
-                normalizedPath.Contains("Assets/Resources/Characters/MawTextures/") ||
-                normalizedPath.Contains("Assets/Resources/Characters/VampireTextures/");
-            if (isCharacterTexture)
-            {
-                bool isNormal = normalizedPath.EndsWith("MAW_normal.png") ||
-                                normalizedPath.EndsWith("Vampire_normal.png");
-                bool isSpecular = normalizedPath.EndsWith("MAW_specular.png") ||
-                                  normalizedPath.EndsWith("Vampire_specular.png");
-                importer.textureType = isNormal ? TextureImporterType.NormalMap : TextureImporterType.Default;
-                importer.sRGBTexture = !isNormal && !isSpecular;
-                importer.mipmapEnabled = true;
-                return;
-            }
-
             if (!normalizedPath.Contains("Assets/Art/"))
             {
                 return;

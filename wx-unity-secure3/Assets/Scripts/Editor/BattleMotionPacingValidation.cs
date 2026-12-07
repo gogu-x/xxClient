@@ -1,5 +1,7 @@
 #if UNITY_EDITOR
 using System;
+using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Animations;
 using UnityEngine.Playables;
@@ -9,8 +11,39 @@ namespace XiuXian.EditorTools
 {
     public static partial class BattlePresentationValidation
     {
+        private static void VerifyEventClock(BattleView view)
+        {
+            var events = Read<List<BattleEvent>>(view, "_events");
+            Check(events.Count == 0, "Clock validation requires an empty event queue.");
+            double epoch = Read<double>(view, "_timelineEpoch");
+            var playback = (IEnumerator)Invoke(view, "PlayEvents");
+            try
+            {
+                events.Add(new BattleEvent { ElapsedMs = 19399, Type = BattleEventType.ActionEnded });
+                events.Add(new BattleEvent { ElapsedMs = 19500, Type = BattleEventType.ActionEnded });
+                playback.MoveNext();
+                // 姿态时钟在整个检查期间保持静止，模拟一帧卡顿跨过事件截止点。
+                Write(view, "_timelineEpoch", Time.unscaledTimeAsDouble - 19.38d);
+                playback.MoveNext();
+                Check(events.Count == 2, "Future battle events must wait for their deadline.");
+                Write(view, "_timelineEpoch", Time.unscaledTimeAsDouble - 19.45d);
+                playback.MoveNext();
+                Check(events.Count == 1 && events[0].ElapsedMs == 19500, "A stalled pose must not hold due events.");
+                Write(view, "_timelineEpoch", Time.unscaledTimeAsDouble - 19.6d);
+                playback.MoveNext();
+                Check(events.Count == 0, "All due events must drain after a long frame.");
+            }
+            finally
+            {
+                (playback as IDisposable)?.Dispose();
+                events.Clear();
+                Write(view, "_timelineEpoch", epoch);
+            }
+        }
+
         private static void VerifyMotionPacing(BattleView view, string actor, string enemy)
         {
+            VerifyEventClock(view);
             var unit = Unit(view, actor);
             var target = Unit(view, enemy);
             float time = Read<float>(view, "_presentationTime");

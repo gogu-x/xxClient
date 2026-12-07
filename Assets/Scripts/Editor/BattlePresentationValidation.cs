@@ -713,8 +713,7 @@ namespace XiuXian.EditorTools
                 TargetId = player, StatusInstanceId = applied.StatusInstanceId, StatusVersion = applied.StatusVersion });
             CheckPrompt(false);
 
-            var savedTime = Read<float>(view, "_presentationTime");
-            var epoch = Read<float>(view, "_timelineEpoch");
+            var epoch = Read<double>(view, "_timelineEpoch");
             try
             {
                 var snapshot = new BattleCreatedNtf { CurrentMs = 1000 };
@@ -722,7 +721,7 @@ namespace XiuXian.EditorTools
                     UnitId = player, ExpireMs = 3000 });
                 snapshot.Statuses.Add(new BattleStatusView { InstanceId = 77103, Version = 1, StatusId = "3",
                     UnitId = player, ExpireMs = 4000 });
-                Write(view, "_timelineEpoch", savedTime - 1f);
+                Write(view, "_timelineEpoch", Time.unscaledTimeAsDouble - 1d);
                 Invoke(view, "RestoreSnapshotStatuses", snapshot);
                 Invoke(view, "RefreshReferenceHealth");
                 var seal = badge.transform.Find("Silence");
@@ -735,7 +734,7 @@ namespace XiuXian.EditorTools
                     (string)Invoke(view, "NextAutomaticSkill") == basic &&
                     buttons.Where(b => b.name != "Attack-" + basic).All(b => !b.interactable),
                     "Snapshot silence and DOT need distinct badges and a basic-only skill rotation.");
-                Write(view, "_presentationTime", savedTime + 1f);
+                Write(view, "_timelineEpoch", Time.unscaledTimeAsDouble - 2d);
                 Invoke(view, "RefreshReferenceHealth");
                 Check(Mathf.Abs(seal.Find("TimeLeft").GetComponent<Image>().fillAmount - .5f) < .01f,
                     "An idle unit must show the remaining server time.");
@@ -753,7 +752,6 @@ namespace XiuXian.EditorTools
             finally
             {
                 Invoke(view, "ClearStatusMarkers");
-                Write(view, "_presentationTime", savedTime);
                 Write(view, "_timelineEpoch", epoch);
                 Invoke(view, "RefreshReferenceHealth");
             }
@@ -821,7 +819,7 @@ namespace XiuXian.EditorTools
                     long now = (long)req.Sequence * 1000;
                     Invoke(view, "OnInputAck", new BattleInputAck { BattleId = battle, UnitId = actor,
                         Sequence = req.Sequence, CurrentMs = now, ReadyMs = accepted || early ? now + 500 : now,
-                        Code = accepted ? XiuXian.Actv.ErrCode.Ok : XiuXian.Actv.ErrCode.InvalidBattleRequest });
+                        Code = accepted ? global::ErrCode.Ok : global::ErrCode.InvalidBattleRequest });
                 }
 
                 Expect("1"); // No equipped active skills.
@@ -848,7 +846,7 @@ namespace XiuXian.EditorTools
             var grant = new BattleEvent { Type = BattleEventType.GrantApplied, Sequence = 45, ElapsedMs = 1960,
                 ActorId = actor, TargetId = actor, UpdatedControl = control.Clone() };
             grant.UpdatedControl.ActiveSkills.Add("3");
-            var clock = Read<float>(view, "_timelineEpoch");
+            var clock = Read<double>(view, "_timelineEpoch");
             var accepted = Read<bool>(view, "_startAckAccepted");
             var rejected = Read<bool>(view, "_battleResponseRejected");
             try
@@ -883,7 +881,7 @@ namespace XiuXian.EditorTools
                     "A later speed grant must shorten the current cooldown to the server's revised deadline.");
                 Write(view, "_pendingInput", new BattleInputReq { UnitId = actor, Sequence = 5 });
                 Invoke(view, "OnInputAck", new BattleInputAck { BattleId = battleId, UnitId = actor,
-                    Sequence = 5, CurrentMs = 2140, ReadyMs = 2310, Code = XiuXian.Actv.ErrCode.InvalidBattleRequest });
+                    Sequence = 5, CurrentMs = 2140, ReadyMs = 2310, Code = global::ErrCode.InvalidBattleRequest });
                 Check(Read<bool>(view, "_fallback") && Read<BattleInputReq>(view, "_pendingInput") == null &&
                     Math.Abs(Read<double>(view, "_readyAt") - Read<double>(view, "_readySampleAt") - .170) < .001,
                     "A rejected request must honor the server's remaining cooldown and release the pending input.");

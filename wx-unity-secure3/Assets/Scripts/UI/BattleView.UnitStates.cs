@@ -323,7 +323,7 @@ namespace XiuXian.Core
                 badge.Timer.enabled = badge.EndMs > badge.StartMs;
                 if (badge.Timer.enabled)
                 {
-                    double nowMs = (PresentationTime - _timelineEpoch) / _tickDurationSeconds;
+                    double nowMs = BattleElapsedSeconds / SecondsPerBattleMs;
                     badge.Timer.fillAmount = Mathf.Clamp01((float)((badge.EndMs - nowMs) / (badge.EndMs - badge.StartMs)));
                 }
                 place++;

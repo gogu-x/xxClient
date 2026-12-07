@@ -172,7 +172,7 @@ namespace XiuXian.EditorTools
                     Write(View, "_isBattleMinimized", true);
                     Write(View, "_startAckAccepted", true);
                     Write(View, "_presentationTime", 0f);
-                    Write(View, "_timelineEpoch", 0f);
+                    Write(View, "_timelineEpoch", Time.unscaledTimeAsDouble);
                     Write(View, "_playRoutine", View.StartCoroutine(Park()));
                     Invoke(View, "UpdateBattleDesignLayout");
                     Seed(View, Player, false, 1200, 1200);
@@ -204,6 +204,7 @@ namespace XiuXian.EditorTools
 
             public void PlayUntil(float time)
             {
+                Write(View, "_timelineEpoch", Time.unscaledTimeAsDouble - time);
                 Write(View, "_presentationTime", time);
                 Check(_playback.Step(), "Unsealed playback must keep waiting for incoming events.");
             }

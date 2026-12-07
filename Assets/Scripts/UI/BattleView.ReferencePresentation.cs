@@ -22,7 +22,8 @@ namespace XiuXian.Core
         private readonly Dictionary<string, ReferenceUnitHud> _referenceUnitHuds = new();
         private readonly Queue<string> _referenceLog = new();
         private float _presentationTime;
-        private static float CombatFrameDelta(float realDelta) => Mathf.Clamp(realDelta, 0f, .05f) * .8f;
+        private const float PresentationSpeed = .8f;
+        private static float CombatFrameDelta(float realDelta) => Mathf.Clamp(realDelta, 0f, .05f) * PresentationSpeed;
         // 恢复固定战斗节奏；动作适配服务端窗口，不由片段长度拖慢全场。
         // 仅防止暂停恢复/加载卡顿在一帧内跳过整段出手。
         private float PresentationDelta => CombatFrameDelta(Time.unscaledDeltaTime);

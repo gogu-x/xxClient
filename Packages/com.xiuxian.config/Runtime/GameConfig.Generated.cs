@@ -47,7 +47,7 @@ namespace XiuXian.Config
                 reader => new Rows.BattleAttributeDisplayCfgRow(reader), row => row.@CfgID);
 
         public static readonly ClientTable<Rows.BattleEquipCfgRow> @BattleEquipCfg =
-            new ClientTable<Rows.BattleEquipCfgRow>("BattleEquipCfg", 0xAED60DB0E3D9243DUL,
+            new ClientTable<Rows.BattleEquipCfgRow>("BattleEquipCfg", 0x704DAA700864F43FUL,
                 reader => new Rows.BattleEquipCfgRow(reader), row => row.@CfgID);
 
         public static readonly ClientTable<Rows.BattleFanPositionCfgRow> @BattleFanPositionCfg =
@@ -86,6 +86,10 @@ namespace XiuXian.Config
             new ClientTable<Rows.BattleVisualRuleCfgRow>("BattleVisualRuleCfg", 0x90681E37A83F0504UL,
                 reader => new Rows.BattleVisualRuleCfgRow(reader), row => row.@CfgID);
 
+        public static readonly ClientTable<Rows.BuffCfgRow> @BuffCfg =
+            new ClientTable<Rows.BuffCfgRow>("BuffCfg", 0x545D42F75BF106E1UL,
+                reader => new Rows.BuffCfgRow(reader), row => row.@CfgID);
+
         public static readonly ClientTable<Rows.CharacterAppearanceCfgRow> @CharacterAppearanceCfg =
             new ClientTable<Rows.CharacterAppearanceCfgRow>("CharacterAppearanceCfg", 0xD6F1E4EC22613344UL,
                 reader => new Rows.CharacterAppearanceCfgRow(reader), row => row.@CfgID);
@@ -95,7 +99,7 @@ namespace XiuXian.Config
                 reader => new Rows.ClientRuntimeCfgRow(reader), row => row.@CfgID);
 
         public static readonly ClientTable<Rows.CultivationPillCfgRow> @CultivationPillCfg =
-            new ClientTable<Rows.CultivationPillCfgRow>("CultivationPillCfg", 0xB8A11E53F031C77DUL,
+            new ClientTable<Rows.CultivationPillCfgRow>("CultivationPillCfg", 0xA1E4B821370ED47EUL,
                 reader => new Rows.CultivationPillCfgRow(reader), row => row.@CfgID);
 
         public static readonly ClientTable<Rows.CultivationRealmCfgRow> @CultivationRealmCfg =
@@ -103,7 +107,7 @@ namespace XiuXian.Config
                 reader => new Rows.CultivationRealmCfgRow(reader), row => row.@CfgID);
 
         public static readonly ClientTable<Rows.CultivationRuleCfgRow> @CultivationRuleCfg =
-            new ClientTable<Rows.CultivationRuleCfgRow>("CultivationRuleCfg", 0x63895ADE0D167EB6UL,
+            new ClientTable<Rows.CultivationRuleCfgRow>("CultivationRuleCfg", 0x5434AFC8B4275AFCUL,
                 reader => new Rows.CultivationRuleCfgRow(reader), row => row.@CfgID);
 
         public static readonly ClientTable<Rows.EquipmentSlotCfgRow> @EquipmentSlotCfg =
@@ -126,12 +130,12 @@ namespace XiuXian.Config
             new ClientTable<Rows.GameTextCfgRow>("GameTextCfg", 0x1CD5F851A95751F6UL,
                 reader => new Rows.GameTextCfgRow(reader), row => row.@CfgID);
 
-        public static readonly ClientTable<Rows.JourneyTaskCfgRow> @JourneyTaskCfg =
-            new ClientTable<Rows.JourneyTaskCfgRow>("JourneyTaskCfg", 0xFCA2C8E1587CD61AUL,
-                reader => new Rows.JourneyTaskCfgRow(reader), row => row.@CfgID);
+        public static readonly ClientTable<Rows.ItemCfgRow> @ItemCfg =
+            new ClientTable<Rows.ItemCfgRow>("ItemCfg", 0x97CD09C09A8FEFF7UL,
+                reader => new Rows.ItemCfgRow(reader), row => row.@CfgID);
 
         public static readonly ClientTable<Rows.LoadoutInitCfgRow> @LoadoutInitCfg =
-            new ClientTable<Rows.LoadoutInitCfgRow>("LoadoutInitCfg", 0x5DDC4DB556FABA6FUL,
+            new ClientTable<Rows.LoadoutInitCfgRow>("LoadoutInitCfg", 0x4599E6940FA6A90AUL,
                 reader => new Rows.LoadoutInitCfgRow(reader), row => row.@CfgID);
 
         public static readonly ClientTable<Rows.LobbyNavigationCfgRow> @LobbyNavigationCfg =
@@ -167,7 +171,7 @@ namespace XiuXian.Config
                 reader => new Rows.SkillDisplayCfgRow(reader), row => row.@CfgID);
 
         public static readonly ClientTable<Rows.SoulJadeCfgRow> @SoulJadeCfg =
-            new ClientTable<Rows.SoulJadeCfgRow>("SoulJadeCfg", 0x85E1F50F4C9E9B0EUL,
+            new ClientTable<Rows.SoulJadeCfgRow>("SoulJadeCfg", 0xD14290D659C78B85UL,
                 reader => new Rows.SoulJadeCfgRow(reader), row => row.@CfgID);
 
         public static readonly ClientTable<Rows.SoulJadeEffectAffixCfgRow> @SoulJadeEffectAffixCfg =
@@ -193,6 +197,10 @@ namespace XiuXian.Config
         public static readonly ClientTable<Rows.TalentNodeCfgRow> @TalentNodeCfg =
             new ClientTable<Rows.TalentNodeCfgRow>("TalentNodeCfg", 0x4E2C6C8A6F73DA24UL,
                 reader => new Rows.TalentNodeCfgRow(reader), row => row.@CfgID);
+
+        public static readonly ClientTable<Rows.TaskCfgRow> @TaskCfg =
+            new ClientTable<Rows.TaskCfgRow>("TaskCfg", 0x80C2D88A85E23C42UL,
+                reader => new Rows.TaskCfgRow(reader), row => row.@CfgID);
 
         public static readonly ClientTable<Rows.TrailBossCfgRow> @TrailBossCfg =
             new ClientTable<Rows.TrailBossCfgRow>("TrailBossCfg", 0xCC4165E40FBCFA26UL,
@@ -237,6 +245,7 @@ namespace XiuXian.Config
             @BattleStageDisplayCfg.Clear();
             @BattleStatusCfg.Clear();
             @BattleVisualRuleCfg.Clear();
+            @BuffCfg.Clear();
             @CharacterAppearanceCfg.Clear();
             @ClientRuntimeCfg.Clear();
             @CultivationPillCfg.Clear();
@@ -247,7 +256,7 @@ namespace XiuXian.Config
             @FeatureMenuCfg.Clear();
             @FeatureTabCfg.Clear();
             @GameTextCfg.Clear();
-            @JourneyTaskCfg.Clear();
+            @ItemCfg.Clear();
             @LoadoutInitCfg.Clear();
             @LobbyNavigationCfg.Clear();
             @QualityDisplayCfg.Clear();
@@ -264,6 +273,7 @@ namespace XiuXian.Config
             @SpellMotionCfg.Clear();
             @TalentBranchCfg.Clear();
             @TalentNodeCfg.Clear();
+            @TaskCfg.Clear();
             @TrailBossCfg.Clear();
             @TrailNodeCfg.Clear();
             @UiMetricsCfg.Clear();
@@ -471,18 +481,14 @@ namespace XiuXian.Config.Rows
     {
         public readonly int @CfgID;
         public readonly int @Slot;
-        public readonly string @Name;
         public readonly string @Rarity;
-        public readonly string @IconKey;
         public readonly string @ActivityIcon;
 
         internal BattleEquipCfgRow(BinaryReader reader)
         {
             this.@CfgID = reader.ReadInt32();
             this.@Slot = reader.ReadInt32();
-            this.@Name = ConfigBinary.ReadString(reader);
             this.@Rarity = ConfigBinary.ReadString(reader);
-            this.@IconKey = ConfigBinary.ReadString(reader);
             this.@ActivityIcon = ConfigBinary.ReadString(reader);
         }
     }
@@ -665,6 +671,24 @@ namespace XiuXian.Config.Rows
         }
     }
 
+    public sealed class BuffCfgRow
+    {
+        public readonly int @CfgID;
+        public readonly string @Name;
+        public readonly int @Attr;
+        public readonly int @ValueType;
+        public readonly string @IconKey;
+
+        internal BuffCfgRow(BinaryReader reader)
+        {
+            this.@CfgID = reader.ReadInt32();
+            this.@Name = ConfigBinary.ReadString(reader);
+            this.@Attr = reader.ReadInt32();
+            this.@ValueType = reader.ReadInt32();
+            this.@IconKey = ConfigBinary.ReadString(reader);
+        }
+    }
+
     public sealed class CharacterAppearanceCfgRow
     {
         public readonly int @CfgID;
@@ -720,18 +744,12 @@ namespace XiuXian.Config.Rows
     public sealed class CultivationPillCfgRow
     {
         public readonly int @CfgID;
-        public readonly string @Name;
-        public readonly string @IconKey;
         public readonly int @Gain;
-        public readonly int @InitialCount;
 
         internal CultivationPillCfgRow(BinaryReader reader)
         {
             this.@CfgID = reader.ReadInt32();
-            this.@Name = ConfigBinary.ReadString(reader);
-            this.@IconKey = ConfigBinary.ReadString(reader);
             this.@Gain = reader.ReadInt32();
-            this.@InitialCount = reader.ReadInt32();
         }
     }
 
@@ -758,14 +776,12 @@ namespace XiuXian.Config.Rows
         public readonly int @CfgID;
         public readonly int @InitialRealm;
         public readonly int @OfflineSeconds;
-        public readonly int @CooldownMS;
 
         internal CultivationRuleCfgRow(BinaryReader reader)
         {
             this.@CfgID = reader.ReadInt32();
             this.@InitialRealm = reader.ReadInt32();
             this.@OfflineSeconds = reader.ReadInt32();
-            this.@CooldownMS = reader.ReadInt32();
         }
     }
 
@@ -911,42 +927,34 @@ namespace XiuXian.Config.Rows
         }
     }
 
-    public sealed class JourneyTaskCfgRow
+    public sealed class ItemCfgRow
     {
         public readonly int @CfgID;
-        public readonly int @Category;
+        public readonly int @Type;
         public readonly string @Name;
-        public readonly string @Description;
         public readonly string @IconKey;
-        public readonly string @Route;
-        public readonly string @Goal;
-        public readonly int @Target;
-        public readonly int @PillID;
-        public readonly int @RewardCount;
+        public readonly string @Description;
 
-        internal JourneyTaskCfgRow(BinaryReader reader)
+        internal ItemCfgRow(BinaryReader reader)
         {
             this.@CfgID = reader.ReadInt32();
-            this.@Category = reader.ReadInt32();
+            this.@Type = reader.ReadInt32();
             this.@Name = ConfigBinary.ReadString(reader);
-            this.@Description = ConfigBinary.ReadString(reader);
             this.@IconKey = ConfigBinary.ReadString(reader);
-            this.@Route = ConfigBinary.ReadString(reader);
-            this.@Goal = ConfigBinary.ReadString(reader);
-            this.@Target = reader.ReadInt32();
-            this.@PillID = reader.ReadInt32();
-            this.@RewardCount = reader.ReadInt32();
+            this.@Description = ConfigBinary.ReadString(reader);
         }
     }
 
     public sealed class LoadoutInitCfgRow
     {
         public readonly int @CfgID;
+        public readonly int @EssenceItemID;
         public readonly int @SoulJadeSlotCount;
 
         internal LoadoutInitCfgRow(BinaryReader reader)
         {
             this.@CfgID = reader.ReadInt32();
+            this.@EssenceItemID = reader.ReadInt32();
             this.@SoulJadeSlotCount = reader.ReadInt32();
         }
     }
@@ -1084,16 +1092,12 @@ namespace XiuXian.Config.Rows
     public sealed class SoulJadeCfgRow
     {
         public readonly int @CfgID;
-        public readonly string @Name;
         public readonly string @Rarity;
-        public readonly string @IconKey;
 
         internal SoulJadeCfgRow(BinaryReader reader)
         {
             this.@CfgID = reader.ReadInt32();
-            this.@Name = ConfigBinary.ReadString(reader);
             this.@Rarity = ConfigBinary.ReadString(reader);
-            this.@IconKey = ConfigBinary.ReadString(reader);
         }
     }
 
@@ -1202,6 +1206,38 @@ namespace XiuXian.Config.Rows
             this.@Name = ConfigBinary.ReadString(reader);
             this.@Effect = ConfigBinary.ReadString(reader);
             this.@IconKey = ConfigBinary.ReadString(reader);
+        }
+    }
+
+    public sealed class TaskCfgRow
+    {
+        public readonly int @CfgID;
+        public readonly int @Category;
+        public readonly string @Name;
+        public readonly string @Description;
+        public readonly string @IconKey;
+        public readonly string @Route;
+        public readonly int @TaskType;
+        public readonly int[] @Params;
+        public readonly long @Target;
+        public readonly int @NextID;
+        public readonly int @Sort;
+        public readonly ConfigReward[] @Rewards;
+
+        internal TaskCfgRow(BinaryReader reader)
+        {
+            this.@CfgID = reader.ReadInt32();
+            this.@Category = reader.ReadInt32();
+            this.@Name = ConfigBinary.ReadString(reader);
+            this.@Description = ConfigBinary.ReadString(reader);
+            this.@IconKey = ConfigBinary.ReadString(reader);
+            this.@Route = ConfigBinary.ReadString(reader);
+            this.@TaskType = reader.ReadInt32();
+            this.@Params = ConfigBinary.ReadArray(reader, r => r.ReadInt32());
+            this.@Target = reader.ReadInt64();
+            this.@NextID = reader.ReadInt32();
+            this.@Sort = reader.ReadInt32();
+            this.@Rewards = ConfigBinary.ReadArray(reader, r => new ConfigReward(r));
         }
     }
 

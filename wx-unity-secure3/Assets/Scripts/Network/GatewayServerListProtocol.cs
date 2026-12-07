@@ -86,7 +86,7 @@ namespace XiuXian.Network
 
     public sealed class GatewayServerListResponse
     {
-        public int Code { get; internal set; } = global::ErrCode.Ok;
+        public int Code { get; internal set; } = (int)global::ErrCode.Ok;
         public List<GatewayServerAccount> Accounts { get; } = new();
     }
 

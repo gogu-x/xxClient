@@ -573,8 +573,10 @@ namespace XiuXian.Core
         {
             RoleEquipmentPanel.ClearSession();
             SoulJadeService.ClearSession();
+            AssetService.ClearSession();
             TalentService.ClearSession();
             CultivationProgress.ClearSession();
+            TaskProgress.ClearSession();
             CombatStatsService.ClearSession();
             ActivityService.ClearSession();
         }

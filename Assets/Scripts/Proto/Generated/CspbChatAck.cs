@@ -22,11 +22,12 @@ public static partial class CspbChatAckReflection {
   static CspbChatAckReflection() {
     byte[] descriptorData = global::System.Convert.FromBase64String(
         string.Concat(
-          "ChNjc3BiX2NoYXRfYWNrLnByb3RvIikKB0NoYXRBY2sSDwoHZXJyQ29kZRgB",
-          "IAEoBRINCgVzdGF0ZRgCIAEoBUIoWiZnaXRodWIuY29tL2dvZ3UteC9nb2dz",
-          "L3BiL2NzcGIvcGJfY2hhdGIGcHJvdG8z"));
+          "ChNjc3BiX2NoYXRfYWNrLnByb3RvGhdjc3BiX2NvbW1vbl9lcnJvci5wcm90",
+          "byIzCgdDaGF0QWNrEhkKB2VyckNvZGUYASABKA4yCC5FcnJDb2RlEg0KBXN0",
+          "YXRlGAIgASgFQihaJmdpdGh1Yi5jb20vZ29ndS14L2dvZ3MvcGIvY3NwYi9w",
+          "Yl9jaGF0YgZwcm90bzM="));
     descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
-        new pbr::FileDescriptor[] { },
+        new pbr::FileDescriptor[] { global::CspbCommonErrorReflection.Descriptor, },
         new pbr::GeneratedClrTypeInfo(null, null, new pbr::GeneratedClrTypeInfo[] {
           new pbr::GeneratedClrTypeInfo(typeof(global::ChatAck), global::ChatAck.Parser, new[]{ "ErrCode", "State" }, null, null, null, null)
         }));
@@ -35,7 +36,9 @@ public static partial class CspbChatAckReflection {
 
 }
 #region Messages
-[global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
+/// <summary>
+/// 聊天发送响应
+/// </summary>
 public sealed partial class ChatAck : pb::IMessage<ChatAck>
 #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
     , pb::IBufferMessage
@@ -83,10 +86,13 @@ public sealed partial class ChatAck : pb::IMessage<ChatAck>
 
   /// <summary>Field number for the "errCode" field.</summary>
   public const int ErrCodeFieldNumber = 1;
-  private int errCode_;
+  private global::ErrCode errCode_ = global::ErrCode.Ok;
+  /// <summary>
+  /// 请求处理结果
+  /// </summary>
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-  public int ErrCode {
+  public global::ErrCode ErrCode {
     get { return errCode_; }
     set {
       errCode_ = value;
@@ -96,6 +102,9 @@ public sealed partial class ChatAck : pb::IMessage<ChatAck>
   /// <summary>Field number for the "state" field.</summary>
   public const int StateFieldNumber = 2;
   private int state_;
+  /// <summary>
+  /// 聊天状态码
+  /// </summary>
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
   public int State {
@@ -129,7 +138,7 @@ public sealed partial class ChatAck : pb::IMessage<ChatAck>
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
   public override int GetHashCode() {
     int hash = 1;
-    if (ErrCode != 0) hash ^= ErrCode.GetHashCode();
+    if (ErrCode != global::ErrCode.Ok) hash ^= ErrCode.GetHashCode();
     if (State != 0) hash ^= State.GetHashCode();
     if (_unknownFields != null) {
       hash ^= _unknownFields.GetHashCode();
@@ -149,9 +158,9 @@ public sealed partial class ChatAck : pb::IMessage<ChatAck>
   #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
     output.WriteRawMessage(this);
   #else
-    if (ErrCode != 0) {
+    if (ErrCode != global::ErrCode.Ok) {
       output.WriteRawTag(8);
-      output.WriteInt32(ErrCode);
+      output.WriteEnum((int) ErrCode);
     }
     if (State != 0) {
       output.WriteRawTag(16);
@@ -167,9 +176,9 @@ public sealed partial class ChatAck : pb::IMessage<ChatAck>
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
   void pb::IBufferMessage.InternalWriteTo(ref pb::WriteContext output) {
-    if (ErrCode != 0) {
+    if (ErrCode != global::ErrCode.Ok) {
       output.WriteRawTag(8);
-      output.WriteInt32(ErrCode);
+      output.WriteEnum((int) ErrCode);
     }
     if (State != 0) {
       output.WriteRawTag(16);
@@ -185,8 +194,8 @@ public sealed partial class ChatAck : pb::IMessage<ChatAck>
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
   public int CalculateSize() {
     int size = 0;
-    if (ErrCode != 0) {
-      size += 1 + pb::CodedOutputStream.ComputeInt32Size(ErrCode);
+    if (ErrCode != global::ErrCode.Ok) {
+      size += 1 + pb::CodedOutputStream.ComputeEnumSize((int) ErrCode);
     }
     if (State != 0) {
       size += 1 + pb::CodedOutputStream.ComputeInt32Size(State);
@@ -203,7 +212,7 @@ public sealed partial class ChatAck : pb::IMessage<ChatAck>
     if (other == null) {
       return;
     }
-    if (other.ErrCode != 0) {
+    if (other.ErrCode != global::ErrCode.Ok) {
       ErrCode = other.ErrCode;
     }
     if (other.State != 0) {
@@ -220,16 +229,12 @@ public sealed partial class ChatAck : pb::IMessage<ChatAck>
   #else
     uint tag;
     while ((tag = input.ReadTag()) != 0) {
-    if ((tag & 7) == 4) {
-      // Abort on any end group tag.
-      return;
-    }
-    switch(tag) {
+      switch(tag) {
         default:
           _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, input);
           break;
         case 8: {
-          ErrCode = input.ReadInt32();
+          ErrCode = (global::ErrCode) input.ReadEnum();
           break;
         }
         case 16: {
@@ -247,16 +252,12 @@ public sealed partial class ChatAck : pb::IMessage<ChatAck>
   void pb::IBufferMessage.InternalMergeFrom(ref pb::ParseContext input) {
     uint tag;
     while ((tag = input.ReadTag()) != 0) {
-    if ((tag & 7) == 4) {
-      // Abort on any end group tag.
-      return;
-    }
-    switch(tag) {
+      switch(tag) {
         default:
           _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, ref input);
           break;
         case 8: {
-          ErrCode = input.ReadInt32();
+          ErrCode = (global::ErrCode) input.ReadEnum();
           break;
         }
         case 16: {

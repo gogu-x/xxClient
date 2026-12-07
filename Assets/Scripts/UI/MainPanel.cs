@@ -44,12 +44,12 @@ private void OnEnable()
             LobbyReferenceView.RefreshCharacterSelection(lobbyRoot);
             CultivationProgress.Changed += RefreshRealm;
             RefreshRealm();
-            CultivationProgress.Request(JourneyAction.JourneyQuery);
+            CultivationProgress.Query();
             var title = lobbyRoot.Find("QuestTitle")?.GetComponent<TMP_Text>();
-            var hint = lobbyRoot.Find("QuestHint")?.GetComponent<TMP_Text>();
-            var guide = GameConfig.JourneyTaskCfg.Rows.FirstOrDefault(row => row.Category == 0);
             if (title != null) title.text = GameConfig.FeatureMenuCfg.Get((int)LobbyFeaturePanel.Feature.Task).Name;
-            if (hint != null) hint.text = guide?.Name ?? "";
+            TaskProgress.Changed += RefreshGuide;
+            RefreshGuide();
+            TaskProgress.Refresh();
 
             var battleBubble = GetComponent<LobbyBattleBubble>();
             if (battleBubble == null) battleBubble = gameObject.AddComponent<LobbyBattleBubble>();
@@ -70,12 +70,23 @@ private void OnEnable()
             BindButton(activitySideButton, OnActivityClicked);
             BindButton(welfareSideButton, OnWelfareClicked);
             BindButton(questGuideButton, OnTaskClicked);
-            BindButton(questBannerButton, () => featurePanel.ActionForRoute(guide?.Route)?.Invoke());
+            BindButton(questBannerButton, () => featurePanel.ActionForRoute(TaskProgress.CurrentMain()?.Route)?.Invoke());
 
             featurePanel = GetComponent<LobbyFeaturePanel>() ?? gameObject.AddComponent<LobbyFeaturePanel>();
         }
 
-        private void OnDisable() => CultivationProgress.Changed -= RefreshRealm;
+        private void OnDisable()
+        {
+            CultivationProgress.Changed -= RefreshRealm;
+            TaskProgress.Changed -= RefreshGuide;
+        }
+
+        // 大厅任务引导显示当前主线任务名，主线全部完成时为空。
+        private void RefreshGuide()
+        {
+            var hint = transform.Find(LobbyReferenceView.MarkerName + "/QuestHint")?.GetComponent<TMP_Text>();
+            if (hint != null) hint.text = TaskProgress.CurrentMain()?.Name ?? "";
+        }
 
         private void RefreshRealm()
         {

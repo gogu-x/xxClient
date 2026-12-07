@@ -22,15 +22,16 @@ public static partial class CspbGuildAckReflection {
   static CspbGuildAckReflection() {
     byte[] descriptorData = global::System.Convert.FromBase64String(
         string.Concat(
-          "ChRjc3BiX2d1aWxkX2Fjay5wcm90bxoXY3NwYl9ndWlsZF9zdHJ1Y3QucHJv",
-          "dG8iOQoOQ3JlYXRlR3VpbGRBY2sSDAoEY29kZRgBIAEoBRIZCgVndWlsZBgD",
-          "IAEoCzIKLkd1aWxkSW5mbyIcCgxKb2luR3VpbGRBY2sSDAoEY29kZRgBIAEo",
-          "BSIdCg1MZWF2ZUd1aWxkQWNrEgwKBGNvZGUYASABKAUiNgoLR2V0R3VpbGRB",
-          "Y2sSDAoEY29kZRgBIAEoBRIZCgVndWlsZBgCIAEoCzIKLkd1aWxkSW5mb0Ip",
-          "WidnaXRodWIuY29tL2dvZ3UteC9nb2dzL3BiL2NzcGIvcGJfZ3VpbGRiBnBy",
-          "b3RvMw=="));
+          "ChRjc3BiX2d1aWxkX2Fjay5wcm90bxoXY3NwYl9jb21tb25fZXJyb3IucHJv",
+          "dG8aF2NzcGJfZ3VpbGRfc3RydWN0LnByb3RvIkMKDkNyZWF0ZUd1aWxkQWNr",
+          "EhYKBGNvZGUYASABKA4yCC5FcnJDb2RlEhkKBWd1aWxkGAMgASgLMgouR3Vp",
+          "bGRJbmZvIiYKDEpvaW5HdWlsZEFjaxIWCgRjb2RlGAEgASgOMgguRXJyQ29k",
+          "ZSInCg1MZWF2ZUd1aWxkQWNrEhYKBGNvZGUYASABKA4yCC5FcnJDb2RlIkAK",
+          "C0dldEd1aWxkQWNrEhYKBGNvZGUYASABKA4yCC5FcnJDb2RlEhkKBWd1aWxk",
+          "GAIgASgLMgouR3VpbGRJbmZvQilaJ2dpdGh1Yi5jb20vZ29ndS14L2dvZ3Mv",
+          "cGIvY3NwYi9wYl9ndWlsZGIGcHJvdG8z"));
     descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
-        new pbr::FileDescriptor[] { global::CspbGuildStructReflection.Descriptor, },
+        new pbr::FileDescriptor[] { global::CspbCommonErrorReflection.Descriptor, global::CspbGuildStructReflection.Descriptor, },
         new pbr::GeneratedClrTypeInfo(null, null, new pbr::GeneratedClrTypeInfo[] {
           new pbr::GeneratedClrTypeInfo(typeof(global::CreateGuildAck), global::CreateGuildAck.Parser, new[]{ "Code", "Guild" }, null, null, null, null),
           new pbr::GeneratedClrTypeInfo(typeof(global::JoinGuildAck), global::JoinGuildAck.Parser, new[]{ "Code" }, null, null, null, null),
@@ -42,7 +43,9 @@ public static partial class CspbGuildAckReflection {
 
 }
 #region Messages
-[global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
+/// <summary>
+/// 创建公会响应
+/// </summary>
 public sealed partial class CreateGuildAck : pb::IMessage<CreateGuildAck>
 #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
     , pb::IBufferMessage
@@ -90,10 +93,13 @@ public sealed partial class CreateGuildAck : pb::IMessage<CreateGuildAck>
 
   /// <summary>Field number for the "code" field.</summary>
   public const int CodeFieldNumber = 1;
-  private int code_;
+  private global::ErrCode code_ = global::ErrCode.Ok;
+  /// <summary>
+  /// 请求处理结果
+  /// </summary>
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-  public int Code {
+  public global::ErrCode Code {
     get { return code_; }
     set {
       code_ = value;
@@ -103,6 +109,9 @@ public sealed partial class CreateGuildAck : pb::IMessage<CreateGuildAck>
   /// <summary>Field number for the "guild" field.</summary>
   public const int GuildFieldNumber = 3;
   private global::GuildInfo guild_;
+  /// <summary>
+  /// 创建后的公会信息
+  /// </summary>
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
   public global::GuildInfo Guild {
@@ -136,7 +145,7 @@ public sealed partial class CreateGuildAck : pb::IMessage<CreateGuildAck>
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
   public override int GetHashCode() {
     int hash = 1;
-    if (Code != 0) hash ^= Code.GetHashCode();
+    if (Code != global::ErrCode.Ok) hash ^= Code.GetHashCode();
     if (guild_ != null) hash ^= Guild.GetHashCode();
     if (_unknownFields != null) {
       hash ^= _unknownFields.GetHashCode();
@@ -156,9 +165,9 @@ public sealed partial class CreateGuildAck : pb::IMessage<CreateGuildAck>
   #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
     output.WriteRawMessage(this);
   #else
-    if (Code != 0) {
+    if (Code != global::ErrCode.Ok) {
       output.WriteRawTag(8);
-      output.WriteInt32(Code);
+      output.WriteEnum((int) Code);
     }
     if (guild_ != null) {
       output.WriteRawTag(26);
@@ -174,9 +183,9 @@ public sealed partial class CreateGuildAck : pb::IMessage<CreateGuildAck>
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
   void pb::IBufferMessage.InternalWriteTo(ref pb::WriteContext output) {
-    if (Code != 0) {
+    if (Code != global::ErrCode.Ok) {
       output.WriteRawTag(8);
-      output.WriteInt32(Code);
+      output.WriteEnum((int) Code);
     }
     if (guild_ != null) {
       output.WriteRawTag(26);
@@ -192,8 +201,8 @@ public sealed partial class CreateGuildAck : pb::IMessage<CreateGuildAck>
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
   public int CalculateSize() {
     int size = 0;
-    if (Code != 0) {
-      size += 1 + pb::CodedOutputStream.ComputeInt32Size(Code);
+    if (Code != global::ErrCode.Ok) {
+      size += 1 + pb::CodedOutputStream.ComputeEnumSize((int) Code);
     }
     if (guild_ != null) {
       size += 1 + pb::CodedOutputStream.ComputeMessageSize(Guild);
@@ -210,7 +219,7 @@ public sealed partial class CreateGuildAck : pb::IMessage<CreateGuildAck>
     if (other == null) {
       return;
     }
-    if (other.Code != 0) {
+    if (other.Code != global::ErrCode.Ok) {
       Code = other.Code;
     }
     if (other.guild_ != null) {
@@ -230,16 +239,12 @@ public sealed partial class CreateGuildAck : pb::IMessage<CreateGuildAck>
   #else
     uint tag;
     while ((tag = input.ReadTag()) != 0) {
-    if ((tag & 7) == 4) {
-      // Abort on any end group tag.
-      return;
-    }
-    switch(tag) {
+      switch(tag) {
         default:
           _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, input);
           break;
         case 8: {
-          Code = input.ReadInt32();
+          Code = (global::ErrCode) input.ReadEnum();
           break;
         }
         case 26: {
@@ -260,16 +265,12 @@ public sealed partial class CreateGuildAck : pb::IMessage<CreateGuildAck>
   void pb::IBufferMessage.InternalMergeFrom(ref pb::ParseContext input) {
     uint tag;
     while ((tag = input.ReadTag()) != 0) {
-    if ((tag & 7) == 4) {
-      // Abort on any end group tag.
-      return;
-    }
-    switch(tag) {
+      switch(tag) {
         default:
           _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, ref input);
           break;
         case 8: {
-          Code = input.ReadInt32();
+          Code = (global::ErrCode) input.ReadEnum();
           break;
         }
         case 26: {
@@ -286,7 +287,9 @@ public sealed partial class CreateGuildAck : pb::IMessage<CreateGuildAck>
 
 }
 
-[global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
+/// <summary>
+/// 加入公会响应
+/// </summary>
 public sealed partial class JoinGuildAck : pb::IMessage<JoinGuildAck>
 #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
     , pb::IBufferMessage
@@ -333,10 +336,13 @@ public sealed partial class JoinGuildAck : pb::IMessage<JoinGuildAck>
 
   /// <summary>Field number for the "code" field.</summary>
   public const int CodeFieldNumber = 1;
-  private int code_;
+  private global::ErrCode code_ = global::ErrCode.Ok;
+  /// <summary>
+  /// 请求处理结果
+  /// </summary>
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-  public int Code {
+  public global::ErrCode Code {
     get { return code_; }
     set {
       code_ = value;
@@ -366,7 +372,7 @@ public sealed partial class JoinGuildAck : pb::IMessage<JoinGuildAck>
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
   public override int GetHashCode() {
     int hash = 1;
-    if (Code != 0) hash ^= Code.GetHashCode();
+    if (Code != global::ErrCode.Ok) hash ^= Code.GetHashCode();
     if (_unknownFields != null) {
       hash ^= _unknownFields.GetHashCode();
     }
@@ -385,9 +391,9 @@ public sealed partial class JoinGuildAck : pb::IMessage<JoinGuildAck>
   #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
     output.WriteRawMessage(this);
   #else
-    if (Code != 0) {
+    if (Code != global::ErrCode.Ok) {
       output.WriteRawTag(8);
-      output.WriteInt32(Code);
+      output.WriteEnum((int) Code);
     }
     if (_unknownFields != null) {
       _unknownFields.WriteTo(output);
@@ -399,9 +405,9 @@ public sealed partial class JoinGuildAck : pb::IMessage<JoinGuildAck>
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
   void pb::IBufferMessage.InternalWriteTo(ref pb::WriteContext output) {
-    if (Code != 0) {
+    if (Code != global::ErrCode.Ok) {
       output.WriteRawTag(8);
-      output.WriteInt32(Code);
+      output.WriteEnum((int) Code);
     }
     if (_unknownFields != null) {
       _unknownFields.WriteTo(ref output);
@@ -413,8 +419,8 @@ public sealed partial class JoinGuildAck : pb::IMessage<JoinGuildAck>
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
   public int CalculateSize() {
     int size = 0;
-    if (Code != 0) {
-      size += 1 + pb::CodedOutputStream.ComputeInt32Size(Code);
+    if (Code != global::ErrCode.Ok) {
+      size += 1 + pb::CodedOutputStream.ComputeEnumSize((int) Code);
     }
     if (_unknownFields != null) {
       size += _unknownFields.CalculateSize();
@@ -428,7 +434,7 @@ public sealed partial class JoinGuildAck : pb::IMessage<JoinGuildAck>
     if (other == null) {
       return;
     }
-    if (other.Code != 0) {
+    if (other.Code != global::ErrCode.Ok) {
       Code = other.Code;
     }
     _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
@@ -442,16 +448,12 @@ public sealed partial class JoinGuildAck : pb::IMessage<JoinGuildAck>
   #else
     uint tag;
     while ((tag = input.ReadTag()) != 0) {
-    if ((tag & 7) == 4) {
-      // Abort on any end group tag.
-      return;
-    }
-    switch(tag) {
+      switch(tag) {
         default:
           _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, input);
           break;
         case 8: {
-          Code = input.ReadInt32();
+          Code = (global::ErrCode) input.ReadEnum();
           break;
         }
       }
@@ -465,16 +467,12 @@ public sealed partial class JoinGuildAck : pb::IMessage<JoinGuildAck>
   void pb::IBufferMessage.InternalMergeFrom(ref pb::ParseContext input) {
     uint tag;
     while ((tag = input.ReadTag()) != 0) {
-    if ((tag & 7) == 4) {
-      // Abort on any end group tag.
-      return;
-    }
-    switch(tag) {
+      switch(tag) {
         default:
           _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, ref input);
           break;
         case 8: {
-          Code = input.ReadInt32();
+          Code = (global::ErrCode) input.ReadEnum();
           break;
         }
       }
@@ -484,7 +482,9 @@ public sealed partial class JoinGuildAck : pb::IMessage<JoinGuildAck>
 
 }
 
-[global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
+/// <summary>
+/// 离开公会响应
+/// </summary>
 public sealed partial class LeaveGuildAck : pb::IMessage<LeaveGuildAck>
 #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
     , pb::IBufferMessage
@@ -531,10 +531,13 @@ public sealed partial class LeaveGuildAck : pb::IMessage<LeaveGuildAck>
 
   /// <summary>Field number for the "code" field.</summary>
   public const int CodeFieldNumber = 1;
-  private int code_;
+  private global::ErrCode code_ = global::ErrCode.Ok;
+  /// <summary>
+  /// 请求处理结果
+  /// </summary>
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-  public int Code {
+  public global::ErrCode Code {
     get { return code_; }
     set {
       code_ = value;
@@ -564,7 +567,7 @@ public sealed partial class LeaveGuildAck : pb::IMessage<LeaveGuildAck>
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
   public override int GetHashCode() {
     int hash = 1;
-    if (Code != 0) hash ^= Code.GetHashCode();
+    if (Code != global::ErrCode.Ok) hash ^= Code.GetHashCode();
     if (_unknownFields != null) {
       hash ^= _unknownFields.GetHashCode();
     }
@@ -583,9 +586,9 @@ public sealed partial class LeaveGuildAck : pb::IMessage<LeaveGuildAck>
   #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
     output.WriteRawMessage(this);
   #else
-    if (Code != 0) {
+    if (Code != global::ErrCode.Ok) {
       output.WriteRawTag(8);
-      output.WriteInt32(Code);
+      output.WriteEnum((int) Code);
     }
     if (_unknownFields != null) {
       _unknownFields.WriteTo(output);
@@ -597,9 +600,9 @@ public sealed partial class LeaveGuildAck : pb::IMessage<LeaveGuildAck>
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
   void pb::IBufferMessage.InternalWriteTo(ref pb::WriteContext output) {
-    if (Code != 0) {
+    if (Code != global::ErrCode.Ok) {
       output.WriteRawTag(8);
-      output.WriteInt32(Code);
+      output.WriteEnum((int) Code);
     }
     if (_unknownFields != null) {
       _unknownFields.WriteTo(ref output);
@@ -611,8 +614,8 @@ public sealed partial class LeaveGuildAck : pb::IMessage<LeaveGuildAck>
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
   public int CalculateSize() {
     int size = 0;
-    if (Code != 0) {
-      size += 1 + pb::CodedOutputStream.ComputeInt32Size(Code);
+    if (Code != global::ErrCode.Ok) {
+      size += 1 + pb::CodedOutputStream.ComputeEnumSize((int) Code);
     }
     if (_unknownFields != null) {
       size += _unknownFields.CalculateSize();
@@ -626,7 +629,7 @@ public sealed partial class LeaveGuildAck : pb::IMessage<LeaveGuildAck>
     if (other == null) {
       return;
     }
-    if (other.Code != 0) {
+    if (other.Code != global::ErrCode.Ok) {
       Code = other.Code;
     }
     _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
@@ -640,16 +643,12 @@ public sealed partial class LeaveGuildAck : pb::IMessage<LeaveGuildAck>
   #else
     uint tag;
     while ((tag = input.ReadTag()) != 0) {
-    if ((tag & 7) == 4) {
-      // Abort on any end group tag.
-      return;
-    }
-    switch(tag) {
+      switch(tag) {
         default:
           _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, input);
           break;
         case 8: {
-          Code = input.ReadInt32();
+          Code = (global::ErrCode) input.ReadEnum();
           break;
         }
       }
@@ -663,16 +662,12 @@ public sealed partial class LeaveGuildAck : pb::IMessage<LeaveGuildAck>
   void pb::IBufferMessage.InternalMergeFrom(ref pb::ParseContext input) {
     uint tag;
     while ((tag = input.ReadTag()) != 0) {
-    if ((tag & 7) == 4) {
-      // Abort on any end group tag.
-      return;
-    }
-    switch(tag) {
+      switch(tag) {
         default:
           _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, ref input);
           break;
         case 8: {
-          Code = input.ReadInt32();
+          Code = (global::ErrCode) input.ReadEnum();
           break;
         }
       }
@@ -682,7 +677,9 @@ public sealed partial class LeaveGuildAck : pb::IMessage<LeaveGuildAck>
 
 }
 
-[global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
+/// <summary>
+/// 查询公会信息响应
+/// </summary>
 public sealed partial class GetGuildAck : pb::IMessage<GetGuildAck>
 #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
     , pb::IBufferMessage
@@ -730,10 +727,13 @@ public sealed partial class GetGuildAck : pb::IMessage<GetGuildAck>
 
   /// <summary>Field number for the "code" field.</summary>
   public const int CodeFieldNumber = 1;
-  private int code_;
+  private global::ErrCode code_ = global::ErrCode.Ok;
+  /// <summary>
+  /// 请求处理结果
+  /// </summary>
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-  public int Code {
+  public global::ErrCode Code {
     get { return code_; }
     set {
       code_ = value;
@@ -743,6 +743,9 @@ public sealed partial class GetGuildAck : pb::IMessage<GetGuildAck>
   /// <summary>Field number for the "guild" field.</summary>
   public const int GuildFieldNumber = 2;
   private global::GuildInfo guild_;
+  /// <summary>
+  /// 公会信息
+  /// </summary>
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
   public global::GuildInfo Guild {
@@ -776,7 +779,7 @@ public sealed partial class GetGuildAck : pb::IMessage<GetGuildAck>
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
   public override int GetHashCode() {
     int hash = 1;
-    if (Code != 0) hash ^= Code.GetHashCode();
+    if (Code != global::ErrCode.Ok) hash ^= Code.GetHashCode();
     if (guild_ != null) hash ^= Guild.GetHashCode();
     if (_unknownFields != null) {
       hash ^= _unknownFields.GetHashCode();
@@ -796,9 +799,9 @@ public sealed partial class GetGuildAck : pb::IMessage<GetGuildAck>
   #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
     output.WriteRawMessage(this);
   #else
-    if (Code != 0) {
+    if (Code != global::ErrCode.Ok) {
       output.WriteRawTag(8);
-      output.WriteInt32(Code);
+      output.WriteEnum((int) Code);
     }
     if (guild_ != null) {
       output.WriteRawTag(18);
@@ -814,9 +817,9 @@ public sealed partial class GetGuildAck : pb::IMessage<GetGuildAck>
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
   void pb::IBufferMessage.InternalWriteTo(ref pb::WriteContext output) {
-    if (Code != 0) {
+    if (Code != global::ErrCode.Ok) {
       output.WriteRawTag(8);
-      output.WriteInt32(Code);
+      output.WriteEnum((int) Code);
     }
     if (guild_ != null) {
       output.WriteRawTag(18);
@@ -832,8 +835,8 @@ public sealed partial class GetGuildAck : pb::IMessage<GetGuildAck>
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
   public int CalculateSize() {
     int size = 0;
-    if (Code != 0) {
-      size += 1 + pb::CodedOutputStream.ComputeInt32Size(Code);
+    if (Code != global::ErrCode.Ok) {
+      size += 1 + pb::CodedOutputStream.ComputeEnumSize((int) Code);
     }
     if (guild_ != null) {
       size += 1 + pb::CodedOutputStream.ComputeMessageSize(Guild);
@@ -850,7 +853,7 @@ public sealed partial class GetGuildAck : pb::IMessage<GetGuildAck>
     if (other == null) {
       return;
     }
-    if (other.Code != 0) {
+    if (other.Code != global::ErrCode.Ok) {
       Code = other.Code;
     }
     if (other.guild_ != null) {
@@ -870,16 +873,12 @@ public sealed partial class GetGuildAck : pb::IMessage<GetGuildAck>
   #else
     uint tag;
     while ((tag = input.ReadTag()) != 0) {
-    if ((tag & 7) == 4) {
-      // Abort on any end group tag.
-      return;
-    }
-    switch(tag) {
+      switch(tag) {
         default:
           _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, input);
           break;
         case 8: {
-          Code = input.ReadInt32();
+          Code = (global::ErrCode) input.ReadEnum();
           break;
         }
         case 18: {
@@ -900,16 +899,12 @@ public sealed partial class GetGuildAck : pb::IMessage<GetGuildAck>
   void pb::IBufferMessage.InternalMergeFrom(ref pb::ParseContext input) {
     uint tag;
     while ((tag = input.ReadTag()) != 0) {
-    if ((tag & 7) == 4) {
-      // Abort on any end group tag.
-      return;
-    }
-    switch(tag) {
+      switch(tag) {
         default:
           _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, ref input);
           break;
         case 8: {
-          Code = input.ReadInt32();
+          Code = (global::ErrCode) input.ReadEnum();
           break;
         }
         case 18: {

@@ -9,7 +9,6 @@ namespace XiuXian.Core
     public sealed partial class BattleView
     {
         internal static string HeroModelPath => GameConfig.BattleVisualRuleCfg.Get(1).HeroModel;
-        private static string StoneKingModelPath => GameConfig.BattleVisualRuleCfg.Get(1).StoneModel;
         private static string[] MonsterModels => GameConfig.BattleVisualRuleCfg.Get(1).MonsterModels;
 
         private static float SoloMonsterScale(string unitId)
@@ -23,35 +22,19 @@ namespace XiuXian.Core
             return length > 0 && int.TryParse(unitId.Substring(prefix.Length, length), out int id) ? GameConfig.BattleMonsterCfg.Find(id)?.SoloScale ?? 1f : 1f;
         }
 
-        private static string MonsterModelPath(string unitId, int boss)
+        private static string MonsterPortraitName(string unitId)
         {
-            // On the trail the site owns the appearance; a direct tower battle uses its server unit ID.
-            if (boss >= 0)
+            var parts = unitId.Split('-');
+            if (parts.Length >= 3 && int.TryParse(parts[parts.Length - 2], out int floor) &&
+                int.TryParse(parts[parts.Length - 1], out int slot))
             {
-                string named = Bosses[boss].MainModel;
-                return "Characters/MixamoMonsters/" + named + "/" + named;
+                var named = slot == 1 ? GameConfig.BattleMonsterCfg.Find(floor)?.SoloModel : null;
+                if (!string.IsNullOrEmpty(named)) return named;
+                return MonsterModels[Mathf.Abs((int)(((long)floor + slot) % MonsterModels.Length))];
             }
-            int index = boss;
-            if (index < 0)
-            {
-                // Consecutive monster configurations and slots use different silhouettes.
-                var parts = unitId.Split('-');
-                if (parts.Length >= 3 && int.TryParse(parts[parts.Length - 2], out int floor) &&
-                    int.TryParse(parts[parts.Length - 1], out int slot))
-                {
-                    var named = slot == 1 ? GameConfig.BattleMonsterCfg.Find(floor)?.SoloModel : null;
-                    if (!string.IsNullOrEmpty(named)) return "Characters/MixamoMonsters/" + named + "/" + named;
-                    index = (int)(((long)floor + slot) % MonsterModels.Length);
-                }
-                else
-                {
-                    uint hash = 0;
-                    foreach (char c in unitId) hash = unchecked(hash * 31 + c);
-                    index = (int)(hash % MonsterModels.Length);
-                }
-            }
-            string model = MonsterModels[Mathf.Abs(index) % MonsterModels.Length];
-            return "Characters/MixamoMonsters/" + model + "/" + model;
+            uint hash = 0;
+            foreach (char c in unitId) hash = unchecked(hash * 31 + c);
+            return MonsterModels[hash % MonsterModels.Length];
         }
 
         private static AnimationClipPlayable CreateMotion(PlayableGraph graph, AnimationClip clip)

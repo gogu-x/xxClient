@@ -1,0 +1,6 @@
+{
+  "name": "com.xiuxian.config",
+  "version": "1.0.0",
+  "displayName": "XiuXian Client Config",
+  "description": "Generated client configuration tables and their binary reader."
+}

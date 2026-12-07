@@ -145,6 +145,12 @@ for directory in [export / "minigame", *map(Path, sys.argv[2:])]:
         raise ValueError("Unity manager configuration missing")
     if preload_line not in js:
         js = js.replace(config_line, preload_line + "\n" + config_line, 1)
+    # Cache APIs may become available after startGame returns, during SDK launch progress.
+    for anchor, indent in [("GameGlobal.manager = gameManager;", "        "),
+                           ("gameManager.onLaunchProgress((e) => {", "            ")]:
+        with_warmup = anchor + "\n" + indent + "unityNamespace.UnityModule.warmArchive(managerConfig);"
+        if anchor in js and with_warmup not in js:
+            js = js.replace(anchor, with_warmup, 1)
     descriptor = json.loads((directory / "game.json").read_text(encoding="utf-8-sig"))
     plugin_version = descriptor.get("plugins", {}).get("UnityPlugin", {}).get("version")
     # UnityPlugin 1.3.14 releases this dependency after unpacking its bootstrap.

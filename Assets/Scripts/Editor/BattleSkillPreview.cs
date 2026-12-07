@@ -149,7 +149,7 @@ namespace XiuXian.EditorTools
                 for (int i = 0; i < 30; i++) Invoke(view, "UpdateMeleeMovement", 1f / 60f);
                 Check(Vector3.Distance(start, hero.position) > .01f, "Portraits must advance into casting range.");
                 Write(view, "_presentationTime", .1f);
-                Write(view, "_timelineEpoch", 0f);
+                Write(view, "_timelineEpoch", Time.unscaledTimeAsDouble - .1d);
                 var skill = new BattleEvent { Type = BattleEventType.SkillUsed, ActorId = caster,
                     TargetId = enemy, SkillId = "6", Action = 9201, ElapsedMs = 100,
                     StartMs = 100, ImpactMs = 350, EndMs = 500 };

@@ -72,11 +72,11 @@ namespace XiuXian.Core
         public static int AvailablePoints => TalentService.Data?.AvailablePoints ?? 0;
         public static TalentBonuses GetBonuses()
         {
-            var value = TalentService.Data?.Bonuses;
+            var value = TalentService.Data?.Buffs;
             return value == null ? new TalentBonuses() : new TalentBonuses
             {
-                healthPercent = value.MaxHpPermille / 10f, attackPercent = value.AttackPermille / 10f,
-                defensePercent = value.DefensePermille / 10f, speedPercent = value.SpeedPermille / 10f
+                healthPercent = BuffValues.PermilleOf(value, BuffValues.Hp) / 10f, attackPercent = BuffValues.PermilleOf(value, BuffValues.Attack) / 10f,
+                defensePercent = BuffValues.PermilleOf(value, BuffValues.Defense) / 10f, speedPercent = BuffValues.PermilleOf(value, BuffValues.Speed) / 10f
             };
         }
         private void Awake()

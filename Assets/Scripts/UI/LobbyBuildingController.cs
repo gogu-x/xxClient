@@ -28,7 +28,7 @@ namespace XiuXian.Core
             }
             CultivationProgress.Changed += RefreshPlayerLevel;
             RefreshPlayerLevel();
-            CultivationProgress.Request(JourneyAction.JourneyQuery);
+            CultivationProgress.Query();
         }
 
         private void RefreshPlayerLevel() => RefreshUnlockStates(CultivationProgress.State?.RoleLevel ?? 0);

@@ -60,8 +60,20 @@ namespace XiuXian.Network
             });
         }
 
+        private static bool SkipBattlePacketLog(string msgType, IMessage message)
+        {
+#if XIUXIAN_TRACE_BATTLE_PACKETS
+            return false;
+#else
+            // 失败回执保留诊断信息。原始字节回执先解码，再按错误码判断。
+            return msgType == nameof(BattleActionNtf) || msgType == nameof(BattleInputReq) ||
+                (message is BattleInputAck ack && ack.Code == ErrCode.Ok);
+#endif
+        }
+
         internal static void LogPayload(string direction, string msgType, byte[] payload)
         {
+            if (SkipBattlePacketLog(msgType, null)) return;
             try
             {
                 LogProto(direction, msgType, MsgIdRegistry.ParserFor(msgType).ParseFrom(payload ?? Array.Empty<byte>()));
@@ -79,6 +91,7 @@ namespace XiuXian.Network
 
         internal static void LogProto(string direction, string msgType, IMessage message)
         {
+            if (SkipBattlePacketLog(msgType, message)) return;
             string json;
             try
             {

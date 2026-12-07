@@ -61,7 +61,7 @@ namespace XiuXian.Network
             ulong requestId = NewRequestId();
             return service.Send(new LearnRoleTalentReq
             {
-                RequestId = requestId, ExpectedRevision = data.Revision, NodeId = nodeId
+                RequestId = requestId, NodeId = nodeId
             }, requestId, "LearnRoleTalentAck", "正在修习天赋…");
         }
 
@@ -75,7 +75,7 @@ namespace XiuXian.Network
             ulong requestId = NewRequestId();
             return service.Send(new ResetRoleTalentReq
             {
-                RequestId = requestId, ExpectedRevision = data.Revision, Branch = branch
+                RequestId = requestId, Branch = branch
             }, requestId, "ResetRoleTalentAck", "正在重置天赋…");
         }
 
@@ -163,31 +163,32 @@ namespace XiuXian.Network
         private void OnLearned(LearnRoleTalentAck ack) => Receive(ack.RequestId, "LearnRoleTalentAck", ack.Data, ack.Code, "修习成功 · 下场战斗生效");
         private void OnReset(ResetRoleTalentAck ack) => Receive(ack.RequestId, "ResetRoleTalentAck", ack.Data, ack.Code, "天赋已重置 · 点数已返还");
 
-        private void Receive(ulong id, string response, RoleTalentData snapshot, int code, string success)
+        private void Receive(ulong id, string response, RoleTalentData snapshot, ErrCode code, string success)
         {
             // 不接收切换账号前、超时后或其他操作的迟到回包。
             if (pendingId == 0 || id != pendingId || response != pendingAck) return;
             ClearPending();
-            synchronized = false;
-            if (!LoadoutErrors.IsKnown(code))
+            if (code != ErrCode.Ok)
             {
+                // 失败回包只带错误码，保留当前天赋数据；未知错误码需要重新同步。
+                if (!LoadoutErrors.IsKnown(code)) synchronized = false;
                 SetStatus(LoadoutErrors.ToUserMessage(code));
                 return;
             }
             if (snapshot == null)
             {
-                SetStatus(code != ErrCode.Ok ? LoadoutErrors.ToUserMessage(code) : "服务器未返回天赋数据，请刷新重试");
+                synchronized = false;
+                SetStatus("服务器未返回天赋数据，请刷新重试");
                 return;
             }
-            if (string.IsNullOrEmpty(snapshot.RoleId) || (data != null &&
-                (snapshot.RoleId != data.RoleId || snapshot.Revision < data.Revision)))
+            if (string.IsNullOrEmpty(snapshot.RoleId) || (data != null && snapshot.RoleId != data.RoleId))
             {
+                synchronized = false;
                 SetStatus("天赋数据校验失败，请刷新重试");
                 return;
             }
             data = snapshot;
             synchronized = true;
-            if (code != ErrCode.Ok) { SetStatus(LoadoutErrors.ToUserMessage(code)); return; }
             if (response != "GetRoleTalentAck") CombatStatsService.Invalidate();
             SetStatus(success);
         }

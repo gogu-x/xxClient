@@ -4,6 +4,7 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 using Q = XiuXian.Core.QuietInkUI;
+using XiuXian.Network;
 
 namespace XiuXian.Core
 {
@@ -68,10 +69,10 @@ namespace XiuXian.Core
                 int pillId = pill.CfgID;
                 var card = Q.Rect(d, "CultivationPill_" + pillId, 55, 840 + i * 108, 831, 100);
                 var icon = Q.Rect(card, "PillIcon", 0, 4, 90, 90).gameObject.AddComponent<Image>();
-                icon.sprite = Q.Sprite(pill.IconKey); icon.preserveAspect = true; icon.raycastTarget = false;
+                icon.sprite = Q.Sprite(GameConfig.ItemCfg.Get(pillId).IconKey); icon.preserveAspect = true; icon.raycastTarget = false;
                 icon.enabled = icon.sprite != null;
                 pillStocks[i] = Q.Text(card, "Stock", "", 516, 22, 110, 54, 23, Q.Muted, TextAlignmentOptions.MidlineRight);
-                Q.Text(card, "PillName", pill.Name, 110, 4, 388, 44, 30, Q.Ink, TextAlignmentOptions.MidlineLeft);
+                Q.Text(card, "PillName", GameConfig.ItemCfg.Get(pillId).Name, 110, 4, 388, 44, 30, Q.Ink, TextAlignmentOptions.MidlineLeft);
                 pillGains[i] = Q.Text(card, "PillGain", "", 110, 52, 388, 38, 24, Q.Jade, TextAlignmentOptions.MidlineLeft);
                 pillButtons[i] = Q.Button(card, "UsePill_" + pillId, Q.Labels.Use, 650, 12, 181, 76, () => UseCultivationPill(pillId), "button_secondary", 28);
             }
@@ -88,7 +89,7 @@ namespace XiuXian.Core
             if (Time.unscaledTime >= nextJourneyQuery && !CultivationProgress.Busy)
             {
                 nextJourneyQuery = Time.unscaledTime + GameConfig.ClientRuntimeCfg.Get(1).JourneyRefresh;
-                CultivationProgress.Request(JourneyAction.JourneyVisitCultivation);
+                CultivationProgress.Query();
             }
             if (Time.unscaledTime >= nextCultivationRefresh) RefreshCultivation();
             displayedCultivationProgress = Mathf.MoveTowards(displayedCultivationProgress, targetCultivationProgress, Time.unscaledDeltaTime * 1.8f);
@@ -142,7 +143,7 @@ namespace XiuXian.Core
             for (int i = 0; i < pillButtons.Length; i++)
             {
                 var pill = GameConfig.CultivationPillCfg.Rows[i];
-                state.Pills.TryGetValue(pill.CfgID, out int count);
+                long count = AssetService.Instance.Get(pill.CfgID);
                 pillStocks[i].text = "×" + count;
                 pillGains[i].text = "修为 +" + pill.Gain.ToString("N0");
                 bool usable = count > 0 && !ready && !maxRank;
@@ -152,8 +153,8 @@ namespace XiuXian.Core
             nextCultivationRefresh = Time.unscaledTime + 1f;
         }
 
-        private void UseCultivationPill(int id) => CultivationProgress.Request(JourneyAction.JourneyUsePill, id);
+        private void UseCultivationPill(int id) => CultivationProgress.UsePill(id);
 
-        private void BreakthroughCultivation() => CultivationProgress.Request(JourneyAction.JourneyBreakthrough);
+        private void BreakthroughCultivation() => CultivationProgress.Breakthrough();
     }
 }

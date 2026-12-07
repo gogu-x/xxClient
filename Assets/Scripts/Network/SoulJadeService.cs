@@ -37,6 +37,9 @@ namespace XiuXian.Network
         public string Status { get; private set; } = "登录后同步魂玉";
         public int? LastErrorCode { get; private set; }
 
+        /// <summary>当前玉髓余额，来自公共资源推送；玉髓资源编号由 LoadoutInitCfg.essence_item_id 配置。</summary>
+        public long Essence => AssetService.Instance.Get(GameConfig.LoadoutInitCfg.Get(1).EssenceItemID);
+
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetStaticState() { instance = null; }
 
@@ -58,7 +61,11 @@ namespace XiuXian.Network
             net.RegisterProtoHandler("ChangeRoleSoulJadeAck", ChangeRoleSoulJadeAck.Parser, OnChange);
             net.RegisterProtoHandler("UpgradeRoleSoulJadeAck", UpgradeRoleSoulJadeAck.Parser, OnUpgrade);
             net.RegisterProtoHandler("RefineRoleSoulJadeAck", RefineRoleSoulJadeAck.Parser, OnRefine);
+            AssetService.Instance.Changed += OnAssetsChanged;
         }
+
+        // 玉髓数量变化时刷新魂玉界面。
+        private void OnAssetsChanged() => Changed?.Invoke();
 
         private void OnDestroy()
         {
@@ -72,6 +79,7 @@ namespace XiuXian.Network
                 net.UnregisterHandler("UpgradeRoleSoulJadeAck");
                 net.UnregisterHandler("RefineRoleSoulJadeAck");
             }
+            AssetService.Instance.Changed -= OnAssetsChanged;
             instance = null;
         }
 
@@ -106,7 +114,7 @@ namespace XiuXian.Network
             ulong id = NextId();
             return Send(new ChangeRoleSoulJadeReq
             {
-                RequestId = id, ExpectedRevision = Data.Revision, Slot = slot, InstanceId = target
+                RequestId = id, Slot = slot, InstanceId = target
             }, id, "ChangeRoleSoulJadeAck", target.Length == 0 ? "正在卸下魂玉…" : "正在镶嵌魂玉…", true);
         }
 
@@ -116,11 +124,11 @@ namespace XiuXian.Network
             var item = FindItem(instanceId);
             if (item == null) return Reject("请先选择一枚魂玉");
             if (!System.Linq.Enumerable.Any(GameConfig.SoulJadeLevelCfg.Rows, row => row.CfgID > item.Level)) return Reject(ErrCode.MaxLevelReached);
-            if (Data.Essence < GameConfig.SoulJadeLevelCfg.Get(item.Level).UpgradeCost) return Reject(ErrCode.InsufficientEssence);
+            if (Essence < GameConfig.SoulJadeLevelCfg.Get(item.Level).UpgradeCost) return Reject(ErrCode.InsufficientEssence);
             ulong id = NextId();
             return Send(new UpgradeRoleSoulJadeReq
             {
-                RequestId = id, ExpectedRevision = Data.Revision, InstanceId = instanceId
+                RequestId = id, InstanceId = instanceId
             }, id, "UpgradeRoleSoulJadeAck", "正在升级魂玉…", true);
         }
 
@@ -137,7 +145,7 @@ namespace XiuXian.Network
             ulong id = NextId();
             return Send(new RefineRoleSoulJadeReq
             {
-                RequestId = id, ExpectedRevision = Data.Revision, TargetInstanceId = instanceId,
+                RequestId = id, TargetInstanceId = instanceId,
                 Attribute = attribute, MaterialInstanceId = materialId
             }, id, "RefineRoleSoulJadeAck", "正在洗练魂玉…", true);
         }
@@ -171,9 +179,9 @@ namespace XiuXian.Network
             return false;
         }
 
-        private bool Reject(int code)
+        private bool Reject(ErrCode code)
         {
-            LastErrorCode = code;
+            LastErrorCode = (int)code;
             Status = LoadoutErrors.ToUserMessage(code);
             Changed?.Invoke();
             return false;
@@ -201,30 +209,30 @@ namespace XiuXian.Network
         private void OnUpgrade(UpgradeRoleSoulJadeAck ack) => Receive("UpgradeRoleSoulJadeAck", ack.RequestId, ack.Data, ack.Code, "魂玉升级完成");
         private void OnRefine(RefineRoleSoulJadeAck ack) => Receive("RefineRoleSoulJadeAck", ack.RequestId, ack.Data, ack.Code, "魂玉洗练完成");
 
-        private void Receive(string ack, ulong id, RoleSoulJadeData data, int code, string success)
+        private void Receive(string ack, ulong id, RoleSoulJadeData data, ErrCode code, string success)
         {
             // 会话清理、超时以及后续请求之后到达的旧响应不能覆盖当前角色。
             if (id == 0 || id != pendingId || ack != pendingAck) return;
             bool mutation = pendingMutation;
             ClearPending();
-            LastErrorCode = code != ErrCode.Ok ? code : (int?)null;
-            if (!LoadoutErrors.IsKnown(code))
+            if (code != ErrCode.Ok)
             {
-                IsSynchronized = false;
+                // 失败回包只带错误码，保留当前快照；未知错误码说明客户端与服务端状态可能不一致，需要重新同步。
+                LastErrorCode = (int)code;
+                if (!LoadoutErrors.IsKnown(code)) IsSynchronized = false;
                 Status = LoadoutErrors.ToUserMessage(code);
                 Changed?.Invoke();
                 if (mutation) OperationCompleted?.Invoke(false, Status);
                 return;
             }
-            bool accepted = data != null && !string.IsNullOrEmpty(data.RoleId) && (Data == null ||
-                (Data.RoleId == data.RoleId && data.Revision >= Data.Revision));
+            LastErrorCode = null;
+            bool accepted = data != null && !string.IsNullOrEmpty(data.RoleId) && (Data == null || Data.RoleId == data.RoleId);
             if (accepted) { Data = data; IsSynchronized = true; }
             else IsSynchronized = false;
-            bool ok = code == ErrCode.Ok && accepted;
-            if (ok && mutation) CombatStatsService.Invalidate();
-            Status = ok ? success : code != ErrCode.Ok ? LoadoutErrors.ToUserMessage(code) : "魂玉数据未同步，请刷新后重试";
+            if (accepted && mutation) CombatStatsService.Invalidate();
+            Status = accepted ? success : "魂玉数据未同步，请刷新后重试";
             Changed?.Invoke();
-            if (mutation) OperationCompleted?.Invoke(ok, Status);
+            if (mutation) OperationCompleted?.Invoke(accepted, Status);
         }
 
         private void Update()

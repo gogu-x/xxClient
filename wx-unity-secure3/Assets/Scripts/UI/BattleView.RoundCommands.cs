@@ -120,8 +120,8 @@ namespace XiuXian.Core
                 {
                     var item = _control.CarriedItems[i];
                     float x = i * 86;
-                    ArtLayer(row, "Item", CarriedIcon(GameConfig.BattleEquipCfg.Get(item.ConfigId).IconKey), x + 13, 0, 60, 57);
-                    Caption(row, "Name", GameConfig.BattleEquipCfg.Get(item.ConfigId).Name, x, 54, 86, 30, 21);
+                    ArtLayer(row, "Item", CarriedIcon(GameConfig.ItemCfg.Get(item.ConfigId).IconKey), x + 13, 0, 60, 57);
+                    Caption(row, "Name", GameConfig.ItemCfg.Get(item.ConfigId).Name, x, 54, 86, 30, 21);
                 }
             }
             if (activeGear.Count == 0) return;
@@ -130,7 +130,7 @@ namespace XiuXian.Core
             for (int i = 0; i < activeGear.Count; i++)
             {
                 var item = activeGear[i];
-                AddRoundAction(rack, item.SkillId, GameConfig.BattleEquipCfg.Get(item.ConfigId).Name, HudArt("RelicMount"), CarriedIcon(GameConfig.BattleEquipCfg.Get(item.ConfigId).IconKey),
+                AddRoundAction(rack, item.SkillId, GameConfig.ItemCfg.Get(item.ConfigId).Name, HudArt("RelicMount"), CarriedIcon(GameConfig.ItemCfg.Get(item.ConfigId).IconKey),
                     i * 147 + 6, 0, 115, false);
             }
         }

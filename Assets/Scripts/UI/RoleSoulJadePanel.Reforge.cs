@@ -6,6 +6,7 @@ using UnityEngine;
 using UnityEngine.UI;
 using XiuXian.Config;
 using Q = XiuXian.Core.QuietInkUI;
+using XiuXian.Network;
 
 namespace XiuXian.Core
 {
@@ -18,7 +19,7 @@ namespace XiuXian.Core
         private Coroutine nextReforge;
 
         private static string AttributeName(int key) =>
-            GameConfig.SoulJadeEffectAffixCfg.Find(key)?.Name ?? GameConfig.BattleAttributeDisplayCfg.Get(key).Name;
+            GameConfig.SoulJadeEffectAffixCfg.Find(key)?.Name ?? BuffValues.AttributeName(key);
 
         private static void DrawJade(Transform parent, OwnedJade item, float x, float y, float size)
         {

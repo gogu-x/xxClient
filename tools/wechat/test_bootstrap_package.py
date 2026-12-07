@@ -49,6 +49,9 @@ const managerConfig = {{
     compressDataPackage: false,
 }};
 GameGlobal.managerConfig = managerConfig;
+gameManager.onLaunchProgress((e) => {{
+}});
+GameGlobal.manager = gameManager;
 """)
         (self.mini / "webgl.wasm.framework.unityweb.js").write_text(
             "function updateMemoryViews(){Module.HEAPU8=1;Module.HEAPF32=1;}")
@@ -84,6 +87,7 @@ GameGlobal.managerConfig = managerConfig;
         self.export_data(b"second")
         self.assertFalse(original.exists())
         self.export_data(b"second")
+        self.assertEqual(self.js.count("unityNamespace.UnityModule.warmArchive(managerConfig);"), 2)
         self.assertEqual(self.preloads, [{"name": "wasmcode"}, {"name": "data-package"}])
         self.assertIn("compressDataPackage: supportsBootstrapBrotli", self.js)
         self.assertIn("loadDataPackageFromSubpackage: supportsBootstrapBrotli", self.js)

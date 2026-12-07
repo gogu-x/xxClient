@@ -15,7 +15,6 @@ namespace XiuXian.EditorTools
         private static void VerifyEffectsOnlySkills(BattleView view)
         {
             float time = Read<float>(view, "_presentationTime");
-            float epoch = Read<float>(view, "_timelineEpoch");
             ulong actionId = 9200;
             var effects = Read<HashSet<GameObject>>(view, "_transientEffects");
             try
@@ -28,7 +27,6 @@ namespace XiuXian.EditorTools
                     foreach (bool attacking in new[] { false, true })
                     {
                         Write(view, "_presentationTime", time);
-                        Write(view, "_timelineEpoch", time);
                         Invoke(view, "StopCharacterAttack", unit);
                         Invoke(view, "UpdateHealth", actor, 300L, 500L);
                         if (attacking)
@@ -104,7 +102,6 @@ namespace XiuXian.EditorTools
             finally
             {
                 Write(view, "_presentationTime", time);
-                Write(view, "_timelineEpoch", epoch);
             }
         }
     }

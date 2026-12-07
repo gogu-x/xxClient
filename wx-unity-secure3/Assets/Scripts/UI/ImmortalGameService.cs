@@ -39,12 +39,18 @@ namespace XiuXian.Core
             Bind("JoinGuildAck",JoinGuildAck.Parser,(JoinGuildAck a)=>{if(!Finish("JoinGuildAck"))return;Set(a.Code==ErrCode.Ok?"加入成功":LoadoutErrors.ToUserMessage(a.Code));if(a.Code==ErrCode.Ok)LoadGuild(_guildId);});
             Bind("LeaveGuildAck",LeaveGuildAck.Parser,(LeaveGuildAck a)=>{if(!Finish("LeaveGuildAck"))return;if(a.Code==ErrCode.Ok)Guild=null;Set(a.Code==ErrCode.Ok?"已退出宗门":LoadoutErrors.ToUserMessage(a.Code));});
         }
-        private void ApplyEquipmentResponse(int code, RoleEquipmentData data, string success)
+        private void ApplyEquipmentResponse(ErrCode code, RoleEquipmentData data, string success)
         {
-            if (code != ErrCode.Ok || data == null)
+            // 失败回包只带错误码，保留当前装备数据。
+            if (code != ErrCode.Ok)
+            {
+                Set(LoadoutErrors.ToUserMessage(code));
+                return;
+            }
+            if (data == null)
             {
                 Equipment = null;
-                Set(code != ErrCode.Ok ? LoadoutErrors.ToUserMessage(code) : "装备数据暂不可用");
+                Set("装备数据暂不可用");
                 return;
             }
             Equipment = data;
@@ -55,7 +61,7 @@ namespace XiuXian.Core
         private void OnDisable(){if(_net==null)return;_net.OnConnected-=Connected;_net.OnDisconnected-=Disconnected;_net.OnError-=Failed;foreach(var n in _handlers)_net.UnregisterHandler(n);_password=null;}
         private void Update(){if(Busy&&Time.unscaledTime>_deadline){_net.Disconnect();Disconnected("");Set("请求超时，连接已重置；请重新登录确认操作结果");}}
         private void Connected(){if(_queryAfterConnect){_queryAfterConnect=false;_pending=null;QueryServers(Account);}else Set("连接已建立");}
-        private void Disconnected(string reason){Authenticated=false;Equipment=null;Guild=null;CultivationProgress.ClearSession();Accounts.Clear();_pending=null;_password=null;_queryAfterConnect=false;Set("连接已断开，请重新登录");}
+        private void Disconnected(string reason){Authenticated=false;Equipment=null;Guild=null;CultivationProgress.ClearSession();TaskProgress.ClearSession();Accounts.Clear();_pending=null;_password=null;_queryAfterConnect=false;Set("连接已断开，请重新登录");}
         private void Failed(string reason){_pending=null;_queryAfterConnect=false;_password=null;Set("连接或请求失败，请重试");}
         private bool Finish(string name){if(_pending!=name)return false;_pending=null;return true;}
         private void Set(string message){Status=string.IsNullOrEmpty(message)?"操作失败，请稍后重试":message;Changed?.Invoke();}
@@ -68,7 +74,7 @@ namespace XiuXian.Core
         public void QueryServers(string account)
         {
             if(Busy)return;account=(account??"").Trim();if(account.Length==0){Set("请输入账号");return;}
-            if(Account!=account){Accounts.Clear();Equipment=null;Guild=null;CultivationProgress.ClearSession();Authenticated=false;}
+            if(Account!=account){Accounts.Clear();Equipment=null;Guild=null;CultivationProgress.ClearSession();TaskProgress.ClearSession();Authenticated=false;}
             Account=account;
             if(!_net.IsConnected){_queryAfterConnect=true;_pending="connect";_deadline=Time.unscaledTime+GameConfig.ClientRuntimeCfg.Get(1).RequestTimeout;Status="正在连接…";_net.Connect();Changed?.Invoke();return;}
             Send(new GetServerListReq{Account=Account},"ServerListAck","正在查询角色区服…",false);
@@ -76,7 +82,7 @@ namespace XiuXian.Core
         public void Login(string account,string password,bool register)
         {
             if(Busy)return;if(string.IsNullOrWhiteSpace(account)||string.IsNullOrEmpty(password)){Set("账号和密码不能为空");return;}
-            if(ServerId==0){Set("请选择有效区服");return;}Authenticated=false;Equipment=null;Guild=null;CultivationProgress.ClearSession();Account=account.Trim();_password=password;
+            if(ServerId==0){Set("请选择有效区服");return;}Authenticated=false;Equipment=null;Guild=null;CultivationProgress.ClearSession();TaskProgress.ClearSession();Account=account.Trim();_password=password;
             if(register)Send(new RegisterReq{Account=Account,Password=password,ServerId=ServerId},"RegisterAck","正在创建角色…",false);
             else Send(new LoginReq{Account=Account,Password=password,ServerId=ServerId},"LoginAck","正在登录…",false);
         }

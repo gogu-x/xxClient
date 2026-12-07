@@ -72,8 +72,8 @@ try
     created();
     ack(new global::StartBattleAck { Code = global::ErrCode.Ok, BattleId = capture.BattleId });
     check("Explicit OK replays the actual captured Created exactly once", queue.Count == 0 && visualCount() == capture.Units.Count && flag("_startAckAccepted") && !flag("_awaitingStartAck"));
-    float interval = (float)type.GetField("_tickDurationSeconds", flags).GetValue(battle);
-    check("Captured tick duration is unchanged by ACK gating", System.Math.Abs(interval - (capture.TickDurationMs > 0 ? capture.TickDurationMs : 100) / 1000f) < .0001f);
+    double elapsed = (double)type.GetProperty("BattleElapsedSeconds", flags).GetValue(battle, null);
+    check("Accepted snapshot anchors playback at the captured battle time", System.Math.Abs(elapsed - capture.CurrentMs * .001d) < .001d);
 
     begin();
     created();

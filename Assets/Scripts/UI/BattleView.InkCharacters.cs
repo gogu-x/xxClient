@@ -22,43 +22,6 @@ namespace XiuXian.Core
         private static float MonsterScreenYaw => 180f + DuelViewAngle.eulerAngles.y;
         private static float RestingCharacterYaw(UnitVisual unit) => unit.IsDefender ? MonsterScreenYaw : 0f;
 
-        private void ApplyModelTextures(GameObject model, bool defender, string modelPath)
-        {
-            string directory = modelPath.Substring(0, modelPath.LastIndexOf('/') + 1);
-            bool atlasMaterial = modelPath == StoneKingModelPath;
-            var surface = atlasMaterial ? null : Resources.Load<Shader>("BattleVfx/CombatantSurface");
-            var normal = defender ? null : Resources.Load<Texture2D>("Characters/DreyarHero/Dreyar_normal");
-            foreach (var renderer in model.GetComponentsInChildren<Renderer>(true))
-            {
-                var source = renderer.sharedMaterials;
-                var materials = new Material[source.Length];
-                for (int i = 0; i < source.Length; i++)
-                {
-                    if (source[i] == null) continue;
-                    var material = new Material(source[i]);
-                    // StoneKing's imported material already binds its albedo, normals and metal/smoothness atlas.
-                    var diffuse = atlasMaterial ? null :
-                        LoadCharacterAsset<Texture2D>(directory + (defender ? source[i].name : "Dreyar_diffuse"));
-                    if (surface != null && surface.isSupported)
-                    {
-                        material.shader = surface;
-                        material.SetFloat("_BattlePalette", 0f);
-                        if (normal != null) material.SetTexture("_BumpMap", normal);
-                    }
-                    if (diffuse != null) material.mainTexture = diffuse;
-                    // FBX 材质默认白色自发光会盖住贴图，关闭后由战斗灯光照亮。
-                    material.DisableKeyword("_EMISSION");
-                    if (material.HasProperty("_EmissionColor")) material.SetColor("_EmissionColor", Color.black);
-                    if (material.HasProperty("_Color")) material.SetColor("_Color", Color.white);
-                    if (material.HasProperty("_BaseColor")) material.SetColor("_BaseColor", Color.white);
-                    materials[i] = material;
-                    _battleModelMaterials.Add(material);
-                    _battleModelShaders[material] = material.shader;
-                }
-                renderer.sharedMaterials = materials;
-            }
-        }
-
         private void ReleaseModelMaterials()
         {
             foreach (var material in _battleModelMaterials) if (material != null) Destroy(material);
@@ -123,9 +86,7 @@ namespace XiuXian.Core
             float crop;
             if (unit.IsDefender)
             {
-                var path = MonsterModelPath(unit.UnitId, boss);
-                var name = path.Substring(path.LastIndexOf('/') + 1);
-                if (boss >= 0) name = Bosses[boss].WxModel;
+                var name = boss >= 0 ? Bosses[boss].WxModel : MonsterPortraitName(unit.UnitId);
                 art = HudArt("CloudGate/Enemies/" + (name == "StoneKing" ? "Brute" : name));
                 center = name switch {
                     "Maw" => new Vector2(.43f, .58f), "Parasite" => new Vector2(.52f, .58f),
@@ -147,114 +108,6 @@ namespace XiuXian.Core
             mat.SetTexture("_Portrait", tex);
             mat.SetVector("_Crop", new Vector4(center.x, center.y, span / tex.width, span / tex.height));
             mat.SetColor("_Rim", unit.IsDefender ? EnemyRed : AllyJade);
-        }
-
-        private UnitVisual CreateInkCharacterVisual(string unitId, bool defender, int trailBoss = -1, bool walking = false)
-        {
-            var motion = new GameObject("BattleUnit-" + unitId).transform;
-            motion.SetParent(_worldRoot.transform, false);
-            var body = new GameObject("Body").transform;
-            body.SetParent(motion, false);
-            string path = defender ? MonsterModelPath(unitId, trailBoss) : HeroModelPath;
-            var prefab = LoadCharacterAsset<GameObject>(path);
-            if (prefab != null)
-            {
-                // 我方背对镜头朝敌阵，敌方面向镜头；此节点独立于骨骼、受击和控制层。
-                var facing = new GameObject("ModelFacing").transform;
-                facing.SetParent(body, false);
-                float restingYaw = defender ? MonsterScreenYaw : 0f;
-                facing.localRotation = Quaternion.Euler(0f, restingYaw, 0f);
-                var model = Instantiate(prefab, facing);
-                model.name = "BattleModel3D";
-                ApplyModelTextures(model, defender, path);
-                var renderers = model.GetComponentsInChildren<Renderer>(true);
-                if (renderers.Length > 0)
-                {
-                    var clips = LoadCharacterClips(path);
-                    var idle = System.Array.Find(clips, clip => clip.name == (defender ? "Idle" : "CastIdle"));
-                    idle.SampleAnimation(model, 0f);
-                    Bounds bounds = StandingBounds(path, model);
-                    float height = defender ? Mathf.Max(bounds.size.y, bounds.size.x / 1.5f) : bounds.size.y;
-                    float scale = CharacterNormalizedHeight / Mathf.Max(.01f, height);
-                    model.transform.localScale = Vector3.one * scale;
-                    model.transform.localPosition = -new Vector3(bounds.center.x, bounds.min.y, bounds.center.z) * scale;
-                    if (defender && bounds.min.y > .2f * bounds.size.y)
-                        model.transform.localPosition += Vector3.up * (CharacterNormalizedHeight * .14f);
-                    var unit = new UnitVisual { UnitId = unitId, IsDefender = defender, Sphere = motion,
-                        UsesStoneHammer = path == StoneKingModelPath,
-                        Body = body, Renderer = renderers[0], BaseColor = Color.white,
-                        ModelRenderers = renderers,
-                        // 按现有片段手部前伸/下劈帧采样标定，发射点不再随前后摇比例漂移。
-                        AttackClipReleaseNormalized = defender ? .35f : .40f,
-                        ModelFacing = facing, FacingYaw = restingYaw, AttackTargetYaw = restingYaw,
-                        BodyBaseLocalRotation = Quaternion.identity, BodyBaseLocalScale = Vector3.one };
-                    if (clips.Length > 0)
-                    {
-                        var animator = model.GetComponent<Animator>();
-                        if (animator == null) animator = model.AddComponent<Animator>();
-                        animator.applyRootMotion = false;
-                        unit.AttackGraph = PlayableGraph.Create("BattleAttack-" + unitId);
-                        unit.AttackGraph.SetTimeUpdateMode(DirectorUpdateMode.Manual);
-                        PrepareAuthoredAnimations(unit, clips, walking);
-                        unit.AttackMixer = AnimationMixerPlayable.Create(unit.AttackGraph, 4);
-                        unit.StrideLength = walking ? .93f : defender ? .95f : 1.49f;
-                        unit.AttackGraph.Connect(unit.Locomotion, 0, unit.AttackMixer, 3);
-                        unit.AttackGraph.Connect(unit.IdleClip, 0, unit.AttackMixer, 0);
-                        unit.AttackGraph.Connect(unit.AttackClip, 0, unit.AttackMixer, 1);
-                        unit.AttackGraph.Connect(unit.GuardMotion, 0, unit.AttackMixer, 2);
-                        unit.AttackMixer.SetInputWeight(0, 1f);
-                        unit.AttackMixer.SetInputWeight(1, 0f);
-                        unit.AttackOutput = AnimationPlayableOutput.Create(unit.AttackGraph, "BattleAttack", animator);
-                        unit.AttackOutput.SetSourcePlayable(unit.AttackMixer);
-                        unit.AttackGraph.Play();
-                        unit.AttackGraph.Evaluate(0f);
-                    }
-                    PrepareCharacterCastBones(unit, model);
-                    if (unit.HeadTop != null)
-                        unit.CrownHeight = Mathf.Max(0f, model.transform.localPosition.y + bounds.max.y * scale -
-                            motion.InverseTransformPoint(unit.HeadTop.position).y);
-                    if (!defender) EquipMeleeWeapon(unit);
-                    if (trailBoss >= 0)
-                    {
-                        unit.BaseColor = BossTint(trailBoss);
-                        SetUnitColor(unit, unit.BaseColor);
-                    }
-                    return unit;
-                }
-                Destroy(facing.gameObject);
-            }
-            var illustration = body.gameObject.AddComponent<SpriteRenderer>();
-            string modelName = path.Substring(path.LastIndexOf('/') + 1);
-            illustration.sprite = defender
-                ? HudArt("CloudGate/Enemies/" + (path == StoneKingModelPath ? "Brute" : modelName))
-                : Q.Sprite("battle-player");
-            var fallback = new UnitVisual { UnitId = unitId, IsDefender = defender, Sphere = motion,
-                Body = body, Renderer = illustration, Illustration = illustration, BaseColor = Color.white,
-                BodyBaseLocalRotation = Quaternion.identity };
-            UpdateInkCharacterSprite(fallback);
-            return fallback;
-        }
-
-        private readonly System.Collections.Generic.Dictionary<string, Bounds> _standingBounds = new();
-
-        private Bounds StandingBounds(string path, GameObject model)
-        {
-            if (_standingBounds.TryGetValue(path, out var bounds)) return bounds;
-            // Import bounds include every animation, including jumps and falls. Fit the actual idle skin.
-            var baked = new Mesh();
-            bool first = true;
-            foreach (var skin in model.GetComponentsInChildren<SkinnedMeshRenderer>())
-            {
-                skin.BakeMesh(baked, true);
-                var matrix = model.transform.worldToLocalMatrix * skin.transform.localToWorldMatrix;
-                var part = GeometryUtility.CalculateBounds(baked.vertices, matrix);
-                if (first) bounds = part;
-                else bounds.Encapsulate(part);
-                first = false;
-            }
-            Destroy(baked);
-            _standingBounds.Add(path, bounds);
-            return bounds;
         }
 
         private void EquipMeleeWeapon(UnitVisual unit)

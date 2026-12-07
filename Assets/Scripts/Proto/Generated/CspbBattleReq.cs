@@ -55,7 +55,6 @@ public static partial class CspbBattleReqReflection {
 /// 开始战斗请求，玩家、服务器和会话编号公共头由生成工具注入
 /// 双方角色与来源节点由游戏服覆盖，客户端值不可信
 /// </summary>
-[global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
 public sealed partial class StartBattleReq : pb::IMessage<StartBattleReq>
 #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
     , pb::IBufferMessage
@@ -437,11 +436,7 @@ public sealed partial class StartBattleReq : pb::IMessage<StartBattleReq>
   #else
     uint tag;
     while ((tag = input.ReadTag()) != 0) {
-    if ((tag & 7) == 4) {
-      // Abort on any end group tag.
-      return;
-    }
-    switch(tag) {
+      switch(tag) {
         default:
           _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, input);
           break;
@@ -492,11 +487,7 @@ public sealed partial class StartBattleReq : pb::IMessage<StartBattleReq>
   void pb::IBufferMessage.InternalMergeFrom(ref pb::ParseContext input) {
     uint tag;
     while ((tag = input.ReadTag()) != 0) {
-    if ((tag & 7) == 4) {
-      // Abort on any end group tag.
-      return;
-    }
-    switch(tag) {
+      switch(tag) {
         default:
           _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, ref input);
           break;
@@ -546,7 +537,6 @@ public sealed partial class StartBattleReq : pb::IMessage<StartBattleReq>
 /// <summary>
 /// 动作序号在本场、同一单位内单调递增。
 /// </summary>
-[global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
 public sealed partial class BattleInputReq : pb::IMessage<BattleInputReq>
 #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
     , pb::IBufferMessage
@@ -818,11 +808,7 @@ public sealed partial class BattleInputReq : pb::IMessage<BattleInputReq>
   #else
     uint tag;
     while ((tag = input.ReadTag()) != 0) {
-    if ((tag & 7) == 4) {
-      // Abort on any end group tag.
-      return;
-    }
-    switch(tag) {
+      switch(tag) {
         default:
           _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, input);
           break;
@@ -857,11 +843,7 @@ public sealed partial class BattleInputReq : pb::IMessage<BattleInputReq>
   void pb::IBufferMessage.InternalMergeFrom(ref pb::ParseContext input) {
     uint tag;
     while ((tag = input.ReadTag()) != 0) {
-    if ((tag & 7) == 4) {
-      // Abort on any end group tag.
-      return;
-    }
-    switch(tag) {
+      switch(tag) {
         default:
           _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, ref input);
           break;
@@ -895,7 +877,6 @@ public sealed partial class BattleInputReq : pb::IMessage<BattleInputReq>
 /// <summary>
 /// 已由玩法确定的参战者，与发起方同时入场。
 /// </summary>
-[global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
 public sealed partial class InitialBattleMember : pb::IMessage<InitialBattleMember>
 #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
     , pb::IBufferMessage
@@ -1141,11 +1122,7 @@ public sealed partial class InitialBattleMember : pb::IMessage<InitialBattleMemb
   #else
     uint tag;
     while ((tag = input.ReadTag()) != 0) {
-    if ((tag & 7) == 4) {
-      // Abort on any end group tag.
-      return;
-    }
-    switch(tag) {
+      switch(tag) {
         default:
           _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, input);
           break;
@@ -1179,11 +1156,7 @@ public sealed partial class InitialBattleMember : pb::IMessage<InitialBattleMemb
   void pb::IBufferMessage.InternalMergeFrom(ref pb::ParseContext input) {
     uint tag;
     while ((tag = input.ReadTag()) != 0) {
-    if ((tag & 7) == 4) {
-      // Abort on any end group tag.
-      return;
-    }
-    switch(tag) {
+      switch(tag) {
         default:
           _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, ref input);
           break;
@@ -1216,7 +1189,6 @@ public sealed partial class InitialBattleMember : pb::IMessage<InitialBattleMemb
 /// <summary>
 /// 选择服务端已经为当前单位登记的掉落。
 /// </summary>
-[global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
 public sealed partial class ClaimBattleGrantReq : pb::IMessage<ClaimBattleGrantReq>
 #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
     , pb::IBufferMessage
@@ -1430,11 +1402,7 @@ public sealed partial class ClaimBattleGrantReq : pb::IMessage<ClaimBattleGrantR
   #else
     uint tag;
     while ((tag = input.ReadTag()) != 0) {
-    if ((tag & 7) == 4) {
-      // Abort on any end group tag.
-      return;
-    }
-    switch(tag) {
+      switch(tag) {
         default:
           _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, input);
           break;
@@ -1461,11 +1429,7 @@ public sealed partial class ClaimBattleGrantReq : pb::IMessage<ClaimBattleGrantR
   void pb::IBufferMessage.InternalMergeFrom(ref pb::ParseContext input) {
     uint tag;
     while ((tag = input.ReadTag()) != 0) {
-    if ((tag & 7) == 4) {
-      // Abort on any end group tag.
-      return;
-    }
-    switch(tag) {
+      switch(tag) {
         default:
           _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, ref input);
           break;

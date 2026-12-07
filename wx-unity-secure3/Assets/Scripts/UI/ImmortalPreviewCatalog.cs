@@ -20,31 +20,31 @@ namespace XiuXian.Core
                     foreach (var r in GameConfig.CharacterAppearanceCfg.Rows) yield return (r.Name, r.Title, r.Figure);
                     break;
                 case Page.Cultivation:
-                    foreach (var r in GameConfig.CultivationPillCfg.Rows) yield return (r.Name, $"服用收益  +{r.Gain}", r.IconKey);
+                    foreach (var r in GameConfig.CultivationPillCfg.Rows) yield return (GameConfig.ItemCfg.Get(r.CfgID).Name, $"服用收益  +{r.Gain}", GameConfig.ItemCfg.Get(r.CfgID).IconKey);
                     foreach (var r in GameConfig.CultivationRealmCfg.Rows) yield return (r.Name, $"修为上限  {r.Required}\n每分钟修为  +{r.PerMinute}", "");
                     break;
                 case Page.Inventory:
                     foreach (var r in GameConfig.ActvItemCfg.Rows) yield return (r.Name, "", r.IconKey);
-                    foreach (var r in GameConfig.CultivationPillCfg.Rows) yield return (r.Name, $"服用收益  +{r.Gain}", r.IconKey);
+                    foreach (var r in GameConfig.CultivationPillCfg.Rows) yield return (GameConfig.ItemCfg.Get(r.CfgID).Name, $"服用收益  +{r.Gain}", GameConfig.ItemCfg.Get(r.CfgID).IconKey);
                     goto case Page.Equipment;
                 case Page.Equipment:
-                    foreach (var r in GameConfig.BattleEquipCfg.Rows) yield return (r.Name, GameConfig.EquipmentSlotCfg.Get(r.Slot).Name + " · " + r.Rarity, r.IconKey);
+                    foreach (var r in GameConfig.BattleEquipCfg.Rows) yield return (GameConfig.ItemCfg.Get(r.CfgID).Name, GameConfig.EquipmentSlotCfg.Get(r.Slot).Name + " · " + r.Rarity, GameConfig.ItemCfg.Get(r.CfgID).IconKey);
                     break;
                 case Page.Talents:
                     foreach (var r in GameConfig.TalentNodeCfg.Rows) yield return (r.Name, $"{GameConfig.TalentBranchCfg.Get(r.BranchID).Name}\n{r.Effect}\n修习消耗  {r.PointCost} 天赋点", r.IconKey);
                     break;
                 case Page.SoulJade:
-                    foreach (var r in GameConfig.SoulJadeCfg.Rows) yield return (r.Name, r.Rarity, r.IconKey);
+                    foreach (var r in GameConfig.SoulJadeCfg.Rows) yield return (GameConfig.ItemCfg.Get(r.CfgID).Name, r.Rarity, GameConfig.ItemCfg.Get(r.CfgID).IconKey);
                     foreach (var r in GameConfig.SoulJadeLevelCfg.Rows) yield return ($"魂玉等级 {r.CfgID}", $"升级消耗  {r.UpgradeCost}\n洗炼消耗  {r.RefineCost}", "");
                     break;
                 case Page.Battle:
                     foreach (var r in GameConfig.TrailBossCfg.Rows) yield return (r.Name, GameConfig.BattleStageDisplayCfg.Get(r.StageID).Scene, "");
                     break;
                 case Page.Tasks:
-                    foreach (var r in GameConfig.JourneyTaskCfg.Rows)
+                    foreach (var r in GameConfig.TaskCfg.Rows)
                     {
                         var detail = r.Description;
-                        if (r.RewardCount > 0) detail += $"\n{GameConfig.CultivationPillCfg.Get(r.PillID).Name} × {r.RewardCount}";
+                        foreach (var reward in r.Rewards) detail += $"\n{GameConfig.ItemCfg.Get(reward.ID).Name} × {reward.Count}";
                         yield return (r.Name, detail, r.IconKey);
                     }
                     break;
@@ -57,9 +57,8 @@ namespace XiuXian.Core
                 case Page.Gifts:
                     foreach (var r in GameConfig.ActvRewardCfg.Rows)
                     {
-                        var equipment = r.RewardType == 2 ? GameConfig.BattleEquipCfg.Find(r.RewardID) : null;
-                        var item = r.RewardType == 1 ? GameConfig.ActvItemCfg.Find(r.RewardID) : null;
-                        yield return (equipment?.Name ?? item?.Name ?? r.RewardID.ToString(), $"奖励组 {r.GroupID}  × {r.Count}", equipment?.IconKey ?? item?.IconKey);
+                        var item = GameConfig.ItemCfg.Find(r.RewardID);
+                        yield return (item?.Name ?? r.RewardID.ToString(), $"奖励组 {r.GroupID}  × {r.Count}", item?.IconKey);
                     }
                     break;
                 case Page.Partners:

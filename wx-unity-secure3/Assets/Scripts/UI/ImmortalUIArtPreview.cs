@@ -22,11 +22,18 @@ namespace XiuXian.Core
         {
             var existing = FindObjectOfType<ImmortalUIArtPreview>();
             if (existing != null) return existing;
+            var preview = CreateCanvas();
+            preview.ShowPage(1);
+            return preview;
+        }
+
+        private static ImmortalUIArtPreview CreateCanvas()
+        {
             var go = new GameObject("Immortal V3 Art Preview", typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
             var canvas = go.GetComponent<Canvas>(); canvas.renderMode = RenderMode.ScreenSpaceOverlay; canvas.sortingOrder = 30000;
             var scaler = go.GetComponent<CanvasScaler>(); scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
             scaler.referenceResolution = new Vector2(1600,900); scaler.matchWidthOrHeight = .5f;
-            var preview = go.AddComponent<ImmortalUIArtPreview>(); preview.ShowPage(1); return preview;
+            return go.AddComponent<ImmortalUIArtPreview>();
         }
         private void Update() { if (UnityEngine.Input.GetKeyDown(KeyCode.Escape)) { if (_modal != null) Destroy(_modal); else ShowPage(1); } }
         public void ShowPage(int index)

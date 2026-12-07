@@ -33,14 +33,14 @@ namespace XiuXian.Core
         public void Close()
         {
             StopActivities();
-            CultivationProgress.Changed -= JourneyChanged;
+            UnsubscribeJourney();
             if (page != null) page.SetActive(false);
             var callback = onClose; onClose = null; callback?.Invoke();
         }
         private void OnDisable()
         {
             StopActivities();
-            CultivationProgress.Changed -= JourneyChanged;
+            UnsubscribeJourney();
             // A top-level screen change must not reopen the previous service overlay.
             if (page != null) page.SetActive(false);
             onClose = null;
@@ -149,25 +149,34 @@ namespace XiuXian.Core
         {
             BuildCultivation(d);
         }
-        private void Inventory(Transform d)
-        {
-            Tabs(d, TabNames(Feature.Inventory), 32);
-            if (category == 0 || category == 1)
-                DestinationRow(CenteredPageContent(d, 152), "EquipmentStorage", Q.Labels.EquipStorage, Q.Labels.EquipHint,
-                    "task_furnace", 0, Q.Labels.View, OpenEquipment);
-        }
         internal UnityAction ActionForRoute(string route) => route switch
         {
             "Realm" => OpenRealm, "Equipment" => OpenEquipment, "Talent" => OpenTalent,
             "Cultivation" => () => ChangeFeature(Feature.Cultivation), _ => null
         };
 
+        // 打开修炼或任务页面时订阅对应数据并向服务端同步。
         private void OpenJourney(Feature feature)
         {
+            UnsubscribeJourney();
+            if (feature == Feature.Inventory) SubscribeInventory();
+            if (feature == Feature.Cultivation)
+            {
+                CultivationProgress.Changed += JourneyChanged;
+                CultivationProgress.Query();
+            }
+            else if (feature == Feature.Task)
+            {
+                TaskProgress.Changed += JourneyChanged;
+                TaskProgress.Refresh();
+            }
+        }
+
+        private void UnsubscribeJourney()
+        {
             CultivationProgress.Changed -= JourneyChanged;
-            if (feature != Feature.Cultivation && feature != Feature.Task) return;
-            CultivationProgress.Changed += JourneyChanged;
-            CultivationProgress.Request(feature == Feature.Cultivation ? JourneyAction.JourneyVisitCultivation : JourneyAction.JourneyQuery);
+            TaskProgress.Changed -= JourneyChanged;
+            UnsubscribeInventory();
         }
 
         private void JourneyChanged()
@@ -177,35 +186,35 @@ namespace XiuXian.Core
             if (current == Feature.Cultivation) RefreshCultivation();
         }
 
+        // 页签顺序对应 TaskCfg.category：0=主线(1)，1=每日(2)，2=每周(3)；主线只显示服务端返回的当前任务。
         private void Tasks(Transform d)
         {
             Tabs(d, TabNames(Feature.Task), 32);
-            var tasks = GameConfig.JourneyTaskCfg.Rows.Where(row => row.Category == category).ToArray();
+            int taskCategory = category + 1;
+            var tasks = GameConfig.TaskCfg.Rows.Where(row => row.Category == taskCategory)
+                .Where(row => taskCategory != TaskProgress.CategoryMain || TaskProgress.Find(row.CfgID) != null)
+                .OrderBy(row => row.Sort).ThenBy(row => row.CfgID).ToArray();
             var entries = Q.Scroll(d, "JourneyTasks", 0, 142, 941, 860, Mathf.Max(860, tasks.Length * 210));
             for (int i = 0; i < tasks.Length; i++)
             {
                 var row = tasks[i];
-                var state = CultivationProgress.State?.Tasks.FirstOrDefault(item => item.Id == row.CfgID);
-                string text = row.Description;
+                var state = TaskProgress.Find(row.CfgID);
+                string text = row.Description + " · " + string.Join("、", row.Rewards.Select(reward => GameConfig.ItemCfg.Get(reward.ID).Name + " ×" + reward.Count));
                 string button = Q.Labels.Go;
                 UnityAction action = ActionForRoute(row.Route);
-                if (row.Category != 0)
+                if (state == null) { button = Q.Labels.Sync; action = null; }
+                else if (state.Claimed) { button = Q.Labels.Claimed; action = null; }
+                else if (state.Progress >= row.Target)
                 {
-                    var reward = GameConfig.CultivationPillCfg.Get(row.PillID);
-                    text += " · " + reward.Name + " ×" + row.RewardCount;
-                    if (state == null) { button = Q.Labels.Sync; action = null; }
-                    else if (state.Claimed) { button = Q.Labels.Claimed; action = null; }
-                    else if (state.Progress >= row.Target)
-                    {
-                        button = Q.Labels.Claim;
-                        action = () => CultivationProgress.Request(JourneyAction.JourneyClaimTask, row.CfgID);
-                    }
-                    else text += "  " + state.Progress + "/" + row.Target;
+                    button = Q.Labels.Claim;
+                    int taskId = row.CfgID;
+                    action = () => TaskProgress.Claim(taskId);
                 }
+                else text += "  " + state.Progress + "/" + row.Target;
                 DestinationRow(entries, "Journey" + row.CfgID, row.Name, text, row.IconKey, i * 210, button, action);
             }
-            if (!string.IsNullOrEmpty(CultivationProgress.Status))
-                Q.Text(d, "JourneyStatus", CultivationProgress.Status, 55, 1090, 831, 55, 26, Q.Ink);
+            if (!string.IsNullOrEmpty(TaskProgress.Status))
+                Q.Text(d, "JourneyStatus", TaskProgress.Status, 55, 1090, 831, 55, 26, Q.Ink);
         }
         private void Sect(Transform d)
         {

@@ -7,7 +7,6 @@ using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
 using XiuXian.Network;
-using ActivityProtocol = XiuXian.Actv;
 using Q = XiuXian.Core.QuietInkUI;
 
 namespace XiuXian.Core
@@ -58,9 +57,9 @@ namespace XiuXian.Core
             ActivityChanged();
         }
 
-        private static bool IsOngoing(ActivityProtocol.ActvInfo info)
+        private static bool IsOngoing(global::ActvInfo info)
         {
-            return info.Status == ActivityProtocol.ActvStatus.Ongoing;
+            return info.Status == global::ActvStatus.Ongoing;
         }
 
         private void ShowActivityList()
@@ -69,7 +68,7 @@ namespace XiuXian.Core
             Rebuild();
         }
 
-        private void BuildActivities(Transform d, List<ActivityProtocol.ActvInfo> ongoing, ActivityProtocol.ActvInfo chosen)
+        private void BuildActivities(Transform d, List<global::ActvInfo> ongoing, global::ActvInfo chosen)
         {
             var now = NetworkManager.Instance.ServerNow;
             displayedServerDay = now?.Date;
@@ -111,7 +110,7 @@ namespace XiuXian.Core
             Rebuild();
         }
 
-        private void BuildActivityCalendar(Transform body, List<ActivityProtocol.ActvInfo> ongoing, DateTimeOffset now)
+        private void BuildActivityCalendar(Transform body, List<global::ActvInfo> ongoing, DateTimeOffset now)
         {
             var activityDay = selectedCalendarDay ?? now.Date;
             int weekday = ((int)activityDay.DayOfWeek + 6) % 7;
@@ -182,7 +181,7 @@ namespace XiuXian.Core
             }
         }
 
-        private void BuildActivityTimeline(RectTransform header, ActivityProtocol.ActvInfo activity)
+        private void BuildActivityTimeline(RectTransform header, global::ActvInfo activity)
         {
             long start = activity.StartTime, end = activity.EndTime;
 
@@ -228,7 +227,7 @@ namespace XiuXian.Core
             }
         }
 
-        private static string Name(ActivityProtocol.ActvInfo a) => GameConfig.ActvOnlineCfg.Get(a.CfgId).DisplayName;
+        private static string Name(global::ActvInfo a) => GameConfig.ActvOnlineCfg.Get(a.CfgId).DisplayName;
         private static Image ActivityResource(Transform parent, string name, string file, float x, float y, float w, float h)
         {
             var sprite = Resources.Load<Sprite>("UI/ActivityReferenceV2/" + file);
@@ -274,7 +273,7 @@ namespace XiuXian.Core
             if (reward.RewardType == 1) return GameConfig.ActvItemCfg.Get(reward.RewardID).IconKey;
             return reward.RewardType == 2 ? GameConfig.BattleEquipCfg.Get(reward.RewardID).ActivityIcon : null;
         }
-        private void SevenDayDetails(Transform d, ActivityProtocol.SevenDayLoginData state, int configId)
+        private void SevenDayDetails(Transform d, global::SevenDayLoginData state, int configId)
         {
             if (state == null)
                 return;
@@ -297,7 +296,7 @@ namespace XiuXian.Core
                 Q.Text(d, "Progress" + i, "●", 285 + i * 324f / Mathf.Max(1, days - 1), 180 + 86 * days, 46, 46, 24, i < state.LoginDays ? Q.Jade : Q.Muted);
             }
         }
-        private void LotteryDetails(Transform d, ActivityService service, ActivityProtocol.ActvInfo chosen)
+        private void LotteryDetails(Transform d, ActivityService service, global::ActvInfo chosen)
         {
             var state = service.Lottery;
             if (state == null)
@@ -310,7 +309,7 @@ namespace XiuXian.Core
             Q.Tab(d, "PrizesTab", "奖励预览", 55, tabY, 415, !showActivityTasks, () => { showActivityTasks = false; Rebuild(); });
             Q.Tab(d, "ToggleTasks", "修行任务", 470, tabY, 416, showActivityTasks, () => { showActivityTasks = true; Rebuild(); });
             var prizes = GameConfig.ActvLotteryRewardCfg.Rows.Where(x => x.GroupID == pool?.RewardGroupID).ToArray();
-            bool open = chosen.Status == ActivityProtocol.ActvStatus.Ongoing && !service.Busy && state.PendingRewards == 0 && pool != null;
+            bool open = chosen.Status == global::ActvStatus.Ongoing && !service.Busy && state.PendingRewards == 0 && pool != null;
             float listTop = tabY + 99;
             int rows = showActivityTasks ? state.Tasks.Count : Mathf.CeilToInt((prizes?.Length ?? 0) / 4f);
             float contentHeight = rows * (showActivityTasks ? 140 : 211);
@@ -354,7 +353,7 @@ namespace XiuXian.Core
                                true, 24);
             }
         }
-        private void ShopDetails(Transform d, ActivityService service, ActivityProtocol.ActvInfo chosen)
+        private void ShopDetails(Transform d, ActivityService service, global::ActvInfo chosen)
         {
             var state = service.Shop;
             if (state == null)
@@ -404,7 +403,7 @@ namespace XiuXian.Core
                     ActivityItemIcon(list, GameConfig.ActvItemCfg.Get(cfg.CostItemID).IconKey, 643, y + 13, 42);
                     Q.Text(list, "Price" + i, (cfg.CostCount * cfg.PurchaseCount).ToString(), 691, y + 15, 140, 42, 27, Q.Cinnabar);
                 }
-                bool buy = cfg != null && cfg.PurchaseCount > 0 && chosen.Status == ActivityProtocol.ActvStatus.Ongoing && !service.Busy && !state.Pending &&
+                bool buy = cfg != null && cfg.PurchaseCount > 0 && chosen.Status == global::ActvStatus.Ongoing && !service.Busy && !state.Pending &&
                            (limit == 0 || item.Bought <= limit - cfg.PurchaseCount);
                 ActivityButton(list, "Buy" + i, cfg == null || cfg.PurchaseCount == 1 ? Q.Labels.ShopBuy : "兑换 ×" + cfg.PurchaseCount, 646, y + 78, 185, 65,
                                buy ? (UnityEngine.Events.UnityAction)(() => service.Buy(item.GoodsId, cfg.PurchaseCount)) : null, true, 26);
@@ -430,7 +429,7 @@ namespace XiuXian.Core
                        ? "奖励配置不可用"
                        : string.Join("、", rows.Select(x => (x.RewardType == 1
                                                                  ? ItemName(x.RewardID)
-                                                                 : GameConfig.BattleEquipCfg.Find(x.RewardID)?.Name ??
+                                                                 : GameConfig.ItemCfg.Find(x.RewardID)?.Name ??
                                                                        "装备 #" + x.RewardID) +
                                                             " ×" + x.Count));
         }

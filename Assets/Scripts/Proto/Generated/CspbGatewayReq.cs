@@ -41,7 +41,9 @@ public static partial class CspbGatewayReqReflection {
 
 }
 #region Messages
-[global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
+/// <summary>
+/// 网关登录请求
+/// </summary>
 public sealed partial class LoginReq : pb::IMessage<LoginReq>
 #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
     , pb::IBufferMessage
@@ -91,6 +93,9 @@ public sealed partial class LoginReq : pb::IMessage<LoginReq>
   /// <summary>Field number for the "account" field.</summary>
   public const int AccountFieldNumber = 1;
   private string account_ = "";
+  /// <summary>
+  /// 账号名
+  /// </summary>
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
   public string Account {
@@ -103,6 +108,9 @@ public sealed partial class LoginReq : pb::IMessage<LoginReq>
   /// <summary>Field number for the "password" field.</summary>
   public const int PasswordFieldNumber = 2;
   private string password_ = "";
+  /// <summary>
+  /// 密码
+  /// </summary>
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
   public string Password {
@@ -115,6 +123,9 @@ public sealed partial class LoginReq : pb::IMessage<LoginReq>
   /// <summary>Field number for the "server_id" field.</summary>
   public const int ServerIdFieldNumber = 3;
   private uint serverId_;
+  /// <summary>
+  /// 目标服务器编号
+  /// </summary>
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
   public uint ServerId {
@@ -255,11 +266,7 @@ public sealed partial class LoginReq : pb::IMessage<LoginReq>
   #else
     uint tag;
     while ((tag = input.ReadTag()) != 0) {
-    if ((tag & 7) == 4) {
-      // Abort on any end group tag.
-      return;
-    }
-    switch(tag) {
+      switch(tag) {
         default:
           _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, input);
           break;
@@ -286,11 +293,7 @@ public sealed partial class LoginReq : pb::IMessage<LoginReq>
   void pb::IBufferMessage.InternalMergeFrom(ref pb::ParseContext input) {
     uint tag;
     while ((tag = input.ReadTag()) != 0) {
-    if ((tag & 7) == 4) {
-      // Abort on any end group tag.
-      return;
-    }
-    switch(tag) {
+      switch(tag) {
         default:
           _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, ref input);
           break;
@@ -313,7 +316,9 @@ public sealed partial class LoginReq : pb::IMessage<LoginReq>
 
 }
 
-[global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
+/// <summary>
+/// 网关注册请求
+/// </summary>
 public sealed partial class RegisterReq : pb::IMessage<RegisterReq>
 #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
     , pb::IBufferMessage
@@ -363,6 +368,9 @@ public sealed partial class RegisterReq : pb::IMessage<RegisterReq>
   /// <summary>Field number for the "account" field.</summary>
   public const int AccountFieldNumber = 1;
   private string account_ = "";
+  /// <summary>
+  /// 账号名
+  /// </summary>
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
   public string Account {
@@ -375,6 +383,9 @@ public sealed partial class RegisterReq : pb::IMessage<RegisterReq>
   /// <summary>Field number for the "password" field.</summary>
   public const int PasswordFieldNumber = 2;
   private string password_ = "";
+  /// <summary>
+  /// 密码
+  /// </summary>
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
   public string Password {
@@ -387,6 +398,9 @@ public sealed partial class RegisterReq : pb::IMessage<RegisterReq>
   /// <summary>Field number for the "server_id" field.</summary>
   public const int ServerIdFieldNumber = 3;
   private uint serverId_;
+  /// <summary>
+  /// 目标服务器编号
+  /// </summary>
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
   public uint ServerId {
@@ -527,11 +541,7 @@ public sealed partial class RegisterReq : pb::IMessage<RegisterReq>
   #else
     uint tag;
     while ((tag = input.ReadTag()) != 0) {
-    if ((tag & 7) == 4) {
-      // Abort on any end group tag.
-      return;
-    }
-    switch(tag) {
+      switch(tag) {
         default:
           _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, input);
           break;
@@ -558,11 +568,7 @@ public sealed partial class RegisterReq : pb::IMessage<RegisterReq>
   void pb::IBufferMessage.InternalMergeFrom(ref pb::ParseContext input) {
     uint tag;
     while ((tag = input.ReadTag()) != 0) {
-    if ((tag & 7) == 4) {
-      // Abort on any end group tag.
-      return;
-    }
-    switch(tag) {
+      switch(tag) {
         default:
           _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, ref input);
           break;
@@ -585,7 +591,9 @@ public sealed partial class RegisterReq : pb::IMessage<RegisterReq>
 
 }
 
-[global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
+/// <summary>
+/// 网关登出请求
+/// </summary>
 public sealed partial class LogoutReq : pb::IMessage<LogoutReq>
 #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
     , pb::IBufferMessage
@@ -712,11 +720,7 @@ public sealed partial class LogoutReq : pb::IMessage<LogoutReq>
   #else
     uint tag;
     while ((tag = input.ReadTag()) != 0) {
-    if ((tag & 7) == 4) {
-      // Abort on any end group tag.
-      return;
-    }
-    switch(tag) {
+      switch(tag) {
         default:
           _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, input);
           break;
@@ -731,11 +735,7 @@ public sealed partial class LogoutReq : pb::IMessage<LogoutReq>
   void pb::IBufferMessage.InternalMergeFrom(ref pb::ParseContext input) {
     uint tag;
     while ((tag = input.ReadTag()) != 0) {
-    if ((tag & 7) == 4) {
-      // Abort on any end group tag.
-      return;
-    }
-    switch(tag) {
+      switch(tag) {
         default:
           _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, ref input);
           break;
@@ -747,9 +747,8 @@ public sealed partial class LogoutReq : pb::IMessage<LogoutReq>
 }
 
 /// <summary>
-/// GetServerListReq may be sent before login to discover an account's registrations.
+/// 查询账号服务器列表请求
 /// </summary>
-[global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
 public sealed partial class GetServerListReq : pb::IMessage<GetServerListReq>
 #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
     , pb::IBufferMessage
@@ -797,6 +796,9 @@ public sealed partial class GetServerListReq : pb::IMessage<GetServerListReq>
   /// <summary>Field number for the "account" field.</summary>
   public const int AccountFieldNumber = 1;
   private string account_ = "";
+  /// <summary>
+  /// 目标账号名
+  /// </summary>
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
   public string Account {
@@ -905,11 +907,7 @@ public sealed partial class GetServerListReq : pb::IMessage<GetServerListReq>
   #else
     uint tag;
     while ((tag = input.ReadTag()) != 0) {
-    if ((tag & 7) == 4) {
-      // Abort on any end group tag.
-      return;
-    }
-    switch(tag) {
+      switch(tag) {
         default:
           _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, input);
           break;
@@ -928,11 +926,7 @@ public sealed partial class GetServerListReq : pb::IMessage<GetServerListReq>
   void pb::IBufferMessage.InternalMergeFrom(ref pb::ParseContext input) {
     uint tag;
     while ((tag = input.ReadTag()) != 0) {
-    if ((tag & 7) == 4) {
-      // Abort on any end group tag.
-      return;
-    }
-    switch(tag) {
+      switch(tag) {
         default:
           _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, ref input);
           break;
